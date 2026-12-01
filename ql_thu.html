@@ -866,6 +866,7 @@ html.toi .nh-dt tbody tr:hover>td,html.toi .nh-dt tbody tr.sang>td{background-im
 .bt-ck{color:#9a6200}.bt-ck b{margin-left:3px}.ck-i.coc{border-left-color:#d6452d}.ck-i.thue{border-left-color:#e9a23b}
 .nh-dt tbody tr.qua-han>td{border-top:2.5px solid #d6452d!important;border-bottom:2.5px solid #d6452d!important}.nh-dt tbody tr.qua-han>td:first-child{border-left:2.5px solid #d6452d!important}.nh-dt tbody tr.qua-han>td:last-child{border-right:2.5px solid #d6452d!important}
 .tx-xn.dc-coc{width:min(760px,calc(100vw - 16px))!important;max-width:none!important}.dc-b th{white-space:nowrap}.dc-b td:nth-child(3){min-width:280px}.dc-b td:nth-child(4){min-width:130px}.dc-b{width:100%;font-size:12.5px}.dc-b td,.dc-b th{padding:4px 6px!important;vertical-align:middle;height:auto}.dc-b select{max-width:300px;font:inherit;padding:3px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:inherit}.dc-in{display:block;color:var(--muted);font-size:10.5px}.dc-bang{max-height:50vh;overflow:auto;margin-top:6px}
+.bt-loc{display:inline-flex;align-items:center;gap:4px}.bt-loc.on{background:#fdecea!important;border-color:#e8a598!important;color:#c0392b;font-weight:700}.bt-ab svg{width:18px;height:18px}.bt-ab.tat{position:relative;opacity:.55}.bt-ab.tat::after{content:"";position:absolute;left:20%;right:20%;top:50%;height:2px;background:#c0392b;transform:rotate(-35deg)}
 </style>
 </head>
 <body>
@@ -1406,7 +1407,7 @@ if (DT_BAT.giam == null) DT_BAT.giam = true; if (DT_BAT.sua == null) DT_BAT.sua 
 var NH_SHEET = (function() { try { return localStorage.getItem("olia_nh_sheet") === "1"; } catch (e) { return false; } })();
 var NH_GOP = (function() { try { var v = localStorage.getItem("olia_gop"); return v == null ? 60 : Number(v); } catch (e) { return 60; } })();
 var NH = { anNgay: (function() { try { return localStorage.getItem("olia_an_ngay") || "1"; } catch (e) { return "1"; } })(), dong: [], hen: {}, gop: NH_GOP, bangCu: NH_SHEET, mo: false, che: "nhap", xep: "dat", thang: "all", theo: "vao", bang: null };   // mặc định xem "Tất cả" như sheet   // che: "nhap" | "ds"   // mo: đang xổ cột Tên FB + Phone (mặc định ẩn)
-try { NH.mo = localStorage.getItem("olia_nh_mo") === "1"; } catch (e) {}
+try { NH.mo = localStorage.getItem("olia_nh_mo") === "1"; NH.locCK = localStorage.getItem("olia_locCK") === "1"; NH.anAB = localStorage.getItem("olia_anAB") === "1"; } catch (e) {}
 var NH_COT = [   // [khoá, tiêu đề, rộng, kiểu, ẩn mặc định] — thứ tự giống bảng danh sách bên dưới
   ["agent", "Agent", 92, "ds"], ["ngayDat", "Booking Date", 78, "ngay"], ["trangThai", "Status", 74, "tt"], ["phong", "ROOM", 96, "phong"], ["giam", "Discount", 90, "tien"],
   ["vao", "IN", 76, "ngay"], ["ra", "OUT", 76, "ngay"], ["dem", "Nights", 50, "so"], ["ten", "Name", 170], ["tenFb", "Tên FB / hiển thị", 140, "", 1], ["sdt", "Phone", 105, "", 1],
@@ -2045,7 +2046,10 @@ function veBangSheet() {
   // dòng ẩn: chỉ hiện (mờ) những dòng ẩn trong N ngày gần đây (chọn 1/3/6 ngày, "tất cả" hoặc "không")
   var nAn = NH.anNgay, bay = Date.now(), thx = th === "all" ? Q.d.homNay.slice(0, 7) : th;   // "Tất cả": tính năm của ngày IN theo tháng hiện tại
   NH.quaHan = dsQuaHan(b.ds, thx); NH.chuaKhai = dsChuaKhai(b.ds);   // ⚠️ quá checkout chưa thu đủ / chưa L2 -> tô cả dòng + nút danh sách
-  var ds = b.ds.filter(function(r) { return !r.an || nAn === "all" || (nAn !== "0" && r.anLuc && bay - r.anLuc <= Number(nAn) * 864e5); }).map(function(r) { return NH.bangCu ? r : mauDong(r, thx); }), soAn = 0;
+  var laAB = function(r) { return /air\s*b\s*n\s*b/i.test(String(r.o[1] || "")); }, tenK = function(r) { return boDauQL(String(r.o[13] || r.o[0] || "")).toLowerCase().trim(); }, tenCK = {};
+  (NH.chuaKhai || []).forEach(function(r) { tenCK[tenK(r)] = 1; });
+  var ds = b.ds.filter(function(r) { return !r.an || nAn === "all" || (nAn !== "0" && r.anLuc && bay - r.anLuc <= Number(nAn) * 864e5); })
+    .filter(function(r) { return !(NH.anAB && laAB(r)) && !(NH.locCK && !tenCK[tenK(r)]); })   // bộ lọc: ẩn dòng Airbnb · chỉ khách chưa cọc / chưa khai (giữ cả nhóm cùng tên).map(function(r) { return NH.bangCu ? r : mauDong(r, thx); }), soAn = 0;
   if (!NH.bangCu) ds = mauCungKhach(ds, thx);
   var o = function(r, x, j) {
     var st = (r.nen[j] && r.nen[j] !== "#ffffff" ? "background:" + r.nen[j] + ";" : "") + (r.chu[j] && r.chu[j] !== "#000000" ? "color:" + r.chu[j] + ";" : "") + (r.dam[j] ? "font-weight:700;" : "");
@@ -2062,6 +2066,8 @@ function veBangSheet() {
     (the ? "" : '<button class="btn bt-i' + (DT_BAT.sua ? " on" : "") + '" data-act="dtBat" data-v="sua" aria-pressed="' + !!DT_BAT.sua + '" title="Bật / tắt cột sửa · highlight · ẩn · xoá">' + icn("mota", 17) + "</button>") +
     (the ? "" : '<button class="btn bt-i on" data-act="dtKieu" title="' + (bkDT() ? "Đang xem kiểu điện thoại · bấm để xem kiểu iPad / máy tính" : "Đang xem kiểu iPad / máy tính · bấm để xem kiểu điện thoại") + '">' + icn(bkDT() ? "dt" : "tab", 17) + "</button>") +
     '' + (function() { var ck = NH.chuaKhai || [], nc = ck.filter(function(r) { return r.ckLoai === "coc"; }).length; return ck.length ? '<button class="btn bt-i bt-ck" data-act="nhChuaKhai" title="' + nc + " khách chưa cọc · " + (ck.length - nc) + ' khách đã cọc chưa khai thuế lần 1 — bấm xem danh sách">' + icn("hd", 17) + "<b>" + ck.length + "</b></button>" : ""; })() +
+    '<button class="btn bt-loc' + (NH.locCK ? " on" : "") + '" data-act="nhLocCK" aria-pressed="' + !!NH.locCK + '" title="Lọc: chỉ hiện khách chưa cọc / chưa khai thuế lần 1 (bấm lại để hiện tất cả)">' + icn("coc", 15) + "<span>Chưa cọc</span></button>" +
+    '<button class="btn bt-i bt-ab' + (NH.anAB ? " tat" : "") + '" data-act="nhAnAB" aria-pressed="' + !!NH.anAB + '" title="' + (NH.anAB ? "Đang ẩn dòng Airbnb · bấm để hiện" : "Ẩn dòng Airbnb") + '">' + IC_AG.ab + "</button>" +
     '<button class="btn bt-i bt-dc" data-act="nhDoiChieu" title="Đối chiếu: tiền đã thu của khách (cọc / Done = tổng) với tổng tiền trên sổ thuế">' + icn("thue2", 17) + "</button>" +
     (function() { var qh = NH.quaHan || []; return qh.length ? '<button class="btn bt-i bt-quahan" data-act="nhQuaHan" title="' + qh.length + ' đơn đã quá ngày checkout mà chưa thu đủ / chưa ghi thuế lần 2 — bấm xem danh sách">' + '<span class="qh-tg"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M12 2.8 1.8 20.6h20.4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><b>' + qh.length + "</b></span></button>" : ""; })() +
     (the || bkDT() ? "" : (function() { var n = ds.filter(function(r) { return !r.an && TRANG_THAI_OK(r.tt) === "Done"; }).length; return n ? '<button class="btn bt-i bt-done" data-act="nhAnDone" title="Ẩn trong sheet ' + n + ' dòng đã Done (chỉ dòng Done)">' + icn("an", 17) + "<b>" + n + "</b></button>" : ""; })()) +
@@ -4406,6 +4412,7 @@ document.addEventListener("click", function(e) {
     else if (a === "nhQuaHan") moQuaHan(el);
     else if (a === "nhDoiChieu") moDoiChieu(el);
     else if (a === "nhChuaKhai") moChuaKhai(el);
+    else if (a === "nhLocCK" || a === "nhAnAB") { var kk = a === "nhLocCK" ? "locCK" : "anAB"; NH[kk] = !NH[kk]; try { localStorage.setItem("olia_" + kk, NH[kk] ? "1" : ""); } catch (e) {} veBangSheet(); }
   else if (a === "nhoCoc") moNhapCoc(el);
   else if (a === "nhoHL") { ((NH.nhomMap || {})[Number(v)] || []).forEach(function(x, i) { setTimeout(function() { var b0 = document.createElement("button"); b0.dataset.act = "nhHL"; b0.dataset.v = x.dong; document.body.appendChild(b0); b0.click(); b0.remove(); }, i * 250); }); }
   else if (a === "nhAnTat") { if (NH.anNgay === "all" && NH.anTruoc != null) { NH.anNgay = NH.anTruoc; NH.anTruoc = null; } else { NH.anTruoc = NH.anNgay; NH.anNgay = "all"; } try { localStorage.setItem("olia_an_ngay", NH.anNgay); } catch (e) {} veNhap(); }   // 👁 hiện tất cả dòng ẩn / ẩn lại như trước
