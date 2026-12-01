@@ -3981,7 +3981,7 @@ function moChenThue(nut, th) {
   var goiY = function(i) { var x = ds[i], t = tnDocTien(x.tien); if (!(t > 0) || !x.ngay) return []; var dung = daDung(i);
     var k = chamKhach(t, x.ngay, x.nd); return k.ds.map(function(g) { var bs = g.gop || [g.b]; return { ma: bs.map(function(y) { return y.code; }).join("+"), mo: g.diem + "% · " + tenGon(bs[0].ten, 14) + " · " + g.loai.split(" · ")[0], tu: k.tuGan === g }; }).filter(function(g) { return !g.ma.split("+").some(function(m) { return dung[m]; }); }); };
   var ve = function() {
-    $("#tcDs").innerHTML = ds.map(function(x, i) { var g = goiY(i); if (!x.maTay && !x.ma && g[0] && (g[0].tu || g.length === 1)) x.ma = g[0].ma;
+    $("#tcDs").innerHTML = ds.map(function(x, i) { var g = goiY(i); if (!x.maTay) x.ma = g[0] ? g[0].ma : "";   // tự nhận diện: điền mã gợi ý cao nhất (chưa dùng ở dòng khác), sửa tay thì giữ
       return '<div class="tc-d" data-i="' + i + '"><input type="date" data-k="ngay" value="' + esc(x.ngay) + '"><input data-k="tien" inputmode="numeric" placeholder="số tiền" value="' + esc(x.tien) + '"><input data-k="ma" list="tcG' + i + '" placeholder="mã khách" value="' + esc(x.ma) + '"><datalist id="tcG' + i + '">' + g.map(function(y) { return '<option value="' + esc(y.ma) + '">' + esc(y.mo) + "</option>"; }).join("") + '</datalist><input data-k="nd" placeholder="nội dung" value="' + esc(x.nd) + '">' + (ds.length > 1 ? '<button type="button" class="tc-x" data-x="' + i + '">×</button>' : "") +
         (g.length ? '<div class="tc-gy">' + g.map(function(y) { return '<button type="button" class="tc-g" data-g="' + i + '" data-ma="' + esc(y.ma) + '">' + esc(y.ma) + ' <span class="muted">' + esc(y.mo) + "</span></button>"; }).join("") + "</div>" : "") + "</div>"; }).join("");
     dat(); };
