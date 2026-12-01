@@ -2051,7 +2051,7 @@ function veBangSheet() {
   var laAB = function(r) { return /air\s*b\s*n\s*b/i.test(String(r.o[1] || "")); }, tenK = function(r) { return boDauQL(String(r.o[13] || r.o[0] || "")).toLowerCase().trim(); }, tenCK = {};
   (NH.chuaKhai || []).forEach(function(r) { tenCK[tenK(r)] = 1; });
   var ds = b.ds.filter(function(r) { return !r.an || nAn === "all" || (nAn !== "0" && r.anLuc && bay - r.anLuc <= Number(nAn) * 864e5); })
-    .filter(function(r) { return !(NH.anAB && laAB(r)) && !(NH.locCK && !tenCK[tenK(r)]); })   // bộ lọc: ẩn dòng Airbnb · chỉ khách chưa cọc / chưa khai (giữ cả nhóm cùng tên).map(function(r) { return NH.bangCu ? r : mauDong(r, thx); }), soAn = 0;
+    .filter(function(r) { return !(NH.anAB && laAB(r)) && !(NH.locCK && !tenCK[tenK(r)]); }) /* bộ lọc: ẩn dòng Airbnb · chỉ khách chưa cọc / chưa khai (giữ cả nhóm cùng tên) */.map(function(r) { return NH.bangCu ? r : mauDong(r, thx); }), soAn = 0;
   if (!NH.bangCu) ds = mauCungKhach(ds, thx);
   var o = function(r, x, j) {
     var st = (r.nen[j] && r.nen[j] !== "#ffffff" ? "background:" + r.nen[j] + ";" : "") + (r.chu[j] && r.chu[j] !== "#000000" ? "color:" + r.chu[j] + ";" : "") + (r.dam[j] ? "font-weight:700;" : "");
