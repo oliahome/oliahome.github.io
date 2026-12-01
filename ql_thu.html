@@ -1828,7 +1828,9 @@ var MAU_SAP = { "#494429": 1 };
 /** 🧾 Khách chưa cọc (ô Cọc trống) / đã cọc mà chưa khai thuế lần 1 — bỏ đơn huỷ, dòng trống */
 function dsChuaKhai(ds) {
   var so = function(v) { return Number(String(v || "").replace(/[^\d-]/g, "")) || 0; }; NH.ckMap = {};
-  return (ds || []).filter(function(r) { if (r.huy || r.thue1 || !String(r.o[13] || r.o[0] || "").trim() || /air\s*b\s*n\s*b/i.test(String(r.o[1] || ""))) return false;   // Airbnb: tiền về sau khi Airbnb trả -> không đánh dấu
+  var tk = function(r) { return boDauQL(String(r.o[13] || r.o[0] || "")).toLowerCase().trim(); }, daKhai = {};   // khách nhiều phòng: đã cọc + tích thuế lần 1 ở ít nhất 1 phòng -> cả khách coi như đã khai (không cần điền cọc / tích từng phòng)
+  (ds || []).forEach(function(r) { if (!r.huy && r.thue1) daKhai[tk(r)] = 1; });
+  return (ds || []).filter(function(r) { if (daKhai[tk(r)]) return false; if (r.huy || r.thue1 || !String(r.o[13] || r.o[0] || "").trim() || /air\s*b\s*n\s*b/i.test(String(r.o[1] || ""))) return false;   // Airbnb: tiền về sau khi Airbnb trả -> không đánh dấu
     var k = so(r.o[20]) > 0 ? "thue" : "coc"; NH.ckMap[r.dong] = k; r.ckLoai = k; return true; });
 }
 function ckCuaDong(r) { var m = NH.ckMap || {}, ds = r.gopDs && r.gopDs.length > 1 ? r.gopDs : [r], l = ds.map(function(x) { return m[x.dong]; }); return l.indexOf("coc") >= 0 ? "coc" : l.indexOf("thue") >= 0 ? "thue" : ""; }
