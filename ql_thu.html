@@ -3951,7 +3951,9 @@ function keoDongThue(bang, th) {
     [].forEach.call(bang.querySelectorAll(".tx-chen-tren,.tx-chen-duoi"), function(x) { x.classList.remove("tx-chen-tren", "tx-chen-duoi"); });
     TH.vuaKeo = 1; setTimeout(function() { TH.vuaKeo = 0; }, 400);
     if (!k.dich) { k.bt.remove(); k.tr.classList.remove("tx-dang-keo"); return; }
-    var tu = Number(k.tr.dataset.keo), hD = Number(k.dich.dataset.keo), truoc = k.sau ? hD + 1 : hD;
+    var hs = [].map.call(bang.querySelectorAll("tr[data-keo]"), function(x) { return Number(x.dataset.keo); }), cungNgay = hs.filter(function(h) { return ngayDongThue(h) === k.ngay; });
+    var nguoc = cungNgay.length > 1 ? cungNgay[0] > cungNgay[cungNgay.length - 1] : hs[0] > hs[hs.length - 1];   // bảng đang xếp dòng mới (số dòng lớn) lên trên -> ngược thứ tự sheet
+    var tu = Number(k.tr.dataset.keo), hD = Number(k.dich.dataset.keo), sauSheet = nguoc ? !k.sau : k.sau, truoc = sauSheet ? hD + 1 : hD;   // đặt trên sheet đúng như thấy trên web
     var r0 = k.tr.getBoundingClientRect(); if (k.sau) k.dich.after(k.tr); else k.dich.before(k.tr);   // dời ngay trên bảng + hiệu ứng trượt về chỗ mới
     var r1 = k.tr.getBoundingClientRect(); k.bt.style.transition = "top .18s ease, opacity .18s"; k.bt.style.top = r1.top + "px"; setTimeout(function() { k.bt.remove(); k.tr.classList.remove("tx-dang-keo"); k.tr.classList.add("tx-vua-dat"); setTimeout(function() { k.tr.classList.remove("tx-vua-dat"); }, 1200); }, 190);
     api("doiDongThue", [tu, truoc], function() { toast("↕ Đã dời dòng " + tu); TH.luc = 0; setTimeout(function() { veThueSheet(TH.thang || th, true); }, 700); }, function(er) { loiChung(er); TH.luc = 0; veThueSheet(TH.thang || th, true); });
