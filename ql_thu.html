@@ -864,6 +864,8 @@ html.toi .nh-dt tbody tr:hover>td,html.toi .nh-dt tbody tr.sang>td{background-im
 .nh-dt tbody tr.ck-coc div[data-j="13"]::after,.nh-dt tbody tr.ck-thue div[data-j="13"]::after{display:inline-block;margin-left:8px;vertical-align:middle;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;letter-spacing:0;text-transform:none}
 .nh-dt tbody tr.ck-coc div[data-j="13"]::after{content:"chưa cọc";background:#fdecea;color:#c0392b;border:1px solid #f1b5ab}.nh-dt tbody tr.ck-thue div[data-j="13"]::after{content:"chưa khai thuế";background:#fff3d6;color:#9a6200;border:1px solid #f0d08a}
 .bt-ck{color:#9a6200}.bt-ck b{margin-left:3px}.ck-i.coc{border-left-color:#d6452d}.ck-i.thue{border-left-color:#e9a23b}
+.nh-dt tbody tr.qua-han>td{border-top:2.5px solid #d6452d!important;border-bottom:2.5px solid #d6452d!important}.nh-dt tbody tr.qua-han>td:first-child{border-left:2.5px solid #d6452d!important}.nh-dt tbody tr.qua-han>td:last-child{border-right:2.5px solid #d6452d!important}
+.dc-coc{width:min(720px,calc(100vw - 16px))}.dc-b{width:100%;font-size:12.5px}.dc-b td,.dc-b th{padding:4px 6px!important;vertical-align:middle;height:auto}.dc-b select{max-width:300px;font:inherit;padding:3px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:inherit}.dc-in{display:block;color:var(--muted);font-size:10.5px}.dc-bang{max-height:50vh;overflow:auto;margin-top:6px}
 </style>
 </head>
 <body>
@@ -1855,6 +1857,50 @@ function dsQuaHan(ds, th) {
     r.qhCon = con; r.qhRa = ra; NH.qhMap[r.dong] = 1; return true;
   }).sort(function(a, b) { return a.qhRa < b.qhRa ? -1 : 1; });
 }
+/** 💰 Dán cọc (Sổ booking): "22/11 1000k Nguyen Van A" mỗi dòng 1 khoản -> dò khách (chamKhach) -> bảng: chọn khách + nút Xác nhận từng dòng
+ *  Xác nhận = ghi sổ thuế (gộp mã nếu nhiều phòng) · ô Cọc trống thì điền phần chia theo tỉ lệ tiền phòng · tự tích thuế lần 1 */
+var DC = { dong: [] };
+function moDanCoc(nut) {
+  var cu = $("#dcCoc"); if (cu) return cu.remove();
+  if (!(Q.lich && Q.lich.ds)) { try { taiLich(); } catch (e) {} }
+  var p = document.createElement("div"); p.id = "dcCoc"; p.className = "tx-xn nh-mau dc-coc"; p.setAttribute("role", "dialog");
+  p.innerHTML = '<div class="tx-xn-n"><b>💰 Dán tiền cọc</b> <small class="muted">mỗi dòng: ngày · số tiền · (tên người chuyển)</small></div>' +
+    '<textarea id="dcTxt" rows="3" placeholder="22/11 1000k\n23/11 2.210.000 Hong Ngan"></textarea><div id="dcBang" class="dc-bang"></div>' +
+    '<div class="tx-xn-b"><button type="button" class="btn" data-dc2="dong">Đóng</button></div>';
+  document.body.appendChild(p);
+  var b = nut.getBoundingClientRect(); p.style.left = (Math.max(8, Math.min(b.left, innerWidth - p.offsetWidth - 8)) + scrollX) + "px"; p.style.top = (b.bottom + 6 + scrollY) + "px";
+  var f2 = function(n) { return Math.round(n).toLocaleString("en-US"); };
+  var timDong = function(code) { var c = String(code).toLowerCase(); return ((NH.bang && NH.bang.ds) || []).filter(function(r) { return String(r.o[5] || "").toLowerCase() === c; })[0]; };
+  var ve = function() {
+    var daDung = {};
+    DC.dong.forEach(function(r) { if (r.xong) return; var ng = tnNgayISO(r.ngay), t = tnDocTien(r.tien); r.goi = []; if (!ng || !(t > 0)) return;
+      r.goi = chamKhach(t, ng, r.nd).ds.map(function(x) { return { bs: x.gop || [x.b], diem: x.diem, loai: x.loai }; });
+      if (r.chon == null || !r.goi[r.chon]) { var i0 = r.goi.findIndex(function(g) { return !g.bs.some(function(y) { return daDung[y.code]; }); }); r.chon = i0 < 0 ? 0 : i0; }
+      var g = r.goi[r.chon]; if (g) g.bs.forEach(function(y) { daDung[y.code] = 1; }); });
+    $("#dcBang").innerHTML = !DC.dong.length ? "" : '<table class="nh-b dc-b"><thead><tr><th>Ngày</th><th>Số tiền</th><th>Khách dò được</th><th>Ô Cọc</th><th></th></tr></thead><tbody>' + DC.dong.map(function(r, i) {
+      var ng = tnNgayISO(r.ngay), t = tnDocTien(r.tien), g = (r.goi || [])[r.chon];
+      var oCoc = !g ? "" : g.bs.map(function(y) { var d = timDong(y.code), co = d ? Number(String(d.o[20] || "").replace(/[^\d]/g, "")) || 0 : y.coc || 0; return "<small>" + esc(y.code) + ": " + (co > 0 ? "có " + f2(co) + " · giữ" : "trống → ghi") + "</small>"; }).join("<br>");
+      return '<tr class="' + (r.xong ? "xong" : "") + '"><td>' + (ng ? ngan(ng) : '<span class="bad-t">' + esc(r.ngay || "?") + "</span>") + '</td><td class="num"><b>' + (t ? f2(t) : "?") + "</b></td><td>" +
+        (r.xong ? '<span class="tn-kq">' + esc(r.xong) + "</span>" : r.goi && r.goi.length ? '<select data-dcc="' + i + '">' + r.goi.map(function(x, j) { return '<option value="' + j + '"' + (j === r.chon ? " selected" : "") + ">" + esc(x.diem + "% · " + tenGon(x.bs[0].ten, 18) + " · " + x.bs.map(function(y) { return y.code; }).join("+") + " · " + x.loai.split(" · ")[0]) + "</option>"; }).join("") + "</select>" + (g ? '<small class="dc-in">in ' + ngan(g.bs[0].vao) + (g.diem >= DIEM_TU_GAN ? ' · <b class="tn-du">khớp chắc</b>' : "") + "</small>" : "") : '<span class="muted sm">không thấy khách khớp</span>') +
+        "</td><td>" + (r.xong ? "" : oCoc) + "</td><td>" + (r.xong || !g ? "" : '<button type="button" class="btn pri" data-dcx="' + i + '">Xác nhận</button>') + "</td></tr>"; }).join("") + "</tbody></table>";
+  };
+  $("#dcTxt").addEventListener("input", function() { var cuDs = DC.dong.filter(function(r) { return r.xong; }); DC.dong = cuDs.concat(tnDanTach(this.value).map(function(r) { return { ngay: r.ngay, tien: r.tien, nd: r.nd }; })); ve(); });
+  setTimeout(function() { $("#dcTxt").focus(); }, 30);
+  p.addEventListener("change", function(e) { var s2 = e.target.closest("[data-dcc]"); if (s2) { DC.dong[Number(s2.dataset.dcc)].chon = Number(s2.value); ve(); } });
+  p.addEventListener("keydown", function(e) { if (e.key === "Escape") p.remove(); });
+  p.addEventListener("click", function(e) {
+    if (e.target.closest('[data-dc2="dong"]')) return p.remove();
+    var bt = e.target.closest("[data-dcx]"); if (!bt) return; var r = DC.dong[Number(bt.dataset.dcx)], g = r && r.goi[r.chon]; if (!g) return;
+    var t = tnDocTien(r.tien), ng = tnNgayISO(r.ngay), tongInv = g.bs.reduce(function(a2, y) { return a2 + (y.invoice || 0); }, 0), con = t;
+    var chia = g.bs.map(function(y, k) { var v = k === g.bs.length - 1 ? con : Math.round(t * (y.invoice || 0) / (tongInv || 1) / 1000) * 1000; con -= v; var d = timDong(y.code); return { y: y, v: v, d: d, co: d ? Number(String(d.o[20] || "").replace(/[^\d]/g, "")) || 0 : y.coc || 0 }; });
+    xacNhan2(bt, "Ghi cọc <b>" + f2(t) + "</b> · ngày bank <b>" + ngan(ng) + "</b><br>" + esc(g.bs[0].ten) + " · " + chia.map(function(c) { return esc(c.y.code) + (c.co > 0 ? "" : " (ô Cọc " + f2(c.v) + ")"); }).join(" · ") + "<br><small>Sổ thuế + tích thuế lần 1" + (chia.some(function(c) { return !(c.co > 0); }) ? " + điền ô Cọc trống" : "") + "</small>", function(xong) {
+      var mas = g.bs.map(function(y) { return y.code; });
+      api("themThu", [{ soTien: t, ngay: ng, code: mas[0], ghiChu: (mas.length > 1 ? "gộp: " + mas.join(" + ") + " · " : "") + "cọc dán từ Sổ booking" + (r.nd ? " · " + r.nd : "") }], function(x) {
+        var lam = function(k) { if (k >= chia.length) { xong(); r.xong = "✔ sổ thuế dòng " + x.hang; ve(); toast("✔ Đã ghi cọc " + f2(t) + " · " + mas.join("+")); NH.bangLuc = 0; if (typeof lamMoiBang === "function") lamMoiBang(); return; }
+          var c = chia[k]; if (c.co > 0 || !c.d || !(c.v > 0)) return lam(k + 1);
+          var sua = {}; sua[22] = String(c.v); api("suaDong", [c.d.dong, sua], function() { ghiHoanTac(c.d.dong, sua); lam(k + 1); }, function(er) { toast("⚠ Ô cọc " + c.y.code + ": " + er); lam(k + 1); }); };
+        lam(0); }, function(er) { xong(); loiChung(er); }); }); });
+}
 /** 🧮 Đối chiếu thu – thuế: mỗi khách (gộp nhóm nhiều phòng) so tiền đã thu (Done = tổng hoá đơn, còn lại = ô Cọc) với tổng các lần nhập sổ thuế (khoản gộp tính 1 lần) */
 function moDoiChieu(nut) {
   var cu = $("#dcDs"); if (cu) return cu.remove();
@@ -1899,11 +1945,13 @@ function moQuaHan(nut) {
   p.addEventListener("keydown", function(e) { if (e.key === "Escape") p.remove(); });
 }
 function ngayOUT(r, th) {
+  if (/^\d{4}-\d\d-\d\d$/.test(String(r.o[11] || "").trim())) return String(r.o[11]).trim();   // ô ngày định dạng yyyy-mm-dd
   var vin = ngayIN(r, th || (Q.d && Q.d.homNay.slice(0, 7)) || ""), m = String(r.o[11] || "").trim().match(/^([A-Za-z]{3})\w*\s+(\d{1,2})$/), t = m && THANG_EN[m[1].toLowerCase()]; if (!t) return "";
   var y = vin ? Number(vin.slice(0, 4)) : Number(Q.d.homNay.slice(0, 4)); if (vin && t < Number(vin.slice(5, 7))) y++;
   return y + "-" + ("0" + t).slice(-2) + "-" + ("0" + m[2]).slice(-2);
 }
 function ngayIN(r, th) {
+  if (/^\d{4}-\d\d-\d\d$/.test(String(r.o[10] || "").trim())) return String(r.o[10]).trim();
   if (NH.theo === "vao" && /^\d{4}-\d\d-\d\d$/.test(r.moc || "")) return r.moc;
   var m = String(r.o[10] || "").trim().match(/^([A-Za-z]{3})\w*\s+(\d{1,2})$/), t = m && THANG_EN[m[1].toLowerCase()]; if (!t) return "";
   var y = Number(th.slice(0, 4)), tm = Number(th.slice(5, 7)); if (t - tm > 6) y--; else if (tm - t > 6) y++;
@@ -1982,7 +2030,7 @@ function lamMoiBang() {
 function veBangSheet() {
   var th = NH.thang || Q.d.homNay.slice(0, 7);
   if (!NH.bang || NH.bang.thang !== th || NH.bang.theo !== NH.theo) {
-    datApp('<div class="nh"><div class="nh-bar"><button class="btn pri" data-act="nhThem">＋ Thêm dòng</button><button class="btn" data-act="nhDanMau" title="Dán tin nhắn xác nhận đặt phòng (check in / out, phòng, số người, số tiền) — tự điền đúng cột, nhiều phòng thành nhiều dòng">📋 Dán mẫu</button></div>' + htmlNhap() + '<div class="loading">Đang tải danh sách…</div></div>'); ganNhap();
+    datApp('<div class="nh"><div class="nh-bar"><button class="btn pri" data-act="nhThem">＋ Thêm dòng</button><button class="btn" data-act="nhDanMau" title="Dán tin nhắn xác nhận đặt phòng (check in / out, phòng, số người, số tiền) — tự điền đúng cột, nhiều phòng thành nhiều dòng">📋 Dán mẫu</button><button class="btn" data-act="nhDanCoc" title="Dán tiền cọc khách chuyển (vd: 22/11 1000k) — tự dò khách, bảng xác nhận">💰 Dán cọc</button></div>' + htmlNhap() + '<div class="loading">Đang tải danh sách…</div></div>'); ganNhap();
     return apiNhanh("bangSheet", [th, NH.theo], function(b) { NH.bang = b; NH.bangLuc = Date.now(); if (Q.tab === "nhap" && NH.che === "ds" && !dangSua()) veBangSheet(); });
   }
   if (Date.now() - (NH.bangLuc || 0) > 20000 && !NH.lamMoi) { NH.lamMoi = 1; NH.bangLuc = Date.now();   // đang xem lâu: lấy bản mới ngầm
@@ -2001,7 +2049,7 @@ function veBangSheet() {
     var st = (r.nen[j] && r.nen[j] !== "#ffffff" ? "background:" + r.nen[j] + ";" : "") + (r.chu[j] && r.chu[j] !== "#000000" ? "color:" + r.chu[j] + ";" : "") + (r.dam[j] ? "font-weight:700;" : "");
     return '<td class="' + (so[j] ? "num " : "") + (j === 1 ? "agc " : "") + (r.ct[j] ? "ct" : "sua") + '" data-dong="' + r.dong + '" data-j="' + j + '"' + (st ? ' style="' + st + '"' : "") + ' title="' + esc(x) + (r.ct[j] ? " (công thức)" : "") + '">' + (j === 1 ? iconAgent(x) : b.tieuDe[j] === "Name" ? esc(tenGon(x, bkDT() ? 14 : 20)) : j === 16 ? iconCheck(esc(x)) : esc(bkDT() && !NH.bangCu && COT_TIEN[j] ? tienK(x) : x)) + "</td>";
   };
-  datApp('<div class="nh"><div class="nh-bar"><button class="btn pri" data-act="nhThem">＋ Thêm dòng</button><button class="btn" data-act="nhDanMau" title="Dán tin nhắn xác nhận đặt phòng (check in / out, phòng, số người, số tiền) — tự điền đúng cột, nhiều phòng thành nhiều dòng">📋 Dán mẫu</button>' +
+  datApp('<div class="nh"><div class="nh-bar"><button class="btn pri" data-act="nhThem">＋ Thêm dòng</button><button class="btn" data-act="nhDanMau" title="Dán tin nhắn xác nhận đặt phòng (check in / out, phòng, số người, số tiền) — tự điền đúng cột, nhiều phòng thành nhiều dòng">📋 Dán mẫu</button><button class="btn" data-act="nhDanCoc" title="Dán tiền cọc khách chuyển (vd: 22/11 1000k) — tự dò khách, bảng xác nhận">💰 Dán cọc</button>' +
     '<div class="nh-thang"><button class="btn" data-act="nhThang" data-v="-1" aria-label="Tháng trước">◀</button><b>' + (th === "all" ? "Tất cả" : bkDT() || innerWidth < 500 ? th.slice(5, 7) + "/" + th.slice(0, 4) : tenThang(th)) + '</b><button class="btn" data-act="nhThang" data-v="1" aria-label="Tháng sau">▶</button></div>' +
     '<button class="btn nh-tatca' + (th === "all" ? " on" : "") + '" data-act="nhTatCa" title="Xem tất cả dòng như trên sheet / về xem theo tháng">' + icn("bang", 16) + "<span>" + (th === "all" ? "Theo tháng" : "Tất cả") + "</span></button>" +
     '<button class="btn nh-xep" data-act="nhXep" title="Đang xếp ' + (NH.xep === "in" ? "theo ngày nhận phòng" : "theo ngày book") + ' · bấm để đổi">' + icn(NH.xep === "in" ? "vao" : "lich", 16) + "<span>" + (NH.xep === "in" ? "Ngày ở" : "Ngày book") + "</span>" + icn("doi", 13) + "</button>" +
@@ -3926,7 +3974,7 @@ function chamKhach(tien, ngay, chu) {
   var dsB = ((Q.lich && Q.lich.ds) || []).filter(function(b) { return b.code && b.ten && (!(b.thue1 && b.thue2) || canThue1(b)) && trongKhoangThue(b, hn); });
   dsB.forEach(function(b) {
     var tot = null;
-    [["còn lại", b.thue2 || Q.d.homNay < b.ra ? 0 : b.conLai, 2], ["cọc", canThue1(b) ? b.coc : 0, 1], ["tổng", canThue1(b) ? b.invoice : 0, 1]].forEach(function(x) {
+    [["còn lại", b.thue2 || Q.d.homNay < b.ra ? 0 : b.conLai, 2], ["cọc", canThue1(b) ? b.coc : 0, 1], ["cọc 50%", canThue1(b) && !(b.coc > 0) && b.invoice > 0 ? Math.round(b.invoice / 2000) * 1000 : 0, 1], ["tổng", canThue1(b) ? b.invoice : 0, 1]].forEach(function(x) {
       if (!(x[1] > 0)) return; var m = mucKhopTien(x[1], tien); if (m > 2) return;
       var d = [55, 35, 25][m] + ngayDiem(b, x[2]);
       if (!tot || d > tot.diem) tot = { b: b, diem: d, loai: ["khớp ", "chuyển chẵn ", "chuyển thiếu "][m] + x[0], lan: x[2] };
@@ -4351,6 +4399,7 @@ document.addEventListener("click", function(e) {
   else if (a === "tcLuuMoi") luuDongChiMoi();
   else if (a === "nhoMenu") moNhoMenu(el);
   else if (a === "nhDanMau") moDanMau(el);
+    else if (a === "nhDanCoc") moDanCoc(el);
     else if (a === "txNhieu") moNhapNhieuThue();
     else if (a === "nhQuaHan") moQuaHan(el);
     else if (a === "nhDoiChieu") moDoiChieu(el);
