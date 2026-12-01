@@ -1409,7 +1409,7 @@ var DT_BAT = (function() { try { return JSON.parse(localStorage.getItem("olia_dt
 if (DT_BAT.giam == null) DT_BAT.giam = true; if (DT_BAT.sua == null) DT_BAT.sua = true;   // cột sửa · highlight · ẩn · xoá mặc định hiện
 var NH_SHEET = (function() { try { return localStorage.getItem("olia_nh_sheet") === "1"; } catch (e) { return false; } })();
 var NH_GOP = (function() { try { var v = localStorage.getItem("olia_gop"); return v == null ? 60 : Number(v); } catch (e) { return 60; } })();
-var NH = { anNgay: (function() { try { return localStorage.getItem("olia_an_ngay") || "1"; } catch (e) { return "1"; } })(), dong: [], hen: {}, gop: NH_GOP, bangCu: NH_SHEET, mo: false, che: "nhap", xep: "dat", thang: "all", theo: "vao", bang: null };   // mặc định xem "Tất cả" như sheet   // che: "nhap" | "ds"   // mo: đang xổ cột Tên FB + Phone (mặc định ẩn)
+var NH = { anNgay: (function() { try { var v = localStorage.getItem("olia_an_ngay"); return !v || v === "1" ? "3p" : v; } catch (e) { return "3p"; } })(), dong: [], hen: {}, gop: NH_GOP, bangCu: NH_SHEET, mo: false, che: "nhap", xep: "dat", thang: "all", theo: "vao", bang: null };   // mặc định xem "Tất cả" như sheet   // che: "nhap" | "ds"   // mo: đang xổ cột Tên FB + Phone (mặc định ẩn)
 try { NH.mo = localStorage.getItem("olia_nh_mo") === "1"; NH.locCK = localStorage.getItem("olia_locCK") === "1"; NH.anAB = localStorage.getItem("olia_anAB") === "1"; } catch (e) {}
 var NH_COT = [   // [khoá, tiêu đề, rộng, kiểu, ẩn mặc định] — thứ tự giống bảng danh sách bên dưới
   ["agent", "Agent", 92, "ds"], ["ngayDat", "Booking Date", 78, "ngay"], ["trangThai", "Status", 74, "tt"], ["phong", "ROOM", 96, "phong"], ["giam", "Discount", 90, "tien"],
@@ -1585,6 +1585,8 @@ function mauCungKhach(ds, th) {
   });
   return ds;
 }
+/* đang bấm 👁 hiện lại dòng đã ẩn: dòng ẩn lên đầu, ẩn gần nhất trước (ngược thời gian) */
+function xepAn(ds) { if (!(NH.anNgay === "all" && NH.anTruoc != null)) return ds; var an = ds.filter(function(r) { return r.an; }).sort(function(a, b) { return (b.anLuc || 0) - (a.anLuc || 0); }); return an.concat(ds.filter(function(r) { return !r.an; })); }
 function xepDs(ds, th) {
   var a = ds.slice();
   if (NH.xep === "in") a.sort(function(x, y) { var p = ngayIN(x, th) || "9999", q = ngayIN(y, th) || "9999"; return p < q ? -1 : p > q ? 1 : x.dong - y.dong; });
@@ -2053,7 +2055,10 @@ function veBangSheet() {
   NH.quaHan = dsQuaHan(b.ds, thx); NH.chuaKhai = dsChuaKhai(b.ds);   // ⚠️ quá checkout chưa thu đủ / chưa L2 -> tô cả dòng + nút danh sách
   var laAB = function(r) { return /air\s*b\s*n\s*b/i.test(String(r.o[1] || "")); }, tenK = function(r) { return boDauQL(String(r.o[13] || r.o[0] || "")).toLowerCase().trim(); }, tenCK = {};
   (NH.chuaKhai || []).forEach(function(r) { tenCK[tenK(r)] = 1; });
-  var ds = b.ds.filter(function(r) { return !r.an || nAn === "all" || (nAn !== "0" && r.anLuc && bay - r.anLuc <= Number(nAn) * 864e5); })
+  var khoangAn = /p$/.test(nAn) ? parseFloat(nAn) * 6e4 : Number(nAn) * 864e5;   // "3p" = 3 phút · số = ngày
+  clearTimeout(NH.henAn); var sapHet = (b.ds || []).filter(function(r) { return r.an && r.anLuc && nAn !== "all" && bay - r.anLuc <= khoangAn; }).map(function(r) { return r.anLuc + khoangAn - bay; });
+  if (sapHet.length) NH.henAn = setTimeout(function() { if (Q.tab === "nhap" && NH.che === "ds" && !dangSua()) veBangSheet(); }, Math.min.apply(null, sapHet) + 500);   // hết thời gian -> dòng ẩn tự biến mất
+  var ds = b.ds.filter(function(r) { return !r.an || nAn === "all" || (nAn !== "0" && r.anLuc && bay - r.anLuc <= khoangAn); })
     .filter(function(r) { return !(NH.anAB && laAB(r)) && !(NH.locCK && !tenCK[tenK(r)]); }) /* bộ lọc: ẩn dòng Airbnb · chỉ khách chưa cọc / chưa khai (giữ cả nhóm cùng tên) */.map(function(r) { return NH.bangCu ? r : mauDong(r, thx); }), soAn = 0;
   if (!NH.bangCu) ds = mauCungKhach(ds, thx);
   var o = function(r, x, j) {
@@ -2080,13 +2085,13 @@ function veBangSheet() {
     '<div class="nh-phu' + (NH.moPhu ? " mo" : "") + '"><div class="seg2 seg-i"><button class="' + (NH.theo === "vao" ? "on" : "") + '" data-act="nhTheo" data-v="vao" title="Lọc theo ngày nhận phòng (IN)">' + icn("vao", 17) + '</button><button class="' + (NH.theo === "dat" ? "on" : "") + '" data-act="nhTheo" data-v="dat" title="Lọc theo ngày đặt (Booking Date)">' + icn("ngay", 17) + "</button></div>" +
     '<button class="btn' + (NH.bangCu ? " on" : "") + '" data-act="nhSheet" title="Nhập như trên sheet booking (đủ cột, màu y sheet) / về bảng gọn">▦ Kiểu sheet</button>' + (bkDT() && !the ? '<button class="btn" data-act="nhAnDone" title="Ẩn các dòng Done trong sheet">🙈 Ẩn dòng Done</button>' : "") + '<button class="btn" data-act="nhTai" aria-label="Tải lại">↻</button>' + (bkDT() && !the ? '<button class="btn" data-act="hoanTac">↶ Hoàn tác</button>' + nutCoThat() + '<button class="btn" data-act="nhThe">🗂 Xem dạng thẻ</button>' : "") + nutMoCot() +
     '<label class="btn nh-an nh-sel" title="Gộp khách cùng tên (ngày IN gần nhau): xếp sát nhau, gộp ô Invoice">' + icn("gop", 17) + '<select id="nhGop">' + [["0", "tắt"], ["30", "1 th"], ["60", "2 th"], ["90", "3 th"]].map(function(x) { return '<option value="' + x[0] + '"' + (x[0] === String(NH.gop) ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label>" +
-    '<label class="btn nh-an nh-sel" title="Hiện các dòng đã ẩn trong sheet gần đây">' + icn("an", 17) + '<select id="nhAnNgay">' + [["1", "1 ngày"], ["3", "3 ngày"], ["6", "6 ngày"], ["all", "tất cả"], ["0", "không hiện"]].map(function(x) { return '<option value="' + x[0] + '"' + (x[0] === nAn ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label>" +
+    '<label class="btn nh-an nh-sel" title="Hiện các dòng đã ẩn trong sheet gần đây">' + icn("an", 17) + '<select id="nhAnNgay">' + [["3p", "3 phút"], ["1", "1 ngày"], ["3", "3 ngày"], ["6", "6 ngày"], ["all", "tất cả"], ["0", "không hiện"]].map(function(x) { return '<option value="' + x[0] + '"' + (x[0] === nAn ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label>" +
     (function() { var soAn = ((NH.bang && NH.bang.ds) || []).filter(function(r) { return r.an; }).length, dangHien = NH.anNgay === "all" && NH.anTruoc != null;
-      return '<button type="button" class="btn nh-hien-an' + (dangHien ? " on" : "") + '" data-act="nhAnTat" title="' + (dangHien ? "Ẩn lại như trước (" + ({ "1": "1 ngày", "3": "3 ngày", "6": "6 ngày", "0": "không hiện" }[NH.anTruoc] || NH.anTruoc) + ")" : "Hiện tất cả dòng đã ẩn trong sheet") + '">' + (dangHien ? IC_HIEN : IC_HIEN) + (soAn ? "<b>" + soAn + "</b>" : "") + (dangHien ? "<small>đang hiện</small>" : "") + "</button>"; })() +
+      return '<button type="button" class="btn nh-hien-an' + (dangHien ? " on" : "") + '" data-act="nhAnTat" title="' + (dangHien ? "Ẩn lại như trước (" + ({ "3p": "3 phút", "1": "1 ngày", "3": "3 ngày", "6": "6 ngày", "0": "không hiện" }[NH.anTruoc] || NH.anTruoc) + ")" : "Hiện tất cả dòng đã ẩn trong sheet") + '">' + (dangHien ? IC_HIEN : IC_HIEN) + (soAn ? "<b>" + soAn + "</b>" : "") + (dangHien ? "<small>đang hiện</small>" : "") + "</button>"; })() +
     (soAn ? '<button class="btn" data-act="nhHienAn">' + (NH.hienAn ? "🙈 Giấu " : "👁 Hiện ") + soAn + " dòng ẩn</button>" : "") +
     '<span class="muted sm nh-goiy">' + ds.length + " dòng · bấm vào ô để sửa (Enter lưu, Esc huỷ)</span></div></div>" + htmlNhap() +
     (the ? '<div class="the-ds">' + (ds.length ? ds.map(theBooking).join("") : '<p class="muted" style="text-align:center">Chưa có đơn nào trong tháng này.</p>') + "</div></div>" :
-    !NH.bangCu ? bangDT(b, gopCungTen(noiLienNgay(xepDs(ds, thx), thx), thx), NH.mo, bkDT()) + "</div>" :
+    !NH.bangCu ? bangDT(b, gopCungTen(noiLienNgay(xepAn(xepDs(ds, thx)), thx), thx), NH.mo, bkDT()) + "</div>" :
     '<div class="nh-cuon vk"><table class="nh-b nh-s" style="width:' + cot.reduce(function(s, j) { return s + w[j]; }, 46 + 88) + 'px"><colgroup><col style="width:46px"><col style="width:88px">' + cot.map(function(j) { return '<col style="width:' + w[j] + 'px">'; }).join("") + "</colgroup>" +
     "<thead><tr>" + (bkDT() && !NH.bangCu ? "" : "<th>Dòng</th>") + "<th></th>" + cot.map(function(j) { return "<th>" + (NH.bangCu ? esc(b.tieuDe[j]) : thBK(b.tieuDe[j])) + "</th>"; }).join("") + "</tr></thead><tbody>" +
     (ds.length ? ds.map(function(r) {
