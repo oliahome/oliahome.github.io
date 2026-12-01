@@ -1825,7 +1825,7 @@ var MAU_SAP = { "#494429": 1 };
 /** 🧾 Khách chưa cọc (ô Cọc trống) / đã cọc mà chưa khai thuế lần 1 — bỏ đơn huỷ, dòng trống */
 function dsChuaKhai(ds) {
   var so = function(v) { return Number(String(v || "").replace(/[^\d-]/g, "")) || 0; }; NH.ckMap = {};
-  return (ds || []).filter(function(r) { if (r.huy || r.thue1 || !String(r.o[13] || r.o[0] || "").trim()) return false;
+  return (ds || []).filter(function(r) { if (r.huy || r.thue1 || !String(r.o[13] || r.o[0] || "").trim() || /air\s*b\s*n\s*b/i.test(String(r.o[1] || ""))) return false;   // Airbnb: tiền về sau khi Airbnb trả -> không đánh dấu
     var k = so(r.o[20]) > 0 ? "thue" : "coc"; NH.ckMap[r.dong] = k; r.ckLoai = k; return true; });
 }
 function ckCuaDong(r) { var m = NH.ckMap || {}, ds = r.gopDs && r.gopDs.length > 1 ? r.gopDs : [r], l = ds.map(function(x) { return m[x.dong]; }); return l.indexOf("coc") >= 0 ? "coc" : l.indexOf("thue") >= 0 ? "thue" : ""; }
