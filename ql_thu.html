@@ -4161,7 +4161,7 @@ function ngayDongThue(h) {
 /** Gợi ý khách cho dòng sổ thuế: gần ngày nhập (đặt cọc trước tới hết ngày ở), khớp số tiền xếp đầu; gõ để lọc */
 function goiYKhach(h, loc) {
   var ngay = ngayDongThue(h), r = thueDong(h), tien = r ? Number(String(r.o[5] || "").replace(/[^\d]/g, "")) || 0 : 0, q = boDauQL(String(loc || "")).toLowerCase().trim();
-  var ds = ((Q.lich && Q.lich.ds) || []).filter(function(b) { return b.code && b.ten; }).map(function(b) {
+  var ds = ((Q.lich && Q.lich.ds) || []).filter(function(b) { return b.code && b.ten && trongKhoangThue(b, ngay); }).map(function(b) {   // chỉ khách có ngày check-in trong khoảng dò (nút "Dò khách": từ N ngày trước ngày tiền vào …)
     var cach = ngay < cong(b.vao, -45) ? soDem(ngay, b.vao) : ngay > b.ra ? soDem(b.ra, ngay) : 0;   // trong khoảng cọc trước 45 ngày -> hết ngày trả phòng = 0
     var gan1 = function(x) { return x > 0 && Math.abs(x - tien) <= 1000; };
     var khop = !tien ? "" : gan1(b.conLai) ? "khớp còn lại" : gan1(b.coc) ? "khớp cọc" : gan1(b.invoice) ? "khớp tổng" : "";
