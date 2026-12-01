@@ -887,6 +887,7 @@ html.toi .nh-dt tbody tr:hover>td,html.toi .nh-dt tbody tr.sang>td{background-im
 .tc-loc{display:flex;gap:8px;align-items:center;font-size:12.5px;margin:6px 0}.tc-seg button{font-size:12.5px;padding:4px 10px;white-space:nowrap}
 #capNhat.cap-nhat{top:auto!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;left:auto!important;right:14px!important;transform:none!important;font-size:12px!important;padding:5px 11px!important;border-radius:99px!important;background:rgba(47,125,79,.92)!important;color:#fff!important;box-shadow:0 4px 14px rgba(0,0,0,.18)!important;pointer-events:none}@media (max-width:700px){#capNhat.cap-nhat{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}}
 .tx-s tr:hover>td.nh-so,.tx-s tr:focus-within>td.nh-so{z-index:6;overflow:visible}.tx-s td.nh-so{overflow:visible}.tx-chen{z-index:7!important;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.tx-cam.tat{opacity:.25;cursor:default}
 </style>
 </head>
 <body>
@@ -3676,7 +3677,7 @@ function veDon() {
 }
 
 /* ---------- Thuế: sổ thu tiền theo tháng ---------- */
-var TH = { anTg: (function() { try { return localStorage.getItem("olia_tx_tg") !== "0"; } catch (e) { return true; } })(), anGhi: (function() { try { return localStorage.getItem("olia_tx_ghi") !== "0"; } catch (e) { return true; } })(), xep: (function() { try { return localStorage.getItem("olia_tx_xep") === "ngay" ? "ngay" : "nhap"; } catch (e) { return "nhap"; } })(), thang: "", dl: null, sheet: (function() { try { return localStorage.getItem("olia_th_sheet") !== "0"; } catch (e) { return true; } })() };
+var TH = { anTg: (function() { try { return localStorage.getItem("olia_tx_tg") !== "0"; } catch (e) { return true; } })(), anGhi: (function() { try { return localStorage.getItem("olia_tx_ghi") !== "0"; } catch (e) { return true; } })(), xep: (function() { try { return localStorage.getItem("olia_tx_xep2") === "nhap" ? "nhap" : "ngay"; } catch (e) { return "ngay"; } })(), thang: "", dl: null, sheet: (function() { try { return localStorage.getItem("olia_th_sheet") !== "0"; } catch (e) { return true; } })() };
 function taiThue(th) {
   TH.thang = th || TH.thang || Q.d.homNay.slice(0, 7);
   $("#app").innerHTML = '<div class="loading">Đang đọc sổ thuế…</div>';
@@ -3710,8 +3711,8 @@ function veThueSheet(th, sauGhi) {
       if (j === 11) { var bk0 = timMaKhach(r.o[8]), dd = function(k) { var x = dk(k); return ("0" + x.getDate()).slice(-2) + "/" + ("0" + (x.getMonth() + 1)).slice(-2); };
         return '<td class="ct tx-io"' + mauTx(r, j) + ">" + (bk0 ? "<b>" + dd(bk0.vao) + '</b><span class="tx-io-m">→</span>' + dd(bk0.ra) : esc(x)) + "</td>"; }   // 1 cột: ngày nhận → ngày trả theo mã khách
       return '<td class="' + (r.ct[j] ? "ct" : "sua") + (j + 1 === d.cotTien ? " num" : "") + '" data-h="' + r.hang + '" data-c="' + (j + 1) + '"' + mauTx(r, j) + ">" + (j === 4 ? oGiaoDich(x, moi ? "" : tagThue(r)) : esc(x)) + "</td>"; };
-      return '<tr' + (moi ? ' class="tx-moi"' : ' data-keo="' + r.hang + '"') + ">" + TX_COT.map(function(j) { return j === 6 || j >= r.o.length ? "" : o1(r.o[j], j); }).join("") + (TH.anGhi ? "" : o1(r.o[6], 6)) +
-      '<td class="nh-so"' + (mauTx(r, 4) && r._mau ? mauTx(r, 4) : "") + ">" + (moi ? "" : '<button type="button" class="tx-chen" data-chen="' + r.hang + '" title="Chèn khoản tiền vào giữa dòng này và dòng dưới" aria-label="Chèn dòng">+</button>') + (moi ? "" : '<span class="tx-cam" title="Giữ để kéo dòng lên / xuống (trong cùng ngày)" aria-label="Kéo dời dòng"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></span>') + r.hang + "</td>" +   // số dòng sheet để sau Ghi chú   // cột Ghi chú để sau cùng, mặc định ẩn
+      return '<tr' + (moi ? ' class="tx-moi"' : TH.xep === "ngay" ? ' data-keo="' + r.hang + '"' : "") + ">" + TX_COT.map(function(j) { return j === 6 || j >= r.o.length ? "" : o1(r.o[j], j); }).join("") + (TH.anGhi ? "" : o1(r.o[6], 6)) +
+      '<td class="nh-so"' + (mauTx(r, 4) && r._mau ? mauTx(r, 4) : "") + ">" + (moi ? "" : '<button type="button" class="tx-chen" data-chen="' + r.hang + '" title="Chèn khoản tiền vào giữa dòng này và dòng dưới" aria-label="Chèn dòng">+</button>') + (moi ? "" : '<span class="tx-cam' + (TH.xep === "ngay" ? "" : " tat") + '" title="' + (TH.xep === "ngay" ? "Giữ để kéo dòng lên / xuống (trong cùng ngày bill)" : "Chuyển sang xếp theo ngày bill để kéo dời dòng") + '" aria-label="Kéo dời dòng"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></span>') + r.hang + "</td>" +   // số dòng sheet để sau Ghi chú   // cột Ghi chú để sau cùng, mặc định ẩn
       '<td class="ct tx-xoa"' + mauTx(r, 4) + ">" + (moi ? "" : '<button type="button" class="xoa" data-xoa="' + r.hang + '" title="Xoá dòng ' + r.hang + ' (xoá nội dung, giữ công thức)" aria-label="Xoá dòng ' + r.hang + '">' + IC_XOA + "</button>") + "</td></tr>"; };
     var mauTx = function(r, j) {   // tô màu như trên sheet; dòng có ô tô màu -> tô NGUYÊN DÒNG bằng màu xuất hiện nhiều nhất
       if (r._mau === undefined) { var dem = {}; (r.nen || []).forEach(function(x, k) { if (x && x !== "#ffffff" && k !== 0 && k !== 7 && k !== 9 && k !== 10) dem[x] = (dem[x] || 0) + 1; }); r._mau = Object.keys(dem).sort(function(a, b) { return dem[b] - dem[a]; })[0] || ""; }
@@ -3974,8 +3975,8 @@ function keoDongThue(bang, th) {
 var TC_LOC = { l1: true, l2: true };   // lọc gợi ý khi chèn: cọc lần 1 / thanh toán lần 2 / cả 2
 function moChenThue(nut, th) {
   var cu = $("#txChen"); if (cu) cu.remove();
-  var tr = nut.closest("tr"), hA = Number(nut.dataset.chen), bang = tr.closest(".tx-s"), hs = [].map.call(bang.querySelectorAll("tr[data-keo]"), function(x) { return Number(x.dataset.keo); });
-  var nguoc = hs[0] > hs[hs.length - 1], truoc0 = nguoc ? hA : hA + 1, ng0 = ngayDongThue(hA), ds = [{ ngay: ng0, tien: "", ma: "", nd: "" }];   // giữa dòng này và dòng ngay dưới trên web
+  var tr = nut.closest("tr"), hA = Number(nut.dataset.chen), bang = tr.closest(".tx-s"), hs = [].map.call(bang.querySelectorAll("[data-chen]"), function(x) { return Number(x.dataset.chen); }), cungN = hs.filter(function(h) { return ngayDongThue(h) === ngayDongThue(hA); });
+  var nguoc = cungN.length > 1 ? cungN[0] > cungN[cungN.length - 1] : hs[0] > hs[hs.length - 1], truoc0 = nguoc ? hA : hA + 1, ng0 = ngayDongThue(hA), ds = [{ ngay: ng0, tien: "", ma: "", nd: "" }];   // giữa dòng này và dòng ngay dưới trên web
   var p = document.createElement("div"); p.id = "txChen"; p.className = "tx-xn tx-chen-p"; p.setAttribute("role", "dialog");
   p.innerHTML = '<div class="tx-xn-n"><b>＋ Chèn khoản tiền</b> <small class="muted">giữa dòng ' + hA + ' và dòng dưới · Enter thêm dòng</small></div>' +
     '<div class="tc-loc"><span>Dò</span><div class="seg2 tc-seg">' + [["ca", "Cả 2"], ["l1", "Cọc (L1)"], ["l2", "Thanh toán (L2)"]].map(function(x) { var on = x[0] === "ca" ? TC_LOC.l1 && TC_LOC.l2 : x[0] === "l1" ? TC_LOC.l1 && !TC_LOC.l2 : !TC_LOC.l1 && TC_LOC.l2; return '<button type="button" data-loc="' + x[0] + '" class="' + (on ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + '</div></div><div id="tcDs"></div>' +
@@ -4627,7 +4628,7 @@ document.addEventListener("click", function(e) {
   }
   else if (a === "nhSheet") { NH.bangCu = !NH.bangCu; try { localStorage.setItem("olia_nh_sheet", NH.bangCu ? "1" : "0"); } catch (e) {} toast(NH.bangCu ? "▦ Kiểu sheet: đủ cột, màu y sheet" : "Bảng gọn"); veNhap(); }
   else if (a === "tcSheet") { TC.sheet = !TC.sheet; try { localStorage.setItem("olia_tc_sheet", TC.sheet ? "1" : "0"); } catch (e) {} veThuChi(); }
-  else if (a === "thXep") { TH.xep = v === "nhap" ? "nhap" : "ngay"; try { localStorage.setItem("olia_tx_xep", TH.xep); } catch (e) {} veThue(); }
+  else if (a === "thXep") { TH.xep = v === "nhap" ? "nhap" : "ngay"; try { localStorage.setItem("olia_tx_xep2", TH.xep); } catch (e) {} veThue(); }
   else if (a === "thSheet") { TH.sheet = !TH.sheet; try { localStorage.setItem("olia_th_sheet", TH.sheet ? "1" : "0"); } catch (e) {} veThue(); }
   else if (a === "dtKieu") { DT_BAT.kieu = bkDT() ? "pc" : "dt"; try { localStorage.setItem("olia_dt_bat", JSON.stringify(DT_BAT)); } catch (e) {} toast(bkDT() ? "📱 Kiểu điện thoại" : "Kiểu iPad / máy tính"); veNhap(); }
   else if (a === "dtBat") { DT_BAT[v] = !DT_BAT[v]; try { localStorage.setItem("olia_dt_bat", JSON.stringify(DT_BAT)); } catch (e) {} veNhap(); }
