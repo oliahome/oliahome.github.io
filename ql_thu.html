@@ -3985,7 +3985,7 @@ function moChenThue(nut, th) {
     var k = chamKhach(t, x.ngay, x.nd); return k.ds.filter(function(g) { return g.lan === 2 ? TC_LOC.l2 : TC_LOC.l1; }).map(function(g) { var bs = g.gop || [g.b]; return { ma: bs.map(function(y) { return y.code; }).join("+"), mo: g.diem + "% · " + tenGon(bs[0].ten, 14) + " · " + g.loai.split(" · ")[0], tu: k.tuGan === g }; }).filter(function(g) { return !g.ma.split("+").some(function(m) { return dung[m]; }); }); };
   var ve = function() {
     $("#tcDs").innerHTML = ds.map(function(x, i) { var g = goiY(i); if (!x.maTay) x.ma = g[0] ? g[0].ma : "";   // tự nhận diện: điền mã gợi ý cao nhất (chưa dùng ở dòng khác), sửa tay thì giữ
-      return '<div class="tc-d" data-i="' + i + '"><input type="date" data-k="ngay" value="' + esc(x.ngay) + '"><input data-k="tien" inputmode="numeric" placeholder="số tiền" value="' + esc(x.tien) + '"><input data-k="ma" list="tcG' + i + '" placeholder="mã khách" value="' + esc(x.ma) + '"><datalist id="tcG' + i + '">' + g.map(function(y) { return '<option value="' + esc(y.ma) + '">' + esc(y.mo) + "</option>"; }).join("") + '</datalist><input data-k="nd" placeholder="nội dung" value="' + esc(x.nd) + '">' + (ds.length > 1 ? '<button type="button" class="tc-x" data-x="' + i + '">×</button>' : "") +
+      return '<div class="tc-d" data-i="' + i + '"><input type="date" data-k="ngay" value="' + esc(x.ngay) + '"><input data-k="tien" inputmode="numeric" placeholder="số tiền" value="' + esc(x.tien) + '"><input data-k="ma" list="tcG' + i + '" placeholder="mã khách" value="' + esc(x.ma) + '"><datalist id="tcG' + i + '">' + g.map(function(y) { return '<option value="' + esc(y.ma) + '">' + esc(y.mo) + "</option>"; }).join("") + '</datalist><input data-k="nd" placeholder="ghi chú" value="' + esc(x.nd) + '">' + (ds.length > 1 ? '<button type="button" class="tc-x" data-x="' + i + '">×</button>' : "") +
         (g.length ? '<div class="tc-gy">' + g.map(function(y) { return '<button type="button" class="tc-g" data-g="' + i + '" data-ma="' + esc(y.ma) + '">' + esc(y.ma) + ' <span class="muted">' + esc(y.mo) + "</span></button>"; }).join("") + "</div>" : "") + "</div>"; }).join("");
     dat(); };
   ve(); setTimeout(function() { var o = p.querySelector('[data-k="tien"]'); if (o) o.focus(); }, 30);
@@ -4005,7 +4005,7 @@ function moChenThue(nut, th) {
     bt.disabled = true; var truoc = truoc0, xong = 0;
     var lam = function(k) { if (k >= ghi.length) { dong(); toast("＋ Đã chèn " + xong + " dòng"); TH.luc = 0; TH.dl = null; veThueSheet(TH.thang || th, true); return; }
       var x = ghi[k], mas = String(x.ma || "").split("+").map(function(y) { return y.trim(); }).filter(String), nd = String(x.nd || "").trim();
-      api("themThu", [{ soTien: tnDocTien(x.tien), ngay: x.ngay, code: mas[0] || "", ghiChu: (mas.length > 1 ? "gộp: " + mas.join(" + ") + (nd ? " · " : "") : "") + (mas.length ? nd : ""), noiDung: mas.length ? "" : (nd || "khoản thu"), truoc: truoc }], function(r) {
+      api("themThu", [{ soTien: tnDocTien(x.tien), ngay: x.ngay, code: mas[0] || "", ghiChu: (mas.length > 1 ? "gộp: " + mas.join(" + ") + (nd ? " · " : "") : "") + nd, noiDung: mas.length ? "" : "khoản thu", truoc: truoc }], function(r) {
         xong++; truoc = nguoc ? r.hang : r.hang + 1; lam(k + 1); }, function(er) { toast("⚠ " + er); lam(k + 1); }); };   // các dòng sau nối tiếp ngay chỗ vừa chèn, giữ đúng thứ tự như trên web
     lam(0);
   });
