@@ -1412,7 +1412,7 @@ function vuaKhung() {
     };
     if (w <= W) return dinh();
     setTimeout(dinh, 0);
-    var minZ = innerWidth < 700 ? 0.62 : innerWidth < 1200 ? 0.75 : 0.5;   // không thu nhỏ quá mức đọc được: điện thoại 62%, iPad 75% — còn rộng thì cuộn ngang
+    var minZ = innerWidth < 700 ? 0.55 : innerWidth < 1200 ? 0.7 : 0.5;   // không thu nhỏ quá mức đọc được: điện thoại 62%, iPad 75% — còn rộng thì cuộn ngang
     var z = Math.max(minZ, W / w); t.style.zoom = z.toFixed(3);
     for (var i = 0; i < 3 && z > minZ; i++) { var r = t.getBoundingClientRect().width; if (r <= W + 0.5) break; z = Math.max(minZ, z * W / r - 0.002); t.style.zoom = z.toFixed(3); }   // đo lại cho khớp mép
   });
@@ -1433,11 +1433,12 @@ function ve() {
 }
 /* ---------- 📝 Nhập nhanh: bảng giống sheet booking (mỗi dòng 1 đơn, Tab sang ô kế, Enter xuống dòng mới) ---------- */
 var DT_BAT = (function() { try { return JSON.parse(localStorage.getItem("olia_dt_bat") || "{}"); } catch (e) { return {}; } })();   // điện thoại: bật/tắt cột giảm giá, cột sửa
-if (DT_BAT.giam == null) DT_BAT.giam = window.innerWidth >= 700; if (DT_BAT.sua == null) DT_BAT.sua = window.innerWidth >= 700;   // cột sửa · highlight · ẩn · xoá mặc định hiện
+if (DT_BAT.giam == null) DT_BAT.giam = window.innerWidth >= 700; if (DT_BAT.sua == null) DT_BAT.sua = window.innerWidth >= 700;
+try { if (window.innerWidth < 700 && !localStorage.getItem("olia_dt_v2")) { DT_BAT.sua = false; DT_BAT.giam = false; localStorage.setItem("olia_dt_v2", "1"); localStorage.setItem("olia_dt_bat", JSON.stringify(DT_BAT)); } } catch (e) {}   // điện thoại: mặc định ẩn cột sửa/xoá + giảm giá (có trong nút xổ chi tiết) để bảng vừa màn hình   // cột sửa · highlight · ẩn · xoá mặc định hiện
 var NH_SHEET = (function() { try { return localStorage.getItem("olia_nh_sheet") === "1"; } catch (e) { return false; } })();
 var NH_GOP = (function() { try { var v = localStorage.getItem("olia_gop"); return v == null ? 60 : Number(v); } catch (e) { return 60; } })();
 var NH = { anNgay: (function() { try { var v = localStorage.getItem("olia_an_ngay"); return !v || v === "1" ? "3p" : v; } catch (e) { return "3p"; } })(), dong: [], hen: {}, gop: NH_GOP, bangCu: NH_SHEET, mo: false, che: "nhap", xep: "dat", thang: "all", theo: "vao", bang: null };   // mặc định xem "Tất cả" như sheet   // che: "nhap" | "ds"   // mo: đang xổ cột Tên FB + Phone (mặc định ẩn)
-try { NH.the = localStorage.getItem("olia_the") !== "0";   // điện thoại: mặc định xem dạng thẻ khách
+try { NH.the = localStorage.getItem("olia_the") === "1";   // điện thoại: mặc định xem dạng BẢNG (thẻ khách bật bằng nút 🗂 Thẻ)
   NH.mo = localStorage.getItem("olia_nh_mo") === "1"; NH.locCK = localStorage.getItem("olia_locCK") === "1"; NH.anAB = localStorage.getItem("olia_anAB") === "1"; } catch (e) {}
 var NH_COT = [   // [khoá, tiêu đề, rộng, kiểu, ẩn mặc định] — thứ tự giống bảng danh sách bên dưới
   ["agent", "Agent", 92, "ds"], ["ngayDat", "Booking Date", 78, "ngay"], ["trangThai", "Status", 74, "tt"], ["phong", "ROOM", 96, "phong"], ["giam", "Discount", 90, "tien"],
