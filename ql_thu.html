@@ -900,6 +900,9 @@ html.toi .nh-dt tbody tr:hover>td,html.toi .nh-dt tbody tr.sang>td{background-im
 .nh-dt .o-thue-nhom .tn-dots,.nh-dt .o-thue-nhom .tn-tong{display:none!important}.nh-dt .tn-ph .tn-p small{max-width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}.nh-dt .tn-p small i{display:none}
 .nh-dt td.o-thue{min-width:0!important}.nh-dt td.o-thue .t-ck:not(.mini){min-width:0!important;width:auto!important}.nh-dt .tg-gon .tg-lech,.nh-dt .tg-gon .tg-d:nth-child(2) span{display:none}.nh-dt th .th-vat b{display:none}}
 @media (max-width:699px){.nh-dt .tn-nhom .tn-dot{display:none!important}.nh-dt .tn-nhom .tn-so{white-space:normal!important}.nh-dt td.o-ten-nhom,.nh-dt td:has(>div[data-j="13"]){max-width:125px!important;width:125px!important}.nh-dt tbody td.o-thue .t-ck:not(.mini){min-width:0!important;width:auto!important}.nh-dt tbody td.o-thue{width:auto!important}.nh-dt .t-ck small.t-tien{display:none}}
+@media (max-width:699px){.nh-dt td.o-thue .t-ng,.nh-dt td.o-thue .t-tien,.nh-dt td.o-thue small{display:none!important}.nh-dt td.o-thue .t-ck{padding:0!important;gap:1px!important}.nh-dt .tg-gon .tg-d span{font-size:9px}.nh-dt .tg-gon{min-width:0!important}.nh-dt td.dt-x,.nh-dt th:first-child{width:10px!important;padding:0!important}
+.top-in>button,.top-in .menu-b,.top-in .tim-nut,.top-in .tai-app{width:34px!important;height:34px!important;min-width:34px}.top-in .logo img{width:34px;height:34px}.nh>.nh-bar .btn{height:32px!important;min-height:32px!important;padding:0 6px!important}.nh>.nh-bar .btn svg{width:15px;height:15px}
+html,body{overflow-x:hidden;max-width:100%}}
 </style>
 </head>
 <body>
@@ -1692,7 +1695,7 @@ function oIO(r) {
 /* bảng sổ booking (máy tính + điện thoại): gom cặp cột thành ô 2 tầng, tiêu đề icon */
 var ICON_O = { 7: "giam", 12: "dem", 14: "nl", 15: "te", 17: "som", 18: "tre", 20: "coc", 21: "con" };   // icon nhỏ trước số trong ô (ô trống vẫn hiện icon mờ để biết ô gì)
 function bangDT(b, ds, mo, dt) {
-  var rong = window.innerWidth, gon = function(g) { var k = g[0]; return !((k === 16 || k === 17) && rong < 1200) && !(k === 14 && rong < 900); };   // điện thoại / iPad: bỏ cột phụ (ghi chú, IN sớm/OUT trễ, NL/TE) — xem ở nút xổ chi tiết, để thấy cả bảng không phải kéo ngang
+  var rong = window.innerWidth, gon = function(g) { var k = g[0]; return !((k === 16 || k === 17) && rong < 1200) && !(k === 14 && rong < 900) && !(k === 7 && rong < 700); };   // điện thoại bỏ cả cột giảm giá   // điện thoại / iPad: bỏ cột phụ (ghi chú, IN sớm/OUT trễ, NL/TE) — xem ở nút xổ chi tiết, để thấy cả bảng không phải kéo ngang
   var NHOM = (dt ? [[1, 4], DT_BAT.gia ? [9, 6, 5] : [9, 5]].concat(DT_BAT.giam ? [[7, 8]] : []).concat([[10, 11], [12], mo ? [13, 2] : [13], [14, 15], [16], [17, 18], [19, 20, 21], ["thue"]])
     : [[1, 4, 3], DT_BAT.gia ? [9, 6, 5] : [9, 5], [7, 8], [10, 11], [12], mo ? [13, 2] : [13], [14, 15], [16], [17, 18], [19, 20, 21], ["thue"]]).filter(gon);
   if (mo) NHOM.unshift([0]);
