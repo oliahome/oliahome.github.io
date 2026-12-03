@@ -1212,6 +1212,7 @@ var TAB_DAU = (location.hash.match(/^#tab=(\w+)/) || [])[1] || "";
   document.addEventListener("click", function(e) { if (e.ctrlKey || e.metaKey) mo(e); }, true);
 })();
 function tbMoCho(t) { var m = t.mo || [];
+  if (t.loai === "airbnb" && /Thanh toán/.test(t.tieu || "")) { var so = String(t.ct || "").match(/₫\s*([\d.,]+)/); if (so) { var dd = new Date(t.luc || Date.now()); m = ["abTien", Number(so[1].replace(/[.,]/g, "")), dd.getFullYear() + "-" + ("0" + (dd.getMonth() + 1)).slice(-2) + "-" + ("0" + dd.getDate()).slice(-2)]; } }   // email Airbnb chi trả -> mở khung nhập tiền điền sẵn
   if (m[0] === "abTien") { Q.tab = "nhap"; ve(); var n = 0, cho = setInterval(function() { var b = $('[data-act="nhAirbnb"]'); if (b || ++n > 40) { clearInterval(cho); if (b) moAirbnbTien(b, m[1], m[2]); } }, 150); return; }
   if (m[0] === "tab") { Q.tab = m[1] === "cho" ? "cho" : m[1]; if (Q.tab === "cho") Q.tab = "cho"; ve(); } }
 function tbHienTatCa() {
