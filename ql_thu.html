@@ -3161,7 +3161,7 @@ function veTimeline() {
     '<input class="btn" type="date" id="tuNgay" value="' + (TL.den || hn) + '"><div class="bar2"><select class="btn" id="soNgay" aria-label="Số ngày hiển thị">' + [7, 14, 30].map(function(x) {
       return '<option value="' + x + '"' + (x === Q.zoom ? " selected" : "") + ">" + x + " ngày</option>"; }).join("") + "</select>" +
     '<button class="btn" data-act="taiLai" aria-label="Tải lại">↻</button>' + (laChu() ? '<button class="btn pri" data-act="themDon" title="Thêm đơn">＋<span class="ch"> Thêm đơn</span></button><button class="btn" data-act="moKhoa" title="Khoá / Đóng ngày">🔒<span class="ch"> Khoá</span></button>' : "") +
-    '<label class="btn tl-nay" title="Chỉ hiện từ hôm nay, không lướt về ngày đã qua"><input type="checkbox" id="tlTuNay"' + (TL.tuNay ? " checked" : "") + "><span class="ch"> Từ nay</span></label>" + '<b id="tlThang" class="muted"></b>' +
+    '<label class="btn tl-nay" title="Chỉ hiện từ hôm nay, không lướt về ngày đã qua"><input type="checkbox" id="tlTuNay"' + (TL.tuNay ? " checked" : "") + "><span class='ch'> Từ nay</span></label>" + '<b id="tlThang" class="muted"></b>' +
     '<div class="tags">' + ["Book", "Waiting", "Keep", "Done", "Airbnb"].map(function(t) {
       var tu0 = Q.tu, den0 = cong(Q.tu, Q.soNgay), trong = function(b) { return b.ra > tu0 && b.vao < den0; };   // chỉ đếm đơn trong khoảng đang vẽ
       var n = t === "Airbnb" ? (Q.lich.ab || []).filter(trong).length : Q.lich.ds.filter(function(b) { return trong(b) && TRANG_THAI_OK(b.trangThai) === t; }).length;
