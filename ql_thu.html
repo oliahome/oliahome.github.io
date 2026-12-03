@@ -3074,10 +3074,11 @@ function bkIcon(b) {
 /* tích Thuế lần 1 / 2 ở Sổ booking: hỏi ngày nhận tiền (mặc định hôm nay) + số tiền rồi ghi sổ thuế */
 function hoiNgayThue(r, lan, neo) {
   var cu = document.querySelector(".pop-thue"); if (cu) cu.remove();
-  var tien = lan === 1 ? (r.coc || r.invoice) : Math.max(0, (r.invoice || 0) - (r.coc || 0));
+  var ab1 = laABr(r), c50 = function(inv, coc) { return coc || (ab1 ? inv : Math.round(inv / 2 / 1000) * 1000); };   // L1 mặc định cọc 50% INVOICE (Airbnb trả 1 lần = cả INVOICE); vẫn sửa được trong ô Số tiền
+  var tien = lan === 1 ? c50(r.invoice || 0, r.coc || 0) : Math.max(0, (r.invoice || 0) - (r.coc || (r.tienThue || []).reduce(function(a2, b2) { return a2 + b2; }, 0) || c50(r.invoice || 0, 0)));   // L2 = còn lại sau tiền đã nhận
   /* khách nhiều phòng: tích 1 ô -> tích luôn các phòng còn lại chưa có lần này (tiền chuyển chung), ghi chú "gộp: A + B" */
   var nhomK = laABr(r) ? null : Object.keys(NH.nhomMap || {}).map(function(k) { return NH.nhomMap[k]; }).filter(function(n) { return n.some(function(x) { return x.dong === r.dong; }); })[0];
-  var so0 = function(v) { return Number(String(v || "").replace(/[^\d-]/g, "")) || 0; }, canL = function(x) { var inv = so0(x.o ? x.o[19] : x.invoice), coc = so0(x.o ? x.o[20] : x.coc); return lan === 1 ? (coc || inv) : Math.max(0, inv - coc); };
+  var so0 = function(v) { return Number(String(v || "").replace(/[^\d-]/g, "")) || 0; }, canL = function(x) { var inv = so0(x.o ? x.o[19] : x.invoice), coc = so0(x.o ? x.o[20] : x.coc); return lan === 1 ? c50(inv, coc) : Math.max(0, inv - c50(inv, coc)); };
   var khac = (nhomK || []).filter(function(x) { return x.dong !== r.dong && !x["thue" + lan]; });
   if (khac.length) tien = canL(r) + khac.reduce(function(a2, x) { return a2 + canL(x); }, 0);
   var maNhom = khac.length ? [r.code || r.o[5]].concat(khac.map(function(x) { return x.code || x.o[5]; })).filter(String) : [];
