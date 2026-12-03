@@ -934,6 +934,15 @@ div.ch{display:flex;flex-direction:column;gap:12px}.ch-dau{display:flex;align-it
 }
 #app .nh>.nh-bar .bt-quahan{color:#c0392b!important}#app .nh>.nh-bar .bt-quahan .qh-tg svg{width:26px;height:26px}html.toi #app .nh>.nh-bar .bt-quahan{background:rgba(214,69,45,.2)!important;border-color:#d6452d!important;color:#ff8f7a!important}html.toi #app .nh>.nh-bar .bt-ab.on{background:rgba(255,56,92,.22)!important}
 #app .nh>.nh-bar .bt-ab.on{background:#ffe4ea!important;border-color:#FF385C!important;box-shadow:inset 0 0 0 1px #FF385C}.ab-menu{position:absolute;z-index:60;background:var(--nen,#fff);border:1px solid #e3ddd2;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:4px;display:flex;flex-direction:column;min-width:190px}.ab-menu button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;font-size:14px}.ab-menu button:hover{background:#f4efe6}.ab-menu button.chon{font-weight:700;color:#FF385C}.ab-menu svg{flex:none}
+/* Lịch: thanh nút gọn 1 dòng mọi màn hình (chú thích màu gom vào cuối dòng, lướt ngang nếu hẹp) */
+#app .bar:has(#tuNgay){flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto;scrollbar-width:none;align-items:center}#app .bar:has(#tuNgay)::-webkit-scrollbar{display:none}
+#app .bar:has(#tuNgay)>*,#app .bar:has(#tuNgay) .bar2>*{flex:none!important}#app .bar:has(#tuNgay) .bar2{display:contents!important}
+#app .bar:has(#tuNgay) #tuNgay{width:150px;flex:none!important}#app .bar:has(#tuNgay) .tags{display:flex;flex-wrap:nowrap;gap:4px;margin:0;width:auto!important}
+#app .bar:has(#tuNgay) .kenh-cj{flex-wrap:nowrap;margin-left:auto;gap:8px}#app .bar:has(#tuNgay) #tlThang{white-space:nowrap}
+/* vạch dọn phòng: chỉ nháy khi tới ngày trả phòng; ngày sau thì đứng yên, mờ */
+.vd.vd-cho{animation:none!important;opacity:.4}
+@media(max-width:1640px){#app .bar:has(#tuNgay) .kenh-cj{display:none}}@media(max-width:1230px){#app .bar:has(#tuNgay) .ch{display:none}}
+@media(max-width:700px){#app .bar:has(#tuNgay){gap:4px!important}#app .bar:has(#tuNgay) #tuNgay{width:118px}#app .bar:has(#tuNgay) #tlThang{display:none}}
 </style>
 </head>
 <body>
@@ -3133,12 +3142,12 @@ function vachDon(cua, abP, n, colW, hn) {
     if (b.ra < hn) return;
     var sau = ds.slice(i + 1).filter(function(c) { return c.vao >= b.ra; })[0];
     var x0 = x(b.ra);
-    if (!sau) { if (x0 > 0 && x0 < n * colW) h += '<i class="vd vd-het" style="left:' + x0 + 'px" title="Sau ' + esc(b.ten) + ' chưa có khách mới"></i>'; return; }
+    if (!sau) { if (x0 > 0 && x0 < n * colW) h += '<i class="vd vd-het' + (b.ra > hn ? " vd-cho" : "") + '" style="left:' + x0 + 'px" title="Sau ' + esc(b.ten) + ' chưa có khách mới"></i>'; return; }
     var g = soDem(b.ra, sau.vao), cls = g <= 1 ? "vd-do" : g === 2 ? "vd-cam" : g === 3 ? "vd-xanh" : "";
     if (!cls) return;
     var x1 = x(sau.vao), l = Math.max(x0, 0), r = Math.min(x1, n * colW); if (r < 0 || l > n * colW) return;
     var w = 3, lc = g <= 0 ? (l + r) / 2 - w / 2 : l;   // vạch mảnh sát mép phải thẻ khách vừa trả phòng
-    h += '<i class="vd ' + cls + '" style="left:' + lc + "px;width:" + w + 'px" title="' + (g <= 0 ? "Trả và nhận cùng ngày" : "Còn " + g + " ngày") + " để dọn: " + esc(b.ten) + " → " + esc(sau.ten) + '"></i>';
+    h += '<i class="vd ' + cls + (b.ra > hn ? " vd-cho" : "") + '" style="left:' + lc + "px;width:" + w + 'px" title="' + (g <= 0 ? "Trả và nhận cùng ngày" : "Còn " + g + " ngày") + " để dọn: " + esc(b.ten) + " → " + esc(sau.ten) + '"></i>';
   });
   return h;
 }
@@ -3150,9 +3159,9 @@ function veTimeline() {
   var colW = TL.colW = Math.max(window.innerWidth < 700 ? 18 : 40, Math.floor((rong - cotPhong) / Q.zoom));   // điện thoại: co cột để thấy trọn số ngày đang chọn, không phải lướt
   var h = '<div class="bar"><button class="btn" data-act="lui" aria-label="Lùi">◀</button><button class="btn" data-act="homnay">Hôm nay</button><button class="btn" data-act="toi" aria-label="Tới">▶</button>' +
     '<input class="btn" type="date" id="tuNgay" value="' + (TL.den || hn) + '"><div class="bar2"><select class="btn" id="soNgay" aria-label="Số ngày hiển thị">' + [7, 14, 30].map(function(x) {
-      return '<option value="' + x + '"' + (x === Q.zoom ? " selected" : "") + ">" + (innerWidth <= 820 ? "" : "Xem ") + x + " ngày</option>"; }).join("") + "</select>" +
-    '<button class="btn" data-act="taiLai" aria-label="Tải lại">↻</button>' + (laChu() ? '<button class="btn pri" data-act="themDon">➕ Thêm đơn</button><button class="btn" data-act="moKhoa">🔒 Khoá / 🚫 Đóng</button>' : "") +
-    '<label class="btn tl-nay" title="Chỉ hiện từ hôm nay, không lướt về ngày đã qua"><input type="checkbox" id="tlTuNay"' + (TL.tuNay ? " checked" : "") + "> Từ hôm nay</label>" + '<b id="tlThang" class="muted"></b>' +
+      return '<option value="' + x + '"' + (x === Q.zoom ? " selected" : "") + ">" + x + " ngày</option>"; }).join("") + "</select>" +
+    '<button class="btn" data-act="taiLai" aria-label="Tải lại">↻</button>' + (laChu() ? '<button class="btn pri" data-act="themDon" title="Thêm đơn">＋<span class="ch"> Thêm đơn</span></button><button class="btn" data-act="moKhoa" title="Khoá / Đóng ngày">🔒<span class="ch"> Khoá</span></button>' : "") +
+    '<label class="btn tl-nay" title="Chỉ hiện từ hôm nay, không lướt về ngày đã qua"><input type="checkbox" id="tlTuNay"' + (TL.tuNay ? " checked" : "") + "><span class='ch'> Từ nay</span></label>" + '<b id="tlThang" class="muted"></b>' +
     '<div class="tags">' + ["Book", "Waiting", "Keep", "Done", "Airbnb"].map(function(t) {
       var tu0 = Q.tu, den0 = cong(Q.tu, Q.soNgay), trong = function(b) { return b.ra > tu0 && b.vao < den0; };   // chỉ đếm đơn trong khoảng đang vẽ
       var n = t === "Airbnb" ? (Q.lich.ab || []).filter(trong).length : Q.lich.ds.filter(function(b) { return trong(b) && TRANG_THAI_OK(b.trangThai) === t; }).length;
