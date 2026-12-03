@@ -1183,6 +1183,17 @@ function tbThe(t, giu) {
   el.querySelector(".tbXem").onclick = el.querySelector(".tbND").onclick = function(e) { e.stopPropagation(); if (el._vuot || dx > 8) return; t.doc = 1; luuTB(); bo(); tbDongHet(); tbMoCho(t); };
   hop.appendChild(el); return el;
 }
+var TAB_DAU = (location.hash.match(/^#tab=(\w+)/) || [])[1] || "";
+/* 🖱 Chuột giữa (hoặc Ctrl/⌘ + bấm) vào nút chuyển trang -> mở trang đó ở tab trình duyệt mới (đăng nhập dùng chung) */
+(function() {
+  var NUT = '[data-act="tab"],[data-act="tabNhom"]';
+  var mo = function(e) { var b = e.target.closest && e.target.closest(NUT); if (!b || !b.dataset.v) return false; e.preventDefault(); e.stopPropagation();
+    var v = b.dataset.act === "tabNhom" ? ({ so: "nhap", tien: "thue" }[b.dataset.v] || b.dataset.v) : b.dataset.v;
+    window.open(location.pathname + location.search + "#tab=" + v, "_blank"); return true; };
+  document.addEventListener("mousedown", function(e) { if (e.button === 1 && e.target.closest && e.target.closest(NUT)) e.preventDefault(); }, true);   // chặn cuộn tự động của chuột giữa
+  document.addEventListener("auxclick", function(e) { if (e.button === 1) mo(e); }, true);
+  document.addEventListener("click", function(e) { if (e.ctrlKey || e.metaKey) mo(e); }, true);
+})();
 function tbMoCho(t) { var m = t.mo || []; if (m[0] === "tab") { Q.tab = m[1] === "cho" ? "cho" : m[1]; if (Q.tab === "cho") Q.tab = "cho"; ve(); } }
 function tbHienTatCa() {
   var hop = tbHop(); hop.innerHTML = ""; hop.classList.add("tbMo");
@@ -1343,6 +1354,8 @@ function batDau() {
     if (!daVe) { Q.tu = cong(d.homNay, -21); TL.den = cong(d.homNay, -1); Q.tab = d.vai === "nv" ? "don" : d.lk ? tabDauLk(d.lk.quyen) : "tl";
       if (d.vai === "chu" && !d.lk) try { var dx = JSON.parse(localStorage.getItem("olia_dang_xem") || "null");   // mở lại trang đang làm trước khi tải lại (trong 7 ngày)
         if (dx && Date.now() - dx.luc < 7 * 864e5 && ["tl", "cho", "thue", "ds", "chat", "nhap", "so", "thuchi", "chart", "don"].indexOf(dx.tab) >= 0) { Q.tab = dx.tab; if (/^\d{4}-\d{2}$/.test(dx.th)) TH.thang = dx.th; if (/^\d{4}-\d{2}$/.test(dx.tc)) TC.thang = dx.tc; } } catch (e) {}
+      var tH = TAB_DAU || (location.hash.match(/^#tab=(\w+)/) || [])[1];   /* mở từ chuột giữa: ql#tab=chart -> vào thẳng trang đó */
+      if (d.vai === "chu" && tH && ["tl", "cho", "thue", "ds", "chat", "nhap", "so", "thuchi", "chart", "don", "tien"].indexOf(tH) >= 0) { Q.tab = tH; }
       veTabs(); ganTimKiem(); kepTuNay(); }
     else { veTabs(); if (dangXem) TL.den = dangXem; }
     if (lich && d.lichSo === "all") { Q.lich = lich; if (!daVe || ["tl", "don", "cho"].indexOf(Q.tab) >= 0) ve(); }
@@ -1441,7 +1454,8 @@ function vuaKhung() {
   });
 }
 /** Nhớ trang đang làm (tab + tháng thuế / thu chi) để tải lại trang mở đúng chỗ */
-function luuDangXem() { try { localStorage.setItem("olia_dang_xem", JSON.stringify({ tab: Q.tab, th: TH.thang || "", tc: TC.thang || "", luc: Date.now() })); } catch (e) {} }
+function luuDangXem() { try { if (Q.d && laChu() && location.hash !== "#tab=" + Q.tab) history.replaceState(null, "", location.pathname + location.search + "#tab=" + Q.tab); } catch (e) {}   /* địa chỉ luôn mang trang đang xem -> tải lại vẫn ở trang này */
+  try { localStorage.setItem("olia_dang_xem", JSON.stringify({ tab: Q.tab, th: TH.thang || "", tc: TC.thang || "", luc: Date.now() })); } catch (e) {} }
 function ve() {
   luuDangXem();
   veTabs();
