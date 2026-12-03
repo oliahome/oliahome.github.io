@@ -1995,7 +1995,7 @@ function moAirbnbTien(nut) {
     o.innerHTML = '<table class="nh-b ab-b"><thead><tr><th></th><th>Khách</th><th>Mã</th><th>In → Out</th><th class="num">Tiền đơn</th></tr></thead><tbody>' + kq.ung.map(function(x) {
       return '<tr class="' + (chon[x.dong] ? "on" : "") + '"><td><input type="checkbox" data-abc="' + x.dong + '"' + (chon[x.dong] ? " checked" : "") + '></td><td>' + esc(tenGon(hoaDau(x.ten), 18)) + "</td><td><small>" + esc(x.code) + "</small></td><td><small>" + ngan(x.vao) + " → " + ngan(x.ra) + '</small></td><td class="num">' + f2(x.inv) + "</td></tr>"; }).join("") +
       '</tbody></table><div class="ab-tong"><span>Đã chọn <b>' + f2(tong) + '</b></span><span>Airbnb gửi <b>' + f2(kq.tien) + '</b></span><span class="' + (khop ? "dc-ok" : "dc-am") + '">' + (khop ? "khớp ✓" : "lệch " + f2(lech)) + "</span></div>" +
-      (kq.goiY.length ? '<small class="muted">Đã tự tích ' + kq.goiY.length + " đơn cộng lại khớp tiền · bấm ô để đổi</small>" : '<small class="muted">Không có tổ hợp nào khớp đúng · tự tích các đơn đúng</small>') +
+      (kq.goiY.length ? '<small class="muted">Đã tự tích ' + kq.goiY.length + (kq.kieu === "gan" ? " đơn gần ngày nhất · Airbnb trừ phí nên tiền gửi thấp hơn hoá đơn — kiểm tra rồi bấm ô để đổi" : " đơn cộng lại khớp tiền · bấm ô để đổi") + "</small>" : '<small class="muted">Không có tổ hợp nào khớp đúng · tự tích các đơn đúng</small>') +
       '<div class="tx-xn-b"><button type="button" class="btn pri" data-ab="ghi"' + (tong > 0 ? "" : " disabled") + ">Xác nhận ghi sổ thuế</button></div>";
   };
   var doTim = function() {
