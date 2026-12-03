@@ -927,9 +927,9 @@ div.ch{display:flex;flex-direction:column;gap:12px}.ch-dau{display:flex;align-it
 #app .nh>.nh-bar:has(.nh-phu.mo){flex-wrap:wrap!important}
 @media (max-width:640px){
   #app .nh>.nh-bar>.btn,#app .nh>.nh-bar .nh-thang .btn{min-height:30px!important;min-width:26px!important;padding:3px 4px!important}#app .nh>.nh-bar{gap:2px!important}#app .nh>.nh-bar .nh-thang b{font-size:12px!important;padding:0 2px!important}#app .nh>.nh-bar .nh-thang .btn{min-width:22px!important}
-  #app .nh>.nh-bar:not(:has(.nh-phu.mo))>:is([data-act=moMauDong],[data-act=hoanTac],[data-act=coThat],[data-act=dtBat],[data-act=dtKieu],[data-act=nhLocCK],[data-act=nhAnAB],[data-act=nhChiAB],[data-act=nhDoiChieu],[data-act=nhXep],[data-act=nhTatCa],[data-act=nhThe]){display:none!important}
+  #app .nh>.nh-bar:not(:has(.nh-phu.mo))>:is([data-act=moMauDong],[data-act=hoanTac],[data-act=coThat],[data-act=dtBat],[data-act=dtKieu],[data-act=nhLocCK],[data-act=nhAnAB],[data-act=nhDoiChieu],[data-act=nhXep],[data-act=nhTatCa],[data-act=nhThe]){display:none!important}
 }
-#app .nh>.nh-bar .bt-chiab{display:inline-flex;align-items:center;gap:1px}#app .nh>.nh-bar .bt-chiab.on{background:#ffe4ea!important;border-color:#FF385C!important;color:#FF385C}
+#app .nh>.nh-bar .bt-ab.on{background:#ffe4ea!important;border-color:#FF385C!important;box-shadow:inset 0 0 0 1px #FF385C}.ab-menu{position:absolute;z-index:60;background:var(--nen,#fff);border:1px solid #e3ddd2;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:4px;display:flex;flex-direction:column;min-width:190px}.ab-menu button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;font-size:14px}.ab-menu button:hover{background:#f4efe6}.ab-menu button.chon{font-weight:700;color:#FF385C}.ab-menu svg{flex:none}
 </style>
 </head>
 <body>
@@ -1960,6 +1960,24 @@ function dsQuaHan(ds, th) {
 var DC = { dong: [] };
 /** 🏠 Nhập tiền Airbnb chi trả: số tiền + ngày (mặc định hôm nay) -> máy chủ dò các đơn Airbnb chưa nhập thuế, checkout sát ngày đó, gợi ý đơn cộng lại khớp tiền
  *  -> tích chọn (sửa được) -> Xác nhận: mỗi đơn 1 dòng sổ thuế + tích thuế + Done (đơn đã nhập thuế không bao giờ bị đụng) */
+/* Nút Airbnb trên thanh Sổ booking: menu 2 lựa chọn ẩn / chỉ hiện dòng Airbnb (+ hiện tất cả) */
+function moMenuAB(nut) {
+  var cu = $("#abMenu"); if (cu) return cu.remove();
+  var m = document.createElement("div"); m.id = "abMenu"; m.className = "ab-menu"; m.setAttribute("role", "menu");
+  var nho = IC_AG.ab.replace(/width="20" height="20"/, 'width="16" height="16"');
+  var dong = function(v, nhan, chon) { return '<button type="button" role="menuitemradio" aria-checked="' + chon + '" class="' + (chon ? "chon" : "") + '" data-v="' + v + '">' + nhan + (chon ? ' <span style="margin-left:auto">✓</span>' : "") + "</button>"; };
+  m.innerHTML = dong("an", '<span style="opacity:.45;display:flex">' + nho + "</span> Ẩn dòng Airbnb", !!NH.anAB) + dong("chi", nho + " Chỉ hiện Airbnb", !!NH.chiAB) + dong("het", '<span style="width:16px;text-align:center">≡</span> Hiện tất cả', !NH.anAB && !NH.chiAB);
+  document.body.appendChild(m);
+  var b = nut.getBoundingClientRect(); m.style.left = (Math.max(8, Math.min(b.left, innerWidth - m.offsetWidth - 8)) + scrollX) + "px"; m.style.top = (b.bottom + 6 + scrollY) + "px";
+  var tat = function(e) { if (!m.contains(e.target) && e.target !== nut && !nut.contains(e.target)) { m.remove(); document.removeEventListener("pointerdown", tat, true); } };
+  document.addEventListener("pointerdown", tat, true);
+  m.addEventListener("click", function(e) {
+    var t = e.target.closest("button[data-v]"); if (!t) return; var v = t.dataset.v;
+    NH.anAB = v === "an"; NH.chiAB = v === "chi";
+    try { localStorage.setItem("olia_anAB", NH.anAB ? "1" : ""); localStorage.setItem("olia_chiAB", NH.chiAB ? "1" : ""); } catch (e2) {}
+    m.remove(); document.removeEventListener("pointerdown", tat, true); veBangSheet();
+  });
+}
 function moAirbnbTien(nut) {
   var cu = $("#abTien"); if (cu) return cu.remove();
   var f2 = function(n) { return Math.round(n).toLocaleString("en-US"); }, kq = null, chon = {};
@@ -2260,8 +2278,7 @@ function veBangSheet() {
     (the ? "" : '<button class="btn bt-i on" data-act="dtKieu" title="' + (bkDT() ? "Đang xem kiểu điện thoại · bấm để xem kiểu iPad / máy tính" : "Đang xem kiểu iPad / máy tính · bấm để xem kiểu điện thoại") + '">' + icn(bkDT() ? "dt" : "tab", 17) + "</button>") +
     '' + (function() { var ck = NH.chuaKhai || [], nc = ck.filter(function(r) { return r.ckLoai === "coc"; }).length; return ck.length ? '<button class="btn bt-i bt-ck" data-act="nhChuaKhai" title="' + nc + " khách chưa cọc · " + (ck.length - nc) + ' khách đã cọc chưa khai thuế lần 1 — bấm xem danh sách">' + icn("hd", 17) + "<b>" + ck.length + "</b></button>" : ""; })() +
     '<button class="btn bt-loc' + (NH.locCK ? " on" : "") + '" data-act="nhLocCK" aria-pressed="' + !!NH.locCK + '" title="Lọc: chỉ hiện khách chưa cọc / chưa khai thuế lần 1 (bấm lại để hiện tất cả)">' + icn("coc", 15) + "<span>Chưa cọc</span></button>" +
-    '<button class="btn bt-i bt-ab' + (NH.anAB ? " tat" : "") + '" data-act="nhAnAB" aria-pressed="' + !!NH.anAB + '" title="' + (NH.anAB ? "Đang ẩn dòng Airbnb · bấm để hiện" : "Ẩn dòng Airbnb") + '">' + IC_AG.ab + "</button>" +
-    '<button class="btn bt-i bt-chiab' + (NH.chiAB ? " on" : "") + '" data-act="nhChiAB" aria-pressed="' + !!NH.chiAB + '" title="' + (NH.chiAB ? "Đang chỉ hiện dòng Airbnb · bấm để hiện tất cả" : "Chỉ hiện dòng Airbnb") + '"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg>' + IC_AG.ab.replace(/width="20" height="20"/, 'width="15" height="15"') + "</button>" +
+    '<button class="btn bt-i bt-ab' + (NH.anAB ? " tat" : NH.chiAB ? " on" : "") + '" data-act="nhAnAB" aria-haspopup="menu" title="' + (NH.anAB ? "Đang ẩn dòng Airbnb" : NH.chiAB ? "Đang chỉ hiện dòng Airbnb" : "Lọc Airbnb: ẩn hoặc chỉ hiện") + ' · bấm để chọn">' + IC_AG.ab + "</button>" +
     '<button class="btn bt-i bt-dc" data-act="nhDoiChieu" title="Đối chiếu: tiền đã thu của khách (cọc / Done = tổng) với tổng tiền trên sổ thuế">' + icn("thue2", 17) + "</button>" +
     (function() { var qh = NH.quaHan || []; return qh.length ? '<button class="btn bt-i bt-quahan" data-act="nhQuaHan" title="' + qh.length + ' đơn đã quá ngày checkout mà chưa thu đủ / chưa ghi thuế lần 2 — bấm xem danh sách">' + '<span class="qh-tg"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M12 2.8 1.8 20.6h20.4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><b>' + qh.length + "</b></span></button>" : ""; })() +
     (the || bkDT() ? "" : (function() { var n = ds.filter(function(r) { return !r.an && TRANG_THAI_OK(r.tt) === "Done"; }).length; return n ? '<button class="btn bt-i bt-done" data-act="nhAnDone" title="Ẩn trong sheet ' + n + ' dòng đã Done (chỉ dòng Done)">' + icn("an", 17) + "<b>" + n + "</b></button>" : ""; })()) +
@@ -4729,7 +4746,8 @@ document.addEventListener("click", function(e) {
     else if (a === "nhQuaHan") moQuaHan(el);
     else if (a === "nhDoiChieu") moDoiChieu(el);
     else if (a === "nhChuaKhai") moChuaKhai(el);
-    else if (a === "nhLocCK" || a === "nhAnAB" || a === "nhChiAB") { var kk = a === "nhLocCK" ? "locCK" : a === "nhAnAB" ? "anAB" : "chiAB"; NH[kk] = !NH[kk]; var kx = kk === "anAB" ? "chiAB" : kk === "chiAB" ? "anAB" : ""; if (kx && NH[kk]) NH[kx] = false; try { localStorage.setItem("olia_" + kk, NH[kk] ? "1" : ""); if (kx) localStorage.setItem("olia_" + kx, NH[kx] ? "1" : ""); } catch (e) {} veBangSheet(); }
+    else if (a === "nhAnAB") moMenuAB(el);
+    else if (a === "nhLocCK" || a === "nhChiAB") { var kk = a === "nhLocCK" ? "locCK" : "chiAB"; NH[kk] = !NH[kk]; var kx = kk === "anAB" ? "chiAB" : kk === "chiAB" ? "anAB" : ""; if (kx && NH[kk]) NH[kx] = false; try { localStorage.setItem("olia_" + kk, NH[kk] ? "1" : ""); if (kx) localStorage.setItem("olia_" + kx, NH[kx] ? "1" : ""); } catch (e) {} veBangSheet(); }
   else if (a === "nhoCoc") moNhapCoc(el);
   else if (a === "nhoHL") { ((NH.nhomMap || {})[Number(v)] || []).forEach(function(x, i) { setTimeout(function() { var b0 = document.createElement("button"); b0.dataset.act = "nhHL"; b0.dataset.v = x.dong; document.body.appendChild(b0); b0.click(); b0.remove(); }, i * 250); }); }
   else if (a === "nhAnTat") { if (NH.anNgay === "all" && NH.anTruoc != null) { NH.anNgay = NH.anTruoc; NH.anTruoc = null; } else { NH.anTruoc = NH.anNgay; NH.anNgay = "all"; } try { localStorage.setItem("olia_an_ngay", NH.anNgay); } catch (e) {} veNhap(); }   // 👁 hiện tất cả dòng ẩn / ẩn lại như trước
