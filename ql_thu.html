@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="2b92226c2f">
+<meta name="olia-ban" content="fddc8faf4c">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3466,8 +3466,8 @@ function ganKeo(tl) {
 function toQuet() {
   var q = TL.quet, a = q.tu < q.den ? q.tu : q.den, z = q.tu < q.den ? q.den : q.tu;
   [].forEach.call(document.querySelectorAll(".tl-c.quet"), function(x) { x.classList.remove("quet"); });
-  [].forEach.call(document.querySelectorAll('.tl-c[data-act="themO"]'), function(x) { var pv = x.dataset.v.split("|"); x.classList.remove("quet-dau", "quet-cuoi"); if (pv[0] === q.phong && pv[1] >= a && pv[1] <= z) { x.classList.add("quet"); if (pv[1] === a) x.classList.add("quet-dau"); if (pv[1] === z && z > a) x.classList.add("quet-cuoi"); } });
-  return [a, z > a ? z : cong(z, 1)];   // nửa ngày: kéo 9→10 = nhận trưa 9, trả trưa 10 (1 đêm); 1 ô = nhận trưa ô đó, 1 đêm
+  [].forEach.call(document.querySelectorAll('.tl-c[data-act="themO"]'), function(x) { var pv = x.dataset.v.split("|"); x.classList.remove("quet-dau", "quet-cuoi"); var z1 = cong(z, 1); if (pv[0] === q.phong && pv[1] >= a && pv[1] <= z1) { x.classList.add("quet"); if (pv[1] === a) x.classList.add("quet-dau"); if (pv[1] === z1) x.classList.add("quet-cuoi"); } });
+  return [a, cong(z, 1)];   // mỗi ô = 1 đêm: nhận trưa ô đầu, trả trưa ngày sau ô cuối (vùng tô lệch nửa ô cho đúng giờ trưa)
 }
 window.addEventListener("pointermove", function(e) {
   if (TL.quet) {
