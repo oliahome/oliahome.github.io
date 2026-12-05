@@ -43,7 +43,7 @@ body.che-don .khung{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;border:
 .ngay-don.nay h2{color:#c76a10}
 .the-don{background:var(--the);border:2px solid var(--vien);border-left:12px solid var(--mp);border-radius:16px;padding:14px 16px;margin-bottom:10px}
 .td-ten{font-size:24px;line-height:1.25}.td-ten b{font-weight:800}.td-ten span{font-size:18px;color:var(--mo);font-weight:600}
-.td-viec{font-size:19px;margin-top:4px;font-weight:600;color:var(--mo)}
+.td-viec{font-size:19px;margin-top:4px;font-weight:600;color:var(--mo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.td-viec b{font-weight:800;color:var(--chu)}.td-ten{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .the-don.gap{border-color:#e0533a;background:#fff1ee}.the-don.gap .td-viec{color:#c23a22;font-weight:800}
 .khong-don{font-size:20px;color:#3f8a4f;font-weight:600;padding:10px 4px}
 @media (prefers-color-scheme:dark){.the-don.gap{background:#3a201b}.the-don.gap .td-viec{color:#ff8a72}.khong-don{color:#8fd19c}}
@@ -99,7 +99,7 @@ body.che-don .dai{opacity:.35}
       phong.forEach(function(p) {
         var ds = d.ban[p.id] || [], tra = ds.some(function(x) { return x[1] === k; }), den = ds.some(function(x) { return x[0] === k; });
         if (!tra) return;
-        the.push('<div class="the-don' + (den ? " gap" : "") + '" style="--mp:' + (MAU[p.id] || "#b9ad9c") + '"><div class="td-ten">' + esc(p.icon || "") + " Phòng <b>" + esc(String(p.ten || p.id).replace(/^[AB]\d\s*/, "")) + "</b> <span>" + esc(p.khu) + '</span></div><div class="td-viec">' + (den ? "⚠️ DỌN GẤP — có khách mới đến trong ngày" : "Khách trả phòng — cần dọn") + "</div></div>");
+        the.push('<div class="the-don' + (den ? " gap" : "") + '" style="--mp:' + (MAU[p.id] || "#b9ad9c") + '"><div class="td-ten">' + esc(p.icon || "") + " Phòng <b>" + esc(String(p.ten || p.id).replace(/^[AB]\d\s*/, "")) + "</b> <span>" + esc(p.khu) + '</span></div><div class="td-viec">' + (den ? "⚠️ DỌN GẤP · xong trước <b>14h</b>" : "🧹 Cần dọn · xong trước <b>14h</b>") + "</div></div>");
       });
       h += '<section class="ngay-don' + (i === 0 ? " nay" : "") + '"><h2>' + (i === 0 ? "HÔM NAY" : i === 1 ? "NGÀY MAI" : THU_DU[nn.getUTCDay()]) + " <small>" + (i < 2 ? THU_DU[nn.getUTCDay()] + ", " : "") + (+k.slice(8)) + "/" + (+k.slice(5, 7)) + "</small></h2>" +
         (the.length ? the.join("") : '<div class="khong-don">✓ Không có phòng cần dọn</div>') + "</section>";
