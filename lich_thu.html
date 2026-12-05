@@ -179,7 +179,8 @@ body.che-don .dai{opacity:.35}
     var url = location.origin + "/lich" + (DON ? "?don" : ""), ten = DON ? "Lịch dọn phòng · Olia Home" : "Lịch phòng trống · Olia Home";
     if (navigator.share) { navigator.share({ title: ten, text: ten, url: url }).catch(function() {}); return; }
     var xong = function() { bao.innerHTML = "<span>✓ Đã chép link: " + esc(url) + "</span>"; bao.hidden = false; setTimeout(function() { bao.hidden = true; }, 2500); };
-    if (navigator.clipboard) navigator.clipboard.writeText(url).then(xong, function() { prompt("Chép link:", url); }); else prompt("Chép link:", url);
+    var hien = function() { bao.innerHTML = '<span>Link: <b style="user-select:all">' + esc(url) + "</b></span>"; bao.hidden = false; };
+    try { if (navigator.clipboard) navigator.clipboard.writeText(url).then(xong, hien); else hien(); } catch (e) { hien(); }
   });
   tai(); setInterval(function() { if (!document.hidden) tai(); }, 60000);
   document.addEventListener("visibilitychange", function() { if (!document.hidden) tai(); });
