@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
   <meta charset="utf-8">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -409,6 +410,21 @@ footer.ft .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-
 .ag-nut{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.ag-the .ag-b{flex:1;font-size:13px;padding:6px 10px;text-decoration:none;background:#fff!important;color:var(--fg,#3b2a0c)!important;border:1px solid var(--line,#e0d4bd)!important;box-shadow:none!important;border-radius:10px;text-align:center;font-weight:600;width:auto}.ag-the .ag-b:hover{border-color:#c8a36a!important}.ag-mxh-h{display:flex;gap:4px;margin:2px 0}.ag-mxh.nho{width:26px;height:24px;border-radius:7px}.ag-mxh.nho svg{width:14px;height:14px}.bd-noi .ag-mxh{width:32px;height:30px;flex:none}.ag-mxh{display:inline-grid;place-items:center;width:34px;height:32px;border:1px solid var(--line,#e0d4bd);border-radius:10px;background:#fff}.ag-mxh svg{width:18px;height:18px}.ag-hot{margin-left:6px;color:#b06d10;text-transform:none;letter-spacing:0}
 .ag-map{width:100%;height:260px;border:0;display:block;border-top:1px solid var(--line,#e8e0d0)}
 @media (max-width:600px){.ag-ds{grid-template-columns:1fr}.ag-map{height:300px}}
+/* 🍜 danh sách quán: 2 cột gọn (thẻ đang mở chiếm cả hàng) */
+.ag-bo .ag-ds{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+.ag-bo .ag-the.mo{grid-column:1/-1}
+@media (min-width:861px){.ag-bo{grid-template-columns:minmax(0,1.15fr) minmax(430px,1fr)}}
+.ag-bo .ag-the:not(.mo){flex-wrap:nowrap}
+.ag-bo .ag-the:not(.mo) .ag-anh,.ag-bo .ag-the:not(.mo) .ag-anh.ag-ko{width:52px;min-height:52px}
+.ag-bo .ag-the:not(.mo) .ag-anh .ag-logo{width:44px;height:44px;margin:4px;padding:3px}
+.ag-bo .ag-the:not(.mo) .ag-anh .ag-ic{font-size:20px}
+.ag-bo .ag-the:not(.mo) .ag-nd{padding:6px 8px 7px;gap:1px}
+.ag-bo .ag-the:not(.mo) .ag-loai{font-size:10px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ag-bo .ag-the:not(.mo) .ag-hot{margin-left:3px}
+.ag-bo .ag-the:not(.mo) .ag-nd h3{font-size:13.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ag-bo .ag-the:not(.mo) .ag-ten-bd,.ag-bo .ag-the:not(.mo) .ag-dg{display:none}
+.ag-bo .ag-the:not(.mo) .ag-mxh.nho{width:22px;height:20px}
+@media (max-width:380px){.ag-bo .ag-the:not(.mo) .ag-km{display:none}}
 .kg-dau{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;border:0;background:none;padding:0;text-align:left;cursor:pointer}
 .kg-dau>span:first-child{display:flex;flex-direction:column;gap:4px}
 .kg-nut{flex:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:600;font-size:14px;background:#fff}
