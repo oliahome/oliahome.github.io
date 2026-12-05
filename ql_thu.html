@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="f7316ad443">
+<meta name="olia-ban" content="e88a330d99">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -889,7 +889,7 @@ html.toi .nh-dt tbody tr:hover>td,html.toi .nh-dt tbody tr.sang>td{background-im
 #app .nh>.nh-bar{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;gap:6px!important;padding-bottom:2px;-webkit-overflow-scrolling:touch}#app .nh>.nh-bar::-webkit-scrollbar{display:none}#app .nh>.nh-bar:has(.nh-phu.mo){flex-wrap:wrap!important;overflow:visible!important}.nh>.nh-bar>*{flex:none!important}#app .nh>.nh-bar .btn{padding-left:8px;padding-right:8px;white-space:nowrap;min-height:36px;height:36px;font-size:13px}#app .nh>.nh-bar .bt-ck{display:inline-flex!important;align-items:center;gap:3px}#app .nh>.nh-bar .bt-ck b{margin:0}
 @media (max-width:1500px){#app .nh>.nh-bar .bt-loc span{display:none}#app .nh>.nh-bar .btn{padding-left:6px;padding-right:6px;font-size:12.5px}}
 @media (max-width:700px){#app .nh>.nh-bar .btn{font-size:12px;padding-left:5px;padding-right:5px;height:34px;min-height:34px}}
-.bt-hienan{display:inline-flex!important;align-items:center;gap:3px}.bt-hienan.on{background:#e7f4ec!important;border-color:#9fd3b2!important;color:#1f6b3f}.nh-dt tbody tr.an{opacity:.55}
+body.an-moi .tag-moi{display:none!important}.bt-anmoi .am-i{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#2f7d4f;color:#fff;font-size:10.5px;font-weight:800;line-height:1}body.an-moi .bt-anmoi .am-i{background:none;color:var(--muted);box-shadow:inset 0 0 0 1.5px currentColor;text-decoration:line-through}.bt-hienan{display:inline-flex!important;align-items:center;gap:3px}.bt-hienan.on{background:#e7f4ec!important;border-color:#9fd3b2!important;color:#1f6b3f}.nh-dt tbody tr.an{opacity:.55}
 .o-thue-ab{white-space:nowrap}.o-thue-ab .t-ab{min-width:96px;vertical-align:middle}.ab-an{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:30px;height:30px;margin-left:4px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;padding:0}.ab-an:hover{color:#FF385C;border-color:#FF385C}.ab-an.dang{color:#2f7d4f}.ab-an svg{width:16px;height:16px}.o-thue-ab .t-ab span{color:#FF385C}
 .nh-dt tbody tr.gop-giua>td.o-ph:first-child,.nh-dt tbody tr.gop:not(.gop-dau)>td:first-child:not(.dt-x){box-shadow:none}
 .nh-dt tbody tr.gop-dau>td,.nh-dt tbody tr.gop:not(.gop-giua)+tr:not(.gop-dau):not(.dt-ct)>td,.nh-dt tbody tr.dt-ct+tr.gop-dau>td{border-top:3px solid #9c8a6b!important}
@@ -1067,7 +1067,7 @@ try { window.OLIA_TRONG_KHUNG = window.top !== window; if (window.OLIA_TRONG_KHU
   <button class="gd-nut" id="gdNut" data-act="doiGD" aria-label="Giao diện sáng / tối" title="Giao diện"></button>
   <button class="tb-chuong" id="chuong" data-act="tbMo" aria-label="Thông báo" title="Thông báo">🔔<i id="tbSo" hidden></i></button>
 </div><nav class="tabs2 seg2" id="tabs2" hidden></nav></header>
-<main id="app"><div class="loading">Đang tải…</div></main>
+<script>try { if (localStorage.getItem("olia_an_moi") === "1") document.body.classList.add("an-moi"); } catch (e) {}</script><main id="app"><div class="loading">Đang tải…</div></main>
 <div id="tip" class="tip" hidden></div>
 <div id="drawer" class="drawer" hidden></div>
 <div id="modal" class="modal" hidden></div>
@@ -2481,6 +2481,7 @@ function veBangSheet() {
     (the || bkDT() ? "" : (function() { var n = ds.filter(function(r) { return !r.an && TRANG_THAI_OK(r.tt) === "Done"; }).length; return n ? '<button class="btn bt-i bt-done" data-act="nhAnDone" title="Ẩn trong sheet ' + n + ' dòng đã Done (chỉ dòng Done)">' + icn("an", 17) + "<b>" + n + "</b></button>" : ""; })()) +
     (function() { var soAn = ((NH.bang && NH.bang.ds) || []).filter(function(r) { return r.an; }).length, dangHien = NH.anNgay === "all" && NH.anTruoc != null; if (!soAn) return "";   // 👁 hiện lại dòng đã ẩn (ẩn gần nhất lên đầu) — bấm lại để giấu
       return '<button type="button" class="btn bt-i bt-hienan' + (dangHien ? " on" : "") + '" data-act="nhAnTat" aria-pressed="' + dangHien + '" title="' + (dangHien ? "Đang hiện " + soAn + " dòng đã ẩn (mới ẩn lên đầu) · bấm để giấu lại" : "Hiện lại " + soAn + " dòng đã ẩn, xếp theo thời gian ẩn gần nhất") + '">' + (dangHien ? IC_HIEN : IC_AN) + "<b>" + soAn + "</b></button>"; })() +
+    '<button type="button" class="btn bt-i bt-anmoi" data-act="nhAnMoi" title="Ẩn / hiện nhãn số thứ tự + giờ nhập đơn mới (① 04/12 23h36)" aria-label="Ẩn hiện nhãn đơn mới"><span class="am-i">1</span></button>' +
     '<button class="btn nh-them" data-act="nhPhu" aria-expanded="' + !!NH.moPhu + '" aria-label="Tuỳ chọn khác">⋯</button>' +
     '<div class="nh-phu' + (NH.moPhu ? " mo" : "") + '"><div class="seg2 seg-i"><button class="' + (NH.theo === "vao" ? "on" : "") + '" data-act="nhTheo" data-v="vao" title="Lọc theo ngày nhận phòng (IN)">' + icn("vao", 17) + '</button><button class="' + (NH.theo === "dat" ? "on" : "") + '" data-act="nhTheo" data-v="dat" title="Lọc theo ngày đặt (Booking Date)">' + icn("ngay", 17) + "</button></div>" +
     '<button class="btn' + (NH.bangCu ? " on" : "") + '" data-act="nhSheet" title="Nhập như trên sheet booking (đủ cột, màu y sheet) / về bảng gọn">▦ Kiểu sheet</button>' + (bkDT() && !the ? '<button class="btn" data-act="nhAnDone" title="Ẩn các dòng Done trong sheet">🙈 Ẩn dòng Done</button>' : "") + '<button class="btn" data-act="nhTai" aria-label="Tải lại">↻</button>' + (bkDT() && !the ? '<button class="btn" data-act="hoanTac">↶ Hoàn tác</button>' + nutCoThat() + '<button class="btn" data-act="nhThe">🗂 Xem dạng thẻ</button>' : "") + nutMoCot() +
@@ -5059,6 +5060,7 @@ document.addEventListener("click", function(e) {
     else if (a === "nhLocCK" || a === "nhChiAB") { var kk = a === "nhLocCK" ? "locCK" : "chiAB"; NH[kk] = !NH[kk]; var kx = kk === "anAB" ? "chiAB" : kk === "chiAB" ? "anAB" : ""; if (kx && NH[kk]) NH[kx] = false; try { localStorage.setItem("olia_" + kk, NH[kk] ? "1" : ""); if (kx) localStorage.setItem("olia_" + kx, NH[kx] ? "1" : ""); } catch (e) {} veBangSheet(); }
   else if (a === "nhoCoc") moNhapCoc(el);
   else if (a === "nhoHL") { ((NH.nhomMap || {})[Number(v)] || []).forEach(function(x, i) { setTimeout(function() { var b0 = document.createElement("button"); b0.dataset.act = "nhHL"; b0.dataset.v = x.dong; document.body.appendChild(b0); b0.click(); b0.remove(); }, i * 250); }); }
+  else if (a === "nhAnMoi") { var an = !document.body.classList.contains("an-moi"); document.body.classList.toggle("an-moi", an); try { localStorage.setItem("olia_an_moi", an ? "1" : ""); } catch (e) {} }
   else if (a === "nhAnTat") { if (NH.anNgay === "all" && NH.anTruoc != null) { NH.anNgay = NH.anTruoc; NH.anTruoc = null; } else { NH.anTruoc = NH.anNgay; NH.anNgay = "all"; } try { localStorage.setItem("olia_an_ngay", NH.anNgay); } catch (e) {} veNhap(); }   // 👁 hiện tất cả dòng ẩn / ẩn lại như trước
   else if (a === "tcNote") { TC.anNote = !TC.anNote; try { localStorage.setItem("olia_tc_note", TC.anNote ? "1" : "0"); } catch (e) {} giuOVe(); }
   else if (a === "tcXep") { TC.xep = v === "ngay" ? "ngay" : "nhap"; try { localStorage.setItem("olia_tc_xep", TC.xep); } catch (e) {} giuOVe(); }
