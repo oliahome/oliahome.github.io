@@ -9,7 +9,10 @@
 var p = new URLSearchParams(location.search).get("p") || "/ql"; if (!/^\/ql(_thu)?(\.html)?$/.test(p)) p = "/ql";
 try { if (localStorage.getItem("olia_khung_ngang") !== "1") { location.replace(p + location.hash); return; } } catch (e) {}
 var f = document.getElementById("f"), k = document.getElementById("k");
+var daNgang = 0;   // máy tự xoay được (không khoá xoay) -> khi quay về dọc thì tắt khung xoay, trở lại trang dọc bình thường
 function dat() { var r = k.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height);
+  if (h <= w) daNgang = 1;
+  else if (daNgang) { try { localStorage.setItem("olia_khung_ngang", ""); } catch (e) {} var hs = location.hash; try { hs = f.contentWindow.location.hash || hs; } catch (e) {} location.replace(p + hs); return; }
   if (h > w) { f.style.width = h + "px"; f.style.height = w + "px"; f.style.transform = "rotate(90deg) translateY(-100%)"; }
   else { f.style.width = w + "px"; f.style.height = h + "px"; f.style.transform = "none"; } }
 dat(); f.src = p + location.hash;
