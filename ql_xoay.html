@@ -16,5 +16,7 @@ function dat() { var r = k.getBoundingClientRect(), w = Math.round(r.width), h =
   if (h > w) { f.style.width = h + "px"; f.style.height = w + "px"; f.style.transform = "rotate(90deg) translateY(-100%)"; }
   else { f.style.width = w + "px"; f.style.height = h + "px"; f.style.transform = "none"; } }
 dat(); f.src = p + location.hash;
+try { new ResizeObserver(function() { dat(); }).observe(k); } catch (e) {}   // iPhone: vùng an toàn (tai thỏ / thanh home) đổi sau khi mở -> đo lại cho khung vừa khít, không cụt mép
+[200, 800, 2000].forEach(function(t) { setTimeout(dat, t); });
 addEventListener("resize", dat); addEventListener("orientationchange", function() { setTimeout(dat, 300); });
 })();</script></body></html>

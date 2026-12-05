@@ -82,7 +82,7 @@ body.che-don .dai{opacity:.35}
   var MAU = { Blue: "#7da7d9", Tan: "#c9a27a", Olive: "#9aab5c", Purple: "#a58cc8", Beige: "#d4bf9a", Indigo: "#7479c2" };
   var DS = {};
   var THU = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
-  try { if (localStorage.getItem("olia_phien")) document.getElementById("nutQL").hidden = false; } catch (e) {}   // đã đăng nhập quản lý -> có nút sang lịch đầy đủ (tên khách, tiền) ở trang quản lý
+  try { if (localStorage.getItem("olia_phien") && top === window) document.getElementById("nutQL").hidden = false; } catch (e) {}   // nhúng trong trang quản lý: không cần nút quay về   // đã đăng nhập quản lý -> có nút sang lịch đầy đủ (tên khách, tiền) ở trang quản lý
   var may = ""; try { may = localStorage.getItem("olia_may") || ""; } catch (e) {}
   function ngay(k) { var a = k.split("-"); return new Date(Date.UTC(+a[0], a[1] - 1, +a[2])); }
   function khoa(d) { return d.toISOString().slice(0, 10); }
