@@ -35,7 +35,10 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .o-trong{position:absolute;top:0;bottom:0;width:var(--o);cursor:pointer;border-radius:6px}
 .o-trong:hover,.o-trong.chon{background:rgba(124,176,104,.22)}
 .bao{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2d2a26;color:#fff;border-radius:14px;padding:10px 12px 10px 14px;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:20;max-width:calc(100vw - 20px)}
-.bao[hidden]{display:none}.bao .nut{height:30px}
+.bao[hidden]{display:none}
+.don{position:absolute;top:50%;transform:translate(-50%,-50%);z-index:3;font-size:11px;font-weight:800;border-radius:99px;padding:3px 7px;white-space:nowrap;background:#f6c56b;color:#5a3a06;box-shadow:0 1px 4px rgba(0,0,0,.18);pointer-events:none}.don.gap{background:#e0533a;color:#fff}.don.nay{animation:nhay 1.2s ease-in-out infinite}@keyframes nhay{50%{opacity:.45}}
+body.che-don .dai{opacity:.35}
+.tom{margin:0 10px 8px;font-size:13px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.tom b{font-weight:700}.tom .the{background:var(--the);border:1px solid var(--vien);border-radius:99px;padding:3px 10px}.tom .the.gap{border-color:#e0533a;color:#c23a22}.bao .nut{height:30px}
 .cho{flex:1;display:grid;place-items:center;color:var(--mo);font-size:14px}
 .chan{font-size:11px;color:var(--mo);text-align:center;padding:0 0 8px}
 @media (max-width:600px){:root{--cot:96px;--o:40px}.ten .ic{display:none}.dau h1{font-size:15px}.chu-thich{width:100%;margin-left:0;order:3}}
@@ -49,13 +52,18 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
   <a class="nut" id="nutQL" href="/ql#tab=tl" hidden>🔑 Lịch quản lý</a>
   <a class="nut chinh" href="/">Đặt phòng</a>
 </div>
+<div class="tom" id="tom" hidden></div>
 <div class="khung" id="khung"><div class="cho">Đang tải lịch…</div></div>
 <div class="chan">Bấm vào ô trống để đặt nhanh · cập nhật mỗi phút</div>
 <div class="bao" id="bao" hidden></div>
 <script>
 (function() {
-  var API = "https://script.google.com/macros/s/AKfycbygGmVkODZFun3jXnDih-udYXSusG9xUb_QrvV-MPG40OR8qh0qD5gvh95rD1IxfoyIAw/exec", SO_NGAY = 90;
+  var API = "https://script.google.com/macros/s/AKfycbygGmVkODZFun3jXnDih-udYXSusG9xUb_QrvV-MPG40OR8qh0qD5gvh95rD1IxfoyIAw/exec", DON = /[?&]don\b/.test(location.search), SO_NGAY = DON ? 30 : 90;   // ?don -> lịch báo dọn phòng (ngày trả phòng cần dọn, đỏ = có khách vào cùng ngày)
+  if (DON) { document.title = "Lịch dọn phòng · Olia Home"; document.body.classList.add("che-don"); document.querySelector(".dau h1").innerHTML = "🧹 Lịch dọn phòng<small>Olia Home · ngày khách trả phòng</small>";
+    document.querySelector(".chu-thich").innerHTML = '<span><i style="background:#f6c56b"></i>Cần dọn</span><span><i style="background:#e0533a"></i>Dọn gấp (khách vào cùng ngày)</span>';
+    document.querySelector(".nut.chinh").hidden = true; document.querySelector(".chan").textContent = "Cập nhật mỗi phút · không hiện tên khách"; }
   var MAU = { Blue: "#7da7d9", Tan: "#c9a27a", Olive: "#9aab5c", Purple: "#a58cc8", Beige: "#d4bf9a", Indigo: "#7479c2" };
+  var DS = {};
   var THU = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
   try { if (localStorage.getItem("olia_phien")) document.getElementById("nutQL").hidden = false; } catch (e) {}   // đã đăng nhập quản lý -> có nút sang lịch đầy đủ (tên khách, tiền) ở trang quản lý
   var may = ""; try { may = localStorage.getItem("olia_may") || ""; } catch (e) {}
@@ -73,6 +81,7 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
   }
   function ve(d) {
     var hn = d.homNay, den = cong(hn, SO_NGAY), phong = d.phong.slice().sort(function(a, b) { return String(a.khu).localeCompare(String(b.khu)); });
+    DS = {};
     var o = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--o")) || 44;
     var h = '<div class="luoi" style="--n:' + SO_NGAY + ";--sp:" + phong.length + '"><div class="goc">Phòng</div>';
     for (var i = 0; i < SO_NGAY; i++) {
@@ -83,6 +92,13 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
       var mp = MAU[p.id] || "#b9ad9c", ten = String(p.ten || p.id).replace(/^[AB]\d\s*/, "");
       h += '<div class="ten" style="--mp:' + mp + '"><span class="ic">' + esc(p.icon || "") + "</span><span><b>" + esc(ten) + "</b><small>" + esc(p.khu) + "</small></span></div>";
       h += '<div class="dong" style="grid-column:2 / span ' + SO_NGAY + ";--mp:" + mp + '"><i class="ngay-nay" style="left:' + (o / 2) + 'px"></i>';
+      if (DON) {   // từng đơn riêng (không gộp): mỗi ngày trả phòng là một lần dọn
+        var raw = (d.ban[p.id] || []).filter(function(x) { return x[1] >= hn && x[0] < den; }), vao = {};
+        raw.forEach(function(x) { vao[x[0]] = 1; });
+        raw.forEach(function(x) { var i = cach(hn, x[1]); if (i < 0 || i >= SO_NGAY) return; var g = !!vao[x[1]];
+          (DS[x[1]] = DS[x[1]] || []).push({ t: ten, g: g });
+          h += '<i class="don' + (g ? " gap" : "") + (i === 0 ? " nay" : "") + '" style="left:' + ((i + 0.5) * o) + 'px">🧹' + (g ? " gấp" : "") + "</i>"; });
+      }
       var ban = gop(d.ban[p.id]).filter(function(x) { return x[1] > hn && x[0] < den; });
       var bi = {};   // đêm nào bận
       ban.forEach(function(x) {
@@ -96,12 +112,14 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
       for (var j = 0; j < SO_NGAY; j++) if (!bi[j]) h += '<i class="o-trong" data-p="' + esc(p.id) + '" data-t="' + esc(ten) + '" data-n="' + cong(hn, j) + '" style="left:' + (j * o) + 'px"></i>';
       h += "</div>";
     });
+    if (DON) { var tm = document.getElementById("tom"), a = DS[hn] || [], b = DS[cong(hn, 1)] || [], f = function(ds) { return ds.length ? ds.map(function(z) { return '<span class="the' + (z.g ? " gap" : "") + '">' + esc(z.t) + (z.g ? " · gấp" : "") + "</span>"; }).join("") : '<span class="the">không có</span>'; };
+      tm.innerHTML = "<b>Hôm nay:</b>" + f(a) + "&nbsp; <b>Ngày mai:</b>" + f(b); tm.hidden = false; }
     var k = document.getElementById("khung"), x = k.scrollLeft;
     k.innerHTML = h + "</div>"; k.scrollLeft = x;
   }
   var bao = document.getElementById("bao");
   document.getElementById("khung").addEventListener("click", function(e) {
-    var c = e.target.closest(".o-trong"); if (!c) return;
+    var c = e.target.closest(".o-trong"); if (!c || DON) return;
     [].forEach.call(document.querySelectorAll(".o-trong.chon"), function(x) { x.classList.remove("chon"); }); c.classList.add("chon");
     var n = c.dataset.n.split("-");
     bao.innerHTML = "<span><b>" + esc(c.dataset.t) + "</b> còn trống đêm " + (+n[2]) + "/" + (+n[1]) + '</span><a class="nut chinh" href="/">Đặt ngay</a>';
