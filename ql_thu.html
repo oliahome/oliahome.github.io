@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="cfc5c4b6f1">
+<meta name="olia-ban" content="596c870cf3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -999,7 +999,7 @@ div.ch{display:flex;flex-direction:column;gap:12px}.ch-dau{display:flex;align-it
 /* tab Tiền cầm dọc: 1 hàng nút (đầu trang + 1 hàng = 2 hàng) */
 @media (orientation:portrait) and (max-width:699px){#app .bar:has(.tx-xep){flex-wrap:nowrap!important;gap:3px!important;justify-content:space-between}#app .bar:has(.tx-xep)>.btn{height:28px!important;min-height:28px!important;min-width:0!important;padding:0 6px!important}
  #app .bar:has(.tx-xep)>.btn .ch{display:none!important}#app .bar:has(.tx-xep)>b{font-size:12px!important;letter-spacing:-.2px}#app .bar:has(.tx-xep)>.btn:nth-of-type(3){display:none!important}
- #app .bar .tx-xep{height:28px}#app .bar .tx-xep button{height:24px!important;padding:0 6px!important}#app .bar .tx-xep small{display:none!important}}
+ #app .bar .tx-xep{height:28px}#app .bar .tx-xep button{height:24px!important;padding:0 6px!important}#app .bar .tx-xep small{display:none!important}#app .bar:has(.tx-xep){gap:2px!important}#app .bar:has(.tx-xep)>.btn{padding:0 4px!important}#app .bar:has(.tx-xep)>b{min-width:0!important}#app .bar .tx-xep button{padding:0 4px!important}}
 .nut-xoay svg{width:19px;height:19px}html.trong-khung .nut-xoay{display:inline-flex;bottom:calc(54px + env(safe-area-inset-bottom,0px));background:#e9a23b;border-color:#e9a23b;color:#fff}
 @media (orientation:portrait) and (max-width:699px){.nut-xoay{display:inline-flex}}
 .nut-gon svg{width:20px;height:20px;transition:transform .2s}body.gon .nut-gon svg{transform:rotate(180deg)}
@@ -4659,7 +4659,7 @@ function veThue(nen) {   // nen=true: làm mới ngầm (dữ liệu về), khô
   if (Date.now() - (TH.luc || 0) > 20000) { TH.luc = Date.now(); apiNhanh("thue", [TH.dl.thang], function(d, luu) { if (luu) return; TH.dl = d; if (Q.tab === "thue" && !dangSua()) veThue(true); }, function() {}); }
   var d = TH.dl, max = Math.max.apply(null, Object.keys(d.theoThang).map(function(k) { return d.theoThang[k]; }).concat([1]));
   var tongNam = Object.keys(d.theoThang).reduce(function(s, k) { return s + d.theoThang[k]; }, 0);
-  var h = '<div class="bar"><button class="btn" data-act="thLui">◀</button><b style="min-width:120px;text-align:center">' + tenThang(d.thang) + '</b><button class="btn" data-act="thToi">▶</button>' +
+  var h = '<div class="bar"><button class="btn" data-act="thLui">◀</button><b style="min-width:120px;text-align:center">' + (innerWidth < 500 ? d.thang.slice(5, 7) + "/" + d.thang.slice(0, 4) : tenThang(d.thang)) + '</b><button class="btn" data-act="thToi">▶</button>' +
     '<button class="btn" data-act="thTai">↻</button>' + '<button class="btn' + (TH.sheet ? " on" : "") + '" data-act="thSheet" title="Nhập như trên sheet tax dd (đủ cột) / về giao diện gọn">▦ Kiểu sheet</button>' + (TH.sheet ? '<span class="seg2 tx-xep"><button class="' + (TH.xep !== "nhap" ? "on" : "") + '" data-act="thXep" data-v="ngay" title="Xếp theo ngày bill ngân hàng (gần nhất ở trên)">' + icn("xepNgay", 22) + '<small>Bill</small></button><button class="' + (TH.xep === "nhap" ? "on" : "") + '" data-act="thXep" data-v="nhap" title="Xếp theo thứ tự đã nhập (nhập sau cùng ở trên)">' + icn("xepNhap", 22) + "<small>Nhập</small></button></span>" : "") + '<button class="btn pri" data-act="thBaoCao">📊 Báo cáo năm ' + d.thang.slice(0, 4) + "</button>" + '<button class="btn" data-act="thDoiSoat" title="So tổng sổ thuế với tổng tiền từng đơn: khớp mã hoặc khớp tên → Done">🔁 Đối soát ngay</button>' + (Q.d.sheetUrl ? '<a class="btn" href="' + esc(Q.d.sheetUrl) + '" target="_blank" rel="noopener">📗 Sheet</a>' : "") +
     (d.kyKeKhai ? '<span class="muted sm" style="margin-left:auto">Sheet đang ghi: ' + esc(d.kyKeKhai) + "</span>" : "") + "</div>";
   h += '<div class="kpis"><div class="kpi"><span>Tổng thu ' + tenThang(d.thang).toLowerCase() + '</span><b class="num">' + tien(d.tong) + "</b></div>" +
