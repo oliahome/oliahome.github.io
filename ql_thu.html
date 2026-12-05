@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="c17e1ea5fb">
+<meta name="olia-ban" content="70006cf77b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -134,7 +134,7 @@ table.so th,table.so td{padding:9px 12px;border-bottom:1px solid var(--line);tex
 table.so th{font-size:12px;color:var(--muted);font-weight:600;background:#faf8f4}
 table.so .r{text-align:right}
 table.so tfoot td{border-bottom:0;background:#faf8f4}
-.tl-c[data-act="themO"]{cursor:cell}
+.tl-c[data-act="themO"]{cursor:cell;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .tl-c[data-act="themO"]:hover{box-shadow:inset 0 0 0 2px rgba(217,119,43,.35)}
 .td-f{display:flex;flex-direction:column;gap:12px}
 .td-xem{background:#fafaf7}
@@ -3461,6 +3461,37 @@ function ganKeo(tl) {
     if (o) { var pv = o.dataset.v.split("|"); TL.quet = { phong: pv[0], tu: pv[1], den: pv[1] }; TL.daKeo = false; e.preventDefault(); return; }   // kéo trên ô trống: chọn khoảng ngày
     TL.keo = { x: e.clientX, l: tl.scrollLeft }; TL.daKeo = false;
   });
+  /* 📱 điện thoại: giữ ~0,4 giây trên ô trống rồi kéo để chọn phòng + ngày (vuốt nhanh vẫn cuộn lịch như cũ) */
+  var ch = null;
+  tl.addEventListener("touchstart", function(e) {
+    if (e.touches.length !== 1) { if (ch) clearTimeout(ch.t); ch = null; return; }
+    var o = e.target.closest('.tl-c[data-act="themO"]'); if (!o) return;
+    var t0 = e.touches[0], pv = o.dataset.v.split("|");
+    ch = { x: t0.clientX, y: t0.clientY, t: setTimeout(function() {
+      boQuet(); TL.quet = { phong: pv[0], tu: pv[1], den: pv[1] }; TL.chamChon = true; TL.daKeo = true; toQuet();
+      try { navigator.vibrate && navigator.vibrate(15); } catch (e2) {}
+    }, 380) };
+  }, { passive: true });
+  tl.addEventListener("touchmove", function(e) {
+    var t0 = e.touches[0];
+    if (TL.chamChon && TL.quet) {
+      e.preventDefault();
+      var o = document.elementFromPoint(t0.clientX, t0.clientY), c = o && o.closest && o.closest('.tl-c[data-act="themO"]');
+      if (c) { var pv = c.dataset.v.split("|"); if (pv[0] === TL.quet.phong && pv[1] !== TL.quet.den) { TL.quet.den = pv[1]; toQuet(); } }
+      var r = tl.getBoundingClientRect(); if (t0.clientX > r.right - 36) tl.scrollLeft += 10; else if (t0.clientX < r.left + 110) tl.scrollLeft -= 10;   // tự cuộn khi kéo sát mép
+      return;
+    }
+    if (ch && (Math.abs(t0.clientX - ch.x) > 8 || Math.abs(t0.clientY - ch.y) > 8)) { clearTimeout(ch.t); ch = null; }   // đang vuốt cuộn
+  }, { passive: false });
+  var xongCham = function(e) {
+    if (ch) { clearTimeout(ch.t); ch = null; }
+    if (!TL.chamChon) return;
+    if (e.cancelable) e.preventDefault();   // không để chạm thành bấm mở đơn
+    var q = TL.quet, k = toQuet(); TL.quet = null; TL.chamChon = false;
+    if (q) hienNutQuet(q.phong, k[0], k[1]);
+    setTimeout(function() { TL.daKeo = false; }, 400);
+  };
+  tl.addEventListener("touchend", xongCham); tl.addEventListener("touchcancel", xongCham);
 }
 /* 🖱 kéo giữ chuột từ ngày này đến ngày kia trên 1 phòng -> chọn "Nhập đơn mới" hoặc "Đóng phòng" */
 function toQuet() {
@@ -3470,6 +3501,7 @@ function toQuet() {
   return [a, cong(z, 1)];   // mỗi ô = 1 đêm: nhận trưa ô đầu, trả trưa ngày sau ô cuối (vùng tô lệch nửa ô cho đúng giờ trưa)
 }
 window.addEventListener("pointermove", function(e) {
+  if (TL.chamChon) return;   // chọn bằng chạm: xử lý ở touchmove
   if (TL.quet) {
     var o = document.elementFromPoint(e.clientX, e.clientY), c = o && o.closest && o.closest('.tl-c[data-act="themO"]');
     if (c) { var pv = c.dataset.v.split("|"); if (pv[0] === TL.quet.phong && pv[1] !== TL.quet.den) { TL.quet.den = pv[1]; TL.daKeo = true; } }
@@ -3484,6 +3516,7 @@ window.addEventListener("pointermove", function(e) {
   if (TL.daKeo) tl.scrollLeft = TL.keo.l - dx;
 });
 window.addEventListener("pointerup", function() {
+  if (TL.chamChon) return;
   if (TL.quet) {
     var q = TL.quet, keo = TL.daKeo, k = toQuet(); TL.quet = null;
     if (keo) { hienNutQuet(q.phong, k[0], k[1]); setTimeout(function() { TL.daKeo = false; }, 0); }
