@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="8521dc37af">
+<meta name="olia-ban" content="f848850f22">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -966,7 +966,9 @@ div.ch{display:flex;flex-direction:column;gap:12px}.ch-dau{display:flex;align-it
  html:has(.cuon-ngang-k),html:has(#app .tl){overflow:hidden!important;height:100%}body:has(.cuon-ngang-k),body:has(#app .tl){position:fixed!important;inset:0;overflow:hidden!important;overscroll-behavior:none}body:has(#app .tl) main#app{padding-bottom:0!important}#app .tl{overflow-y:hidden!important;overflow-x:auto!important;touch-action:pan-x;overscroll-behavior:none}}#app .nh-cuon.cuon-ngang-k .nh-b th{top:0!important}
 /* tab Tiền (sổ thuế) · mọi thiết bị: thanh nút còn 1 hàng, nút nhập/dò khách 1 hàng, ẩn dòng giải thích */
 @media all{
- #app .bar:has(.tx-xep){flex-wrap:nowrap!important;overflow-x:auto;gap:4px!important;padding-bottom:2px;scrollbar-width:none;align-items:center}#app .bar:has(.tx-xep)::-webkit-scrollbar{display:none}
+ #app .bar:has(.tx-xep){flex-wrap:wrap!important;overflow:visible;gap:4px!important;row-gap:5px!important;align-items:center}
+ #thSheetO .tx-nd{margin:0!important}#thSheetO .tx-nd:not(:has(.tx-nd-f:not([hidden]))){display:none!important}
+ @media (max-width:1100px){#app .bar:has(.tx-xep)>.btn.pri .ch{display:none!important}}#app .bar:has(.tx-xep)::-webkit-scrollbar{display:none}
  #app .bar:has(.tx-xep)>.btn{height:30px!important;min-height:30px!important;padding:0 9px!important;font-size:12px!important;white-space:nowrap;flex:none}
  #app .bar:has(.tx-xep)>b{font-size:13px;white-space:nowrap;flex:none}
  #app .bar:has(.tx-xep)>.muted{display:none!important}
@@ -981,7 +983,7 @@ div.ch{display:flex;flex-direction:column;gap:12px}.ch-dau{display:flex;align-it
  .tx-cho-g button{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:4px!important;white-space:nowrap;flex:none;font-size:12px!important;padding:2px 8px!important;min-height:26px!important;height:26px!important;text-align:left!important}
  .tx-cho-g button small{display:inline!important;font-size:10.5px!important;opacity:.7;margin:0 0 0 2px!important}
  .tx-cho-g .tx-diem{font-size:10.5px!important;padding:0 4px!important}
- #thSheetO .tx-nd{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;margin:4px 0!important}#thSheetO .tx-nd .btn{height:30px!important;min-height:30px!important;padding:0 10px!important;font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+ #thSheetO .tx-nd{display:block}#thSheetO .tx-nd .btn{height:30px!important;min-height:30px!important;padding:0 10px!important;font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
 }
 .nut-xoay svg{width:19px;height:19px}html.trong-khung .nut-xoay{display:inline-flex;bottom:calc(54px + env(safe-area-inset-bottom,0px));background:#e9a23b;border-color:#e9a23b;color:#fff}
 @media (orientation:portrait) and (max-width:699px){.nut-xoay{display:inline-flex}}
@@ -4113,6 +4115,13 @@ function veThueSheet(th, sauGhi) {
         .map(function(r) { return dong(r); }).join("") + "</tbody></table></div>");
     vuaKhung();
     veChoKhach(d, th);
+    (function() {   // gom nút "Nhập nhiều dòng" + "Dò khách" lên chung thanh menu trên -> menu gọn 1–2 hàng, không phải cuộn ngang
+      var xp = document.querySelector("#app .tx-xep"), bar = xp && xp.parentNode, nd = o.querySelector(".tx-nd"); if (!bar || !nd) return;
+      [].forEach.call(bar.querySelectorAll(".tx-nd-chuyen"), function(x) { x.remove(); });
+      var b1 = nd.querySelector(".tx-nhieu-nut"), b2 = nd.querySelector("#txNdNut");
+      if (b1) { b1.classList.add("tx-nd-chuyen"); b1.innerHTML = "📥<span class='ch'> Nhập nhiều</span>"; bar.appendChild(b1); }
+      if (b2) { b2.classList.add("tx-nd-chuyen"); var sv = b2.querySelector("svg"); b2.innerHTML = ""; if (sv) b2.appendChild(sv); b2.insertAdjacentHTML("beforeend", "<span class='ch'> Dò khách</span>"); bar.appendChild(b2); }
+    })();
     var ndN = $("#txNdNut"), ndF = $("#txNdF");
     if (ndN) ndN.addEventListener("click", function() { ndF.hidden = !ndF.hidden; ndN.setAttribute("aria-expanded", String(!ndF.hidden)); if (!ndF.hidden) $("#txNdT").focus(); });
     if (ndF) { var luuNd = function() { var b = $("#txNdLuu"); b.disabled = true;
