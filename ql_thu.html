@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="61d503e5aa">
+<meta name="olia-ban" content="8c11ea195e">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -956,6 +956,7 @@ div.ch{display:flex;flex-direction:column;gap:12px}.ch-dau{display:flex;align-it
 @keyframes icSang{0%,100%{filter:drop-shadow(0 0 2px rgba(255,214,120,.6))}50%{filter:drop-shadow(0 0 7px rgba(255,200,90,.95))}}@media (prefers-reduced-motion:reduce){.tl-ic.sang{animation:none;filter:drop-shadow(0 0 4px rgba(255,214,120,.8))}}
 /* 📱 nút Thu gọn / Hiện: ẩn đầu trang + thanh nút để xem bảng/lịch rộng hơn (chỉ điện thoại) */
 .nut-gon{display:none;position:fixed;right:10px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:70;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);box-shadow:0 4px 14px rgba(0,0,0,.25);align-items:center;justify-content:center;cursor:pointer;opacity:.92}
+@media (max-width:820px),(max-height:500px){html,body{overscroll-behavior:none}}html.trong-khung,html.trong-khung body{overscroll-behavior:none}
 .nut-gon svg{width:20px;height:20px;transition:transform .2s}body.gon .nut-gon svg{transform:rotate(180deg)}
 @media (max-width:820px),(max-height:500px){.nut-gon{display:inline-flex}
  body.gon header.top,body.gon .tabs2,body.gon #app .nh>.nh-bar,body.gon #app .bar:has(#tuNgay),body.gon .kenh-cj{display:none!important}
