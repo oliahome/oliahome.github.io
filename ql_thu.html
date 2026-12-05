@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="57daa78dd3">
+<meta name="olia-ban" content="59dd991810">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -968,10 +968,12 @@ div.ch{display:flex;flex-direction:column;gap:12px}.ch-dau{display:flex;align-it
  .tl{max-height:calc(100vh - 54px - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 54px - env(safe-area-inset-bottom,0px))}
  #app .bar:has(#tuNgay){margin-bottom:6px}
 }
-@media (orientation:landscape) and (max-height:500px) and (max-width:820px){
- #app ~ .tabs,.tabs{position:fixed!important;top:0!important;bottom:0!important;left:0!important;right:auto!important;width:calc(60px + env(safe-area-inset-left,0px))!important;height:auto!important;display:flex!important;flex-direction:column!important;justify-content:center;gap:4px!important;padding:6px 4px 6px calc(4px + env(safe-area-inset-left,0px))!important;border-top:0!important;border-right:1px solid var(--line);border-radius:0!important;box-shadow:2px 0 12px rgba(0,0,0,.06)!important;z-index:60;overflow:visible!important}
- .tabs button{flex:none!important;width:100%;padding:6px 2px!important;font-size:9.5px!important}
- body{padding-left:calc(60px + env(safe-area-inset-left,0px))}
+@media (orientation:landscape) and (max-height:500px){
+ #app ~ .tabs,.tabs{position:fixed!important;top:0!important;bottom:0!important;left:0!important;right:auto!important;width:calc(56px + env(safe-area-inset-left,0px))!important;height:auto!important;display:flex!important;flex-direction:column!important;justify-content:center;gap:4px!important;padding:6px 4px 6px calc(4px + env(safe-area-inset-left,0px))!important;border-top:0!important;border-right:1px solid var(--line);border-radius:0!important;box-shadow:2px 0 12px rgba(0,0,0,.06)!important;z-index:60;overflow:visible!important}
+ .tabs button{flex:none!important;width:100%;min-height:46px;padding:8px 0!important;font-size:0!important;gap:0!important;display:flex!important;align-items:center;justify-content:center;position:relative;border-radius:12px}   /* chỉ icon, không chữ -> không tràn */
+ .tabs button svg{width:24px!important;height:24px!important;flex:none}.tabs button .badge{font-size:9.5px!important;position:absolute;top:2px;right:4px;margin:0}
+ .tabs button span:not(.badge){display:none!important}
+ body{padding-left:calc(56px + env(safe-area-inset-left,0px))}
 }
 </style>
 </head>
@@ -1520,7 +1522,9 @@ function taiLich(cb) {
   api("lich", [Q.tu, "all"], function(l) { luuBan(k, l); Q.lich = l; ve(); cb && cb(); });   // tải hết mọi đơn: cuộn đi đâu cũng có sẵn dữ liệu
 }
 /* 📐 bảng vừa khung: cột rộng theo nội dung; tổng rộng hơn màn hình thì thu nhỏ cả bảng để luôn thấy đủ các cột (nút 🔎 Cỡ thật để xem chữ to + cuộn ngang) */
-var VK = { that: (function() { try { return window.innerWidth >= 700 && localStorage.getItem("olia_co_that") === "1"; } catch (e) { return false; } })() };   // điện thoại: luôn mở ở chế độ vừa màn hình
+var VK = { _that: (function() { try { return localStorage.getItem("olia_co_that") === "1"; } catch (e) { return false; } })(),
+  get that() { return this._that && window.innerWidth >= 700 && !matchMedia("(orientation:landscape) and (max-height:500px)").matches; },   // điện thoại (dọc lẫn xoay ngang): luôn vừa màn hình, không kéo ngang
+  set that(v) { this._that = !!v; } };   // điện thoại: luôn mở ở chế độ vừa màn hình
 function nutCoThat() { return '<button class="btn" data-act="coThat" title="' + (VK.that ? "Thu bảng vừa màn hình để thấy đủ các cột" : "Xem bảng cỡ chữ thật (cuộn ngang)") + '">' + (VK.that ? "⤢ Vừa màn hình" : "🔎 Cỡ thật") + "</button>"; }
 function vuaKhung() {
   [].forEach.call(document.querySelectorAll(".vk"), function(bc) {
