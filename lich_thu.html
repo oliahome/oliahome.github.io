@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lịch phòng trống · Olia Home</title>
+<meta name="description" content="Xem nhanh phòng còn trống tại Olia Home Đà Lạt">
+<link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f33f/72.png">
+<link rel="apple-touch-icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f33f/512.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* Lịch phòng cho KHÁCH: chỉ xem phòng trống / đã đặt. Không có tên khách, không có tiền (dữ liệu công khai: phòng + ngày).
+   Các đơn liền nhau tự gộp thành một dải "Đã đặt". Khung cao vừa màn hình, chỉ cuộn ngang. */
+:root{--nen:#f6f3ee;--the:#fffdf9;--chu:#2d2a26;--mo:#8a8278;--vien:#e7e0d5;--nhan:#e9a23b;--trong:#eef6ea;--cot:132px;--o:44px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--nen);color:var(--chu);font-family:"Be Vietnam Pro",system-ui,sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
+.dau{display:flex;align-items:center;gap:10px;padding:10px 14px 8px;flex-wrap:wrap}
+.dau h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}.dau h1 small{display:block;font-size:11.5px;font-weight:500;color:var(--mo);margin-top:1px}
+.chu-thich{display:flex;gap:12px;font-size:12px;color:var(--mo);margin-left:auto;align-items:center}
+.chu-thich i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.nut{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--vien);background:var(--the);color:var(--chu);font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
+.nut.chinh{background:var(--nhan);border-color:var(--nhan);color:#fff}
+.khung{flex:1 1 auto;min-height:0;margin:0 10px 10px;border:1px solid var(--vien);border-radius:12px;background:var(--the);overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior:none;position:relative}
+.luoi{display:grid;grid-template-columns:var(--cot) repeat(var(--n),var(--o));grid-template-rows:auto repeat(var(--sp),minmax(0,1fr));height:100%;min-height:0;width:max-content;position:relative}
+.o-dau{position:sticky;top:0;z-index:3;background:var(--the);border-bottom:1px solid var(--vien);text-align:center;padding:6px 0 5px;font-size:11px;color:var(--mo);line-height:1.2}
+.o-dau b{display:block;font-size:14px;color:var(--chu);font-weight:700}
+.o-dau.cuoi{background:#fbf3e4}.o-dau.nay{background:#fdebd0}.o-dau.nay b{color:#b8650f}
+.o-dau .th{font-size:10px;color:var(--nhan);font-weight:700}
+.goc{position:sticky;left:0;top:0;z-index:5;background:var(--the);border-bottom:1px solid var(--vien);border-right:1px solid var(--vien);display:flex;align-items:flex-end;padding:0 12px 6px;font-size:12px;color:var(--mo)}
+.ten{position:sticky;left:0;z-index:4;background:var(--the);border-right:1px solid var(--vien);border-bottom:1px solid var(--vien);display:flex;align-items:center;gap:8px;padding:0 10px;min-height:0;box-shadow:inset 4px 0 var(--mp)}
+.ten .ic{font-size:18px}.ten b{font-size:14px;display:block;line-height:1.15}.ten small{font-size:11px;color:var(--mo)}
+.dong{border-bottom:1px solid var(--vien);background:repeating-linear-gradient(90deg,transparent 0 calc(var(--o) - 1px),var(--vien) calc(var(--o) - 1px) var(--o));position:relative;min-height:0}
+.ngay-nay{position:absolute;top:0;bottom:0;width:2px;background:#e0533a;opacity:.55;z-index:2;pointer-events:none}
+.dai{position:absolute;top:18%;bottom:18%;border-radius:9px;background:var(--mp);opacity:.88;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.18);pointer-events:none}
+.dai span{padding:0 6px;overflow:hidden;text-overflow:ellipsis}
+.o-trong{position:absolute;top:0;bottom:0;width:var(--o);cursor:pointer;border-radius:6px}
+.o-trong:hover,.o-trong.chon{background:rgba(124,176,104,.22)}
+.bao{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2d2a26;color:#fff;border-radius:14px;padding:10px 12px 10px 14px;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:20;max-width:calc(100vw - 20px)}
+.bao[hidden]{display:none}.bao .nut{height:30px}
+.cho{flex:1;display:grid;place-items:center;color:var(--mo);font-size:14px}
+.chan{font-size:11px;color:var(--mo);text-align:center;padding:0 0 8px}
+@media (max-width:600px){:root{--cot:96px;--o:40px}.ten .ic{display:none}.dau h1{font-size:15px}.chu-thich{width:100%;margin-left:0;order:3}}
+@media (orientation:landscape) and (max-height:500px){.dau{padding:6px 12px 4px}.dau h1 small,.chan{display:none}.khung{margin:0 8px 6px}}
+@media (prefers-color-scheme:dark){:root{--nen:#1f1d1a;--the:#282521;--chu:#ece6dc;--mo:#a39b8f;--vien:#3a352f}.o-dau.cuoi{background:#332c22}.o-dau.nay{background:#45331c}.o-dau.nay b{color:#f2b766}}
+</style></head>
+<body>
+<div class="dau">
+  <h1>🌿 Lịch phòng trống<small>Olia Home · Đà Lạt</small></h1>
+  <div class="chu-thich"><span><i style="background:var(--trong);border:1px solid #cfe3c6"></i>Còn trống</span><span><i style="background:#b9ad9c"></i>Đã đặt</span></div>
+  <a class="nut" id="nutQL" href="/ql#tab=tl" hidden>🔑 Lịch quản lý</a>
+  <a class="nut chinh" href="/">Đặt phòng</a>
+</div>
+<div class="khung" id="khung"><div class="cho">Đang tải lịch…</div></div>
+<div class="chan">Bấm vào ô trống để đặt nhanh · cập nhật mỗi phút</div>
+<div class="bao" id="bao" hidden></div>
+<script>
+(function() {
+  var API = "https://script.google.com/macros/s/AKfycbygGmVkODZFun3jXnDih-udYXSusG9xUb_QrvV-MPG40OR8qh0qD5gvh95rD1IxfoyIAw/exec", SO_NGAY = 90;
+  var MAU = { Blue: "#7da7d9", Tan: "#c9a27a", Olive: "#9aab5c", Purple: "#a58cc8", Beige: "#d4bf9a", Indigo: "#7479c2" };
+  var THU = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+  try { if (localStorage.getItem("olia_phien")) document.getElementById("nutQL").hidden = false; } catch (e) {}   // đã đăng nhập quản lý -> có nút sang lịch đầy đủ (tên khách, tiền) ở trang quản lý
+  var may = ""; try { may = localStorage.getItem("olia_may") || ""; } catch (e) {}
+  function ngay(k) { var a = k.split("-"); return new Date(Date.UTC(+a[0], a[1] - 1, +a[2])); }
+  function khoa(d) { return d.toISOString().slice(0, 10); }
+  function cong(k, n) { var d = ngay(k); d.setUTCDate(d.getUTCDate() + n); return khoa(d); }
+  function cach(a, b) { return Math.round((ngay(b) - ngay(a)) / 864e5); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function(c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  // gộp các đơn chồng hoặc liền nhau (ngày trả = ngày nhận) thành một dải
+  function gop(ds) {
+    ds = (ds || []).map(function(x) { return [x[0], x[1]]; }).sort(function(a, b) { return a[0] < b[0] ? -1 : 1; });
+    var kq = [];
+    ds.forEach(function(x) { var c = kq[kq.length - 1]; if (c && x[0] <= c[1]) { if (x[1] > c[1]) c[1] = x[1]; } else kq.push(x); });
+    return kq;
+  }
+  function ve(d) {
+    var hn = d.homNay, den = cong(hn, SO_NGAY), phong = d.phong.slice().sort(function(a, b) { return String(a.khu).localeCompare(String(b.khu)); });
+    var o = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--o")) || 44;
+    var h = '<div class="luoi" style="--n:' + SO_NGAY + ";--sp:" + phong.length + '"><div class="goc">Phòng</div>';
+    for (var i = 0; i < SO_NGAY; i++) {
+      var k = cong(hn, i), t = ngay(k).getUTCDay(), dd = k.slice(8), mm = k.slice(5, 7);
+      h += '<div class="o-dau' + (i === 0 ? " nay" : t === 5 || t === 6 ? " cuoi" : "") + '">' + (dd === "01" || i === 0 ? '<span class="th">Th' + (+mm) + "</span>" : THU[t]) + "<b>" + (+dd) + "</b></div>";
+    }
+    phong.forEach(function(p) {
+      var mp = MAU[p.id] || "#b9ad9c", ten = String(p.ten || p.id).replace(/^[AB]\d\s*/, "");
+      h += '<div class="ten" style="--mp:' + mp + '"><span class="ic">' + esc(p.icon || "") + "</span><span><b>" + esc(ten) + "</b><small>" + esc(p.khu) + "</small></span></div>";
+      h += '<div class="dong" style="grid-column:2 / span ' + SO_NGAY + ";--mp:" + mp + '"><i class="ngay-nay" style="left:' + (o / 2) + 'px"></i>';
+      var ban = gop(d.ban[p.id]).filter(function(x) { return x[1] > hn && x[0] < den; });
+      var bi = {};   // đêm nào bận
+      ban.forEach(function(x) {
+        var a = Math.max(0, cach(hn, x[0])), b = Math.min(SO_NGAY, cach(hn, x[1])), dem = cach(x[0], x[1]);
+        for (var j = a; j < b; j++) bi[j] = 1;
+        // dải chạy từ giữa ngày nhận tới giữa ngày trả (giống lịch quản lý)
+        var trai = (cach(hn, x[0]) + 0.5) * o, phai = (cach(hn, x[1]) + 0.5) * o;
+        trai = Math.max(trai, 2); phai = Math.min(phai, SO_NGAY * o - 2);
+        h += '<div class="dai" style="left:' + (trai + 2) + "px;width:" + Math.max(8, phai - trai - 4) + 'px"><span>' + (phai - trai > 70 ? "Đã đặt · " + dem + " đêm" : phai - trai > 40 ? "Đã đặt" : "") + "</span></div>";
+      });
+      for (var j = 0; j < SO_NGAY; j++) if (!bi[j]) h += '<i class="o-trong" data-p="' + esc(p.id) + '" data-t="' + esc(ten) + '" data-n="' + cong(hn, j) + '" style="left:' + (j * o) + 'px"></i>';
+      h += "</div>";
+    });
+    var k = document.getElementById("khung"), x = k.scrollLeft;
+    k.innerHTML = h + "</div>"; k.scrollLeft = x;
+  }
+  var bao = document.getElementById("bao");
+  document.getElementById("khung").addEventListener("click", function(e) {
+    var c = e.target.closest(".o-trong"); if (!c) return;
+    [].forEach.call(document.querySelectorAll(".o-trong.chon"), function(x) { x.classList.remove("chon"); }); c.classList.add("chon");
+    var n = c.dataset.n.split("-");
+    bao.innerHTML = "<span><b>" + esc(c.dataset.t) + "</b> còn trống đêm " + (+n[2]) + "/" + (+n[1]) + '</span><a class="nut chinh" href="/">Đặt ngay</a>';
+    bao.hidden = false;
+  });
+  document.addEventListener("click", function(e) { if (!e.target.closest(".o-trong,.bao")) bao.hidden = true; });
+  function tai() {
+    fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ham: "khoiDong", args: [], may: may }) })
+      .then(function(r) { return r.json(); })
+      .then(function(r) { var d = r && r.data ? r.data : r; if (!d || !d.phong) throw new Error((r && r.loi) || "Không tải được"); ve(d); })
+      .catch(function(e) { var k = document.getElementById("khung"); if (!k.querySelector(".luoi")) k.innerHTML = '<div class="cho">Chưa tải được lịch, thử lại sau ít phút.</div>'; });
+  }
+  tai(); setInterval(function() { if (!document.hidden) tai(); }, 60000);
+  document.addEventListener("visibilitychange", function() { if (!document.hidden) tai(); });
+})();
+</script>
+</body></html>
