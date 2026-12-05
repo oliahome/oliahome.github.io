@@ -9,13 +9,21 @@
 var p = new URLSearchParams(location.search).get("p") || "/ql"; if (!/^\/ql(_thu)?(\.html)?$/.test(p)) p = "/ql";
 try { if (localStorage.getItem("olia_khung_ngang") !== "1") { location.replace(p + location.hash); return; } } catch (e) {}
 var f = document.getElementById("f"), k = document.getElementById("k");
-var daNgang = 0;   // máy tự xoay được (không khoá xoay) -> khi quay về dọc thì tắt khung xoay, trở lại trang dọc bình thường
+var daNgang = 0, go = 0;   // go = đang gõ: bàn phím iOS luôn theo chiều cầm máy -> tạm dựng thẳng trang cho khớp bàn phím   // máy tự xoay được (không khoá xoay) -> khi quay về dọc thì tắt khung xoay, trở lại trang dọc bình thường
 function dat() { var r = k.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height);
   if (h <= w) daNgang = 1;
   else if (daNgang) { try { localStorage.setItem("olia_khung_ngang", ""); } catch (e) {} var hs = location.hash; try { hs = f.contentWindow.location.hash || hs; } catch (e) {} location.replace(p + hs); return; }
+  if (go && h > w) { var vv = window.visualViewport, hv = Math.round(vv ? Math.min(h, vv.height - r.top + (vv.offsetTop || 0)) : h);
+    f.style.width = w + "px"; f.style.height = Math.max(200, hv) + "px"; f.style.transform = "none"; return; }
   if (h > w) { f.style.width = h + "px"; f.style.height = w + "px"; f.style.transform = "rotate(90deg) translateY(-100%)"; }
   else { f.style.width = w + "px"; f.style.height = h + "px"; f.style.transform = "none"; } }
 dat(); f.src = p + location.hash;
+var laO = function(x) { return x && (/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName) && !/^(checkbox|radio|button|submit|range|color|file)$/.test(x.type || "")) || (x && x.isContentEditable); };
+f.addEventListener("load", function() { try { var d = f.contentDocument;
+  d.addEventListener("focusin", function(e) { if (!laO(e.target) || go) return; go = 1; dat(); setTimeout(function() { dat(); try { e.target.scrollIntoView({ block: "center" }); } catch (e2) {} }, 350); });
+  d.addEventListener("focusout", function() { setTimeout(function() { if (go && !laO(d.activeElement)) { go = 0; dat(); } }, 250); });
+} catch (e) {} });
+if (window.visualViewport) visualViewport.addEventListener("resize", function() { if (go) dat(); });
 try { new ResizeObserver(function() { dat(); }).observe(k); } catch (e) {}   // iPhone: vùng an toàn (tai thỏ / thanh home) đổi sau khi mở -> đo lại cho khung vừa khít, không cụt mép
 [200, 800, 2000].forEach(function(t) { setTimeout(dat, t); });
 addEventListener("resize", dat); addEventListener("orientationchange", function() { setTimeout(dat, 300); });
