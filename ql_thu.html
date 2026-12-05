@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="59dd991810">
+<meta name="olia-ban" content="f1d28193c7">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -954,6 +954,14 @@ div.ch{display:flex;flex-direction:column;gap:12px}.ch-dau{display:flex;align-it
 /* icon phòng: đang có khách ở thì sáng (phát quang nhẹ), phòng trống thì mờ */
 .tl-ic{font-style:normal;display:inline-block;filter:grayscale(.85);opacity:.45;transition:.3s}.tl-ic.sang{filter:none;opacity:1;animation:icSang 2.6s ease-in-out infinite}
 @keyframes icSang{0%,100%{filter:drop-shadow(0 0 2px rgba(255,214,120,.6))}50%{filter:drop-shadow(0 0 7px rgba(255,200,90,.95))}}@media (prefers-reduced-motion:reduce){.tl-ic.sang{animation:none;filter:drop-shadow(0 0 4px rgba(255,214,120,.8))}}
+/* 📱 nút Thu gọn / Hiện: ẩn đầu trang + thanh nút để xem bảng/lịch rộng hơn (chỉ điện thoại) */
+.nut-gon{display:none;position:fixed;right:10px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:70;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);box-shadow:0 4px 14px rgba(0,0,0,.25);align-items:center;justify-content:center;cursor:pointer;opacity:.92}
+.nut-gon svg{width:20px;height:20px;transition:transform .2s}body.gon .nut-gon svg{transform:rotate(180deg)}
+@media (max-width:820px),(max-height:500px){.nut-gon{display:inline-flex}
+ body.gon header.top,body.gon .tabs2,body.gon #app .nh>.nh-bar,body.gon #app .bar:has(#tuNgay),body.gon .kenh-cj{display:none!important}
+ body.gon .nh-b th{top:0!important}body.gon main#app{padding-top:6px!important}}
+@media (orientation:landscape) and (max-height:500px){.nut-gon{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+ body.gon .tl-c:not(.tl-h),body.gon .lane{height:clamp(38px,calc((100dvh - 60px) / var(--sp,6)),64px)!important}body.gon .tl{max-height:calc(100dvh - 12px)}}
 /* thẻ khách rất hẹp: chỉ thông tin cơ bản (tên 2 dòng + còn tiền), không cắt chữ vô nghĩa */
 .lane .bk.tiny{padding:2px 3px!important;gap:1px!important;justify-content:center!important}.lane .bk.tiny .bk-ng{display:none}.lane .bk.tiny .bk-tt{display:none}
 .lane .bk.tiny b{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10.5px!important;line-height:1.15!important;word-break:break-word}
@@ -967,6 +975,7 @@ div.ch{display:flex;flex-direction:column;gap:12px}.ch-dau{display:flex;align-it
  .tl-r small{font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
  .tl{max-height:calc(100vh - 54px - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 54px - env(safe-area-inset-bottom,0px))}
  #app .bar:has(#tuNgay){margin-bottom:6px}
+ #app .nh>.nh-bar{flex-wrap:wrap!important;overflow:visible!important;gap:4px!important;row-gap:5px!important}   /* thanh nút Sổ booking: hẹp thì xuống hàng, không kéo ngang */
 }
 @media (orientation:landscape) and (max-height:500px){
  #app ~ .tabs,.tabs{position:fixed!important;top:0!important;bottom:0!important;left:0!important;right:auto!important;width:calc(56px + env(safe-area-inset-left,0px))!important;height:auto!important;display:flex!important;flex-direction:column!important;justify-content:center;gap:4px!important;padding:6px 4px 6px calc(4px + env(safe-area-inset-left,0px))!important;border-top:0!important;border-right:1px solid var(--line);border-radius:0!important;box-shadow:2px 0 12px rgba(0,0,0,.06)!important;z-index:60;overflow:visible!important}
@@ -3185,6 +3194,18 @@ function vachDon(cua, abP, n, colW, hn) {
   });
   return h;
 }
+(function() {   // nút thu gọn / hiện đầu trang (nhớ lựa chọn)
+  var gan = function() {
+    if (document.querySelector(".nut-gon")) return;
+    try { if (localStorage.getItem("olia_gon") === "1") document.body.classList.add("gon"); } catch (e) {}
+    var n = document.createElement("button"); n.type = "button"; n.className = "nut-gon";
+    var dat = function() { var g = document.body.classList.contains("gon"); n.title = g ? "Hiện thanh trên" : "Thu gọn: ẩn thanh trên để xem rộng hơn"; n.setAttribute("aria-label", n.title); };
+    n.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
+    n.addEventListener("click", function() { var g = document.body.classList.toggle("gon"); try { localStorage.setItem("olia_gon", g ? "1" : "0"); } catch (e) {} dat(); if (Q.tab === "tl" && Q.lich) veTimeline(); });
+    dat(); document.body.appendChild(n);
+  };
+  if (document.body) gan(); else document.addEventListener("DOMContentLoaded", gan);
+})();
 function cotPhongVua() {
   var w = window.innerWidth, k = w + "|" + (Q.d.phong || []).map(function(p) { return p.ten; }).join(",");
   if (TL.cotK === k && TL.cotV) return TL.cotV;
