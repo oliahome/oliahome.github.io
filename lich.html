@@ -60,6 +60,7 @@ body.che-don .dai{opacity:.35}
 <div class="dau">
   <h1>🌿 Lịch phòng trống<small>Olia Home · Đà Lạt</small></h1>
   <div class="chu-thich"><span><i style="background:var(--trong);border:1px solid #cfe3c6"></i>Còn trống</span><span><i style="background:#b9ad9c"></i>Đã đặt</span></div>
+  <button class="nut" id="nutGui" type="button" title="Gửi link (AirDrop, Zalo, Tin nhắn…)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Gửi link</button>
   <a class="nut" id="nutQL" href="/ql#tab=tl" hidden>🔑 Lịch quản lý</a>
   <a class="nut chinh" href="/">Đặt phòng</a>
 </div>
@@ -174,6 +175,13 @@ body.che-don .dai{opacity:.35}
     if (e.cancelable) e.preventDefault();
   }, { passive: false });
 })(function() { return !DON; });
+  document.getElementById("nutGui").addEventListener("click", function() {   // gửi link: bảng chia sẻ của máy (AirDrop, Zalo…), không có thì chép link
+    var url = location.origin + "/lich" + (DON ? "?don" : ""), ten = DON ? "Lịch dọn phòng · Olia Home" : "Lịch phòng trống · Olia Home";
+    if (navigator.share) { navigator.share({ title: ten, text: ten, url: url }).catch(function() {}); return; }
+    var xong = function() { bao.innerHTML = "<span>✓ Đã chép link: " + esc(url) + "</span>"; bao.hidden = false; setTimeout(function() { bao.hidden = true; }, 2500); };
+    var hien = function() { bao.innerHTML = '<span>Link: <b style="user-select:all">' + esc(url) + "</b></span>"; bao.hidden = false; };
+    try { if (navigator.clipboard) navigator.clipboard.writeText(url).then(xong, hien); else hien(); } catch (e) { hien(); }
+  });
   tai(); setInterval(function() { if (!document.hidden) tai(); }, 60000);
   document.addEventListener("visibilitychange", function() { if (!document.hidden) tai(); });
 })();
