@@ -41,7 +41,7 @@ body.che-don .dai{opacity:.35}
 .tom{margin:0 10px 8px;font-size:13px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.tom b{font-weight:700}.tom .the{background:var(--the);border:1px solid var(--vien);border-radius:99px;padding:3px 10px}.tom .the.gap{border-color:#e0533a;color:#c23a22}.bao .nut{height:30px}
 .cho{flex:1;display:grid;place-items:center;color:var(--mo);font-size:14px}
 .chan{font-size:11px;color:var(--mo);text-align:center;padding:0 0 8px}
-@media (max-width:600px){:root{--cot:96px;--o:40px}.ten .ic{display:none}.dau h1{font-size:15px}.chu-thich{width:100%;margin-left:0;order:3}}
+@media (max-width:600px){:root{--cot:84px;--o:40px}.ten .ic{display:none}.dau{gap:6px;padding:8px 10px 6px}.dau h1{font-size:15px;flex:1 1 auto}.dau h1 small{display:none}.dau .nut{height:30px;padding:0 10px;font-size:12px}.chu-thich{width:100%;margin-left:0;order:3;font-size:11.5px}.tom{font-size:12px}}
 @media (orientation:landscape) and (max-height:500px){.dau{padding:6px 12px 4px}.dau h1 small,.chan{display:none}.khung{margin:0 8px 6px}}
 @media (prefers-color-scheme:dark){:root{--nen:#1f1d1a;--the:#282521;--chu:#ece6dc;--mo:#a39b8f;--vien:#3a352f}.o-dau.cuoi{background:#332c22}.o-dau.nay{background:#45331c}.o-dau.nay b{color:#f2b766}}
 </style></head>
@@ -61,7 +61,7 @@ body.che-don .dai{opacity:.35}
   var API = "https://script.google.com/macros/s/AKfycbygGmVkODZFun3jXnDih-udYXSusG9xUb_QrvV-MPG40OR8qh0qD5gvh95rD1IxfoyIAw/exec", DON = /[?&]don\b/.test(location.search), SO_NGAY = DON ? 30 : 90;   // ?don -> lịch báo dọn phòng (ngày trả phòng cần dọn, đỏ = có khách vào cùng ngày)
   if (DON) { document.title = "Lịch dọn phòng · Olia Home"; document.body.classList.add("che-don"); document.querySelector(".dau h1").innerHTML = "🧹 Lịch dọn phòng<small>Olia Home · ngày khách trả phòng</small>";
     document.querySelector(".chu-thich").innerHTML = '<span><i style="background:#f6c56b"></i>Cần dọn</span><span><i style="background:#e0533a"></i>Dọn gấp (khách vào cùng ngày)</span>';
-    document.querySelector(".nut.chinh").hidden = true; document.querySelector(".chan").textContent = "Cập nhật mỗi phút · không hiện tên khách"; }
+    document.querySelector(".nut.chinh").style.display = "none"; document.querySelector(".chan").textContent = "Cập nhật mỗi phút · không hiện tên khách"; }
   var MAU = { Blue: "#7da7d9", Tan: "#c9a27a", Olive: "#9aab5c", Purple: "#a58cc8", Beige: "#d4bf9a", Indigo: "#7479c2" };
   var DS = {};
   var THU = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
