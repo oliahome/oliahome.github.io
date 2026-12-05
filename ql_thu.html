@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="2579b69d39">
+<meta name="olia-ban" content="c2470f5959">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2563,7 +2563,7 @@ var GOI_Y = {
   nhThang: "Đổi tháng", nhTheo: "Lọc theo ngày nhận phòng hoặc ngày đặt", nhTai: "Tải lại danh sách từ sheet", nhMo: "Ẩn / hiện cột Tên và SĐT",
   nhPhu: "Thêm tuỳ chọn", nhAn: "Ẩn / hiện dòng này trong Google Sheet", nhXoaDong: "Xoá nội dung đơn (giữ công thức) — có hỏi lại",
   sdMo: "Sửa cả dòng bằng form", sdLuu: "Lưu các ô đã đổi vào sheet", hoanTac: "Hoàn tác lần sửa gần nhất (Ctrl+Z)",
-  hdGui: "Gửi hoá đơn qua email", hdAnh: "Lưu hoá đơn thành ảnh PNG", hdCopy: "Copy ảnh hoá đơn để dán vào Messenger / Zalo", hdLuu: "Lưu hoá đơn PDF vào Google Drive", hdPdf: "Tải PDF hoá đơn về máy (điện thoại: Lưu vào Tệp / chia sẻ)", hdNhap: "Bật/tắt hoá đơn nháp (tạm tính)",
+  hdGui: "Gửi hoá đơn qua email", hdAnh: "Lưu hoá đơn thành ảnh PNG", hdCopy: "Copy ảnh hoá đơn để dán vào Messenger / Zalo", hdLuu: "Lưu hoá đơn PDF vào Google Drive", hdPdf: "Tải PDF hoá đơn về máy (điện thoại: Lưu vào Tệp / chia sẻ)", hdNhap: "Bật/tắt hoá đơn nháp (tạm tính)", hdGop: "Bật: gộp các phòng cùng khách vào 1 hoá đơn · Tắt: chỉ phòng này",
   hdLoai: "Đổi loại hoá đơn: cọc / thanh toán còn lại / tổng", thBaoCao: "Xuất báo cáo thuế cả năm (PDF / Sheet / Excel)", thDoiSoat: "So sổ thuế với từng đơn để tự Done",
   thXuat: "Tạo file báo cáo", chuong: "Bật / tắt âm báo khi có đơn mới, tin nhắn mới", moFile: "Xem / đổi file dữ liệu web đang dùng", moGia: "Đổi giá phòng và ngày lễ",
   moMaGiam: "Tạo / tắt mã giảm giá", moICal: "Link đồng bộ lịch với Airbnb", moFB: "Kết nối Messenger để chat 2 chiều", moDay: "Nhận chuông trên điện thoại",
@@ -4952,9 +4952,10 @@ var IC_HD = {
 /* chụp hoá đơn đang xem thành ảnh PNG (html2canvas tải khi cần) */
 function anhHoaDon(cb) {
   var chup = function() {
-    var el = $("#hdNoi").firstElementChild; if (!el) return toast("Hoá đơn chưa tải xong");
-    window.html2canvas(el, { scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false }).then(function(cv) { cv.toBlob(function(bl) { cb(bl, cv); }, "image/png"); })
-      .catch(function() { toast("⚠️ Chưa chụp được hoá đơn"); });
+    var el = $("#hdNoi .hd-w") || $("#hdNoi").firstElementChild; if (!el) return toast("Hoá đơn chưa tải xong");
+    el.style.zoom = "1";   // ảnh chụp đúng cỡ thật (bỏ thu nhỏ theo màn hình)
+    window.html2canvas(el, { scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false }).then(function(cv) { el.style.zoom = ""; cv.toBlob(function(bl) { cb(bl, cv); }, "image/png"); })
+      .catch(function() { el.style.zoom = ""; toast("⚠️ Chưa chụp được hoá đơn"); });
   };
   if (window.html2canvas) return chup();
   var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
@@ -4969,8 +4970,8 @@ function hienAnhHD(cv) {
   document.body.appendChild(o);
 }
 
-var HD = { loai: "coc", nhap: false };
-function loaiHD() { return HD.loai + (HD.nhap ? ":nhap" : ""); }   // "coc:nhap" = hoá đơn nháp
+var HD = { loai: "coc", nhap: false, le: false, soP: 1, dong: 0 };
+function loaiHD() { return HD.loai + (HD.nhap ? ":nhap" : "") + (HD.le ? ":le" : ""); }   // ":le" = chỉ phòng này (không gộp các phòng cùng khách)   // "coc:nhap" = hoá đơn nháp
 function tenHD(b, duoi) { return "HoaDon" + ({ coc: "Coc", con: "ThanhToan" }[HD.loai] || "") + (HD.nhap ? "Nhap" : "") + "_" + b.code + duoi; }
 /* điện thoại: mở bảng Chia sẻ (iPhone có "Lưu hình ảnh" vào Ảnh / "Lưu vào Tệp"); máy tính: tải file */
 function guiFile(bl, ten, el, xong, loiCb) {
@@ -4984,6 +4985,7 @@ function taiFile(bl, ten, el, xong, loiCb) {
   catch (er) { if (loiCb) loiCb(); }
 }
 function moHoaDon(b) {
+  if (HD.dong !== b.dong) { HD.dong = b.dong; HD.le = false; HD.soP = 1; }
   var m = $("#modal");
   m.innerHTML = '<div class="mbox"><div class="mh"><b>📄 Hoá đơn ' + esc(b.code) + '</b><div class="acts">' +
     '<input class="btn" id="hdEmail" type="email" placeholder="Email khách" value="' + esc(b.email) + '" style="font-weight:400">' +
@@ -4992,10 +4994,14 @@ function moHoaDon(b) {
     '<button class="btn hd-i" data-act="hdCopy" title="Copy ảnh hoá đơn để dán vào Messenger / Zalo" aria-label="Copy ảnh">' + IC_HD.copy + '</button>' +
     '<button class="btn hd-i" data-act="hdPdf" title="Tải PDF về máy — điện thoại: Lưu vào Tệp / chia sẻ" aria-label="Tải PDF">' + IC_HD.pdf + '</button>' +
     '<button class="btn hd-i" data-act="hdLuu" title="Lưu PDF vào Google Drive" aria-label="Lưu PDF vào Drive">' + IC_HD.drive + '</button><button class="x" data-act="hdDong">×</button></div></div>' +
-    '<div class="hd-loai seg2">' + [["coc", "Hoá đơn cọc"], ["con", "Thanh toán còn lại"], ["", "Tổng"]].map(function(x) { return '<button class="' + (HD.loai === x[0] ? "on" : "") + '" data-act="hdLoai" data-v="' + x[0] + '">' + x[1] + "</button>"; }).join("") + '<button class="' + (HD.nhap ? "on" : "") + '" data-act="hdNhap" title="Hoá đơn nháp (tạm tính)">✎ Nháp</button>' + "</div>" +
+    '<div class="hd-loai seg2">' + [["coc", "Hoá đơn cọc"], ["con", "Thanh toán còn lại"], ["", "Tổng"]].map(function(x) { return '<button class="' + (HD.loai === x[0] ? "on" : "") + '" data-act="hdLoai" data-v="' + x[0] + '">' + x[1] + "</button>"; }).join("") + '<button class="' + (HD.nhap ? "on" : "") + '" data-act="hdNhap" title="Hoá đơn nháp (tạm tính)">✎ Nháp</button>' +
+      '<button id="hdGop" class="' + (HD.le ? "" : "on") + '" data-act="hdGop" title="Gộp các phòng cùng khách (cùng tên, cùng ngày nhận) vào 1 hoá đơn"' + (HD.soP > 1 ? "" : " hidden") + '>Gộp ' + HD.soP + ' phòng</button>' + "</div>" +
     '<div class="mb" id="hdNoi"><div class="loading">Đang tạo hoá đơn…</div></div></div>';
   m.hidden = false;
-  api("xemHoaDon", [b.dong, b.code, loaiHD()], function(html) { $("#hdNoi").innerHTML = html; });
+  api("xemHoaDon", [b.dong, b.code, loaiHD()], function(html) {
+    var m2 = /^<!--phong:(\d+)-->/.exec(html); if (m2) { HD.soP = Number(m2[1]); var g = $("#hdGop"); if (g) { g.hidden = HD.soP < 2; g.textContent = "Gộp " + HD.soP + " phòng"; } }
+    $("#hdNoi").innerHTML = html;
+  });
 }
 
 /* ---------- Sự kiện ---------- */
@@ -5248,6 +5254,7 @@ document.addEventListener("click", function(e) {
   }
   else if (a === "hdLoai" && b) { HD.loai = v; moHoaDon(b); }
   else if (a === "hdNhap" && b) { HD.nhap = !HD.nhap; moHoaDon(b); }
+  else if (a === "hdGop" && b) { HD.le = !HD.le; moHoaDon(b); }
   else if (a === "hdAnh" && b) anhHoaDon(function(bl, cv) { guiFile(bl, tenHD(b, ".png"), el, "Đã lưu ảnh hoá đơn", function() { hienAnhHD(cv); }); });   // iPhone: bảng Chia sẻ › Lưu hình ảnh (vào Ảnh)
   else if (a === "hdPdf" && b) {
     el.disabled = true;
