@@ -160,6 +160,20 @@ body.che-don .dai{opacity:.35}
       .then(function(r) { var d = r && r.data ? r.data : r; if (!d || !d.phong) throw new Error((r && r.loi) || "Không tải được"); ve(d); })
       .catch(function(e) { var k = document.getElementById("khung"); if (!k.querySelector(".luoi")) k.innerHTML = '<div class="cho">Chưa tải được lịch, thử lại sau ít phút.</div>'; });
   }
+  (function(batKhi) {   // chặn vuốt dọc (iOS vẫn kéo nảy cả trang dù đã khoá): chỉ cho vuốt dọc trong khung tự cuộn dọc được
+  var x0 = 0, y0 = 0, huong = "";
+  document.addEventListener("touchstart", function(e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; huong = ""; }, { passive: true });
+  document.addEventListener("touchmove", function(e) {
+    if (e.touches.length > 1 || !batKhi()) return;
+    var t = e.touches[0], dx = Math.abs(t.clientX - x0), dy = Math.abs(t.clientY - y0);
+    if (!huong) { if (dx < 4 && dy < 4) return; huong = dy > dx ? "doc" : "ngang"; }
+    if (huong !== "doc") return;
+    for (var el = e.target; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+      var cs = getComputedStyle(el); if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) return;
+    }
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+})(function() { return !DON; });
   tai(); setInterval(function() { if (!document.hidden) tai(); }, 60000);
   document.addEventListener("visibilitychange", function() { if (!document.hidden) tai(); });
 })();
