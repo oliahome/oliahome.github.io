@@ -3197,7 +3197,7 @@ function veTimeline() {
   Q.d.phong.forEach(function(p, pi) {
     var cua = Q.lich.ds.filter(function(b) { return b.phong === p.id; }), R = pi + 2;
     var mp = mauPhong(p.id);
-    h += '<div class="tl-c tl-r" style="grid-row:' + R + ";grid-column:1;background:" + mp[0] + ";box-shadow:inset 4px 0 0 " + mp[1] + '"><span><i class="cham" style="background:' + mp[1] + '"></i>' + (function() { var o = Q.lich.ds.some(function(b) { return b.phong === p.id && b.vao <= hn && b.ra > hn && !Q.an[TRANG_THAI_OK(b.trangThai)]; }); return '<i class="tl-ic' + (o ? " sang" : "") + '" title="' + (o ? "Đang có khách ở" : "Phòng trống") + '">' + esc(p.icon) + "</i>"; })() + " " + esc(p.ten.split(" ")[1] || p.ten) + '</span><small class="muted">' + esc(p.khu) + " · " + tinhTrang(p.id) + "</small></div>";
+    h += '<div class="tl-c tl-r" style="grid-row:' + R + ";grid-column:1;background:" + mp[0] + ";box-shadow:inset 4px 0 0 " + mp[1] + '"><span><i class="cham" style="background:' + mp[1] + '"></i>' + (function() { var o = Q.lich.ds.some(function(b) { return b.phong === p.id && b.vao <= hn && b.ra > hn && !Q.an[TRANG_THAI_OK(b.trangThai)]; }); return '<i class="tl-ic' + (o ? " sang" : "") + '" title="' + (o ? "Đang có khách ở" : "Phòng trống") + '">' + esc(p.icon) + "</i>"; })() + " " + esc(p.ten.split(" ")[1] || p.ten) + '</span><small class="muted">' + esc(p.khu) + (function(t) { return t ? " · " + t : ""; })(tinhTrang(p.id)) + "</small></div>";
     ngay.forEach(function(k, j) {
       var tra = cua.filter(function(b) { return b.ra === k && k <= hn; })[0];
       var nut = tra && !tra.daDon ? '<button class="don" data-act="don" data-v="' + tra.dong + '" title="' + (tra.daDon ? "Đã dọn · sẵn sàng" : "Cần dọn sau khi " + esc(tra.ten) + " trả phòng") + '">' + (tra.daDon ? "✅" : "🧹") + "</button>" : "";
@@ -3368,7 +3368,7 @@ function TRANG_THAI_OK(t) { t = String(t || "").trim(); if (["Waiting", "Keep", 
 /** Tình trạng hôm nay của phòng: có khách / cần dọn / sẵn sàng */
 function tinhTrang(id) {
   var hn = Q.d.homNay, cua = Q.lich.ds.filter(function(b) { return b.phong === id; });
-  if (cua.some(function(b) { return b.vao <= hn && b.ra > hn; })) return "🛏️<em> có khách</em>";
+  if (cua.some(function(b) { return b.vao <= hn && b.ra > hn; })) return "";   // có khách: chỉ icon phòng sáng, không ghi chữ
   var tra = cua.filter(function(b) { return b.ra <= hn; }).sort(function(a, b) { return a.ra < b.ra ? 1 : -1; })[0];
   // khách trả quá 3 ngày mà chưa đánh dấu -> coi như đã dọn (đơn cũ hay quên tích)
   if (!tra || tra.daDon || tra.ra < cong(hn, -3)) return "<em>sẵn sàng</em>";
