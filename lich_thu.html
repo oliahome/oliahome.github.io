@@ -45,6 +45,7 @@ body.che-don .khung{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;border:
 .td-ten{font-size:24px;line-height:1.25}.td-ten b{font-weight:800}.td-ten span{font-size:18px;color:var(--mo);font-weight:600}
 .td-viec{font-size:19px;margin-top:4px;font-weight:600;color:var(--mo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.td-viec b{font-weight:800;color:var(--chu)}.td-ten{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .the-don.gap{border-color:#e0533a;background:#fff1ee}.the-don.gap .td-viec{color:#c23a22;font-weight:800}
+.the-don.nhay{animation:nhayNhe 2.4s ease-in-out infinite}@keyframes nhayNhe{50%{box-shadow:0 0 0 4px rgba(233,162,59,.55);transform:scale(1.01)}}.the-don.gap.nhay{animation-name:nhayDo}@keyframes nhayDo{50%{box-shadow:0 0 0 4px rgba(224,83,58,.6);transform:scale(1.01)}}
 .khong-don{font-size:20px;color:#3f8a4f;font-weight:600;padding:10px 4px}
 @media (prefers-color-scheme:dark){.the-don.gap{background:#3a201b}.the-don.gap .td-viec{color:#ff8a72}.khong-don{color:#8fd19c}}
 .don{position:absolute;top:50%;transform:translate(-50%,-50%);z-index:3;font-size:11px;font-weight:800;border-radius:99px;padding:3px 7px;white-space:nowrap;background:#f6c56b;color:#5a3a06;box-shadow:0 1px 4px rgba(0,0,0,.18);pointer-events:none}.don.gap{background:#e0533a;color:#fff}.don.nay{animation:nhay 1.2s ease-in-out infinite}@keyframes nhay{50%{opacity:.45}}
@@ -95,12 +96,13 @@ body.che-don .dai{opacity:.35}
   var THU_DU = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
   function veDon(d) {
     var hn = d.homNay, phong = d.phong.slice().sort(function(a, b) { return String(a.khu).localeCompare(String(b.khu)); }), h = '<div class="ds-don">';
+    var gio = +new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", hour: "numeric", hourCycle: "h23" }).format(new Date()), sat = gio >= 12 && gio < 14;   // còn ≤ 2 tiếng tới 14h -> thẻ hôm nay nháy nhẹ
     for (var i = 0; i < 7; i++) {
       var k = cong(hn, i), nn = ngay(k), the = [];
       phong.forEach(function(p) {
         var ds = d.ban[p.id] || [], tra = ds.some(function(x) { return x[1] === k; }), den = ds.some(function(x) { return x[0] === k; });
         if (!tra) return;
-        the.push('<div class="the-don' + (den ? " gap" : "") + '" style="--mp:' + (MAU[p.id] || "#b9ad9c") + '"><div class="td-ten">' + esc(p.icon || "") + " Phòng <b>" + esc(String(p.ten || p.id).replace(/^[AB]\d\s*/, "")) + "</b> <span>" + esc(p.khu) + '</span></div><div class="td-viec">' + (den ? "⚠️ DỌN GẤP · xong trước <b>14h</b>" : "🧹 Cần dọn · xong trước <b>14h</b>") + "</div></div>");
+        the.push('<div class="the-don' + (den ? " gap" : "") + (i === 0 && sat ? " nhay" : "") + '" style="--mp:' + (MAU[p.id] || "#b9ad9c") + '"><div class="td-ten">' + esc(p.icon || "") + " Phòng <b>" + esc(String(p.ten || p.id).replace(/^[AB]\d\s*/, "")) + "</b> <span>" + esc(p.khu) + '</span></div><div class="td-viec">' + (den ? "⚠️ DỌN GẤP · xong trước <b>14h</b>" : "🧹 Cần dọn · xong trước <b>14h</b>") + "</div></div>");
       });
       h += '<section class="ngay-don' + (i === 0 ? " nay" : "") + '"><h2>' + (i === 0 ? "HÔM NAY" : i === 1 ? "NGÀY MAI" : THU_DU[nn.getUTCDay()]) + " <small>" + (i < 2 ? THU_DU[nn.getUTCDay()] + ", " : "") + (+k.slice(8)) + "/" + (+k.slice(5, 7)) + "</small></h2>" +
         (the.length ? the.join("") : '<div class="khong-don">✓ Không có phòng cần dọn</div>') + "</section>";
