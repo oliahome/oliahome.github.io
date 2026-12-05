@@ -1,0 +1,17 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex"><title>Quản lý · Olia Home</title>
+<style>html,body{margin:0;height:100%;background:#1f1d1a;overflow:hidden}
+#k{position:fixed;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);overflow:hidden}
+#f{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#1f1d1a}</style></head>
+<body><div id="k"><iframe id="f" title="Quản lý · Olia Home"></iframe></div>
+<script>/* Khung xoay: máy khoá dọc vẫn xem được bố cục ngang thật, vừa khít màn hình */(function(){
+var p = new URLSearchParams(location.search).get("p") || "/ql"; if (!/^\/ql(_thu)?(\.html)?$/.test(p)) p = "/ql";
+try { if (localStorage.getItem("olia_khung_ngang") !== "1") { location.replace(p + location.hash); return; } } catch (e) {}
+var f = document.getElementById("f"), k = document.getElementById("k");
+function dat() { var r = k.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height);
+  if (h > w) { f.style.width = h + "px"; f.style.height = w + "px"; f.style.transform = "rotate(90deg) translateY(-100%)"; }
+  else { f.style.width = w + "px"; f.style.height = h + "px"; f.style.transform = "none"; } }
+dat(); f.src = p + location.hash;
+addEventListener("resize", dat); addEventListener("orientationchange", function() { setTimeout(dat, 300); });
+})();</script></body></html>
