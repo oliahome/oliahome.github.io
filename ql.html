@@ -943,6 +943,15 @@ div.ch{display:flex;flex-direction:column;gap:12px}.ch-dau{display:flex;align-it
 .vd.vd-cho{animation:none!important;opacity:.4}
 @media(max-width:1640px){#app .bar:has(#tuNgay) .kenh-cj{display:none}}@media(max-width:1230px){#app .bar:has(#tuNgay) .ch{display:none}}
 @media(max-width:700px){#app .bar:has(#tuNgay){gap:4px!important}#app .bar:has(#tuNgay) #tuNgay{width:118px}#app .bar:has(#tuNgay) #tlThang{display:none}}
+/* ô tên phòng: chấm màu · icon · tên; mã phòng (B1) thẳng hàng ngay dưới tên */
+.tl-c.tl-r:not(.tl-h){display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:5px;row-gap:1px;align-content:center;justify-content:stretch}
+.tl-r:not(.tl-h)>span{display:contents!important}.tl-r .cham{display:none!important}.tl-r:not(.tl-h) .tl-ic{grid-column:1;grid-row:1;align-self:center}
+.tl-r .tl-ten{grid-column:2;grid-row:1;font-weight:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tl-r:not(.tl-h)>small{grid-column:2;grid-row:2;min-width:0}
+/* vạch màu phòng dưới chân mỗi dòng lịch (cùng màu thanh bên trái tên phòng) -> dễ dò dòng nào phòng nào */
+.lane::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--mp);opacity:.75;border-radius:2px;pointer-events:none;z-index:0}
+/* icon phòng: đang có khách ở thì sáng (phát quang nhẹ), phòng trống thì mờ */
+.tl-ic{font-style:normal;display:inline-block;filter:grayscale(.85);opacity:.45;transition:.3s}.tl-ic.sang{filter:none;opacity:1;animation:icSang 2.6s ease-in-out infinite}
+@keyframes icSang{0%,100%{filter:drop-shadow(0 0 2px rgba(255,214,120,.6))}50%{filter:drop-shadow(0 0 7px rgba(255,200,90,.95))}}@media (prefers-reduced-motion:reduce){.tl-ic.sang{animation:none;filter:drop-shadow(0 0 4px rgba(255,214,120,.8))}}
 /* thẻ khách rất hẹp: chỉ thông tin cơ bản (tên 2 dòng + còn tiền), không cắt chữ vô nghĩa */
 .lane .bk.tiny{padding:2px 3px!important;gap:1px!important;justify-content:center!important}.lane .bk.tiny .bk-ng{display:none}.lane .bk.tiny .bk-tt{display:none}
 .lane .bk.tiny b{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10.5px!important;line-height:1.15!important;word-break:break-word}
@@ -3194,7 +3203,7 @@ function veTimeline() {
   Q.d.phong.forEach(function(p, pi) {
     var cua = Q.lich.ds.filter(function(b) { return b.phong === p.id; }), R = pi + 2;
     var mp = mauPhong(p.id);
-    h += '<div class="tl-c tl-r" style="grid-row:' + R + ";grid-column:1;background:" + mp[0] + ";box-shadow:inset 4px 0 0 " + mp[1] + '"><span><i class="cham" style="background:' + mp[1] + '"></i>' + esc(p.icon) + " " + esc(p.ten.split(" ")[1] || p.ten) + '</span><small class="muted">' + esc(p.khu) + " · " + tinhTrang(p.id) + "</small></div>";
+    h += '<div class="tl-c tl-r" style="grid-row:' + R + ";grid-column:1;background:" + mp[0] + ";box-shadow:inset 4px 0 0 " + mp[1] + ",inset 0 -3px 0 " + mp[1] + '"><span><i class="cham" style="background:' + mp[1] + '"></i>' + (function() { var o = Q.lich.ds.some(function(b) { return b.phong === p.id && b.vao <= hn && b.ra > hn && !Q.an[TRANG_THAI_OK(b.trangThai)]; }); return '<i class="tl-ic' + (o ? " sang" : "") + '" title="' + (o ? "Đang có khách ở" : "Phòng trống") + '">' + esc(p.icon) + "</i>"; })() + '<b class="tl-ten">' + esc(p.ten.split(" ")[1] || p.ten) + "</b>" + '</span><small class="muted">' + esc(p.khu) + (function(t) { return t ? " · " + t : ""; })(tinhTrang(p.id)) + "</small></div>";
     ngay.forEach(function(k, j) {
       var tra = cua.filter(function(b) { return b.ra === k && k <= hn; })[0];
       var nut = tra && !tra.daDon ? '<button class="don" data-act="don" data-v="' + tra.dong + '" title="' + (tra.daDon ? "Đã dọn · sẵn sàng" : "Cần dọn sau khi " + esc(tra.ten) + " trả phòng") + '">' + (tra.daDon ? "✅" : "🧹") + "</button>" : "";
@@ -3204,7 +3213,7 @@ function veTimeline() {
     });
     var khP = (Q.lich.kh || []).filter(function(x) { return x.phong === p.id; });
     var abP = (Q.lich.ab || []).filter(function(x) { return x.phong === p.id; });
-    h += '<div class="lane" style="grid-row:' + R + ';grid-column:2/-1">' + khP.map(function(x) {
+    h += '<div class="lane" style="grid-row:' + R + ';grid-column:2/-1;--mp:' + mp[1] + '">' + khP.map(function(x) {
       var a = soDem(Q.tu, x.vao) + 0.5, z = soDem(Q.tu, x.ra) + 0.5, l = Math.max(a, 0), r = Math.min(z, n);
       if (r <= 0 || l >= n) return "";
       return '<button class="bk Kh' + (x.dong ? " dong" : "") + (a < 0 ? " cut-l" : "") + (z > n ? " cut-r" : "") + '" data-act="khInfo" data-v="' + esc(x.id) + '" style="left:' + (l * colW + 2) + "px;width:" + ((r - l) * colW - 4) + 'px">' +
@@ -3365,7 +3374,7 @@ function TRANG_THAI_OK(t) { t = String(t || "").trim(); if (["Waiting", "Keep", 
 /** Tình trạng hôm nay của phòng: có khách / cần dọn / sẵn sàng */
 function tinhTrang(id) {
   var hn = Q.d.homNay, cua = Q.lich.ds.filter(function(b) { return b.phong === id; });
-  if (cua.some(function(b) { return b.vao <= hn && b.ra > hn; })) return "🛏️<em> có khách</em>";
+  if (cua.some(function(b) { return b.vao <= hn && b.ra > hn; })) return "";   // có khách: chỉ icon phòng sáng, không ghi chữ
   var tra = cua.filter(function(b) { return b.ra <= hn; }).sort(function(a, b) { return a.ra < b.ra ? 1 : -1; })[0];
   // khách trả quá 3 ngày mà chưa đánh dấu -> coi như đã dọn (đơn cũ hay quên tích)
   if (!tra || tra.daDon || tra.ra < cong(hn, -3)) return "<em>sẵn sàng</em>";
