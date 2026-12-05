@@ -944,9 +944,9 @@ div.ch{display:flex;flex-direction:column;gap:12px}.ch-dau{display:flex;align-it
 @media(max-width:1640px){#app .bar:has(#tuNgay) .kenh-cj{display:none}}@media(max-width:1230px){#app .bar:has(#tuNgay) .ch{display:none}}
 @media(max-width:700px){#app .bar:has(#tuNgay){gap:4px!important}#app .bar:has(#tuNgay) #tuNgay{width:118px}#app .bar:has(#tuNgay) #tlThang{display:none}}
 /* ô tên phòng: chấm màu · icon · tên; mã phòng (B1) thẳng hàng ngay dưới tên */
-.tl-c.tl-r:not(.tl-h){display:grid!important;grid-template-columns:auto auto minmax(0,1fr);column-gap:5px;row-gap:1px;align-content:center;justify-content:stretch}
-.tl-r:not(.tl-h)>span{display:contents!important}.tl-r:not(.tl-h) .cham{grid-column:1;grid-row:1;align-self:center}.tl-r:not(.tl-h) .tl-ic{grid-column:2;grid-row:1;align-self:center}
-.tl-r .tl-ten{grid-column:3;grid-row:1;font-weight:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tl-r:not(.tl-h)>small{grid-column:3;grid-row:2;min-width:0}
+.tl-c.tl-r:not(.tl-h){display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:5px;row-gap:1px;align-content:center;justify-content:stretch}
+.tl-r:not(.tl-h)>span{display:contents!important}.tl-r .cham{display:none!important}.tl-r:not(.tl-h) .tl-ic{grid-column:1;grid-row:1;align-self:center}
+.tl-r .tl-ten{grid-column:2;grid-row:1;font-weight:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tl-r:not(.tl-h)>small{grid-column:2;grid-row:2;min-width:0}
 /* vạch màu phòng dưới chân mỗi dòng lịch (cùng màu thanh bên trái tên phòng) -> dễ dò dòng nào phòng nào */
 .lane::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--mp);opacity:.75;border-radius:2px;pointer-events:none;z-index:0}
 /* icon phòng: đang có khách ở thì sáng (phát quang nhẹ), phòng trống thì mờ */
