@@ -412,6 +412,7 @@ footer.ft .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-
 /* 🍜 danh sách quán: 2 cột gọn (thẻ đang mở chiếm cả hàng) */
 .ag-bo .ag-ds{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
 .ag-bo .ag-the.mo{grid-column:1/-1}
+@media (min-width:861px){.ag-bo{grid-template-columns:minmax(0,1.15fr) minmax(430px,1fr)}}
 .ag-bo .ag-the:not(.mo){flex-wrap:nowrap}
 .ag-bo .ag-the:not(.mo) .ag-anh,.ag-bo .ag-the:not(.mo) .ag-anh.ag-ko{width:52px;min-height:52px}
 .ag-bo .ag-the:not(.mo) .ag-anh .ag-logo{width:44px;height:44px;margin:4px;padding:3px}
