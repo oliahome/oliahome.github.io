@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="faf38574b1">
+<meta name="olia-ban" content="ad984bf7f3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -5290,7 +5290,7 @@ document.addEventListener("click", function(e) {
     if (!dsDone.length) return toast("Không có dòng Done nào đang hiện");
     if (!confirm("Ẩn trong Google Sheet " + dsDone.length + " dòng đã Done?\n" + dsDone.map(function(r) { return "• " + (r.o[5] || r.dong) + " " + (r.o[13] || ""); }).join("\n") + "\n\n(Chỉ ẩn dòng có trạng thái Done, bỏ ẩn được bất cứ lúc nào)")) return;
     toast("Đang ẩn " + dsDone.length + " dòng Done…");
-    api("anDone", [dsDone.map(function(r) { return r.dong; })], function(k) { toast("🙈 Đã ẩn " + k.an + " dòng Done" + (k.bo ? " · bỏ qua " + k.bo : "")); NH.bang = null; veNhap(); });
+    api("anDone", [dsDone.map(function(r) { return r.dong; })], function(k) { toast("🙈 Đã ẩn " + k.an + " dòng Done" + (k.bo ? " · bỏ qua " + k.bo : "") + (k.thieu && k.thieu.length ? " · chưa đủ thuế: " + k.thieu.slice(0, 4).join(", ") : "")); NH.bang = null; veNhap(); });
   }
   else if (a === "nhSheet") { NH.bangCu = !NH.bangCu; try { localStorage.setItem("olia_nh_sheet", NH.bangCu ? "1" : "0"); } catch (e) {} toast(NH.bangCu ? "▦ Kiểu sheet: đủ cột, màu y sheet" : "Bảng gọn"); veNhap(); }
   else if (a === "tcSheet") { TC.sheet = !TC.sheet; try { localStorage.setItem("olia_tc_sheet", TC.sheet ? "1" : "0"); } catch (e) {} veThuChi(); }
