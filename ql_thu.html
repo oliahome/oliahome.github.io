@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="03095ee884">
+<meta name="olia-ban" content="2bf134ec1e">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -315,6 +315,7 @@ table.so td{overflow-wrap:anywhere}
 .nh-s td.sua{cursor:cell}.nh-s td.sua:hover{box-shadow:inset 0 0 0 1px #1a73e8}.nh-s td.ct{cursor:not-allowed;color:var(--muted)}.nh-s td.dang{padding:0!important;box-shadow:inset 0 0 0 2px #1a73e8}.nh-s td.dang .nh-o{height:30px}.nh-s td.luu{color:#999;font-style:italic}
 .hd-loai{margin:10px 16px 0;align-self:flex-start}
 .st-phu{display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:center;margin:2px auto 0;padding:0 5px;min-height:15px;border:1px dashed rgba(192,122,58,.55);border-radius:6px;background:transparent;color:#b07a3a;font:600 9.5px/1.4 inherit;cursor:pointer;opacity:.55;white-space:nowrap}
+.st-phu:not(.co){position:absolute;right:2px;bottom:2px;margin:0;min-height:0;width:15px;height:15px;padding:0;justify-content:center;font-size:11px;line-height:1;border-radius:5px}.nh-dt td.o-ph{position:relative}
 .st-phu:hover,.st-phu:focus-visible{opacity:1}.st-phu.co{opacity:1;border-style:solid;background:#fbefdc;color:#8a4f12}.st-phu .sp-c{display:inline-flex;align-items:center;gap:1px}.st-phu svg{width:10px;height:10px}
 html.toi .st-phu{color:#e0a35a}html.toi .st-phu.co{background:#4a3828;color:#f6d6ae;border-color:#a8743f}
 .pt-h{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pt-h input{width:100%;box-sizing:border-box}
@@ -1820,7 +1821,7 @@ function stPhu(r) {
   var p = soPhu(r), io = p.som + p.tre, ds = [];
   if (io) ds.push('<span class="sp-c" title="IN sớm ' + p.som.toLocaleString("en-US") + " · OUT trễ " + p.tre.toLocaleString("en-US") + '">' + icn("som", 10) + tienM(String(io)) + "</span>");
   if (p.sl) ds.push('<span class="sp-c" title="Giặt sấy ' + p.sl + " lần" + (p.tg ? " · " + p.tg.toLocaleString("en-US") : "") + '">🧺' + p.sl + (p.tg ? "·" + tienM(String(p.tg)) : "") + "</span>");
-  return '<button type="button" class="st-phu' + (ds.length ? " co" : "") + '" data-act="nhPhuThu" data-v="' + r.dong + '" title="Phụ thu: IN sớm / OUT trễ / giặt sấy — bấm để nhập">' + (ds.length ? ds.join("") : "＋ phụ thu") + "</button>";
+  return '<button type="button" class="st-phu' + (ds.length ? " co" : "") + '" data-act="nhPhuThu" data-v="' + r.dong + '" title="Phụ thu: IN sớm / OUT trễ / giặt sấy — bấm để nhập">' + (ds.length ? ds.join("") : "＋") + "</button>";
 }
 function moPhuThu(nut) {
   var r = NH.bang.ds.filter(function(x) { return x.dong === Number(nut.dataset.v); })[0]; if (!r) return;
