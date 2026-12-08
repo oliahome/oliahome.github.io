@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="dfcd7d095f">
+<meta name="olia-ban" content="11b21beae7">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1982,8 +1982,14 @@ function mauCungKhach(ds, th) {
 function xepAn(ds) { if (!(NH.anNgay === "all" && NH.anTruoc != null)) return ds; var an = ds.filter(function(r) { return r.an; }).sort(function(a, b) { return (b.anLuc || 0) - (a.anLuc || 0); }); return an.concat(ds.filter(function(r) { return !r.an; })); }
 function xepDs(ds, th) {
   var a = ds.slice();
-  if (NH.xep === "in") a.sort(function(x, y) { var p = ngayIN(x, th) || "9999", q = ngayIN(y, th) || "9999"; return p < q ? -1 : p > q ? 1 : x.dong - y.dong; });
-  else {   // theo NGÀY BOOK (cột Booking Date); dòng chưa ghi ngày book lấy ngày của dòng phía trên trên sheet
+  var hn0 = Q.d.homNay;
+  if (NH.xep !== "dat") {   // NGÀY Ở (mặc định): gần hôm nay ở trên, xa dần xuống — đang ở / sắp đến (IN gần nhất trước), rồi khách đã đi (đi gần nhất trước), dòng chưa có ngày cuối cùng
+    var nhomI = function(r) { var i = ngayIN(r, th) || "", o = ngayOUT(r, th) || i; return !i ? 2 : o >= hn0 ? 0 : 1; };
+    a.sort(function(x, y) { var gx = nhomI(x), gy = nhomI(y); if (gx !== gy) return gx - gy;
+      var p, q; if (gx === 0) { p = ngayIN(x, th); q = ngayIN(y, th); } else if (gx === 1) { q = ngayOUT(x, th) || ngayIN(x, th); p = ngayOUT(y, th) || ngayIN(y, th); } else { p = q = ""; }
+      return p < q ? -1 : p > q ? 1 : x.dong - y.dong; });
+    a.reverse();   // đảo tạm để khớp bước đảo chung bên dưới
+  } else {   // theo NGÀY BOOK (cột Booking Date); dòng chưa ghi ngày book lấy ngày của dòng phía trên trên sheet
     a.sort(function(x, y) { return x.dong - y.dong; });
     var truoc = "", k = {}; a.forEach(function(r) { var v = khoaBook(r, th); if (v) truoc = v; k[r.dong] = v || truoc; });
     a.sort(function(x, y) { var p = k[x.dong] || "", q = k[y.dong] || ""; return p < q ? -1 : p > q ? 1 : x.dong - y.dong; });
@@ -2585,7 +2591,7 @@ function veBangSheet() {
   datApp('<div class="nh"><div class="nh-bar"><button class="btn pri" data-act="nhThem">＋ Thêm dòng</button><button class="btn" data-act="nhDanMau" title="Dán tin nhắn xác nhận đặt phòng (check in / out, phòng, số người, số tiền) — tự điền đúng cột, nhiều phòng thành nhiều dòng">📋 Dán mẫu</button><button class="btn" data-act="nhDanCoc" title="Dán tiền cọc khách chuyển (vd: 22/11 1000k) — tự dò khách, bảng xác nhận">💰 Dán cọc</button><button class="btn" data-act="nhAirbnb" title="Nhập tiền Airbnb chi trả (tổng các khách checkout gần ngày nhập) — tự dò đơn, bảng xác nhận">' + IC_AG.ab + '<span class="ch"> Airbnb</span></button>' +
     '<div class="nh-thang"><button class="btn" data-act="nhThang" data-v="-1" aria-label="Tháng trước">◀</button><b>' + (th === "all" ? "Tất cả" : bkDT() || innerWidth < 500 ? th.slice(5, 7) + "/" + th.slice(0, 4) : tenThang(th)) + '</b><button class="btn" data-act="nhThang" data-v="1" aria-label="Tháng sau">▶</button></div>' +
     '<button class="btn nh-tatca' + (th === "all" ? " on" : "") + '" data-act="nhTatCa" title="Xem tất cả dòng như trên sheet / về xem theo tháng">' + icn("bang", 16) + "<span>" + (th === "all" ? "Theo tháng" : "Tất cả") + "</span></button>" +
-    '<button class="btn nh-xep" data-act="nhXep" title="Đang xếp ' + (NH.xep === "in" ? "theo ngày nhận phòng" : "theo ngày book") + ' · bấm để đổi">' + icn(NH.xep === "in" ? "vao" : "lich", 16) + "<span>" + (NH.xep === "in" ? "Ngày ở" : "Ngày book") + "</span>" + icn("doi", 13) + "</button>" +
+    '<button class="btn nh-xep" data-act="nhXep" title="Đang xếp ' + (NH.xep !== "dat" ? "theo ngày ở (gần hôm nay ở trên, xa dần xuống)" : "theo ngày book") + ' · bấm để đổi">' + icn(NH.xep !== "dat" ? "vao" : "lich", 16) + "<span>" + (NH.xep !== "dat" ? "Ngày ở" : "Ngày book") + "</span>" + icn("doi", 13) + "</button>" +
     '<button class="btn bt-i" data-act="moMauDong" title="Màu dòng: chỉnh màu sắp nhận phòng, highlight, Done">' + icn("mau", 17) + "</button>" +
     (bkDT() && !the ? "" : '<button class="btn nh-ht" data-act="hoanTac" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác">↶</button>') + (the || bkDT() ? "" : nutCoThat()) +
     (window.innerWidth < 700 ? '<button class="btn" data-act="nhThe" title="Đổi kiểu xem: thẻ khách (gọn, không kéo ngang) / bảng đầy đủ">' + (the ? "📋 Bảng" : "🗂 Thẻ") + "</button>" : "") +
@@ -5249,7 +5255,7 @@ document.addEventListener("click", function(e) {
   else if (a === "nhPhu") { NH.moPhu = !NH.moPhu; var ph = $(".nh-phu"); if (ph) ph.classList.toggle("mo", NH.moPhu); el.setAttribute("aria-expanded", NH.moPhu); }
   else if (a === "nhHienAn") { NH.hienAn = !NH.hienAn; veNhap(); }
   else if (a === "moMauDong") moMauDong();
-  else if (a === "nhXep") { NH.xep = NH.xep === "in" ? "dat" : "in"; try { localStorage.setItem("olia_nh_xep", NH.xep); } catch (e) {} veBangSheet(); toast(NH.xep === "in" ? "Xếp theo ngày nhận phòng" : "Xếp theo thời gian đặt"); }
+  else if (a === "nhXep") { NH.xep = NH.xep !== "dat" ? "dat" : "in"; try { localStorage.setItem("olia_nh_xep", NH.xep); } catch (e) {} veBangSheet(); toast(NH.xep !== "dat" ? "Xếp theo ngày ở: gần hôm nay ở trên" : "Xếp theo thời gian đặt"); }
   else if (a === "mdMacDinh") { Q.d.mauDong = {}; api("luuMau", [{ xoa: 1 }], function() { toast("↺ Đã về màu mặc định"); }); moMauDong(); if (NH.bang) veBangSheet(); }
   else if (a === "mdLuu") { var x = moMauDong.doc(); Q.d.mauDong = x; dongChiTiet(); if (Q.tab === "nhap" && NH.bang) veBangSheet(); api("luuMau", [x], function(k) { Q.d.mauDong = k; toast("🎨 Đã lưu màu dòng cho mọi máy"); }, loiChung); }
   else if (a === "nhHL") {   // tô / bỏ tô nền dòng trên sheet: đổi ngay trên web rồi ghi ngầm
