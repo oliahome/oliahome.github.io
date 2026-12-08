@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="2bf134ec1e">
+<meta name="olia-ban" content="6d8de34819">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -315,7 +315,8 @@ table.so td{overflow-wrap:anywhere}
 .nh-s td.sua{cursor:cell}.nh-s td.sua:hover{box-shadow:inset 0 0 0 1px #1a73e8}.nh-s td.ct{cursor:not-allowed;color:var(--muted)}.nh-s td.dang{padding:0!important;box-shadow:inset 0 0 0 2px #1a73e8}.nh-s td.dang .nh-o{height:30px}.nh-s td.luu{color:#999;font-style:italic}
 .hd-loai{margin:10px 16px 0;align-self:flex-start}
 .st-phu{display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:center;margin:2px auto 0;padding:0 5px;min-height:15px;border:1px dashed rgba(192,122,58,.55);border-radius:6px;background:transparent;color:#b07a3a;font:600 9.5px/1.4 inherit;cursor:pointer;opacity:.55;white-space:nowrap}
-.st-phu:not(.co){position:absolute;right:2px;bottom:2px;margin:0;min-height:0;width:15px;height:15px;padding:0;justify-content:center;font-size:11px;line-height:1;border-radius:5px}.nh-dt td.o-ph{position:relative}
+.st-phu:not(.co):not(.st-n){position:absolute;right:2px;bottom:2px;margin:0;min-height:0;width:15px;height:15px;padding:0;justify-content:center;font-size:11px;line-height:1;border-radius:5px}.nh-dt td.o-tien{position:relative}.nh-dt td.o-tien .st-phu.co{display:flex;width:max-content;margin:2px 0 0 auto}
+.sp-nhom{display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end;margin-top:3px}.sp-nhom .st-phu{margin:0}.st-phu.st-n b{font-weight:700;opacity:.8;margin-right:1px}
 .st-phu:hover,.st-phu:focus-visible{opacity:1}.st-phu.co{opacity:1;border-style:solid;background:#fbefdc;color:#8a4f12}.st-phu .sp-c{display:inline-flex;align-items:center;gap:1px}.st-phu svg{width:10px;height:10px}
 html.toi .st-phu{color:#e0a35a}html.toi .st-phu.co{background:#4a3828;color:#f6d6ae;border-color:#a8743f}
 .pt-h{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pt-h input{width:100%;box-sizing:border-box}
@@ -1816,12 +1817,12 @@ var THANG_EN = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8,
 /* tiền gọn: 1,980,000 → 1m980 (chữ m đậm) · 990,000 → 990k · số lẻ (292,735) giữ nguyên */
 /** 🏷 Sticker phụ thu dưới mã phòng: in sớm / out trễ (S, T) + giặt sấy (X số lần, Y tiền) — bấm để nhập; Invoice trên sheet tự cộng */
 function soPhu(r) { var so = function(x) { return Number(String(x || "").replace(/[^\d-]/g, "")) || 0; }; return { som: so(r.o[17]), tre: so(r.o[18]), sl: r.giat || 0, tg: r.tienGiat || 0 }; }
-function stPhu(r) {
+function stPhu(r, nhan) {   // nhan: tên phòng (khung tiền chung của khách nhiều phòng)
   if (NH.bangCu || r.huy) return "";
   var p = soPhu(r), io = p.som + p.tre, ds = [];
   if (io) ds.push('<span class="sp-c" title="IN sớm ' + p.som.toLocaleString("en-US") + " · OUT trễ " + p.tre.toLocaleString("en-US") + '">' + icn("som", 10) + tienM(String(io)) + "</span>");
   if (p.sl) ds.push('<span class="sp-c" title="Giặt sấy ' + p.sl + " lần" + (p.tg ? " · " + p.tg.toLocaleString("en-US") : "") + '">🧺' + p.sl + (p.tg ? "·" + tienM(String(p.tg)) : "") + "</span>");
-  return '<button type="button" class="st-phu' + (ds.length ? " co" : "") + '" data-act="nhPhuThu" data-v="' + r.dong + '" title="Phụ thu: IN sớm / OUT trễ / giặt sấy — bấm để nhập">' + (ds.length ? ds.join("") : "＋") + "</button>";
+  return '<button type="button" class="st-phu' + (ds.length ? " co" : "") + (nhan ? " st-n" : "") + '" data-act="nhPhuThu" data-v="' + r.dong + '" title="Phụ thu' + (nhan ? " " + esc(nhan) : "") + ': IN sớm / OUT trễ / giặt sấy — bấm để nhập">' + (nhan ? "<b>" + esc(nhan.slice(0, 3)) + "</b>" : "") + (ds.length ? ds.join("") : "＋") + "</button>";
 }
 function moPhuThu(nut) {
   var r = NH.bang.ds.filter(function(x) { return x.dong === Number(nut.dataset.v); })[0]; if (!r) return;
@@ -2000,11 +2001,11 @@ function bangDT(b, ds, mo, dt) {
         NHOM.map(function(g) {
           var n = r.nen[g[0]], cls = (g.length > 1 ? "o2" : "") + (g[0] === 1 ? " agc" : "") + (g[0] === 9 ? " o-ph" : "") + (g[0] === 16 ? " o-mota" : "");
           var td = '<td class="' + cls + '"' + (n && n !== "#ffffff" ? ' style="background:' + n + '"' : "");
-          if (g[0] === 19 && r.gopDs && r.gopDs.length > 1) { if (r.gop === -1) return ""; return '<td class="o-tien-nhom" rowspan="' + r.gopDs.length + '">' + tienNhom(r.gopDs) + "</td>"; }   // khách nhiều phòng: 1 khung tiền chung
+          if (g[0] === 19 && r.gopDs && r.gopDs.length > 1) { if (r.gop === -1) return ""; return '<td class="o-tien-nhom" rowspan="' + r.gopDs.length + '">' + tienNhom(r.gopDs) + '<div class="sp-nhom">' + r.gopDs.map(function(x) { return stPhu(x, String(x.o[9] || "").trim()); }).join("") + "</div></td>"; }   // khách nhiều phòng: 1 khung tiền chung
           if (g[0] === 19) {   // Invoice chữ đứng bên trái, Cọc / Còn lại 2 dòng bên phải; khách cùng tên: dòng đầu ghi tổng, dòng sau ghi 〃
             var hd = r.gop > 1 ? '<div class="ct hd-v gop-o" title="Tổng ' + r.gop + ' đơn cùng tên: ' + r.gopTong.toLocaleString("en-US") + " · đơn này: " + esc(r.o[19]) + '">' + tienM(r.gopTong.toLocaleString("en-US")) + "<small>×" + r.gop + "</small></div>"
               : r.gop === -1 ? '<div class="ct hd-v gop-tiep" title="Gộp với đơn cùng tên phía trên · đơn này: ' + esc(r.o[19]) + '">〃</div>' : oj(r, 19).replace('<div class="', '<div class="hd-v ');
-            return td + '><div class="hdg">' + hd + "<div>" + oj(r, 20) + oj(r, 21) + "</div></div></td>";
+            return td.replace('class="', 'class="o-tien ') + '><div class="hdg">' + hd + "<div>" + oj(r, 20) + oj(r, 21) + "</div></div>" + stPhu(r) + "</td>";
           }
           if (g[0] === "thue" && r.gopDs && r.gopDs.length > 1) { if (r.gop === -1) return ""; return '<td class="o-thue o-thue-nhom" rowspan="' + r.gopDs.length + '">' + thueNhom(r.gopDs) + "</td>"; }   // khách nhiều phòng: 1 khung VAT chung
           if (g[0] === "thue") { var ng = r.ngThue || [], ab = /air\s*b\s*n\s*b/i.test(String(r.o[1] || "")), chung = ng[0] && (ng[0] === ng[1] || (ab && ng.length === 1 && r.thue1 && r.thue2)), gop = r.gopThue > 1 ? '<i class="t-gop" title="1 lần nhập thuế chung cho ' + r.gopThue + ' phòng của cùng khách">🔗×' + r.gopThue + "</i>" : ""; if (ab) { var coA = r.thue2 || (r.thue1 && ng.length >= 1), tA = (r.tienThue || []).reduce(function(a2, b2) { return a2 + b2; }, 0);   // Airbnb: tiền về 1 lần (sau khi Airbnb trả) -> 1 nút tích thuế duy nhất, không có lần 1 / lần 2
@@ -2026,7 +2027,7 @@ function bangDT(b, ds, mo, dt) {
           }
           if (g[0] === 13 && r.gopDs && r.gopDs.length > 1) { if (r.gop === -1) return ""; return td.replace('class="', 'class="o-ten-nhom ') + ' rowspan="' + r.gopDs.length + '">' + g.map(function(j) { return oj(r, j); }).join("") + tagMoi(Math.max.apply(null, r.gopDs.map(function(x) { return x.nhapLuc || 0; }))) + tenNhom(r.gopDs, !NH.thang || NH.thang === "all" ? Q.d.homNay.slice(0, 7) : NH.thang) + "</td>"; }   // khách nhiều phòng: 1 khung tên chung
           if (g[0] === 10) return td + ">" + oIO(r) + "</td>";
-          return td + ">" + g.map(function(j) { return oj(r, j); }).join("") + (g[0] === 13 ? tagMoi(r.nhapLuc) : "") + (g[0] === 9 ? stPhu(r) : "") + "</td>";
+          return td + ">" + g.map(function(j) { return oj(r, j); }).join("") + (g[0] === 13 ? tagMoi(r.nhapLuc) : "") + "</td>";
         }).join("") + "</tr>";
     }).join("") : '<tr><td colspan="24" class="muted" style="padding:16px;text-align:center">Chưa có đơn nào trong tháng này.</td></tr>') +
     "</tbody></table></div>";
