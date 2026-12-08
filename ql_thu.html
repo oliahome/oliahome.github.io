@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="c98f78c08d">
+<meta name="olia-ban" content="bfe00f180b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -320,7 +320,8 @@ table.so td{overflow-wrap:anywhere}
 .st-phu:hover,.st-phu:focus-visible{opacity:1}.st-phu.co{opacity:1;border-style:solid;background:#fbefdc;color:#8a4f12}.st-phu .sp-c{display:inline-flex;align-items:center;gap:1px}.st-phu svg{width:10px;height:10px}
 html.toi .st-phu{color:#e0a35a}html.toi .st-phu.co{background:#4a3828;color:#f6d6ae;border-color:#a8743f}
 .pt-h{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
-#nhPhu{width:min(400px,calc(100vw - 16px));box-sizing:border-box}#nhPhu .nc-o{white-space:nowrap;font-size:12.5px}
+#nhPhu{width:min(400px,calc(100vw - 16px));box-sizing:border-box}.pt-pt{display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer}.pt-pt input{width:16px;height:16px;margin:0}
+.pt-xem{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:12px;color:#8a4f12;background:#fbefdc;border-radius:6px;padding:4px 8px}html.toi .pt-xem{background:#4a3828;color:#f6d6ae}#nhPhu .nc-o{white-space:nowrap;font-size:12.5px}
 .pt-mo{align-self:flex-start;padding:3px 10px!important;font-size:12.5px!important;min-height:0!important}.pt-rieng{display:flex;flex-direction:column;gap:5px}
 .pt-p{display:grid;grid-template-columns:72px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center}.pt-p b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt-p input{width:100%;box-sizing:border-box}.pt-h input{width:100%;box-sizing:border-box}
 #hdNoi .hd-w{background:#fff;color:#222;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.12)}   /* hoá đơn luôn là trang giấy trắng, kể cả giao diện tối */
@@ -1828,6 +1829,9 @@ function stPhu(r, nhan) {   // nhan: tên phòng (khung tiền chung của khác
   return '<button type="button" class="st-phu' + (ds.length ? " co" : "") + (nhan ? " st-n" : "") + '" data-act="nhPhuThu" data-v="' + r.dong + '"' + (nhan ? ' data-io="1"' : "") + ' title="Phụ thu' + (nhan ? " " + esc(nhan) + ": IN sớm / OUT trễ" : ": IN sớm / OUT trễ / giặt sấy") + ' — bấm để nhập">' + (nhan ? "<b>" + esc(nhan.slice(0, 3)) + "</b>" : "") + (ds.length ? ds.join("") : "＋") + "</button>";
 }
 /** 🏷 Phụ thu khách nhiều phòng: 1 sticker chung (tổng IN sớm/OUT trễ các phòng + giặt sấy chung); popup nhập cho tất cả phòng, có nút mở riêng từng phòng */
+/** IN sớm / OUT trễ theo %: v% của giá 1 đêm phòng đó (tiền phòng H ÷ số đêm), làm tròn nghìn */
+function tienPT(r, v) { var so = function(x) { return Number(String(x || "").replace(/[^\d]/g, "")) || 0; }, dem = so(r.o[12]) || 1; return Math.round(so(r.o[6]) / dem * v / 100 / 1000) * 1000; }
+var O_PT = '<label class="pt-pt"><input type="checkbox" id="ptPT"> Tính IN sớm / OUT trễ theo <b>%</b> giá 1 đêm</label><div id="ptXem" class="pt-xem" hidden></div>';
 function stPhuNhom(ds) {
   var io = 0, sl = 0, tg = 0; ds.forEach(function(x) { var p = soPhu(x); io += p.som + p.tre; sl += p.sl; tg += p.tg; });
   var c = [];
@@ -1846,7 +1850,7 @@ function moPhuNhom(nut) {
     '<div class="pt-h"><label class="nc-o">IN sớm / phòng<input id="ptSom" inputmode="numeric" value="' + (giong("som") && p0[0].som ? p0[0].som : "") + '" placeholder="' + (giong("som") ? "0" : "khác nhau") + '"></label>' +
     '<label class="nc-o">OUT trễ / phòng<input id="ptTre" inputmode="numeric" value="' + (giong("tre") && p0[0].tre ? p0[0].tre : "") + '" placeholder="' + (giong("tre") ? "0" : "khác nhau") + '"></label>' +
     '<label class="nc-o">Giặt sấy (lần, chung)<input id="ptGiat" inputmode="numeric" value="' + (sl0 || "") + '" placeholder="0"></label></div>' +
-    '<button type="button" class="btn pt-mo" data-pt="rieng" aria-expanded="' + khac + '">' + (khac ? "▾" : "▸") + " Riêng từng phòng</button>" +
+    O_PT + '<button type="button" class="btn pt-mo" data-pt="rieng" aria-expanded="' + khac + '">' + (khac ? "▾" : "▸") + " Riêng từng phòng</button>" +
     '<div class="pt-rieng"' + (khac ? "" : " hidden") + ">" + ds.map(function(x, i) { return '<div class="pt-p"><b>' + ten(x) + '</b><input data-ps="' + i + '" inputmode="numeric" placeholder="IN sớm" value="' + (p0[i].som || "") + '"><input data-pr="' + i + '" inputmode="numeric" placeholder="OUT trễ" value="' + (p0[i].tre || "") + '"></div>'; }).join("") + "</div>" +
     '<small class="muted">IN sớm / OUT trễ ghi từng phòng (cột S · T) · giặt sấy ghi vào phòng ' + ten(ds[0]) + ' (cột X) · INVOICE tự tính lại</small>' +
     '<div class="tx-xn-b"><button type="button" class="btn" data-pt="0">Huỷ</button><button type="button" class="btn pri" data-pt="1">Lưu</button></div>';
@@ -1855,11 +1859,18 @@ function moPhuNhom(nut) {
   setTimeout(function() { $("#ptSom").focus(); $("#ptSom").select(); }, 30);
   var dong = function() { p.remove(); };
   /* gõ ô "/ phòng" thì điền cho tất cả phòng */
-  [["ptSom", "ps"], ["ptTre", "pr"]].forEach(function(c) { $("#" + c[0]).addEventListener("input", function() { var v = this.value; p.querySelectorAll("[data-" + c[1] + "]").forEach(function(o) { o.value = v; }); }); });
+  [["ptSom", "ps"], ["ptTre", "pr"]].forEach(function(c) { $("#" + c[0]).addEventListener("input", function() { var v = this.value; p.querySelectorAll("[data-" + c[1] + "]").forEach(function(o) { o.value = v; }); xem(); }); });
+  var pt = function() { return $("#ptPT").checked; };
+  var xem = function() { var o = $("#ptXem"); if (!pt()) { o.hidden = true; return; } o.hidden = false;
+    o.innerHTML = ds.map(function(x, i) { var a = tienPT(x, so(p.querySelector('[data-ps="' + i + '"]').value)), b = tienPT(x, so(p.querySelector('[data-pr="' + i + '"]').value)); return "<span>" + ten(x) + ": " + (a || b ? (a ? "IN " + tienM(String(a)) : "") + (a && b ? " · " : "") + (b ? "OUT " + tienM(String(b)) : "") : "—") + "</span>"; }).join(""); };
+  p.addEventListener("input", function(e) { if (e.target.matches("[data-ps],[data-pr]")) xem(); });
+  $("#ptPT").addEventListener("change", function() { var on = pt(); p.querySelectorAll("#ptSom,#ptTre,[data-ps],[data-pr]").forEach(function(o) { o.value = ""; o.placeholder = on ? "%" : (o.dataset.ps != null ? "IN sớm" : o.dataset.pr != null ? "OUT trễ" : "0"); });
+    p.querySelectorAll(".pt-h .nc-o").forEach(function(l, k) { if (k < 2) l.firstChild.textContent = (k ? "OUT trễ" : "IN sớm") + (on ? " (% / đêm)" : " / phòng"); }); xem(); dat(); });
   var luu = function(bt) {
     var viec = [], nG = so($("#ptGiat").value);
     ds.forEach(function(x, i) {
       var som = so(p.querySelector('[data-ps="' + i + '"]').value), tre = so(p.querySelector('[data-pr="' + i + '"]').value), g = i === 0 ? nG : 0, sua = {};
+      if (pt()) { som = tienPT(x, som); tre = tienPT(x, tre); }
       if (som !== p0[i].som) sua[19] = som ? String(som) : ""; if (tre !== p0[i].tre) sua[20] = tre ? String(tre) : ""; if (g !== p0[i].sl) sua[24] = g ? String(g) : "";
       if (Object.keys(sua).length) viec.push({ r: x, sua: sua });
     });
@@ -1883,14 +1894,18 @@ function moPhuThu(nut) {
     '<div class="pt-h"><label class="nc-o">IN sớm (đ)<input id="ptSom" inputmode="numeric" value="' + (p0.som || "") + '" placeholder="0"></label>' +
     '<label class="nc-o">OUT trễ (đ)<input id="ptTre" inputmode="numeric" value="' + (p0.tre || "") + '" placeholder="0"></label>' +
     (io ? "" : '<label class="nc-o">Giặt sấy (lần)<input id="ptGiat" inputmode="numeric" value="' + (p0.sl || "") + '" placeholder="0"></label>') + "</div>" +
-    '<small class="muted">Ghi vào sheet cột S · T' + (io ? "" : " · X — tiền giặt và") + ' INVOICE tự tính lại</small>' +
+    O_PT + '<small class="muted">Ghi vào sheet cột S · T' + (io ? "" : " · X — tiền giặt và") + ' INVOICE tự tính lại</small>' +
     '<div class="tx-xn-b"><button type="button" class="btn" data-pt="0">Huỷ</button><button type="button" class="btn pri" data-pt="1">Lưu</button></div>';
   document.body.appendChild(p);
   var b = nut.getBoundingClientRect(); p.style.left = (Math.max(8, Math.min(b.left, innerWidth - p.offsetWidth - 8)) + scrollX) + "px"; p.style.top = (Math.min(b.bottom + 6, innerHeight - p.offsetHeight - 8) + scrollY) + "px";
   setTimeout(function() { $("#ptSom").focus(); $("#ptSom").select(); }, 30);
   var dong = function() { p.remove(); };
+  var xem1 = function() { var o = $("#ptXem"); if (!$("#ptPT").checked) { o.hidden = true; return; } o.hidden = false; var a = tienPT(r, so($("#ptSom").value)), b = tienPT(r, so($("#ptTre").value)); o.innerHTML = "<span>= IN " + tienM(String(a)) + " · OUT " + tienM(String(b)) + " <small>(giá 1 đêm " + tienM(String(tienPT(r, 100))) + ")</small></span>"; };
+  $("#ptPT").addEventListener("change", function() { var on = this.checked; ["ptSom", "ptTre"].forEach(function(id, k) { var o = $("#" + id); o.value = ""; o.placeholder = on ? "%" : "0"; o.parentNode.firstChild.textContent = (k ? "OUT trễ" : "IN sớm") + (on ? " (%)" : " (đ)"); }); xem1(); });
+  ["ptSom", "ptTre"].forEach(function(id) { $("#" + id).addEventListener("input", xem1); });
   var luu = function(bt) {
     var moi = { 19: so($("#ptSom").value), 20: so($("#ptTre").value) }, goc = { 19: p0.som, 20: p0.tre }, sua = {};
+    if ($("#ptPT").checked) { moi[19] = tienPT(r, moi[19]); moi[20] = tienPT(r, moi[20]); }
     if (!io) { moi[24] = so($("#ptGiat").value); goc[24] = p0.sl; }
     Object.keys(moi).forEach(function(c) { if (moi[c] !== goc[c]) sua[c] = moi[c] ? String(moi[c]) : ""; });
     if (!Object.keys(sua).length) return dong();
