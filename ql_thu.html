@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="bfe00f180b">
+<meta name="olia-ban" content="e1910716c0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -320,7 +320,7 @@ table.so td{overflow-wrap:anywhere}
 .st-phu:hover,.st-phu:focus-visible{opacity:1}.st-phu.co{opacity:1;border-style:solid;background:#fbefdc;color:#8a4f12}.st-phu .sp-c{display:inline-flex;align-items:center;gap:1px}.st-phu svg{width:10px;height:10px}
 html.toi .st-phu{color:#e0a35a}html.toi .st-phu.co{background:#4a3828;color:#f6d6ae;border-color:#a8743f}
 .pt-h{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
-#nhPhu{width:min(400px,calc(100vw - 16px));box-sizing:border-box}.pt-pt{display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer}.pt-pt input{width:16px;height:16px;margin:0}
+#nhPhu{width:min(400px,calc(100vw - 16px));box-sizing:border-box}#nhPhu .nc-o{white-space:nowrap;font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis}#nhPhu .tx-xn-n small{display:block;margin-top:1px}#nhPhu>small.muted{display:block;clear:both;margin-top:2px}#nhPhu .pt-mo{display:block;width:max-content;margin:4px 0 2px;position:static}.pt-pt{display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer}.pt-pt input{width:16px;height:16px;margin:0}
 .pt-xem{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:12px;color:#8a4f12;background:#fbefdc;border-radius:6px;padding:4px 8px}html.toi .pt-xem{background:#4a3828;color:#f6d6ae}#nhPhu .nc-o{white-space:nowrap;font-size:12.5px}
 .pt-mo{align-self:flex-start;padding:3px 10px!important;font-size:12.5px!important;min-height:0!important}.pt-rieng{display:flex;flex-direction:column;gap:5px}
 .pt-p{display:grid;grid-template-columns:72px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center}.pt-p b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt-p input{width:100%;box-sizing:border-box}.pt-h input{width:100%;box-sizing:border-box}
@@ -1849,7 +1849,7 @@ function moPhuNhom(nut) {
   p.innerHTML = '<div class="tx-xn-n"><b>🏷 Phụ thu chung · ' + esc(ds[0].o[13] || "") + "</b> <small>(" + ds.length + " phòng: " + ds.map(ten).join(", ") + ")</small></div>" +
     '<div class="pt-h"><label class="nc-o">IN sớm / phòng<input id="ptSom" inputmode="numeric" value="' + (giong("som") && p0[0].som ? p0[0].som : "") + '" placeholder="' + (giong("som") ? "0" : "khác nhau") + '"></label>' +
     '<label class="nc-o">OUT trễ / phòng<input id="ptTre" inputmode="numeric" value="' + (giong("tre") && p0[0].tre ? p0[0].tre : "") + '" placeholder="' + (giong("tre") ? "0" : "khác nhau") + '"></label>' +
-    '<label class="nc-o">Giặt sấy (lần, chung)<input id="ptGiat" inputmode="numeric" value="' + (sl0 || "") + '" placeholder="0"></label></div>' +
+    '<label class="nc-o">Giặt sấy (lần)<input id="ptGiat" inputmode="numeric" value="' + (sl0 || "") + '" placeholder="0"></label></div>' +
     O_PT + '<button type="button" class="btn pt-mo" data-pt="rieng" aria-expanded="' + khac + '">' + (khac ? "▾" : "▸") + " Riêng từng phòng</button>" +
     '<div class="pt-rieng"' + (khac ? "" : " hidden") + ">" + ds.map(function(x, i) { return '<div class="pt-p"><b>' + ten(x) + '</b><input data-ps="' + i + '" inputmode="numeric" placeholder="IN sớm" value="' + (p0[i].som || "") + '"><input data-pr="' + i + '" inputmode="numeric" placeholder="OUT trễ" value="' + (p0[i].tre || "") + '"></div>'; }).join("") + "</div>" +
     '<small class="muted">IN sớm / OUT trễ ghi từng phòng (cột S · T) · giặt sấy ghi vào phòng ' + ten(ds[0]) + ' (cột X) · INVOICE tự tính lại</small>' +
