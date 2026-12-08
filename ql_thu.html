@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="ad984bf7f3">
+<meta name="olia-ban" content="dfcd7d095f">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1988,7 +1988,14 @@ function xepDs(ds, th) {
     var truoc = "", k = {}; a.forEach(function(r) { var v = khoaBook(r, th); if (v) truoc = v; k[r.dong] = v || truoc; });
     a.sort(function(x, y) { var p = k[x.dong] || "", q = k[y.dong] || ""; return p < q ? -1 : p > q ? 1 : x.dong - y.dong; });
   }
-  return a.reverse();   // mới / xa nhất ở trên cùng, ngày cũ nằm dưới cùng
+  a.reverse();   // mới / xa nhất ở trên cùng, ngày cũ nằm dưới cùng
+  /* ghim lên đầu: ① khách quá ngày checkout chưa xong (trễ lâu nhất trước) ② khách checkout hôm nay — cả nhóm phòng cùng khách đi cùng nhau */
+  var hn = Q.d.homNay, qh = NH.qhMap || {}, kh = function(r) { return boDauQL(String(r.o[13] || r.o[0] || "")).trim().toLowerCase().replace(/\s+/g, " ") + "|" + (ngayIN(r, th) || ""); }, hang = {}, ra = {};
+  a.forEach(function(r) { if (r.huy || !String(r.o[13] || r.o[0] || "").trim()) return; var k = kh(r), o = ngayOUT(r, th) || "";
+    var m = qh[r.dong] ? 0 : o === hn ? 1 : 2; if (hang[k] == null || m < hang[k]) hang[k] = m; if (m === 0 && (!ra[k] || o < ra[k])) ra[k] = o; });
+  var muc = function(r) { var k = kh(r); return r.huy || !String(r.o[13] || r.o[0] || "").trim() || hang[k] == null ? 2 : hang[k]; };
+  var dau = a.filter(function(r) { return muc(r) === 0; }).sort(function(x, y) { var p = ra[kh(x)] || "", q = ra[kh(y)] || ""; return p < q ? -1 : p > q ? 1 : 0; });
+  return dau.concat(a.filter(function(r) { return muc(r) === 1; }), a.filter(function(r) { return muc(r) === 2; }));
 }
 /** Ngày book (vd "Nov 27", "27/11", "2026-11-27") -> yyyy-mm-dd; năm suy từ ngày IN (book tháng sau IN = năm trước) */
 function khoaBook(r, th) {
