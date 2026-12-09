@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="9f2c22e542">
+<meta name="olia-ban" content="5de33171ca">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2213,6 +2213,7 @@ function moHoanCoc(nut) {
     '<label class="nc-o">Số tiền hoàn<input id="hcTien" inputmode="numeric" value="' + (coc || "") + '"></label>' +
     '<label class="nc-o">Ngày chuyển trả<input id="hcNgay" type="date" value="' + Q.d.homNay + '"></label>' +
     '<label class="nc-o">Lý do<input id="hcLy" placeholder="vd khách huỷ, đổi ngày…"></label>' +
+    '<label class="nc-ck"><input id="hcHuy" type="checkbox" checked> Huỷ đơn · mở lại ngày cho khách khác đặt</label>' +
     '<small class="muted">Giữ nguyên thuế đã báo (tiền vào từ ngân hàng) · sổ thuế ghi thêm 1 dòng số âm (tiền trả lại khách) · ghi chú vào Mô tả · ô tích <b>H</b> tự tích</small>' +
     '<div class="tx-xn-b"><button type="button" class="btn" data-nc="0">Huỷ</button><button type="button" class="btn pri" data-nc="1">Tiếp tục</button></div>';
   document.body.appendChild(p);
@@ -2223,12 +2224,13 @@ function moHoanCoc(nut) {
   p.addEventListener("click", function(e) { var bt = e.target.closest("[data-nc]"); if (!bt) return; if (bt.dataset.nc !== "1") return dong();
     var t = so($("#hcTien").value), ng = $("#hcNgay").value, ly = $("#hcLy").value.trim(), ma = String(r.o[5] || "").trim();
     if (!(t > 0)) return toast("Nhập số tiền hoàn"); if (!/^\d{4}-\d{2}-\d{2}$/.test(ng)) return toast("Chọn ngày chuyển trả");
-    xacNhan2(bt, "Hoàn cọc <b>" + f2(t) + "</b> cho " + esc(r.o[13] || "") + " · " + esc(ma) + "<br>Ngày " + ngan(ng) + (ly ? " · " + esc(ly) : "") + "<br><small>Sổ thuế thêm dòng −" + f2(t) + " · thuế L1/L2 giữ nguyên · tích H</small>", function(xong) {
+    xacNhan2(bt, "Hoàn cọc <b>" + f2(t) + "</b> cho " + esc(r.o[13] || "") + " · " + esc(ma) + "<br>Ngày " + ngan(ng) + (ly ? " · " + esc(ly) : "") + "<br><small>Sổ thuế thêm dòng −" + f2(t) + " · thuế L1/L2 giữ nguyên · tích H" + ($("#hcHuy").checked ? " · huỷ đơn, mở lại ngày" : "") + "</small>", function(xong) {
       api("themThu", [{ soTien: -t, ngay: ng, code: ma, ghiChu: "hoàn cọc" + (ly ? " · " + ly : "") }], function() {
         var sua = {}; var mt = String(r.o[16] || "").trim(); sua[18] = (mt ? mt + " · " : "") + "hoàn cọc " + ngan(ng) + " " + f2(t) + (ly ? " (" + ly + ")" : "");
         api("suaDong", [r.dong, sua], function() { ghiHoanTac(r.dong, sua);
           var het = function() { xong(); dong(); toast("✔ Đã hoàn cọc " + f2(t) + " · " + ma); NH.bangLuc = 0; if (typeof lamMoiBang === "function") lamMoiBang(); };
-          het();
+          if (!($("#hcHuy") || {}).checked) return het();
+          api("huyDon", [r.dong, ma, "hoàn cọc", false], het, function(e) { het(); loiChung(e); });   // X cột A: ẩn khỏi lịch, ngày trống lại cho khách khác
         }, function(e) { xong(); loiChung(e); });
       }, function(e) { xong(); loiChung(e); });
     });
