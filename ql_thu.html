@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="e26de0c0ff">
+<meta name="olia-ban" content="094dc0db04">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3464,13 +3464,15 @@ function hoiNgayThue(r, lan, neo) {
   var y = Math.min(Math.max(8, b.top + b.height / 2 - h / 2), vh - h - 8);
   p.style.left = (x + window.scrollX) + "px"; p.style.top = (y + window.scrollY) + "px";
   setTimeout(function() { $("#htNgay").focus(); }, 30);
-  p.querySelector(".lui-ngay").addEventListener("click", function(e) { var b = e.target.closest("[data-lui]"); if (!b) return; $("#htNgay").value = cong(Q.d.homNay, -Number(b.dataset.lui)); [].forEach.call(this.querySelectorAll("button"), function(x) { x.classList.toggle("on", x === b); }); });
+  var tgTay = false, theoNgay = function() { var t = $("#htTg"), n = $("#htNgay").value; if (!t || tgTay || !/^\d{4}-\d{2}-\d{2}$/.test(n)) return; t.value = n + "T" + ((t.value.split("T")[1]) || new Date().toTimeString().slice(0, 5)); };   // thời gian nhập theo NGÀY NHẬN TIỀN (giữ giờ), trừ khi đã tự sửa
+  $("#htTg").addEventListener("input", function() { tgTay = true; }); $("#htNgay").addEventListener("input", theoNgay); $("#htNgay").addEventListener("change", theoNgay);
+  p.querySelector(".lui-ngay").addEventListener("click", function(e) { var b = e.target.closest("[data-lui]"); if (!b) return; $("#htNgay").value = cong(Q.d.homNay, -Number(b.dataset.lui)); theoNgay(); [].forEach.call(this.querySelectorAll("button"), function(x) { x.classList.toggle("on", x === b); }); });
   var dong = function() { p.remove(); document.removeEventListener("mousedown", ngoai, true); };
   var ngoai = function(e) { if (!p.contains(e.target)) dong(); };
   setTimeout(function() { document.addEventListener("mousedown", ngoai, true); }, 0);
   p.querySelector(".pt-x").addEventListener("click", dong);
   // sổ thuế đã có dòng gõ tay (chưa mã) khớp tiền đơn này -> gợi ý ghép, không tạo dòng trùng
-  var chonSo = function(x, nut) { p.dataset.hang = x ? x.hang : ""; if (x) { if (x.ngay) $("#htNgay").value = x.ngay; $("#htTien").value = x.tien; }
+  var chonSo = function(x, nut) { p.dataset.hang = x ? x.hang : ""; if (x) { if (x.ngay) { $("#htNgay").value = x.ngay; theoNgay(); } $("#htTien").value = x.tien; }
     [].forEach.call(p.querySelectorAll(".ht-so button"), function(bt) { bt.classList.toggle("on", bt === nut && !!x); }); $("#htLuu").textContent = x ? "Ghép vào dòng " + x.hang : "Ghi sổ thuế"; };
   if (r.code) api("goiYSoThue", [r.dong, r.code, lan], function(g) {
     var o = $("#htSo"); if (!o || !g || !g.ds || !g.ds.length || !document.body.contains(p)) return;
