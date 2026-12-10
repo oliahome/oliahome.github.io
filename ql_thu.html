@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="268abcec62">
+<meta name="olia-ban" content="751bb96549">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2465,7 +2465,10 @@ function moHoanCoc(nut) {
     var maDs = cs.filter(function(c) { return c.v > 0; }).map(function(c) { return String(c.r.o[5] || "").trim(); }).filter(String), pt = coc ? Math.round(t / coc * 1000) / 10 : 0;
     xacNhan2(bt, "Hoàn cọc <b>" + f2(t) + "</b>" + (pt ? " (" + pt + "% cọc)" : "") + " cho " + esc(r.o[13] || "") + (nhieu ? "<br>" + cs.map(function(c) { return esc(String(c.r.o[9] || "").trim()) + " " + f2(c.v); }).join(" · ") : " · " + esc(maDs[0] || "")) + "<br>Ngày " + ngan(ng) + (ly ? " · " + esc(ly) : "") + "<br><small>Sổ thuế thêm 1 dòng −" + f2(t) + " · thuế L1/L2 giữ nguyên · tích H" + (huy ? " · huỷ đơn, mở lại ngày" : "") + "</small>", function(xong) {
       api("themThu", [{ soTien: -t, ngay: ng, code: maDs[0], ghiChu: (maDs.length > 1 ? "gộp: " + maDs.join(" + ") + " · " : "") + "hoàn cọc" + (pt && pt !== 100 ? " " + pt + "%" : "") + (ly ? " · " + ly : "") }], function() {
-        var lam = function(i) { if (i >= cs.length) { xong(); dong(); toast("✔ Đã hoàn cọc " + f2(t) + " · " + esc(r.o[13] || "")); NH.bangLuc = 0; if (typeof lamMoiBang === "function") lamMoiBang(); return; }
+        var het = function(nAn) { xong(); dong(); toast("✔ Đã hoàn cọc " + f2(t) + " · " + esc(r.o[13] || "") + (nAn ? " · đã ẩn " + nAn + " dòng" : "")); NH.bangLuc = 0; if (typeof lamMoiBang === "function") lamMoiBang(); };
+        var tuAn = function(k, nAn) { if (k >= cs.length) return het(nAn); var x = cs[k]; if (x.r.an) return tuAn(k + 1, nAn);   // hoàn xong tự ẩn dòng (bỏ ẩn được bằng nút Bỏ ẩn / Hoàn tác)
+          api("anDong", [x.r.dong, true], function() { HT.push({ dong: x.r.dong, loai: "an", an: false, ten: String(x.r.o[13] || "") }); tuAn(k + 1, nAn + 1); }, function(e2) { toast("⚠ Chưa ẩn " + String(x.r.o[5] || "") + ": " + e2); tuAn(k + 1, nAn); }); };
+        var lam = function(i) { if (i >= cs.length) return tuAn(0, 0);
           var c = cs[i], ma = String(c.r.o[5] || "").trim(), sua = {}, mt = String(c.r.o[16] || "").trim(); sua[18] = (mt ? mt + " · " : "") + "hoàn cọc " + ngan(ng) + " " + f2(c.v) + (pt && pt !== 100 ? " (" + pt + "%" + (ly ? ", " + ly : "") + ")" : ly ? " (" + ly + ")" : "");
           api("suaDong", [c.r.dong, sua], function() { ghiHoanTac(c.r.dong, sua);
             if (!huy) return lam(i + 1);
