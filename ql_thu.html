@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="72c680c68c">
+<meta name="olia-ban" content="901d3b50a7">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -4157,10 +4157,18 @@ function tinhTrang(id) {
 }
 
 /* tooltip khi rê chuột */
+var TIP_HEN = 0, TIP_EL = null;   // 🕑 rê chuột vào thanh khách 2 giây mới hiện chi tiết
 document.addEventListener("mouseover", function(e) {
   var el = e.target.closest && e.target.closest(".bk");
   var tip = $("#tip");
-  if (!el || window.matchMedia("(hover:none)").matches) { tip.hidden = true; return; }
+  if (!el || window.matchMedia("(hover:none)").matches) { clearTimeout(TIP_HEN); TIP_EL = null; tip.hidden = true; return; }
+  if (el === TIP_EL) return;
+  clearTimeout(TIP_HEN); TIP_EL = el; tip.hidden = true;
+  TIP_HEN = setTimeout(function() { if (TIP_EL === el && el.isConnected) hienTipBk(el); }, 2000);
+});
+document.addEventListener("mousedown", function() { clearTimeout(TIP_HEN); TIP_EL = null; var t = $("#tip"); if (t) t.hidden = true; }, true);
+function hienTipBk(el) {
+  var tip = $("#tip");
   var b = timDon(Number(el.dataset.v));
   if (!b) return;
   tip.innerHTML = "<b>" + esc(b.ten) + "</b> · " + esc(b.code) + ' <span class="pill ' + TRANG_THAI_OK(b.trangThai) + '">' + esc(b.trangThai || "?") + "</span>" +
@@ -4179,7 +4187,7 @@ document.addEventListener("mouseover", function(e) {
   var x = Math.min(r.left, window.innerWidth - tip.offsetWidth - 12), y = r.bottom + 8;
   if (y + tip.offsetHeight > window.innerHeight) y = r.top - tip.offsetHeight - 8;
   tip.style.left = Math.max(12, x) + "px"; tip.style.top = Math.max(12, y) + "px";
-});
+}
 
 /* ---------- Bảng chi tiết 1 đơn ---------- */
 function moChiTiet(dong) {
