@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="ddeb7740fe">
+<meta name="olia-ban" content="9d6482c9b2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3810,7 +3810,7 @@ function leTrongKy(vao, ra) {   // 🎉 các đêm vao → ra-1 rơi vào lễ /
   var ds = [], cu = null;
   for (var k = vao; k && ra && k < ra && ds.length < 20; k = cong(k, 1)) {
     var t = [], le = (Q.le || {})[k], an = amNhan(k).h.replace(/<[^>]+>/g, "|").split("|").filter(function(x) { return /^🌙 .*(Tết|Giao thừa)/.test(x); });
-    if (le) le.split(" · ").forEach(function(x) { t.push(x.replace(/\s*\(.*\)$/, "")); });
+    if (le) le.split(" · ").forEach(function(x) { if (an.length && /tết(?! dương)|giao thừa/i.test(x)) return; t.push(x.replace(/\s*\(.*\)$/, "")); });   // Tết đã có tên âm lịch rõ hơn
     an.forEach(function(x) { t.push(x.replace("🌙 ", "")); });
     t.forEach(function(x) { var o = ds.filter(function(y) { return y.ten === x && y.den === cong(k, -1); })[0]; if (o) o.den = k; else ds.push({ ten: x, tu: k, den: k }); });
   }
