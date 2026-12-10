@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="00d329eb66">
+<meta name="olia-ban" content="443535ba48">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1978,6 +1978,10 @@ function moPhuNhom(nut) {
     if (bt.dataset.pt !== "1") return dong(); luu(bt); });
 }
 /** ⏰ Giờ IN / OUT ghi trong Mô tả dạng "IN 10h30" · "OUT 15h" -> thanh đơn trên lịch vẽ theo giờ; không có giờ = nửa ngày (giữa ô) */
+/** Giờ vẽ thanh khách trên lịch: ưu tiên giờ ghi trong Mô tả; chưa ghi giờ mà có phụ thu IN sớm / OUT trễ (sổ booking) -> coi như IN 10h / OUT 15h để thanh tự giãn */
+function gioThanh(b) { var g = gioMT(b.moTa); if (g.vao != null && g.ra != null) return g;
+  var r = NH.bang && (NH.bang.ds || []).filter(function(x) { return x.dong === b.dong; })[0], co = function(v) { return Number(String(v == null ? "" : v).replace(/[^\d]/g, "")) > 0; };
+  if (r) { if (g.vao == null && co(r.o[17])) g.vao = 10; if (g.ra == null && co(r.o[18])) g.ra = 15; } return g; }
 function gioMT(mt) { var g = function(re) { var m = String(mt || "").match(re); if (!m) return null; var h = Number(m[1]), p = Number(m[2] || 0); return h <= 24 && p < 60 ? h + p / 60 : null; };
   return { vao: g(/\bIN\s*(\d{1,2})\s*[h:]\s*(\d{2})?/i), ra: g(/\bOUT\s*(\d{1,2})\s*[h:]\s*(\d{2})?/i) }; }
 function chuGio(v) { if (!/^\d{1,2}:\d{2}$/.test(v || "")) return ""; var a = v.split(":"); return Number(a[0]) + "h" + (a[1] === "00" ? "" : a[1]); }
@@ -3697,7 +3701,7 @@ function veTimeline() {
       return '<button class="bk Ab' + (x.vao <= hn && hn < x.ra && !/chặn ngày/.test(x.ten) ? " dang-o" : "") + (hep ? " hep" : "") + (/chặn ngày/.test(x.ten) ? " chan" : "") + (a < 0 ? " cut-l" : "") + (z > n ? " cut-r" : "") + '" data-act="abInfo" data-v="' + esc(x.ten) + "|" + x.vao + "|" + x.ra + "|" + esc(p.id) + '" style="left:' + (l * colW + 2) + "px;width:" + ((r - l) * colW - 4) + 'px">' +
         demTag(x.vao, x.ra) + '<i class="ab-goc" title="Airbnb">' + IC_AG.ab.replace(/width="20" height="20"/, 'width="11" height="11"') + "</i><b>" + (hep ? (/chặn ngày/.test(x.ten) ? "Chặn" : "Khách") + " " + ngayNganBk(x.vao, x.ra) : esc(x.ten.replace(/^Airbnb: /, ""))) + "</b><span>" + (hep ? thangBk(x.vao, x.ra) : ngan(x.vao) + "→" + ngan(x.ra)) + "</span></button>";
     }).join("")) + cua.map(function(b) {
-      var gG = gioMT(b.moTa), a = soDem(Q.tu, b.vao) + (gG.vao != null ? gG.vao / 24 : 0.5), z = soDem(Q.tu, b.ra) + (gG.ra != null ? gG.ra / 24 : 0.5);   // có giờ IN/OUT -> vẽ theo giờ, không có = nửa ngày
+      var gG = gioThanh(b), a = soDem(Q.tu, b.vao) + (gG.vao != null ? gG.vao / 24 : 0.5), z = soDem(Q.tu, b.ra) + (gG.ra != null ? gG.ra / 24 : 0.5);   // có giờ IN/OUT -> vẽ theo giờ, không có = nửa ngày
       var l = Math.max(a, 0), r = Math.min(z, n);
       if (r <= 0 || l >= n || Q.an[TRANG_THAI_OK(b.trangThai)]) return "";
       var hep = laHep(l, r), cls = "bk k-" + kenhKhach(b.agent) + (b.vao <= hn && hn < b.ra ? " dang-o" : "") + " " + (TRANG_THAI_OK(b.trangThai)) + ((r - l) * colW < 130 ? " chat" : "") + (hep ? " hep" : "") + ((r - l) * colW < 72 ? " tiny" : "") + (a < 0 ? " cut-l" : "") + (z > n ? " cut-r" : "");
