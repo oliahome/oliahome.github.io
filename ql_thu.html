@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="39a2593ee1">
+<meta name="olia-ban" content="3f823abec8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3884,7 +3884,7 @@ function veTimeline() {
     var d = dk(k), le = (Q.le || {})[k], an = amNhan(k), cls = (laT6T7(k) ? " we" : "") + (k === hn ? " td" : "") + (d.getDate() === 1 ? " m1" : "") + (le ? " le" + (j === 0 || leGoc((Q.le || {})[ngay[j - 1]]) !== leGoc(le) ? " le-dau" : "") : "");
     if (laT6T7(k) && d.getDay() === 5 && ngay[j + 1] && k !== hn) cls += " we-dau";   // T6 + T7 liền nhau: 1 chữ "cuối tuần" chung trải 2 ô
     if (laT6T7(k) && d.getDay() === 6 && j > 0 && ngay[j - 1] !== hn) cls += " we-sau";
-    return '<div class="tl-c tl-h' + cls + '" style="grid-row:1;grid-column:' + (j + 2) + '"' + ' title="' + esc((le ? "🎉 " + le + "\n" : "") + an.tip) + '">' + leNhan(ngay, j) + (d.getDate() === 1 ? '<i class="tl-thang">Tháng ' + (d.getMonth() + 1) + "</i>" : "") + '<span class="tl-thu">' + THU[d.getDay()] + an.am + "</span><b>" + d.getDate() + "/" + (d.getMonth() + 1) + "</b>" + an.h + (k === hn ? '<i class="tl-homnay"><span class="hn-a">HÔM </span>NAY</i>' : "") + "</div>";
+    return '<div class="tl-c tl-h' + cls + '" style="grid-row:1;grid-column:' + (j + 2) + '"' + ' title="' + esc((le ? (/^\p{Extended_Pictographic}/u.test(le) ? "" : "🎉 ") + le + "\n" : "") + an.tip) + '">' + leNhan(ngay, j) + (d.getDate() === 1 ? '<i class="tl-thang">Tháng ' + (d.getMonth() + 1) + "</i>" : "") + '<span class="tl-thu">' + THU[d.getDay()] + an.am + "</span><b>" + d.getDate() + "/" + (d.getMonth() + 1) + "</b>" + an.h + (k === hn ? '<i class="tl-homnay"><span class="hn-a">HÔM </span>NAY</i>' : "") + "</div>";
   }).join("");
   Q.d.phong.forEach(function(p, pi) {
     var cua = Q.lich.ds.filter(function(b) { return b.phong === p.id; }), R = pi + 2;
