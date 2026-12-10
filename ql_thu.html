@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="8ac899d937">
+<meta name="olia-ban" content="b638f41093">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3875,7 +3875,7 @@ document.addEventListener("pointerdown", function(e) { themO.x = e.clientX; them
 /* 🌙 Gõ đôi sát ranh giới 2 ngày: đóng trọn đêm ngay -> ngay+1 (khung nhỏ cạnh chỗ bấm) */
 function moNho(phong, ngay, kieu) {
   var L = Q.lich || {}, ra = cong(ngay, 1), ds = [].concat(L.ds || [], L.ab || [], L.kh || []).filter(function(b) { return b.phong === phong && b.vao < ra && b.ra > ngay; });
-  var ten = function(b) { return esc(String(b.ten || b.ghiChu || "khách").replace(/^Airbnb · /, "Airbnb ")); };
+  var ten = function(b) { if (b.id && b.ghiChu != null) { var g = datGioMT(b.ghiChu, null, null).replace(/\s*·\s*$/, ""); return (b.dong ? "Khoá đóng" : "Khoá tạm") + (g ? " (" + esc(g) + ")" : ""); } return esc(String(b.ten || "khách").replace(/^Airbnb · /, "Airbnb ")); };
   var ghi = ngay < Q.d.homNay ? "Đêm " + ngan(ngay) + "→" + ngan(ra) + " đã qua." : ds.length ? "Đêm " + ngan(ngay) + "→" + ngan(ra) + " đã có: " + ds.map(ten).join(", ") + "." : "Đêm " + ngan(ngay) + "→" + ngan(ra) + " đang trống.";
   return khungNho(phong, ngay, "🌙 Đóng đêm " + esc(phong) + " · " + ngan(ngay) + "→" + ngan(ra), ghi, !ds.length && ngay >= Q.d.homNay ? [["dem", "cả đêm " + ngan(ngay) + "→" + ngan(ra)]] : []);
 }
@@ -3885,7 +3885,7 @@ function nuaNgay(phong, ngay) {
   if (!tra && !nhan) { if (ngay < Q.d.homNay) { toast("⚠️ " + ngan(ngay) + " đã qua, không cần đóng"); return true; } return false; }
   var gio = function(b) { return b.ghiChu != null && b.dong !== undefined && !b.moTa ? gioMT(b.ghiChu) : gioThanh(b); };   // giờ IN/OUT thật (Mô tả, phụ thu sớm/trễ, ghi chú khoá)
   var gT = tra ? gio(tra).ra : null, gN = nhan ? gio(nhan).vao : null, gioNay = new Date().getHours() + new Date().getMinutes() / 60, homNay = ngay === Q.d.homNay;
-  var ten = function(b) { return esc(String(b.ten || b.ghiChu || "khách").replace(/^Airbnb · /, "Airbnb ")); };
+  var ten = function(b) { if (b.id && b.ghiChu != null) { var g = datGioMT(b.ghiChu, null, null).replace(/\s*·\s*$/, ""); return (b.dong ? "Khoá đóng" : "Khoá tạm") + (g ? " (" + esc(g) + ")" : ""); } return esc(String(b.ten || "khách").replace(/^Airbnb · /, "Airbnb ")); };
   var nut = [], ghi = "";
   var hG = function(h) { return chuGio(oGio(h)); };
   if (ngay < Q.d.homNay) ghi = ngan(ngay) + " đã qua — không đóng được.";
