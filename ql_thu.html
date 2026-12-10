@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="1014f0d253">
+<meta name="olia-ban" content="809a479ae3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2254,9 +2254,8 @@ function tienNhom(ds) {
   var cocSheet = ds.reduce(function(a, r) { return a + so(r.o[20]); }, 0), nhan = thu || cocSheet, coc50 = tong / 2, lech = nhan - coc50, con = tong - nhan;
   var phan = ds.map(function(r) { var v = so(r.o[19]), p = tong ? v / tong : 0; return String(r.o[9] || "").trim() + " " + String(r.o[5] || "") + ": " + f2(v) + (nhan ? " · nhận " + f2(nhan * p) + " · còn " + f2(v - nhan * p) : ""); }).join("\n");
   var tip = "Tổng = " + ds.map(function(r) { return f2(so(r.o[19])); }).join(" + ") + "\nĐã nhận " + f2(nhan) + (thu ? " (theo sổ thuế)" : " (theo cột cọc)") + " · cọc 50% = " + f2(coc50) + "\nPhân bổ theo tỉ lệ tiền phòng:\n" + phan;
-  return '<div class="tg-gon"><div class="tg-d"><span>Tổng' + iInfo(tip) + '</span><b>' + f(tong) + '</b></div><button type="button" class="tg-d tg-nhap" data-act="nhoCoc" data-v="' + ds[0].dong + '" title="Bấm để nhập tiền cọc khách chuyển (tự chia cho từng phòng, tích thuế lần 1)"><span>' + icn("coc", 12) + ' Nhận</span><b' + (nhan ? ' class="da-nhan"' : "") + '>' + (nhan ? f(nhan) : "＋ nhập cọc") + "</b></button>" +
-    (nhan && Math.abs(lech) > Math.max(1000, coc50 * 0.03) ? '<div class="tg-lech">' + (lech < 0 ? "thiếu " : "dư ") + f(Math.abs(lech)) + "</div>" : "") +
-    '<div class="tg-d"><span>' + icn("con", 12) + ' Còn</span><b class="' + (con > 1000 ? "tn-thieu" : "tn-du") + '">' + (con > 1000 ? f(con) : "đủ ✓") + "</b></div></div>";
+  return '<div class="tg-gon"><div class="tg-d"><span>Tổng' + iInfo(tip) + '</span><b>' + f(tong) + '</b></div>' +   // đã nhận / cọc thiếu-dư xem ở cột thuế bên cạnh (không lặp lại)
+    '<button type="button" class="tg-d tg-nhap" data-act="nhoCoc" data-v="' + ds[0].dong + '" title="Bấm để nhập tiền khách chuyển (tự chia cho từng phòng, tích thuế)"><span>' + icn("con", 12) + ' Còn</span><b class="' + (con > 1000 ? "tn-thieu" : "tn-du") + '">' + (con > 1000 ? f(con) : "đủ ✓") + "</b></button></div>";
 }
 /** Ô tích H (hoàn cọc): tự tích khi Mô tả có "hoàn cọc"; bấm ô chưa tích -> mở khung hoàn cọc */
 function oHoan(r, mini) { var co = /hoàn cọc/i.test(String(r.o[16] || "")); if (!co) return ""; /* chỉ hiện ô H khi đã hoàn; muốn hoàn thì xổ chi tiết bấm Hoàn cọc */ return '<label class="t-ck t-hoan' + (mini ? " mini" : "") + (co ? " on" : "") + '" title="' + esc(co ? "Đã hoàn cọc: " + (String(r.o[16]).match(/hoàn cọc[^·]*/i) || [""])[0] : "Hoàn cọc — bấm để nhập") + '"><input type="checkbox" data-hoan="' + r.dong + '"' + (co ? " checked" : "") + "><span class=\"hoan-i\">" + icn("hoan", 18) + "</span></label>"; }
