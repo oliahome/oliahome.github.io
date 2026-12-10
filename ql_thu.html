@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="ecbce179f4">
+<meta name="olia-ban" content="c42e61ca7d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -5287,7 +5287,9 @@ function taiFile(bl, ten, el, xong, loiCb) {
   catch (er) { if (loiCb) loiCb(); }
 }
 function moHoaDon(b) {
-  if (HD.dong !== b.dong) { HD.dong = b.dong; HD.le = false; HD.soP = 1; }
+  if (HD.dong !== b.dong) { HD.dong = b.dong; HD.le = false; HD.soP = 1;
+    /* khách đã cọc (đã tích thuế L1 / đã xong) → mở sẵn hoá đơn Tất toán; chưa cọc → hoá đơn Cọc */
+    var rD = NH.bang && (NH.bang.ds || []).filter(function(x) { return x.dong === b.dong; })[0]; HD.loai = rD && (rD.thue1 || rD.xong) ? "con" : "coc"; }
   var m = $("#modal");
   m.innerHTML = '<div class="mbox"><div class="mh"><b>📄 Hoá đơn ' + esc(b.code) + '</b><div class="acts">' +
     '<input class="btn" id="hdEmail" type="email" placeholder="Email khách" value="' + esc(b.email) + '" style="font-weight:400">' +
