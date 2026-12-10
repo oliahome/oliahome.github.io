@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="2dd7b706f0">
+<meta name="olia-ban" content="2a2470a0eb">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1208,11 +1208,11 @@ function ghiLuc() { try { return Number(localStorage.getItem("olia_ghi") || 0); 
 function luuBan(k, d) {
   try {
     var ds = JSON.parse(localStorage.getItem("olia_c_ds") || "[]").filter(function(x) { return x !== k; }); ds.push(k);
-    while (ds.length > 12) localStorage.removeItem(ds.shift());
+    while (ds.length > 24) localStorage.removeItem(ds.shift());
     localStorage.setItem(k, JSON.stringify({ t: Date.now(), d: d })); localStorage.setItem("olia_c_ds", JSON.stringify(ds));
   } catch (e) { try { JSON.parse(localStorage.getItem("olia_c_ds") || "[]").forEach(function(x) { localStorage.removeItem(x); }); localStorage.removeItem("olia_c_ds"); } catch (e2) {} }
 }
-function docBan(k) { try { var g = JSON.parse(localStorage.getItem(k) || "null"); return g && (g.t > ghiLuc() || !/bangSheet|thue|thuChi/.test(k)) && Date.now() - g.t < 3 * 864e5 ? g.d : null; } catch (e) { return null; } }   // kể cả bản cũ hơn lần sửa gần nhất: hiện ngay để không gián đoạn, bản mới về sẽ vẽ lại
+function docBan(k) { try { var g = JSON.parse(localStorage.getItem(k) || "null"); return g && Date.now() - g.t < 3 * 864e5 ? g.d : null; } catch (e) { return null; } }   // kể cả bản cũ hơn lần sửa gần nhất: hiện ngay để không gián đoạn, bản mới về sẽ vẽ lại
 /** ok(dữ liệu, laBanLuu): gọi ngay bằng bản lưu (nếu có), rồi gọi lại khi bản mới từ máy chủ khác bản lưu */
 function apiNhanh(ten, args, ok, loi) {
   var k = "olia_c_" + ten + "_" + JSON.stringify(args || []), cu = docBan(k), sCu = cu ? JSON.stringify(cu) : "";
@@ -1520,8 +1520,16 @@ function taiTruocCacTab() {
     var k = "olia_c_" + x[0] + "_" + JSON.stringify(x[1]);
     api(x[0], x[1], function(d) { var sCu = JSON.stringify(docBan(k) || null); luuBan(k, d); if (JSON.stringify(d) !== sCu) x[2](d, false); }, function() {});
   });
+  taiThangKe();
 }
 /** Sau mỗi thao tác ghi: lấy lại ngầm dữ liệu các tab cùng lúc để mọi tab khớp nhau */
+/** Tải sẵn Sổ booking tháng trước / sau vào bộ nhớ máy -> bấm chuyển tháng hiện ngay */
+function taiThangKe() {
+  if (!Q.d || Q.d.vai === "nv" || taiThangKe.da) return; taiThangKe.da = 1;
+  var th = NH.thang && NH.thang !== "all" ? NH.thang : Q.d.homNay.slice(0, 7), y = Number(th.slice(0, 4)), m = Number(th.slice(5, 7));
+  [-1, 1].forEach(function(d, i) { var t = new Date(y, m - 1 + d, 1), k = t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2), a = [k, NH.theo];
+    setTimeout(function() { api("bangSheet", a, function(x) { luuBan("olia_c_bangSheet_" + JSON.stringify(a), x); }, function() {}); }, 4000 + i * 1500); });
+}
 function lienKetSauGhi() { clearTimeout(lienKetSauGhi.h); lienKetSauGhi.h = setTimeout(taiTruocCacTab, 1500); }
 function batDau() {
   if (!KEY) return veDangNhapGH();
@@ -1546,11 +1554,11 @@ function batDau() {
     if (moi && !chay) {
       chay = true;
       if (d.lk) guiTbLk();   // link 1 thiết bị: gửi thông tin máy cho chủ xem
-      if (d.vai !== "nv") setTimeout(taiTruocCacTab, 900);   // tải trước ngầm Sổ booking, Thu chi, Thuế trong 1 lượt -> bấm sang tab là có ngay
+      if (d.vai !== "nv" && !(taiTruocCacTab.som && Date.now() - taiTruocCacTab.som < 30000)) setTimeout(taiTruocCacTab, 900);   // tải trước ngầm Sổ booking, Thu chi, Thuế trong 1 lượt -> bấm sang tab là có ngay
       if (d.vai !== "nv") { demChat(); var nhip = 0; setInterval(function() { if (Q.tab === "chat" || ++nhip % 5 === 0) demChat(); }, 6000); }   // đang mở tab Chat: 6 giây/lần
     }
   };
-  if (cu && cu.d && cu.d.lich && cu.d.vai && Date.now() - cu.t < 7 * 864e5) { nhan(cu.d, false); dauCapNhat(true); }
+  if (cu && cu.d && cu.d.lich && cu.d.vai && Date.now() - cu.t < 7 * 864e5) { nhan(cu.d, false); dauCapNhat(true); if (cu.d.vai !== "nv") { taiTruocCacTab(); taiTruocCacTab.som = Date.now(); } }   // ⚡ gọi song song ngay với khoiDong, không chờ
   api("khoiDong", [TL.tuNay ? 0 : -21, "all"], function(d) {
     try { localStorage.setItem(kd, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
     dauCapNhat(false); nhan(d, true);
