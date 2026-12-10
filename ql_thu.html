@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="a30e468a7d">
+<meta name="olia-ban" content="ecbce179f4">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -5296,7 +5296,7 @@ function moHoaDon(b) {
     '<button class="btn hd-i" data-act="hdCopy" title="Copy ảnh hoá đơn để dán vào Messenger / Zalo" aria-label="Copy ảnh">' + IC_HD.copy + '</button>' +
     '<button class="btn hd-i" data-act="hdPdf" title="Tải PDF về máy — điện thoại: Lưu vào Tệp / chia sẻ" aria-label="Tải PDF">' + IC_HD.pdf + '</button>' +
     '<button class="btn hd-i" data-act="hdLuu" title="Lưu PDF vào Google Drive" aria-label="Lưu PDF vào Drive">' + IC_HD.drive + '</button><button class="x" data-act="hdDong">×</button></div></div>' +
-    '<div class="hd-loai seg2">' + [["coc", "Hoá đơn cọc"], ["con", "Thanh toán còn lại"], ["", "Tổng"]].map(function(x) { return '<button class="' + (HD.loai === x[0] ? "on" : "") + '" data-act="hdLoai" data-v="' + x[0] + '">' + x[1] + "</button>"; }).join("") + '<button class="' + (HD.nhap ? "on" : "") + '" data-act="hdNhap" title="Hoá đơn nháp (tạm tính)">✎ Nháp</button>' +
+    '<div class="hd-loai seg2">' + [["coc", "Cọc"], ["con", "Tất toán"], ["", "Tổng"]].map(function(x) { return '<button class="' + (HD.loai === x[0] ? "on" : "") + '" data-act="hdLoai" data-v="' + x[0] + '">' + x[1] + "</button>"; }).join("") + '<button class="' + (HD.nhap ? "on" : "") + '" data-act="hdNhap" title="Hoá đơn nháp (tạm tính)">✎ Nháp</button>' +
       '<button id="hdGop" class="' + (HD.le ? "" : "on") + '" data-act="hdGop" title="Gộp các phòng cùng khách (cùng tên, cùng ngày nhận) vào 1 hoá đơn"' + (HD.soP > 1 ? "" : " hidden") + '>Gộp ' + HD.soP + ' phòng</button>' + "</div>" +
     '<div class="mb" id="hdNoi"><div class="loading">Đang tạo hoá đơn…</div></div></div>';
   m.hidden = false;
