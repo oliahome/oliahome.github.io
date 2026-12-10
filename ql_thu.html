@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="d4b24f9da1">
+<meta name="olia-ban" content="39f7b64491">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3872,6 +3872,13 @@ function hienNutQuet(phong, vao, ra) {
 var themO = {};
 document.addEventListener("pointerdown", function(e) { themO.x = e.clientX; themO.y = e.clientY; }, true);
 /* 🧠 Gõ đôi vào ngày đã có khách trả / nhận: chỉ còn nửa ngày trống -> khung nhỏ cạnh chỗ bấm, chọn đóng nửa còn lại (không mở form dài) */
+/* 🌙 Gõ đôi sát ranh giới 2 ngày: đóng trọn đêm ngay -> ngay+1 (khung nhỏ cạnh chỗ bấm) */
+function moNho(phong, ngay, kieu) {
+  var L = Q.lich || {}, ra = cong(ngay, 1), ds = [].concat(L.ds || [], L.ab || [], L.kh || []).filter(function(b) { return b.phong === phong && b.vao < ra && b.ra > ngay; });
+  var ten = function(b) { return esc(String(b.ten || b.ghiChu || "khách").replace(/^Airbnb · /, "Airbnb ")); };
+  var ghi = ngay < Q.d.homNay ? "Đêm " + ngan(ngay) + "→" + ngan(ra) + " đã qua." : ds.length ? "Đêm " + ngan(ngay) + "→" + ngan(ra) + " đã có: " + ds.map(ten).join(", ") + "." : "Đêm " + ngan(ngay) + "→" + ngan(ra) + " đang trống.";
+  return khungNho(phong, ngay, "🌙 Đóng đêm " + esc(phong) + " · " + ngan(ngay) + "→" + ngan(ra), ghi, !ds.length && ngay >= Q.d.homNay ? [["dem", "cả đêm " + ngan(ngay) + "→" + ngan(ra)]] : []);
+}
 function nuaNgay(phong, ngay) {
   var L = Q.lich || {}, ds = [].concat(L.ds || [], L.ab || [], L.kh || []).filter(function(b) { return b.phong === phong && (!b.trangThai || TRANG_THAI_OK(b.trangThai) !== "Huy"); });
   var tra = ds.filter(function(b) { return b.ra === ngay; })[0], nhan = ds.filter(function(b) { return b.vao === ngay; })[0];
@@ -3890,9 +3897,12 @@ function nuaNgay(phong, ngay) {
     if (gN != null && gN < 12 - 0.01) ghi = ten(nhan) + " nhận sớm " + hG(gN) + " — buổi sáng không còn trọn để đóng.";
     else if (homNay && gioNay >= 12) ghi = "Đã quá 12h hôm nay — buổi sáng đã qua, " + ten(nhan) + " nhận phòng chiều nay.";
     else { ghi = ten(nhan) + " nhận phòng " + (gN != null ? hG(gN) : "chiều") + " " + ngan(ngay) + " — còn trống buổi sáng."; nut.push(["sang", "½ Sáng (0h–12h)"]); } }
+  return khungNho(phong, ngay, "🚫 Đóng " + esc(phong) + " · " + ngan(ngay), ghi, nut);
+}
+function khungNho(phong, ngay, tieu, ghi, nut) {
   var cu = $("#nuaNgay"); if (cu) cu.remove();
   var w = document.createElement("div"); w.id = "nuaNgay"; w.className = "nua-ngay";
-  w.innerHTML = '<b>🚫 Đóng ' + esc(phong) + " · " + ngan(ngay) + '</b><p>' + ghi + "</p>" + nut.map(function(n) { return '<button class="btn pri" data-nua="' + n[0] + '">Đóng ' + n[1] + "</button>"; }).join("") +
+  w.innerHTML = '<b>' + tieu + '</b><p>' + ghi + "</p>" + nut.map(function(n) { return '<button class="btn pri" data-nua="' + n[0] + '">Đóng ' + n[1] + "</button>"; }).join("") +
     '<input placeholder="Ghi chú (tuỳ chọn)" maxlength="100"' + (nut.length ? "" : " hidden") + '><div class="nn-nut"><button class="btn" data-nua="day">Mở khung đầy đủ</button><button class="btn" data-nua="x">Đóng</button></div>';
   document.body.appendChild(w);
   var bw = w.offsetWidth, bh = w.offsetHeight, x = (themO.x || innerWidth / 2) + 10, y = (themO.y || innerHeight / 2) + 10;   // nằm cạnh chỗ bấm, luôn trong màn hình
@@ -3904,9 +3914,9 @@ function nuaNgay(phong, ngay) {
     if (k === "x") { w.remove(); return; }
     if (k === "day") { w.remove(); moKhoa(phong, ngay, cong(ngay, 1), "dong"); return; }
     var gc = w.querySelector("input").value.trim(), vK = k === "sang" ? cong(ngay, -1) : ngay, rK = k === "sang" ? ngay : cong(ngay, 1);
-    gc = (gc ? gc + " · " : "") + (k === "sang" ? "½ sáng · IN 24h · OUT 12h" : "½ chiều · IN 14h · OUT 0h");
+    if (k !== "dem") gc = (gc ? gc + " · " : "") + (k === "sang" ? "½ sáng · IN 24h · OUT 12h" : "½ chiều · IN 14h · OUT 0h");
     b.disabled = true; b.textContent = "Đang đóng…";
-    api("khoaPhong", [{ phong: phong, vao: vK, ra: rK, gio: 24, ghiChu: gc, dong: true }], function() { w.remove(); toast("🚫 Đã đóng " + phong + " " + (k === "sang" ? "sáng" : "chiều") + " " + ngan(ngay)); taiLich(); }, function(er) { b.disabled = false; b.textContent = "Thử lại"; loiChung(er); });
+    api("khoaPhong", [{ phong: phong, vao: vK, ra: rK, gio: 24, ghiChu: gc, dong: true }], function() { w.remove(); toast("🚫 Đã đóng " + phong + " " + (k === "dem" ? "đêm " + ngan(ngay) + "→" + ngan(cong(ngay, 1)) : (k === "sang" ? "sáng " : "chiều ") + ngan(ngay))); taiLich(); }, function(er) { b.disabled = false; b.textContent = "Thử lại"; loiChung(er); });
   });
   return true;
 }
@@ -5558,7 +5568,11 @@ document.addEventListener("click", function(e) {
   else if (a === "themDon") moThemDon(null, cong(Q.d.homNay, 0));
   else if (a === "themO") { var pv = v.split("|");   // 1 chạm: thêm đơn · gõ đôi: đóng ngày (đang chọn nhiều ngày cùng phòng thì đóng cả khoảng)
     var nay = Date.now(), tr = themO.tr; themO.tr = { v: v, t: nay };
-    if (tr && nay - tr.t < 350) { clearTimeout(themO.h); themO.tr = null; var q = TL.quet && TL.quet.phong === pv[0] ? TL.quet : null, a1 = q ? (q.tu < q.den ? q.tu : q.den) : pv[1], z1 = q ? (q.tu < q.den ? q.den : q.tu) : pv[1]; if (q && (pv[1] < a1 || pv[1] > z1)) { a1 = z1 = pv[1]; } boQuet(); if (a1 === z1 && nuaNgay(pv[0], a1)) return; moKhoa(pv[0], a1, cong(z1, 1), "dong"); return; }
+    if (tr && nay - tr.t < 350) { clearTimeout(themO.h); themO.tr = null; var q = TL.quet && TL.quet.phong === pv[0] ? TL.quet : null, a1 = q ? (q.tu < q.den ? q.tu : q.den) : pv[1], z1 = q ? (q.tu < q.den ? q.den : q.tu) : pv[1]; if (q && (pv[1] < a1 || pv[1] > z1)) { a1 = z1 = pv[1]; } boQuet();
+      if (a1 === z1) { var oC = document.querySelector('.tl-c[data-v="' + pv[0] + "|" + a1 + '"]'), rC = oC && oC.getBoundingClientRect(), bien = rC ? Math.min(rC.width * 0.22, 26) : 0;   // gõ sát ranh giới 2 ngày = đóng đêm giữa 2 ngày đó
+        if (rC && themO.x != null && themO.x > rC.right - bien) { moNho(pv[0], a1, "dem"); return; }
+        if (rC && themO.x != null && themO.x < rC.left + bien) { moNho(pv[0], cong(a1, -1), "dem"); return; }
+        if (nuaNgay(pv[0], a1)) return; } moKhoa(pv[0], a1, cong(z1, 1), "dong"); return; }
     clearTimeout(themO.h); themO.h = setTimeout(function() { themO.tr = null; moThemDon(pv[0], pv[1]); }, 330); }
   else if (a === "moCho") { var bb = timDon(Number(v)); if (bb) moChiTiet(bb.dong); else { var d0 = Q.d.cho.filter(function(x) { return x.dong === Number(v); })[0]; if (d0) { Q.tu = cong(d0.vao, -1); taiLich(function() { moChiTiet(Number(v)); }); } } }
   else if (a === "dong") dongChiTiet();
