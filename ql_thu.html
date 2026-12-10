@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="2094f28a2b">
+<meta name="olia-ban" content="a46da94707">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2192,7 +2192,7 @@ function chiTietDT(r, b, ncot) {
     if (j === 20) return '<div><span>' + icn("coc", 15) + " Cọc / " + icn("con", 15) + " Còn lại</span><b>" + esc(x) + " / " + esc(String(r.o[21] || "").trim()) + "</b></div>";
     if (j === 10) return '<div><span>' + icn("vao", 15) + " IN → " + icn("ra", 15) + " OUT</span><b>" + esc(x) + " → " + esc(String(r.o[11] || "").trim()) + "</b></div>";
     return '<div><span>' + thBK(t, 1).replace('class="th-i"', 'class="th-i dt-l"') + " " + esc(t) + "</span><b>" + esc(x) + "</b></div>";
-  }).join("") + '</div><div class="dt-nut"><button class="btn" data-act="dtHoaDon" data-v="' + r.dong + '">' + IC_HD.pdf + ' Xuất hoá đơn</button><button class="btn" data-act="dtHoanCoc" data-v="' + r.dong + '">' + icn("hoan", 15) + ' Hoàn cọc</button><button class="btn" data-act="sdMo" data-v="' + r.dong + '">' + icn("mota", 15) + ' Sửa cả dòng</button><button class="btn" data-act="nhAn" data-v="' + r.dong + '">' + (an ? IC_HIEN + " Bỏ ẩn" : IC_AN + " Ẩn dòng") + '</button><button class="btn xoa" data-act="nhXoaDong" data-v="' + r.dong + '">' + IC_XOA + " Xoá</button></div></td></tr>";
+  }).join("") + '</div><div class="dt-nut"><button class="btn" data-act="dtHoaDon" data-v="' + r.dong + '">' + IC_HD.pdf + ' Xuất hoá đơn</button><button class="btn" data-act="dtHoanCoc" data-mot="1" data-v="' + r.dong + '">' + icn("hoan", 15) + ' Hoàn cọc</button><button class="btn" data-act="sdMo" data-v="' + r.dong + '">' + icn("mota", 15) + ' Sửa cả dòng</button><button class="btn" data-act="nhAn" data-v="' + r.dong + '">' + (an ? IC_HIEN + " Bỏ ẩn" : IC_AN + " Ẩn dòng") + '</button><button class="btn xoa" data-act="nhXoaDong" data-v="' + r.dong + '">' + IC_XOA + " Xoá</button></div></td></tr>";
 }
 /* gộp khách cùng tên: xếp sát nhau nếu ngày IN cách nhau ≤ NH.gop ngày, ô Invoice gộp 1 (tổng) */
 /** Xếp dòng Sổ booking: "dat" = theo thời gian đặt (thứ tự nhập trên sheet, mặc định) · "in" = theo ngày nhận phòng */
@@ -2413,7 +2413,7 @@ function coHoan(r) { var ds = r.gopDs && r.gopDs.length > 1 ? r.gopDs : [r]; ret
 function oHoan(r, mini) { var co = /hoàn cọc/i.test(String(r.o[16] || "")); if (!co) return ""; /* chỉ hiện ô H khi đã hoàn; muốn hoàn thì xổ chi tiết bấm Hoàn cọc */ return '<label class="t-ck t-hoan' + (mini ? " mini" : "") + (co ? " on" : "") + '" title="' + esc(co ? "Đã hoàn cọc: " + (String(r.o[16]).match(/hoàn cọc[^·]*/i) || [""])[0] : "Hoàn cọc — bấm để nhập") + '"><input type="checkbox" data-hoan="' + r.dong + '"' + (co ? " checked" : "") + "><span class=\"hoan-i\">" + icn("hoan", 18) + "</span></label>"; }
 /** ↩️ Hoàn cọc: số tiền (mặc định = cọc đang ghi), ngày chuyển trả, lý do -> ghi sổ thuế 1 dòng số ÂM, trừ ô Cọc, ghi chú vào Mô tả, (tuỳ chọn) bỏ tích thuế lần 1. Duyệt 2 lớp */
 function moHoanCoc(nut) {
-  var r = NH.bang.ds.filter(function(x) { return x.dong === Number(nut.dataset.v); })[0], ds = (NH.nhomMap || {})[Number(nut.dataset.v)] || (r && r.gopDs && r.gopDs.length > 1 ? r.gopDs : (r ? [r] : [])); if (!ds.length) return; r = ds[0];
+  var r = NH.bang.ds.filter(function(x) { return x.dong === Number(nut.dataset.v); })[0], ds = nut.dataset.mot && r ? [r] : (NH.nhomMap || {})[Number(nut.dataset.v)] || (r && r.gopDs && r.gopDs.length > 1 ? r.gopDs : (r ? [r] : [])); if (!ds.length) return; r = ds[0];
   var so = function(v) { return Number(String(v || "").replace(/[^\d-]/g, "")) || 0; }, f2 = function(n) { return Math.round(n).toLocaleString("en-US"); };
   var coc = ds.reduce(function(a, x) { return a + so(x.o[20]); }, 0), nhieu = ds.length > 1;
   var cu = $("#nhCoc"); if (cu) cu.remove();
