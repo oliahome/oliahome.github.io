@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="a555c69407">
+<meta name="olia-ban" content="d4b24f9da1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3875,12 +3875,21 @@ document.addEventListener("pointerdown", function(e) { themO.x = e.clientX; them
 function nuaNgay(phong, ngay) {
   var L = Q.lich || {}, ds = [].concat(L.ds || [], L.ab || [], L.kh || []).filter(function(b) { return b.phong === phong && (!b.trangThai || TRANG_THAI_OK(b.trangThai) !== "Huy"); });
   var tra = ds.filter(function(b) { return b.ra === ngay; })[0], nhan = ds.filter(function(b) { return b.vao === ngay; })[0];
-  if (!tra && !nhan) return false;
+  if (!tra && !nhan) { if (ngay < Q.d.homNay) { toast("⚠️ " + ngan(ngay) + " đã qua, không cần đóng"); return true; } return false; }
+  var gio = function(b) { return b.ghiChu != null && b.dong !== undefined && !b.moTa ? gioMT(b.ghiChu) : gioThanh(b); };   // giờ IN/OUT thật (Mô tả, phụ thu sớm/trễ, ghi chú khoá)
+  var gT = tra ? gio(tra).ra : null, gN = nhan ? gio(nhan).vao : null, gioNay = new Date().getHours() + new Date().getMinutes() / 60, homNay = ngay === Q.d.homNay;
   var ten = function(b) { return esc(String(b.ten || b.ghiChu || "khách").replace(/^Airbnb · /, "Airbnb ")); };
   var nut = [], ghi = "";
-  if (tra && nhan) ghi = "Ngày " + ngan(ngay) + " đã kín: " + ten(tra) + " trả sáng, " + ten(nhan) + " nhận chiều.";
-  else if (tra) { ghi = ten(tra) + " trả phòng sáng " + ngan(ngay) + " — còn trống buổi chiều."; nut.push(["chieu", "½ Chiều (14h–24h)"]); }
-  else { ghi = ten(nhan) + " nhận phòng chiều " + ngan(ngay) + " — còn trống buổi sáng."; nut.push(["sang", "½ Sáng (0h–12h)"]); }
+  var hG = function(h) { return chuGio(oGio(h)); };
+  if (ngay < Q.d.homNay) ghi = ngan(ngay) + " đã qua — không đóng được.";
+  else if (tra && nhan) ghi = "Ngày " + ngan(ngay) + " đã kín: " + ten(tra) + " trả " + (gT != null ? hG(gT) : "sáng") + ", " + ten(nhan) + " nhận " + (gN != null ? hG(gN) : "chiều") + ".";
+  else if (tra) {
+    if (gT != null && gT > 14 + 0.01) ghi = ten(tra) + " trả trễ " + hG(gT) + " — buổi chiều không còn trọn để đóng.";
+    else { ghi = ten(tra) + " trả phòng " + (gT != null ? hG(gT) : "sáng") + " " + ngan(ngay) + " — còn trống buổi chiều."; nut.push(["chieu", "½ Chiều (14h–24h)"]); } }
+  else {
+    if (gN != null && gN < 12 - 0.01) ghi = ten(nhan) + " nhận sớm " + hG(gN) + " — buổi sáng không còn trọn để đóng.";
+    else if (homNay && gioNay >= 12) ghi = "Đã quá 12h hôm nay — buổi sáng đã qua, " + ten(nhan) + " nhận phòng chiều nay.";
+    else { ghi = ten(nhan) + " nhận phòng " + (gN != null ? hG(gN) : "chiều") + " " + ngan(ngay) + " — còn trống buổi sáng."; nut.push(["sang", "½ Sáng (0h–12h)"]); } }
   var cu = $("#nuaNgay"); if (cu) cu.remove();
   var w = document.createElement("div"); w.id = "nuaNgay"; w.className = "nua-ngay";
   w.innerHTML = '<b>🚫 Đóng ' + esc(phong) + " · " + ngan(ngay) + '</b><p>' + ghi + "</p>" + nut.map(function(n) { return '<button class="btn pri" data-nua="' + n[0] + '">Đóng ' + n[1] + "</button>"; }).join("") +
