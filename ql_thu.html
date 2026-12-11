@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="f137ffcc2b">
+<meta name="olia-ban" content="c24f3f05d7">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3921,12 +3921,13 @@ function khachChuanDon(b) { var c = ((Q.d.phong || []).filter(function(q) { retu
 function khachPhong(b) { return khachChuanDon(b) + (+b.nl || 0) + (+b.te || 0); }
 /** 🔗 cùng khách: đơn cùng SĐT (hoặc cùng tên) có ngày nối/chồng nhau -> 1 chuỗi, mỗi chuỗi 1 chữ + 1 màu */
 var CK = {};
-function cungKhach() { var ds = ((Q.lich && Q.lich.ds) || []).filter(function(b) { return b.ten && !/huỷ|hủy|cancel/i.test(b.trangThai); }), g = {}, m = {}, so = 0;
+function cungKhach(NTL) { NTL = NTL || {}; var ds = ((Q.lich && Q.lich.ds) || []).filter(function(b) { return b.ten && !/huỷ|hủy|cancel/i.test(b.trangThai); }), g = {}, m = {}, so = 0;
   var MAU = ["#8fb3c9", "#c9a46a", "#a7c48f", "#c99aa8", "#a99ac9", "#8fc4bb", "#c9b38f"];
   ds.forEach(function(b) { var sd = String(b.sdt || "").replace(/\D/g, ""), k = sd.length >= 8 ? "s" + sd.slice(-9) : "t" + boDauQL(b.ten).split(/\s+/).filter(String).sort().join(" "); (g[k] = g[k] || []).push(b); });
   Object.keys(g).forEach(function(k) { var x = g[k].sort(function(a, b) { return a.vao < b.vao ? -1 : 1; }), ch = [];
     x.forEach(function(b) { var c = ch[ch.length - 1]; if (c && b.vao <= c.ra) { c.ds.push(b); if (b.ra > c.ra) c.ra = b.ra; } else ch.push({ ra: b.ra, ds: [b] }); });
-    ch.forEach(function(c) { if (c.ds.length < 2) return; var id = String.fromCharCode(65 + so % 26), mau = MAU[so % MAU.length]; so++;
+    ch.forEach(function(c) { c.ds = c.ds.filter(function(b) { return !(NTL[b.dong] && NTL[b.dong].an); });   // chỉ thẻ đang hiện (bỏ phòng đã gộp vào 1 khung)
+      if (c.ds.length < 2 || c.ds.every(function(b) { return b.phong === c.ds[0].phong; })) return;   // 1 khung / cùng 1 dòng phòng -> không cần tag var id = String.fromCharCode(65 + so % 26), mau = MAU[so % MAU.length]; so++;
       var tip = "Cùng khách " + c.ds[0].ten + " · " + c.ds.length + " đơn: " + c.ds.map(function(y) { return y.phong + " " + ngan(y.vao) + "→" + ngan(y.ra); }).join(", ");
       c.ds.forEach(function(b, i) { m[b.dong] = { id: id, mau: mau, tip: tip, th: i + 1, so: c.ds.length }; }); }); });
   return m; }
@@ -4026,7 +4027,7 @@ function coKhachO(phong, k) { var L = Q.lich || {}; return [].concat(L.ds || [],
 function demTagVua() { document.querySelectorAll("#tl .bk > .bk-ck").forEach(function(c) { var d = c.parentElement.querySelector(".dem-tag"); if (!d) return; var g = document.createElement("span"); g.className = "dt-ng"; d.insertBefore(g, d.firstChild); d.insertBefore(c, d.firstChild); });   // 🔗 vào chung ô 👤·☾
   document.querySelectorAll("#tl .bk .dem-tag").forEach(function(t) { var w = t.parentElement.offsetWidth; t.classList.remove("tron"); if (w && t.offsetWidth >= w - 36) t.classList.add("tron"); }); }
 function veTimeline() {
-  taiNgayLe(); var NTL = nhomTL(); CK = cungKhach();
+  taiNgayLe(); var NTL = nhomTL(); CK = cungKhach(NTL);
   if (TL.tuNay && Q.lich && Q.d && Q.tu <= Q.d.homNay) { var g0 = ngayGoc(); if (g0 < Q.tu) { var lech = Math.round((dk(Q.tu) - dk(g0)) / 864e5); Q.tu = g0; Q.soNgay = Math.max(14, Q.soNgay + lech); } }
   var n = Q.soNgay, ngay = [], hn = Q.d.homNay;
   for (var i = 0; i < n; i++) ngay.push(cong(Q.tu, i));
