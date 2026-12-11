@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="d96d6c1309">
+<meta name="olia-ban" content="40de84d050">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1329,12 +1329,18 @@ function tbIcon(t) {
 function tbThuocMuc(t, m) { return !m || (m === "tin" ? /^(chat|don|thu)$/.test(t.loai) : t.loai === m); }
 var TB = { ds: [], daCo: {} };
 try { TB.ds = JSON.parse(localStorage.getItem("olia_tb") || "[]"); TB.daCo = JSON.parse(localStorage.getItem("olia_tb_co") || "{}"); } catch (e) {}
+/** thông báo hết hạn: có het (giờ nhận phòng…) đã qua, hoặc "ngày mai có khách" khi đã tới ngày đó -> tự xoá */
+function tbHet(t) { var hn = Q.d && Q.d.homNay; return (t.het && Date.now() > t.het) || (t.mo && t.mo[0] === "mai" && hn && t.mo[1] <= hn && !t.nhom); }
+function tbDonHet() { var n = TB.ds.length; TB.ds = TB.ds.filter(function(t) { return !tbHet(t); }); if (TB.ds.length !== n) { luuTB(); var hop = document.querySelector(".tbMo"); if (hop) try { tbHienTatCa(); } catch (e) {} } }
+setInterval(tbDonHet, 60000);
 function luuTB() { try { localStorage.setItem("olia_tb", JSON.stringify(TB.ds.slice(0, 50))); localStorage.setItem("olia_tb_co", JSON.stringify(TB.daCo)); } catch (e) {} demTB(); }
 function demTB() { var n = TB.ds.filter(function(t) { return !t.doc; }).length, b = $("#tbSo"); if (b) { b.hidden = !n; b.textContent = n > 9 ? "9+" : n; }
   var d0 = new Date(); d0.setHours(0, 0, 0, 0); var c = $("#chuong"); if (c) c.classList.toggle("rung", TB.ds.some(function(t) { return !t.doc && t.luc >= d0.getTime(); }));   // 🔔 có thông báo chưa đọc trong ngày -> chuông rung nhẹ
 }
 function tbMoi(t) {
   if (TB.ds.some(function(x) { return x.id === t.id; })) return;
+  if (tbHet(t)) return;
+  if (t.nhom) TB.ds = TB.ds.filter(function(x) { return x.nhom !== t.nhom; });   // ⏰ cùng nhóm (nhắc khách đến 6h → 3h → 2h → 1h): thông báo mới thay cái cũ
   t.luc = t.luc || Date.now(); TB.ds.unshift(t); TB.ds.sort(function(a, b) { return b.luc - a.luc; }); TB.ds = TB.ds.slice(0, 50); luuTB();
   if (!t.im) { var hop = tbHop(); if (!hop.classList.contains("tbMo")) tbThe(t); }
 }
@@ -1528,7 +1534,7 @@ function demChat() {
     (r.tb || []).forEach(function(x) { var k = "sv" + x.id; if (TB.daCo[k]) return; TB.daCo[k] = 1; var cu = TB.lanDauSv === undefined;
       if (cu && Date.now() - x.luc > 864e5) return;   // lần đầu mở: chỉ lấy thông báo trong 24 giờ
       if (!cu && x.loai === "thue") keuChuong("chat");
-      tbMoi({ id: k, loai: x.loai, tieu: x.tieu, ct: x.ct, mo: x.mo, luc: x.luc, im: cu && Date.now() - x.luc > 36e5 }); });
+      tbMoi({ id: k, loai: x.loai, tieu: x.tieu, ct: x.ct, mo: x.mo, luc: x.luc, nhom: x.nhom, het: x.het, im: cu && Date.now() - x.luc > 36e5 }); });
     TB.lanDauSv = 1; luuTB();
     if (d.t) CHUONG.donT = Math.max(CHUONG.donT, d.t); else if (!CHUONG.donT) CHUONG.donT = 1;
     if (Q.tab === "chat" && !document.hidden) taiDsChat(true);
