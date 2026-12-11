@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="1e3a6be906">
+<meta name="olia-ban" content="c0d315065d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3889,8 +3889,11 @@ function ngayGoc() { var hn = Q.d && Q.d.homNay, g = hn; if (!hn || !Q.lich) ret
   [].concat(Q.lich.ds || [], Q.lich.ab || [], Q.lich.kh || []).forEach(function(b) { if (b.vao < hn && b.ra > hn && b.vao < g) g = b.vao; });
   return g; }
 /* 👥 Khách đặt nhiều phòng (cùng tên — không kể thứ tự chữ — và cùng ngày IN + OUT; khác ngày/khác tên thì không gom): gộp tiền còn lại, hiện 1 lần ở phòng đầu */
-/** 👤 số khách 1 phòng: cột Người lớn (tổng NL) + Trẻ em; trống thì lấy khách chuẩn của phòng (Indigo 4…) */
-function khachPhong(b) { var c = ((Q.d.phong || []).filter(function(q) { return q.id === b.phong; })[0] || {}).khachChuan || 2; return (+b.nl > 0 ? +b.nl : c) + (+b.te || 0); }
+/** 👤 số khách 1 phòng = khách chuẩn của phòng (Indigo 4, giá <800k/đêm thì 2) + extra (cột Người lớn / Trẻ em thêm) */
+function khachChuanDon(b) { var c = ((Q.d.phong || []).filter(function(q) { return q.id === b.phong; })[0] || {}).khachChuan || (/indigo/i.test(b.phong) ? 4 : 2);
+  if (/indigo/i.test(b.phong) && +b.invoice > 0 && +b.invoice / Math.max(1, +b.dem || soDem(b.vao, b.ra) || 1) < 800000) c = 2;   // Indigo giá dưới 800k/đêm = bán cho 2 người
+  return c; }
+function khachPhong(b) { return khachChuanDon(b) + (+b.nl || 0) + (+b.te || 0); }
 function nhomTL() {
   var ds = (Q.lich && Q.lich.ds) || [], thu = {}, g = {};
   (Q.d.phong || []).forEach(function(p, i) { thu[p.id || p] = i; });
@@ -3903,7 +3906,7 @@ function nhomTL() {
     var ph = x.map(function(y) { return y.phong; }).join(", "), cum = [];
     x.forEach(function(b, i) { var tr = x[i - 1];   // cụm = phòng liền nhau trên lịch + cùng ngày IN/OUT -> 1 khung
       if (tr && thu[b.phong] === thu[tr.phong] + 1 && b.ra === tr.ra) cum[cum.length - 1].push(b); else cum.push([b]); });
-    cum.forEach(function(c, j) { c.forEach(function(b, i) { m[b.dong] = { dau: j === 0, con: con, so: x.length, kh: x.reduce(function(t, y) { return t + khachPhong(y); }, 0), ex: x.reduce(function(t, y) { var c = ((Q.d.phong || []).filter(function(q) { return q.id === y.phong; })[0] || {}).khachChuan || 2; return t + Math.max(0, khachPhong(y) - c); }, 0), ph: ph, cao: i === 0 ? c.length : 0, an: i > 0, phC: c.map(function(y) { return y.phong; }).join(" + ") }; }); }); });
+    cum.forEach(function(c, j) { c.forEach(function(b, i) { m[b.dong] = { dau: j === 0, con: con, so: x.length, kh: x.reduce(function(t, y) { return t + khachPhong(y); }, 0), ex: x.reduce(function(t, y) { return t + (+y.nl || 0) + (+y.te || 0); }, 0), ph: ph, cao: i === 0 ? c.length : 0, an: i > 0, phC: c.map(function(y) { return y.phong; }).join(" + ") }; }); }); });
   var ab = ((Q.lich && Q.lich.ab) || []).filter(function(x) { return /chặn ngày/.test(x.ten); }), ga = {};   // 🚫 chặn Airbnb cùng ngày ở phòng liền nhau -> 1 khung
   ab.forEach(function(x) { var k = x.vao + "|" + x.ra; (ga[k] = ga[k] || []).push(x); });
   Object.keys(ga).forEach(function(k) { var x = ga[k].sort(function(a, b) { return (thu[a.phong] || 0) - (thu[b.phong] || 0); }), cum = [];
