@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="3bf49c6c75">
+<meta name="olia-ban" content="c1e3c852a7">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -5644,6 +5644,7 @@ function moHoaDon(b) {
 document.addEventListener("click", function(e) {
   var el = e.target.closest("[data-act]");
   if ($("#tlQuet") && !e.target.closest("#tlQuet") && !TL.daKeo) boQuet();
+  var mnu = $("#menu"); if (mnu && !mnu.hidden && !e.target.closest(".menu-w")) mnu.hidden = true;   // bấm ra ngoài -> menu tự ẩn
   if (!el) { if (e.target.id === "drawer") dongChiTiet(); if (e.target.id === "modal") $("#modal").hidden = true; return; }
   if (el.tagName === "A") return;
   if (TL.daKeo) { e.preventDefault(); return; }
