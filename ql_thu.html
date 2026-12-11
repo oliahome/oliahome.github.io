@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="d5fe31bc80">
+<meta name="olia-ban" content="6e6a217772">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1160,7 +1160,8 @@ html body #tl .bk .bk-kn{--ag:#8a8f98;border-radius:0!important;background:linea
 html body #tl .bk .bk-kn{width:12px!important;height:12px!important;background:linear-gradient(315deg,var(--ag) 0 50%,rgba(255,255,255,.9) 50% 58%,transparent 58%)!important}html body #tl .bk .bk-kn svg{display:none!important}   /* góc: chỉ tam giác màu nguồn khách, viền chéo trắng */
 html body #tl .bk .bk-kn{width:19px!important;height:19px!important;border-radius:0!important;background:linear-gradient(315deg,rgba(0,0,0,.38) 0 50%,transparent 50%)!important}html body #tl .bk .bk-kn svg{display:block!important;position:absolute;right:2px;bottom:2px;width:8px!important;height:8px!important;filter:brightness(0) invert(1)}   /* PA3: tam giác đậm hơn màu ô, logo trắng */
 html body #tl .bk .bk-kn{width:22px!important;height:22px!important;background:linear-gradient(315deg,rgba(0,0,0,.5) 0 50%,transparent 50%)!important}html body #tl .bk .bk-kn svg{width:9px!important;height:9px!important}html body #tl .bk .bk-kn[title*="facebook" i] svg{display:none!important}html body #tl .bk .bk-kn[title*="facebook" i]::after{content:"f";position:absolute;right:3px;bottom:0;color:#fff;font:900 12px/1 Arial,sans-serif}
-html body #tl .bk:has(.bk-kn) > span:last-of-type{display:inline-block;padding-right:14px;box-sizing:content-box}   /* chừa chỗ góc icon, không đè tiền */
+   /* chừa chỗ góc icon, không đè tiền */
+html body #tl .bk:has(> .dem-tag){padding-top:7px!important}html body #tl .bk .bk-kn{width:18px!important;height:18px!important}   /* thẻ 👤☾ không sát tên; góc icon gọn */
 </style>
 </head>
 <body>
@@ -3802,14 +3803,14 @@ function tenUngVien(w) { w = w.filter(String); if (w.length < 2) return w.slice(
   if (dem.length) { r.push(noi(dem.slice(0, 1).concat([ten]))); }   // 3. bỏ họ: Đệm1 Tên
   r.push(ten); return r; }
 /** ngày + "còn" trong thẻ: không để chữ bị cắt ở mép thẻ -> rút gọn dần, cuối cùng mới ẩn ngày */
-function vuaPhuBk(bar) { var rb = bar.getBoundingClientRect(), ok = function(e) { var r = e.getBoundingClientRect(); return e.hidden || !r.width || (r.right <= rb.right - 2 && r.left >= rb.left + 1 && e.scrollWidth <= e.clientWidth + 1); };
+function vuaPhuBk(bar) { var rb = bar.getBoundingClientRect(), goc = bar.querySelector(".bk-kn") ? 20 : 2, ok = function(e) { var r = e.getBoundingClientRect(); return e.hidden || !r.width || (r.right <= rb.right - (r.bottom > rb.bottom - 22 ? goc : 2) && r.left >= rb.left + 1 && e.scrollWidth <= e.clientWidth + 1); };
   var ng = bar.querySelector(".bk-ng"), cn = bar.querySelector(".bk-con");
   if (ng && ng.textContent) { if (ng.dataset.g == null) ng.dataset.g = ng.textContent; ng.hidden = false; ng.textContent = ng.dataset.g;
     if (!ok(ng)) { var m = ng.dataset.g.match(/^(\d+)\/(\d+)\s*→\s*(\d+)\/(\d+)$/); if (m) ng.textContent = m[1] + "–" + m[3]; if (!ok(ng)) ng.hidden = true; } }
   var pc = bar.querySelector(".bk-phc"); if (pc) { if (pc.dataset.g == null) pc.dataset.g = pc.textContent; pc.textContent = pc.dataset.g;   /* "Indigo + Beige" -> "Ind + Bei" -> "I+B" */
     if (pc.scrollWidth > pc.clientWidth + 1) { pc.textContent = pc.dataset.g.split(/\s*\+\s*/).map(function(x) { return x.slice(0, 3); }).join(" + "); if (pc.scrollWidth > pc.clientWidth + 1) pc.textContent = pc.dataset.g.split(/\s*\+\s*/).map(function(x) { return x.charAt(0); }).join("+"); } }
   if (cn) { if (cn.dataset.g == null) cn.dataset.g = cn.innerHTML; cn.innerHTML = cn.dataset.g; cn.classList.remove("con-gon");
-    if (!ok(cn)) { var so = cn.textContent.replace(/^\s*còn\s*/i, "").trim(); cn.innerHTML = icn("con", 9) + so; cn.classList.add("con-gon"); if (!ok(cn)) cn.textContent = so; } } }
+    if (!ok(cn)) { var so = cn.textContent.replace(/^\s*còn\s*/i, "").trim(); cn.innerHTML = icn("con", 9) + so; cn.classList.add("con-gon"); if (!ok(cn)) cn.textContent = so; if (!ok(cn) && ng && !ng.hidden) { ng.hidden = true; } if (!ok(cn)) cn.textContent = so.replace(/(\d)(\d{3})k$/, "$1,$2tr").replace(/,?0+tr$/, "tr"); } } }
 function vuaTenBk() { try { demTagVua(); } catch (e) {}   /* thẻ vẽ thêm (lướt ngày) cũng gom 🔗 vào ô 👤·☾ */
   [].forEach.call(document.querySelectorAll(".bk b .bk-t[data-ten]"), function(t) {
     var b = t.parentNode, bar = b.closest(".bk") || b.parentNode, ten = String(t.dataset.ten || "").trim().replace(/\s+/g, " "), w = ten.split(" ");
