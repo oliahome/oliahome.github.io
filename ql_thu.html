@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="76d94c338c">
+<meta name="olia-ban" content="f6fe99265a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1168,6 +1168,7 @@ html body #tl .bk{line-height:1.12!important}html body #tl .bk .bk-con{line-heig
 html body #tl .bk .bk-kn[title*="bnb" i] svg{filter:none!important;width:10px!important;height:10px!important;right:1px!important;bottom:1px!important}html body #tl .bk .bk-kn[title*="bnb" i] svg path{fill:none!important;stroke:#fff;stroke-width:2.4;stroke-linejoin:round}   /* Airbnb: nét viền trắng, không thành khối */
 html body #tl .bk .bk-kn svg{background:none!important;border-radius:0!important;box-shadow:none!important;padding:0!important}html body #tl .bk .bk-kn[title*="bnb" i] svg{width:8px!important;height:8px!important;right:2px!important;bottom:2px!important}html body #tl .bk .bk-kn[title*="bnb" i] svg path{stroke-width:2.8}   /* bỏ nền tối của logo Airbnb */
 html body #tl .bk:has(> .dem-tag),html body #tl .bk:has(.bk-kn){border-radius:0 0 0 9px!important}   /* chỉ bo góc trái dưới: trên giáp thẻ 👤☾, phải dưới là góc tam giác */
+html body #tl .bk .dem-tag .bk-kn{position:static!important;width:auto!important;height:auto!important;background:none!important;display:inline-flex!important;align-items:center;margin:0 3px 0 0!important;flex:none}html body #tl .bk .dem-tag .bk-kn svg{position:static!important;display:block!important;width:10px!important;height:10px!important;filter:none!important}html body #tl .bk .dem-tag .bk-kn[title*="facebook" i] svg{display:block!important}html body #tl .bk .dem-tag .bk-kn[title*="facebook" i]::after{content:none!important}html body #tl .bk .dem-tag .bk-kn[title*="bnb" i] svg path{fill:#FF385C!important;stroke:none!important}html body #tl .bk .dem-tag .bk-con{background:none!important;padding:0!important;margin:0!important;font-size:inherit!important;line-height:inherit!important;color:inherit!important;font-weight:800}html body #tl .bk:has(> .dem-tag){border-radius:0 0 0 9px!important}   /* thẻ trên: [icon] còn … | 👤 | ☾ ; bỏ góc vát */
 </style>
 </head>
 <body>
@@ -3809,7 +3810,7 @@ function tenUngVien(w) { w = w.filter(String); if (w.length < 2) return w.slice(
   if (dem.length) { r.push(noi(dem.slice(0, 1).concat([ten]))); }   // 3. bỏ họ: Đệm1 Tên
   r.push(ten); return r; }
 /** ngày + "còn" trong thẻ: không để chữ bị cắt ở mép thẻ -> rút gọn dần, cuối cùng mới ẩn ngày */
-function vuaPhuBk(bar) { var rb = bar.getBoundingClientRect(), goc = bar.querySelector(".bk-kn") ? 20 : 2, ok = function(e) { var r = e.getBoundingClientRect(); return e.hidden || !r.width || (r.right <= rb.right - (r.bottom > rb.bottom - 22 ? goc : 2) && r.left >= rb.left + 1 && e.scrollWidth <= e.clientWidth + 1); };
+function vuaPhuBk(bar) { var rb = bar.getBoundingClientRect(), goc = 2, ok = function(e) { var r = e.getBoundingClientRect(); return e.hidden || !r.width || (r.right <= rb.right - (r.bottom > rb.bottom - 22 ? goc : 2) && r.left >= rb.left + 1 && e.scrollWidth <= e.clientWidth + 1); };
   var ng = bar.querySelector(".bk-ng"), cn = bar.querySelector(".bk-con");
   if (ng && ng.textContent) { if (ng.dataset.g == null) ng.dataset.g = ng.textContent; ng.hidden = false; ng.textContent = ng.dataset.g;
     if (!ok(ng)) { var m = ng.dataset.g.match(/^(\d+)\/(\d+)\s*→\s*(\d+)\/(\d+)$/); if (m) ng.textContent = m[1] + "–" + m[3]; if (!ok(ng)) ng.hidden = true; } }
@@ -4137,7 +4138,10 @@ function taiNgayLe() {   // 🎉 ngày lễ VN: máy chủ tự lấy từ lịc
 /** ô (phòng, đêm k) đã có khách / Airbnb chặn / khoá -> không mở form thêm đơn khi bấm */
 function coKhachO(phong, k) { var L = Q.lich || {}; return [].concat(L.ds || [], L.ab || [], L.kh || []).some(function(b) { return b.phong === phong && b.vao <= k && b.ra > k && !/huỷ|hủy|cancel/i.test(b.trangThai || ""); }); }
 /** ô 👤·☾: thẻ hẹp (ô gần bằng bề ngang thẻ) -> kéo ô canh đúng 2 viền trái phải của thẻ; thẻ rộng giữ ô nhỏ bên phải */
-function demTagVua() { document.querySelectorAll("#tl .bk > .bk-ck").forEach(function(c) { var d = c.parentElement.querySelector(".dem-tag"); if (!d) return; var g = document.createElement("span"); g.className = "dt-ng"; d.insertBefore(g, d.firstChild); d.insertBefore(c, d.firstChild); });   // 🔗 vào chung ô 👤·☾
+function demTagVua() { document.querySelectorAll("#tl .bk").forEach(function(b) { var d = b.querySelector(":scope > .dem-tag"); if (!d) return; var cn = b.querySelector(":scope > span .bk-con"), kn = b.querySelector(":scope > b .bk-kn");   /* 💰 còn + icon nguồn lên đầu thẻ 👤☾ */
+    if (cn) { var g = document.createElement("span"); g.className = "dt-ng"; d.insertBefore(g, d.firstChild); d.insertBefore(cn, d.firstChild); }
+    if (kn) d.insertBefore(kn, d.firstChild); });
+  document.querySelectorAll("#tl .bk > .bk-ck").forEach(function(c) { var d = c.parentElement.querySelector(".dem-tag"); if (!d) return; var g = document.createElement("span"); g.className = "dt-ng"; d.insertBefore(g, d.firstChild); d.insertBefore(c, d.firstChild); });   // 🔗 vào chung ô 👤·☾
   document.querySelectorAll("#tl .bk .dem-tag").forEach(function(t) { var w = t.parentElement.offsetWidth; t.classList.remove("tron", "chat", "chat2", "chat3", "chat4"); if (w) t.classList.add("tron");   /* luôn tràn bằng ô khách */
     var tran = function() { return t.scrollWidth > t.clientWidth + 1; };   /* ô không đủ chỗ: bỏ vạch ngăn -> ẩn số đêm (giữ 🔗 + 👤) */
     if (t.classList.contains("tron") && tran()) { t.classList.add("chat"); if (tran()) t.classList.add("chat2"); if (tran()) t.classList.add("chat3"); if (tran()) t.classList.add("chat4"); } }); }
