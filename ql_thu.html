@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="232ba6cbfc">
+<meta name="olia-ban" content="0501013870">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1177,6 +1177,7 @@ html body #tl .bk:has(> .dem-tag){border-radius:0 0 3px 9px!important}   /* mép
 @media (hover:none){button,.btn,[role=tab]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
 html body main#app{padding-right:max(var(--pr-min,16px),env(safe-area-inset-right,0px))!important}html body .top-in{padding-right:max(16px,env(safe-area-inset-right,0px))!important}@media (orientation:landscape) and (max-height:500px){html body main#app{--pr-min:8px}html body main#app #tl{max-width:100%}}   /* xoay ngang iPhone: chừa tai thỏ / mép phải, lịch không tràn */
 html body .tl-h b .tl-th{font-size:.72em;opacity:.65;font-weight:700}
+html body #tl{overscroll-behavior:contain}
 </style>
 </head>
 <body>
@@ -4336,6 +4337,13 @@ function ganKeo(tl) {
     setTimeout(function() { TL.daKeo = false; }, 400);
   };
   tl.addEventListener("touchend", xongCham); tl.addEventListener("touchcancel", xongCham);
+  /* 📱 khoá trục: vuốt ngang thì không trôi lên xuống, vuốt dọc thì không trôi ngang */
+  var kt = null, giuTruc = function() { if (!kt || !kt.ax) return; if (kt.ax === "x") { if (tl.scrollTop !== kt.top) tl.scrollTop = kt.top; if (window.scrollY !== kt.wy) window.scrollTo(window.scrollX, kt.wy); } else if (tl.scrollLeft !== kt.left) tl.scrollLeft = kt.left; };
+  tl.addEventListener("touchstart", function(e) { if (e.touches.length !== 1) { kt = null; return; } var t0 = e.touches[0]; kt = { x: t0.clientX, y: t0.clientY, top: tl.scrollTop, left: tl.scrollLeft, wy: window.scrollY, ax: null }; }, { passive: true });
+  tl.addEventListener("touchmove", function(e) { if (!kt || e.touches.length !== 1) return; var t0 = e.touches[0], dx = Math.abs(t0.clientX - kt.x), dy = Math.abs(t0.clientY - kt.y);
+    if (!kt.ax && (dx > 6 || dy > 6)) kt.ax = dx > dy ? "x" : "y"; giuTruc(); }, { passive: true });
+  tl.addEventListener("scroll", giuTruc, { passive: true }); window.addEventListener("scroll", function() { if (kt && kt.ax === "x") giuTruc(); }, { passive: true });
+  var boKt = function() { setTimeout(function() { kt = null; }, 450); }; tl.addEventListener("touchend", boKt); tl.addEventListener("touchcancel", boKt);
 }
 /* 🖱 kéo giữ chuột từ ngày này đến ngày kia trên 1 phòng -> chọn "Nhập đơn mới" hoặc "Đóng phòng" */
 function toQuet() {
