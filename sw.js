@@ -24,14 +24,15 @@ self.addEventListener("push", function (e) {
       if (tag) cu.forEach(function (n) { n.close(); });
       return self.registration.showNotification(ds.length > 1 ? (TEN[tag] || t.title) + " (" + ds.length + ")" : String(t.title || MD.title), {
         body: ds.slice(0, 5).join("\n") + (ds.length > 5 ? "\n… và " + (ds.length - 5) + " tin nữa" : ""),
-        icon: "ql-icon-180.png", badge: "ql-icon-180.png", lang: "vi", tag: tag || undefined, renotify: !!tag, data: { url: String(t.url || MD.url), ds: ds } });
+        icon: "ql-icon-180.png", badge: "ql-icon-180.png", lang: "vi", tag: tag || undefined, renotify: !!tag, data: { url: String(t.url || MD.url), ds: ds, tag: tag, tieu: String(t.title || "") } });
     });
   }));
 });
 self.addEventListener("notificationclick", function (e) {
   e.notification.close();
+  var d = e.notification.data || {}, tin = { olia: "tb", tag: d.tag || "", tieu: d.tieu || e.notification.title || "" };   /* mở app tới đúng thẻ thông báo trên trang */
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (ds) {
-    for (var i = 0; i < ds.length; i++) if (/\/ql/.test(ds[i].url) && "focus" in ds[i]) return ds[i].focus();
-    return self.clients.openWindow((e.notification.data && e.notification.data.url) || MD.url);
+    for (var i = 0; i < ds.length; i++) if (/\/ql/.test(ds[i].url) && "focus" in ds[i]) { ds[i].postMessage(tin); return ds[i].focus(); }
+    return self.clients.openWindow((d.url || MD.url) + "#tb=" + encodeURIComponent(tin.tag) + "&tt=" + encodeURIComponent(tin.tieu));
   }));
 });
