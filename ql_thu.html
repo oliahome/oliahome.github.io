@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="d58cc90df0">
+<meta name="olia-ban" content="ad9a8195ae">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1418,6 +1418,10 @@ function tbGon(x, tieu) { x = String(x || ""); if (tieu) x = x.replace(/^Khách 
   x = x.replace(/(\d{1,2})\/(\d{1,2})\s*→\s*(\d{1,2})\/(\d{1,2})/g, function(a, d1, m1, d2, m2) { return m1 === m2 ? d1 + "–" + d2 + "/" + m2 : d1 + "/" + m1 + "–" + d2 + "/" + m2; });   /* 12/12 → 13/12 -> 12–13/12 */
   x = x.replace(/\s*·\s*[A-Za-z]{2,4}\.\d{3,4}[A-Za-z0-9]*\s*$/gm, "");   /* bỏ mã đơn (Blu.1212) cho gọn */
   return x.replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").replace(/\s*·\s*$/gm, "").trim(); }
+/** tiêu đề thông báo 1 dòng: thiếu chỗ thì viết tắt tên khách (cùng kịch bản với Lịch), không cắt "…" */
+function tbVuaTieu(el) { var e = el.querySelector(".tbTieu"); if (!e || el.classList.contains("tbRong")) return; var goc = e.dataset.g || (e.dataset.g = e.textContent), i = goc.lastIndexOf(" · ");
+  if (e.scrollWidth <= e.clientWidth + 1 || i < 0) return; var dau = goc.slice(0, i + 3), ten = goc.slice(i + 3).trim();
+  var ung = tenUngVien(ten.split(/\s+/)); for (var k = 0; k < ung.length; k++) { e.textContent = dau + ung[k]; if (e.scrollWidth <= e.clientWidth + 1) return; } }
 function tbIcon(t) {
   if (tbPhongDong(t)) return "";   // bảng nhiều khách: bỏ icon để rộng chỗ
   if (/airbnb/i.test((t.tieu || "") + " " + (t.loai || "") + " " + (t.nguon || ""))) return '<div class="tbIc tb-ab" title="Airbnb">' + (IC_AG && IC_AG.ab ? IC_AG.ab.replace(/width="\d+" height="\d+"/, 'width="26" height="26"') : "A") + "</div>";   // thông báo từ Airbnb -> icon Airbnb
@@ -1460,14 +1464,14 @@ function tbThe(t, giu) {
   if (TB.moHet) el.classList.add("tbRong");
   var bo = function() { el.classList.add("di"); setTimeout(function() { el.remove(); }, 280); }, hen = giu ? 0 : setTimeout(bo, 9000);
   el.onmouseenter = function() { clearTimeout(hen); }; el.onmouseleave = function() { if (!hop.classList.contains("tbMo")) hen = setTimeout(bo, 4000); };
-  el.querySelector(".tbMoRong").onclick = function(e) { e.stopPropagation(); el.classList.toggle("tbRong"); clearTimeout(hen); };
+  el.querySelector(".tbMoRong").onclick = function(e) { e.stopPropagation(); el.classList.toggle("tbRong"); clearTimeout(hen); var ti = el.querySelector(".tbTieu"); if (ti && ti.dataset.g) ti.textContent = ti.dataset.g; tbVuaTieu(el); };
   el.querySelector(".tbDong").onclick = function(e) { e.stopPropagation(); TB.ds = TB.ds.filter(function(x) { return x.id !== t.id; }); luuTB(); bo(); };
   var x0 = null, dx = 0;   // vuốt sang phải để tắt (như macOS)
   el.addEventListener("pointerdown", function(e) { if (e.target.closest("button")) return; x0 = e.clientX; dx = 0; el.style.transition = "none"; });
   el.addEventListener("pointermove", function(e) { if (x0 === null) return; dx = Math.max(0, e.clientX - x0); if (dx > 4) { el.style.transform = "translateX(" + dx + "px)"; el.style.opacity = String(Math.max(.2, 1 - dx / 260)); } });
   var tha = function() { if (x0 === null) return; el.style.transition = ""; if (dx > 90) { el._vuot = 1; t.doc = 1; luuTB(); bo(); } else { el.style.transform = ""; el.style.opacity = ""; } x0 = null; setTimeout(function() { el._vuot = 0; }, 50); };
   el.addEventListener("pointerup", tha); el.addEventListener("pointercancel", tha); el.addEventListener("pointerleave", tha);
-  el._t = t;
+  el._t = t; requestAnimationFrame(function() { tbVuaTieu(el); });
   el.querySelector(".tbXem").onclick = el.querySelector(".tbND").onclick = function(e) { e.stopPropagation(); if (el._vuot || dx > 8) return; t.doc = 1; luuTB(); bo(); tbDongHet(); tbMoCho(t); };
   hop.appendChild(el); return el;
 }
