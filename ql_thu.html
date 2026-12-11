@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="e33a67c1c6">
+<meta name="olia-ban" content="d6c037b12f">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1424,6 +1424,7 @@ function tbMoCho(t) { var m = t.mo || [];
   if (t.loai === "airbnb" && /Thanh toán/.test(t.tieu || "")) { var so = String(t.ct || "").match(/₫\s*([\d.,]+)/); if (so) { var dd = new Date(t.luc || Date.now()); m = ["abTien", Number(so[1].replace(/[.,]/g, "")), dd.getFullYear() + "-" + ("0" + (dd.getMonth() + 1)).slice(-2) + "-" + ("0" + dd.getDate()).slice(-2)]; } }   // email Airbnb chi trả -> mở khung nhập tiền điền sẵn
   if (m[0] === "abTien") { Q.tab = "nhap"; ve(); var n = 0, cho = setInterval(function() { var b = $('[data-act="nhAirbnb"]'); if (b || ++n > 40) { clearInterval(cho); if (b) moAirbnbTien(b, m[1], m[2]); } }, 150); return; }
   if (m[0] === "dong") { nhayDong(Number(m[1]), m[2]); return; }
+  if (t.dem || /^den\|/.test(t.nhom || "")) { Q.tab = "tl"; ve(); return; }   // 🛎 thông báo khách đến -> nhảy qua Lịch phòng
   if (m[0] === "mai") { khachMai(m[1]); return; }
   if (!m.length && t.loai === "airbnb" && /Trùng phòng/.test(t.tieu || "")) {   // thông báo cũ chưa có mã dòng: tìm theo tên + tháng trong nội dung
     var mt = String(t.ct || "").match(/(\d{2})\/(\d{2})→.*?trùng đơn (.+?) \(/);
