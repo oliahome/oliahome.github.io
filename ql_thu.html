@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="e545f23e8a">
+<meta name="olia-ban" content="232ba6cbfc">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1176,6 +1176,7 @@ html body #tl .bk:has(> .dem-tag){border-radius:0 0 3px 9px!important}   /* mép
 @media (max-width:699px){html body #tl[style*="--tlH"] .tl-c:not(.tl-h),html body #tl[style*="--tlH"] .lane{height:var(--tlH)!important}html body #tl[style*="--tlH"]{max-height:none!important}}
 @media (hover:none){button,.btn,[role=tab]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
 html body main#app{padding-right:max(var(--pr-min,16px),env(safe-area-inset-right,0px))!important}html body .top-in{padding-right:max(16px,env(safe-area-inset-right,0px))!important}@media (orientation:landscape) and (max-height:500px){html body main#app{--pr-min:8px}html body main#app #tl{max-width:100%}}   /* xoay ngang iPhone: chừa tai thỏ / mép phải, lịch không tràn */
+html body .tl-h b .tl-th{font-size:.72em;opacity:.65;font-weight:700}
 </style>
 </head>
 <body>
@@ -4193,7 +4194,7 @@ function veTimeline() {
     var d = dk(k), le = (Q.le || {})[k], an = amNhan(k), cls = (laT6T7(k) ? " we" : "") + (k === hn ? " td" : "") + (d.getDate() === 1 ? " m1" : "") + (le ? " le" + (j === 0 || leGoc((Q.le || {})[ngay[j - 1]]) !== leGoc(le) ? " le-dau" : "") : "");
     if (laT6T7(k) && d.getDay() === 5 && ngay[j + 1] && k !== hn) cls += " we-dau";   // T6 + T7 liền nhau: 1 chữ "cuối tuần" chung trải 2 ô
     if (laT6T7(k) && d.getDay() === 6 && j > 0 && ngay[j - 1] !== hn) cls += " we-sau";
-    return '<div class="tl-c tl-h' + cls + '" style="grid-row:1;grid-column:' + (j + 2) + '"' + ' title="' + esc((le ? (/^\p{Extended_Pictographic}/u.test(le) ? "" : "🎉 ") + le + "\n" : "") + an.tip) + '">' + leNhan(ngay, j) + (d.getDate() === 1 ? '<i class="tl-thang">Tháng ' + (d.getMonth() + 1) + "</i>" : "") + '<span class="tl-thu">' + THU[d.getDay()] + an.am + "</span><b>" + d.getDate() + "/" + (d.getMonth() + 1) + "</b>" + an.h + "</div>";   // hôm nay: chỉ tô màu ô + vạch đỏ, không ghi chữ
+    return '<div class="tl-c tl-h' + cls + '" style="grid-row:1;grid-column:' + (j + 2) + '"' + ' title="' + esc((le ? (/^\p{Extended_Pictographic}/u.test(le) ? "" : "🎉 ") + le + "\n" : "") + an.tip) + '">' + leNhan(ngay, j) + (d.getDate() === 1 ? '<i class="tl-thang">Tháng ' + (d.getMonth() + 1) + "</i>" : "") + '<span class="tl-thu">' + THU[d.getDay()] + an.am + "</span><b>" + d.getDate() + (j === 0 || d.getDate() === 1 ? '<small class="tl-th">/' + (d.getMonth() + 1) + "</small>" : "") + "</b>" + an.h + "</div>";   /* chỉ ghi ngày; tháng chỉ ở cột đầu + ngày 1 */   // hôm nay: chỉ tô màu ô + vạch đỏ, không ghi chữ
   }).join("");
   (function() { var j = 0; while (j < n) { if (!(Q.le || {})[ngay[j]]) { j++; continue; } var j2 = j; while (j2 + 1 < n && (Q.le || {})[ngay[j2 + 1]]) j2++;   // 🎉 vùng lễ: 1 lớp sọc liền suốt các cột (không đứt ở mép ô)
     h += '<div class="le-soc" style="grid-row:2/span ' + Q.d.phong.length + ";grid-column:" + (j + 2) + "/" + (j2 + 3) + '"></div>'; j = j2 + 1; } })();
