@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="b7976b9307">
+<meta name="olia-ban" content="fbb1218111">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1425,14 +1425,14 @@ function tbVuaTieu(el) { var e = el.querySelector(".tbTieu"); if (!e || el.class
   var ung = tenUngVien(ten.split(/\s+/)); for (var k = 0; k < ung.length; k++) { e.textContent = dau + ung[k]; if (e.scrollWidth <= e.clientWidth + 1) return; } }
 /** nguồn khách (Facebook, Airbnb…) trong nội dung -> icon nhỏ cạnh nút Xem, bỏ chữ ở dòng dưới */
 var TB_AG = /^(facebook|fb|messenger|air\s*bnb|instagram|ig|website|web|booking(\.com)?|agoda|tiktok|zalo|guest olia|olia)$/i;
-function tbAgTen(t) { if (tbPhongDong(t)) return ""; var p = String(t.ct || "").split(/\s*·\s*/); for (var i = 0; i < p.length; i++) if (TB_AG.test(p[i].trim())) return p[i].trim(); return ""; }
+function tbAgTen(t) { if (tbPhongDong(t)) return ""; if (/airbnb/i.test((t.tieu || "") + " " + (t.loai || "") + " " + (t.nguon || ""))) return "Airbnb"; var p = String(t.ct || "").split(/\s*·\s*/); for (var i = 0; i < p.length; i++) if (TB_AG.test(p[i].trim())) return p[i].trim(); return ""; }
 function tbAgNho(t) { var a = tbAgTen(t); return a ? '<span class="tb-ag-nho" title="' + esc(a) + '">' + iconAgent(a) + "</span>" : ""; }
 function tbBoAg(x) { return String(x || "").split("\n").map(function(l) { return l.split(/\s*·\s*/).filter(function(p) { return !TB_AG.test(p.trim()); }).join(" · "); }).join("\n"); }
 function tbIcon(t) {
   if (tbPhongDong(t)) return "";   // bảng nhiều khách: bỏ icon để rộng chỗ
-  if (/airbnb/i.test((t.tieu || "") + " " + (t.loai || "") + " " + (t.nguon || ""))) return '<div class="tbIc tb-ab" title="Airbnb">' + (IC_AG && IC_AG.ab ? IC_AG.ab.replace(/width="\d+" height="\d+"/, 'width="26" height="26"') : "A") + "</div>";   // thông báo từ Airbnb -> icon Airbnb
-  var chu = (t.tieu || "") + " " + (t.ct || ""), ph = ((Q.d && Q.d.phong) || []).filter(function(p) { return new RegExp("(^|[^\\p{L}])" + p.id + "($|[^\\p{L}])", "iu").test(chu); });
+  var chu = (t.tieu || "") + " " + (t.ct || "") + " " + (t.chiTiet || ""), ph = ((Q.d && Q.d.phong) || []).filter(function(p) { return new RegExp("(^|[^\\p{L}])" + p.id + "($|[^\\p{L}])", "iu").test(chu); });
   if (ph.length) return '<div class="tbIc tb-ph' + (ph.length > 1 ? " nhieu" : "") + '">' + ph.slice(0, 3).map(function(p) { var m = mauPhong(p.id); return '<span style="background:' + m[0] + ";border-color:" + m[1] + ";color:" + m[1] + '">' + esc(p.id) + "</span>"; }).join("") + (ph.length > 3 ? "<small>+" + (ph.length - 3) + "</small>" : "") + "</div>";
+  if (/airbnb/i.test((t.tieu || "") + " " + (t.loai || "") + " " + (t.nguon || ""))) return '<div class="tbIc tb-ab" title="Airbnb">' + (IC_AG && IC_AG.ab ? IC_AG.ab.replace(/width="\d+" height="\d+"/, 'width="26" height="26"') : "A") + "</div>";   // thông báo từ Airbnb -> icon Airbnb
   var lg = document.getElementById("logoImg");   // không nhắc phòng -> logo Olia tròn
   return '<div class="tbIc tb-logo">' + (lg && lg.src ? '<img src="' + lg.src + '" alt="Olia">' : "O") + "</div>";
 }
