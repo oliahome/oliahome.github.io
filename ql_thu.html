@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="2b7a2a1293">
+<meta name="olia-ban" content="a8804146e3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3912,12 +3912,6 @@ function veTimeline() {
       return '<option value="' + x + '"' + (x === Q.zoom ? " selected" : "") + ">" + x + " ngày</option>"; }).join("") + "</select>" +
     '<button class="btn" data-act="taiLai" aria-label="Tải lại">↻</button>' + (laChu() ? '<button class="btn pri" data-act="themDon" title="Thêm đơn">＋<span class="ch"> Thêm đơn</span></button><button class="btn" data-act="moKhoa" title="Khoá / Đóng ngày">🔒<span class="ch"> Khoá</span></button>' : "") +
     '<label class="btn tl-nay" title="Chỉ hiện từ hôm nay, không lướt về ngày đã qua"><input type="checkbox" id="tlTuNay"' + (TL.tuNay ? " checked" : "") + "><span class='ch'> Từ nay</span></label>" + '<b id="tlThang" class="muted"></b>' +
-    '<div class="tags">' + ["Book", "Waiting", "Keep", "Done", "Airbnb"].map(function(t) {
-      var tu0 = Q.tu, den0 = cong(Q.tu, Q.soNgay), trong = function(b) { return b.ra > tu0 && b.vao < den0; };   // chỉ đếm đơn trong khoảng đang vẽ
-      var n = t === "Airbnb" ? (Q.lich.ab || []).filter(trong).length : Q.lich.ds.filter(function(b) { return trong(b) && TRANG_THAI_OK(b.trangThai) === t; }).length;
-      if (!n && !Q.an[t]) return "";   // gọn: ẩn nhóm không có đơn
-      return '<button class="tagf ' + t + (Q.an[t] ? " tat" : "") + '" data-act="locTT" data-v="' + t + '" title="Bấm để ẩn/hiện đơn ' + t + '">' + t.charAt(0) + t.slice(1).toLowerCase() + " <small>" + n + "</small></button>";
-    }).join("") + "</div>" +
     '</div><div class="kenh-cj">' + ["ab", "fb", "ig", "web"].map(function(k) { return '<span><i class="k-' + k + '"></i>' + KENH_TEN[k] + "</span>"; }).join("") + '<span><i class="vd-cj vd-do"></i>dọn ≤1 ngày</span><span><i class="vd-cj vd-cam"></i>2</span><span><i class="vd-cj vd-xanh"></i>3</span></div></div>';
   h += '<div class="tl" id="tl"><div class="tl-g" style="--sp:' + Q.d.phong.length + ';grid-template-columns:' + cotPhong + "px repeat(" + n + "," + colW + 'px)">';
   h += '<div class="tl-c tl-h tl-r" style="z-index:5;grid-row:1;grid-column:1">Phòng</div>' + ngay.map(function(k, j) {
