@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="ae04a2622c">
+<meta name="olia-ban" content="73f57cb3d5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -5193,7 +5193,8 @@ function veThueSheet(th, sauGhi) {
       return '<tr' + (moi ? ' class="tx-moi"' : TH.xep === "ngay" ? ' data-keo="' + r.hang + '"' : "") + ">" + TX_COT.map(function(j) { return j === 6 || j >= r.o.length ? "" : o1(r.o[j], j); }).join("") + (TH.anGhi ? "" : o1(r.o[6], 6)) +
         // số dòng sheet để sau Ghi chú   // cột Ghi chú để sau cùng, mặc định ẩn
       '<td class="ct tx-xoa"' + mauTx(r, 4) + ">" + (moi ? "" : '<button type="button" class="xoa" data-xoa="' + r.hang + '" title="Xoá dòng ' + r.hang + ' (xoá nội dung, giữ công thức)" aria-label="Xoá dòng ' + r.hang + '">' + IC_XOA + "</button>") + "</td></tr>"; };
-    var mauTx = function(r, j) {   // tô màu như trên sheet; dòng có ô tô màu -> tô NGUYÊN DÒNG bằng màu xuất hiện nhiều nhất
+    var mauTx = function(r, j) { return ""; };   /* sheet kệ sheet: web không chép màu ô tô tay trên sheet (chủ dặn 11/12) */
+    var mauTxCu = function(r, j) {   // (cũ) tô màu như trên sheet
       if (r._mau === undefined) { var dem = {}; (r.nen || []).forEach(function(x, k) { if (x && x !== "#ffffff" && k !== 0 && k !== 7 && k !== 9 && k !== 10) dem[x] = (dem[x] || 0) + 1; }); r._mau = Object.keys(dem).sort(function(a, b) { return dem[b] - dem[a]; })[0] || ""; }
       var n = r._mau || (r.nen || [])[j], c = (r.chu || [])[j], st = ""; if (n && n !== "#ffffff") st += "background:" + n + ";"; if (c && c !== "#000000" && n && n !== "#ffffff") st += "color:" + c + ";"; return st ? ' style="' + st + '"' : ""; };
     datHTML(o, '<div class="muted sm" style="margin:4px 0 6px">Sheet tax dd · ' + d.ds.length + " dòng tháng " + th.slice(5) + "/" + th.slice(0, 4) + " · " + (TH.xep === "nhap" ? "xếp theo thứ tự nhập" : "xếp theo ngày bill") + " · bấm ô để sửa (Enter lưu, Esc huỷ) · dòng vàng trên cùng là dòng trống để nhập tiếp</div>" +
