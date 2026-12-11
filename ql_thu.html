@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="1ce3ce1ec7">
+<meta name="olia-ban" content="0a81f3d21c">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1104,6 +1104,7 @@ html body #app td.nh-tac{position:relative}html body #app td.nh-tac .tac-n{posit
 .tbThe.tbRong .tbTieu{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 .tbThe.tbRong .tb-k1 .tb-ten{-webkit-line-clamp:unset!important;white-space:normal!important}
 .tbThe:not(.tbRong) .tb-dong>.tb-k:nth-child(n+4){display:none!important}
+.dem-tag .dt-dem{opacity:.45}   /* số đêm chìm, số người nổi */
 </style>
 </head>
 <body>
@@ -3802,7 +3803,7 @@ function hoiNgayThue(r, lan, neo) {
 }
 
 /* tag nhỏ số đêm ở góc dưới phải thẻ khách */
-function demTag(vao, ra) { var d = soDem(vao, ra); return d > 0 ? '<i class="dem-tag" title="' + d + ' đêm">' + icn("dem", 9) + d + "</i>" : ""; }
+function demTag(vao, ra) { var d = soDem(vao, ra); return d > 0 ? '<i class="dem-tag" title="' + d + ' đêm">' + '<span class="dt-dem">' + icn("dem", 9) + d + "</span></i>" : ""; }
 /* ⚡ vạch nháy giữa 2 khách cùng phòng (từ hôm nay): còn ≤1 ngày để dọn = đỏ, 2 ngày = cam, 3 ngày = xanh; khách cuối chưa có khách sau = vạch xanh nhạt mảnh */
 function vachDon(cua, abP, n, colW, hn) {
   var ds = cua.filter(function(b) { return !b.huy && b.vao && b.ra; }).concat((abP || []).filter(function(x) { return !/chặn ngày/.test(x.ten); }))
