@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="99f6033fa6">
+<meta name="olia-ban" content="99bad207b1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1633,21 +1633,26 @@ function hdApp() {
     '<h3>🔔 Thông báo</h3><p class="sm">Chuông trong app báo: đơn mới, tin nhắn, trùng phòng Airbnb, thuế, và <b>từ 17h hôm trước báo khách nhận phòng ngày mai</b> (bấm vào để soạn tin hướng dẫn gửi khách).</p>' +
     '<h3>📲 Báo ra màn hình khoá (cả khi đóng app)</h3><ol class="hd-app"><li>Mở trang bằng <b>icon Olia QL</b> trên màn hình chính (iPhone iOS 16.4 trở lên).</li><li>Bấm nút dưới → chọn <b>Cho phép</b> khi iPhone hỏi.</li><li>Bấm <b>Gửi thử</b> — khoá máy, thấy thông báo là xong.</li><li>Nếu không thấy: Cài đặt iPhone › Thông báo › <b>Olia QL</b> → bật Màn hình khoá, Biểu ngữ, Âm thanh.</li></ol>' +
     '<p class="sm muted">Báo: đơn mới, tin nhắn khách, trùng phòng Airbnb, khách nhận phòng ngày mai (17h hôm trước). Không cần app bên thứ ba.</p>' +
-    '<button class="btn pri" id="pushBat" style="width:100%">🔔 Bật thông báo trên máy này</button><button class="btn" id="pushThu" style="width:100%;margin-top:8px">📨 Gửi thử</button></div>';
+    '<button class="btn pri" id="pushBat" style="width:100%">🔔 Bật thông báo trên máy này</button><button class="btn" id="pushThu" style="width:100%;margin-top:8px">📨 Gửi thử</button><div id="pushTT" class="sm" style="margin-top:8px;line-height:1.5;white-space:pre-wrap"></div></div>';
   dr.hidden = false;
 }
-function pushBat() {
+/** 🔎 ghi từng bước bật thông báo ngay trong khung (để biết kẹt ở đâu) */
+function pushTT(m, moi) { var el = $("#pushTT"); if (!el) return; el.textContent = (moi ? "" : el.textContent + (el.textContent ? "\n" : "")) + m; }
+function pushTrangThai() { var laApp = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+  pushTT("Máy này: " + (laApp ? "mở bằng icon ✓" : "đang mở trong trình duyệt ✗ (cần mở bằng icon Olia QL)") + " · quyền: " + (window.Notification ? Notification.permission : "không hỗ trợ"), true);
+  if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistration().then(function(r) { return r && r.pushManager.getSubscription(); }).then(function(x) { pushTT(x ? "Đã đăng ký trên máy ✓" : "Chưa đăng ký trên máy → bấm 🔔 Bật"); }).catch(function(e) { pushTT("Lỗi đọc đăng ký: " + e.message); }); }
+function pushBat() { pushTT("Đang bật…", true);
   var ios = /iPhone|iPad/.test(navigator.userAgent), laApp = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return toast(ios && !laApp ? "📱 Thêm vào MH chính trước, rồi mở bằng icon Olia QL để bật" : "Trình duyệt này không hỗ trợ thông báo đẩy");
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return pushTT("✗ Chưa hỗ trợ: iPhone cần iOS 16.4+ và mở bằng icon Olia QL"), toast(ios && !laApp ? "📱 Thêm vào MH chính trước, rồi mở bằng icon Olia QL để bật" : "Trình duyệt này không hỗ trợ thông báo đẩy");
   Notification.requestPermission().then(function(q) {
-    if (q !== "granted") return toast("🔕 Chưa cho phép thông báo — vào Cài đặt iPhone › Thông báo › Olia QL");
-    api("pushKhoa", [], function(key) {
+    pushTT("1. Quyền thông báo: " + q); if (q !== "granted") return toast("🔕 Chưa cho phép thông báo — vào Cài đặt iPhone › Thông báo › Olia QL");
+    api("pushKhoa", [], function(key) { pushTT("2. Lấy khoá máy chủ ✓");
       var b = atob(key.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((key.length + 3) % 4)), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
       navigator.serviceWorker.register("sw.js").then(function() { return navigator.serviceWorker.ready; })
         .then(function(r) { return r.pushManager.getSubscription().then(function(s) { return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u }); }); })
-        .then(function(s) { api("pushDangKy", [s.toJSON()], function(r) { toast("🔔 Đã bật thông báo · " + r.soMay + " máy nhận"); }, loiChung); })
-        .catch(function(e) { toast("Không bật được: " + e.message); });
-    }, loiChung);
+        .then(function(s) { pushTT("3. Đăng ký trên máy ✓"); api("pushDangKy", [s.toJSON()], function(r) { pushTT("4. Máy chủ đã lưu ✓ · " + r.soMay + " máy nhận — bấm Gửi thử rồi khoá máy"); toast("🔔 Đã bật thông báo · " + r.soMay + " máy nhận"); }, function(e) { pushTT("✗ Máy chủ chưa lưu: " + e); loiChung(e); }); })
+        .catch(function(e) { pushTT("✗ Không đăng ký được trên máy: " + e.message); toast("Không bật được: " + e.message); });
+    }, function(e) { pushTT("✗ Không lấy được khoá máy chủ: " + e + " (đã đăng nhập trong app icon chưa?)"); loiChung(e); });
   });
 }
 function nhayDong(dong, th) {
@@ -5989,7 +5994,7 @@ document.addEventListener("click", function(e) {
   else if (a === "menu") { var mn = $("#menu"); if (mn.hidden) veMenu(); mn.hidden = !mn.hidden; return; }
   else if (a === "moICal") moICal();
   else if (a === "khachMai") khachMai();
-  else if (a === "hdApp") { hdApp(); $("#pushBat").onclick = pushBat; $("#pushThu").onclick = function() { api("pushThu", [], function() { toast("📨 Đã gửi thử"); }, loiChung); }; }
+  else if (a === "hdApp") { hdApp(); $("#pushBat").onclick = pushBat; $("#pushThu").onclick = function() { pushTT("Đang gửi thử…"); api("pushThu", [], function(r) { pushTT("📨 Đã gửi tới " + r.ok + " máy — chờ vài giây"); toast("📨 Đã gửi thử"); }, function(e) { pushTT("✗ " + e); loiChung(e); }); }; pushTrangThai(); }
   else if (a === "moHDAB") { moICal(); var hd = $("#hdAB"); if (hd) hd.scrollIntoView({ block: "start" }); }
   else if (a === "moGia") { $("#menu").hidden = true; moGia(); }
   else if (a === "boLe") { var kk = v.split("|"); el.disabled = true; api("datMucNgay", [kk[0], kk[1], "Cod"], function(d2) { toast("Đã trả " + d2.soNgay + " ngày về giá thường"); moGia(d2); }, function(er) { el.disabled = false; loiChung(er); }); }
@@ -6087,7 +6092,7 @@ document.addEventListener("click", function(e) {
   else if (a === "nhMo") { NH.mo = !NH.mo; try { localStorage.setItem("olia_nh_mo", NH.mo ? "1" : "0"); } catch (e) {} veNhap(); }
   else if (a === "nhXoa") { NH.dong.splice(+v, 1); veNhap(); }
   else if (a === "nhLuu") luuNhap();
-  else if (a === "moDay") { $("#menu").hidden = true; moDay(); }
+  else if (a === "moDay") { $("#menu").hidden = true; hdApp(); $("#pushBat").onclick = pushBat; $("#pushThu").onclick = function() { pushTT("Đang gửi thử…"); api("pushThu", [], function(r) { pushTT("📨 Đã gửi tới " + r.ok + " máy — chờ vài giây"); toast("📨 Đã gửi thử"); }, function(e) { pushTT("✗ " + e); loiChung(e); }); }; pushTrangThai(); setTimeout(function() { var b = $("#pushBat"); if (b) b.scrollIntoView({ block: "center" }); }, 50); }   /* 📲 dùng thông báo của web (không cần app ntfy) */
   else if (a === "dayBat" || a === "dayTat") api("dayBat", [a === "dayBat"], veDay);
   else if (a === "dayThu") api("dayThu", [], function() { toast("Đã gửi thông báo thử 📲"); });
   else if (a === "dayChep") { try { navigator.clipboard.writeText(v); toast("Đã chép tên kênh"); } catch (e) {} }
