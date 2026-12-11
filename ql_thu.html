@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="4432074d20">
+<meta name="olia-ban" content="91a6bf30f5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2357,7 +2357,7 @@ function oDT(j, x, dt) {   // HTML rút gọn của 1 ô (đầy đủ ở toolt
   x = String(x == null ? "" : x).trim(); if (!x) return "";
   if (j === 1) return iconAgent(x);
   if (COT_TIEN[j]) return tienM(x);
-  if (j === 9 && dt) return esc(x.slice(0, 3));
+  if (j === 9 && dt) return esc(x);   /* tên phòng ghi đủ */
   if (j === 4) { var tt = TRANG_THAI_OK(x); if (tt === "Book") return ""; return '<span class="tt-i tt-' + tt + '" title="' + esc(x) + '">' + icn("tt" + tt, 14) + '</span><small class="tt-ch">' + ({ Waiting: "Chờ" }[tt] || tt) + "</small>"; }
   if (j === 3) return String(x || "").trim() ? '<span class="bk-ngd" title="Ngày book">' + icn("lich", 11) + esc(ngayDM(x)) + "</span>" : "";
   if (j === 13) return esc(tenGon(x, dt ? 18 : 28));
