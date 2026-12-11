@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="d6c037b12f">
+<meta name="olia-ban" content="9519af6052">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1099,6 +1099,11 @@ html body #app td.nh-tac{position:relative}html body #app td.nh-tac .tac-n{posit
 .tb-dong>.tb-k+.tb-k{border-top:1px solid rgba(0,0,0,.1)}
 .tb-k1{flex:1;min-width:0}.tb-k1 .tb-ten{-webkit-line-clamp:1!important}
 .tb-k2{flex:none;gap:6px!important}.tb-k2 .tb-p{background:rgba(255,255,255,.75)!important}.tb-k2 .tb-dem{background:rgba(255,255,255,.8)!important}
+/* ▾ Chi tiết: thu gọn = tiêu đề 1 dòng + nội dung 2 dòng · mở = hiện đủ tiêu đề, nội dung, tên khách */
+.tbThe:not(.tbRong) .tbCT:not(.tb-dong){-webkit-line-clamp:1!important}
+.tbThe.tbRong .tbTieu{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.tbThe.tbRong .tb-k1 .tb-ten{-webkit-line-clamp:unset!important;white-space:normal!important}
+.tbThe:not(.tbRong) .tb-dong>.tb-k:nth-child(n+4){display:none!important}
 </style>
 </head>
 <body>
