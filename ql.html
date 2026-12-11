@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="82469cd939">
+<meta name="olia-ban" content="cc20d36d77">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1191,6 +1191,15 @@ html body .pop-chon .btn{display:block;width:100%;margin-top:6px;white-space:nor
 html body .pop-chon .btn small{opacity:.75}
 html body .tx-s tr.tx-am td{background:#f9d8d3!important;color:#b2261e!important}   /* hoàn cọc (số tiền âm): tô hồng chữ đỏ */
 html body .tx-s tr.tx-am td *:not(.btn):not(button){color:#b2261e}
+html body .ab-pop{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px}
+html body .ab-pop .ab-tong{display:flex;flex-direction:column;gap:6px;width:min(320px,100%);padding:14px;background:var(--card,#fff);color:var(--ink,inherit);border:2px solid #e0565b;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+html body .ab-pop .ab-tong small{font-size:12px;line-height:1.3}
+html body .ab-pop .ab-tong input.nh-o{width:100%!important;font-size:20px!important;padding:8px 10px;border-radius:8px;text-align:right;box-sizing:border-box}
+html body .ab-pop .ab-nut{display:flex;gap:8px;justify-content:flex-end}
+html body .nh-tong-o.nh-ab{padding:2px!important;overflow:visible}
+html body .nh-tong-o .nh-ab-tong{width:100%;min-width:0;font-size:14px;box-sizing:border-box;border:1.5px solid #e0565b;border-radius:6px;padding:4px 6px;text-align:right}
+html body .nh-kq .nh-le{display:inline-block;color:#e9a23b;font-weight:600;white-space:normal;line-height:1.25}
+html body td.nh-kq{white-space:normal!important}
 </style>
 </head>
 <body>
@@ -2041,7 +2050,7 @@ var NH_COT = [   // [khoá, tiêu đề, rộng, kiểu, ẩn mặc định] —
   ["agent", "Agent", 92, "ds"], ["ngayDat", "Booking Date", 78, "ngay"], ["trangThai", "Status", 74, "tt"], ["phong", "ROOM", 96, "phong"], ["giam", "Discount", 90, "tien"],
   ["vao", "IN", 76, "ngay"], ["ra", "OUT", 76, "ngay"], ["dem", "Nights", 50, "so"], ["ten", "Name", 170], ["tenFb", "Tên FB / hiển thị", 140, "", 1], ["sdt", "Phone", 105, "", 1],
   ["nlThem", "Người lớn +", 64, "so"], ["te", "Trẻ em", 56, "so"], ["ghiChu", "Mô tả", 170], ["inSom", "$ IN sớm", 80, "tien"],
-  ["outTre", "$ OUT trễ", 80, "tien"], ["coc", "CỌC", 90, "tien"], ["tong", "INVOICE", 96, "tinh"], ["kq", "", 150, "tinh"]];
+  ["outTre", "$ OUT trễ", 80, "tien"], ["coc", "CỌC", 90, "tien"], ["tong", "INVOICE", 116, "tinh"], ["kq", "", 150, "tinh"]];
 var NH_ICN = { agent: "agent", ngayDat: "ngay", trangThai: "status", phong: "room", giam: "giam", vao: "vao", ra: "ra", dem: "dem", ten: "ten", tenFb: "ten", sdt: "dt", nlThem: "nl", te: "te", ghiChu: "mota", inSom: "som", outTre: "tre", coc: "coc", tong: "hd" };
 /** ✎ ở ô thuế sổ booking: sửa ngày bill / số tiền các dòng đã ghi sổ thuế của khách (theo mã) */
 function moSuaThue(nut) {
@@ -2145,11 +2154,12 @@ function timHienAn(q) {
 function veNhap() { NH.che = "ds"; return veBangSheet(); }   // Sổ booking = 1 màn: danh sách + dòng nhập mới
 /* phần "dòng mới" (chỉ hiện khi bấm ＋ Thêm dòng) đặt trên đầu danh sách */
 function htmlNhap() {
-  if (!NH.dong.length) return "";   // dòng nhập mặc định ẩn; bấm ＋ Thêm dòng để hiện, bấm lại để ẩn
+  if (!NH.dong.length) return ""; if (typeof taiNgayLe === "function") taiNgayLe();   // dòng nhập mặc định ẩn; nạp lịch lễ để báo khi gõ ngày; bấm ＋ Thêm dòng để hiện, bấm lại để ẩn
   var COT = cotNhap();
   var ag = Q.d.agent && Q.d.agent.length ? Q.d.agent : ["Facebook", "Air BnB", "Website"];
   var o = function(r, i, c) {
     var k = c[0], v = r[k], ten = 'data-i="' + i + '" data-k="' + k + '"';
+    if (c[3] === "tinh" && k === "tong") return '<td class="nh-t num nh-tong-o" id="nh-tong-' + i + '"><span class="nh-tong-t"></span><input class="nh-o num nh-ab-tong" data-i="' + i + '" data-k="tongAB" inputmode="numeric" placeholder="Số Airbnb gửi" title="Tổng tiền Airbnb gửi (ghi thẳng vào INVOICE)" value="' + esc(r.tongAB || "") + '" hidden></td>';   // Airbnb: gõ tổng tiền theo số Airbnb gửi
     if (c[3] === "tinh") {
       return '<td class="nh-t' + (k === "kq" ? " nh-kq" : " num") + '" id="nh-' + k + "-" + i + '"></td>';
     }
@@ -2181,7 +2191,7 @@ function nhGop(i, k) {
 function ganNhap() {
   var b = $(".nh-n"); if (!b) return;
   NH.dong.forEach(function(r, i) { tinhDongNhap(i); });
-  b.addEventListener("input", function(e) { var t = e.target; if (t.dataset.k && t.tagName !== "SELECT") nhapDoi(+t.dataset.i, t.dataset.k, t.value); });
+  b.addEventListener("input", function(e) { var t = e.target; if (t.dataset.k === "tongAB") phayNghin(t); if (t.dataset.k && t.tagName !== "SELECT") nhapDoi(+t.dataset.i, t.dataset.k, t.value); });
   b.addEventListener("change", function(e) { var t = e.target; if (t.dataset.k && t.tagName === "SELECT") nhapDoi(+t.dataset.i, t.dataset.k, t.value); });
   b.addEventListener("keydown", function(e) {
     var t = e.target; if (!t.dataset.k || e.key !== "Enter" || e.isComposing || t.tagName === "SELECT") return;
@@ -2352,9 +2362,12 @@ function moPhuThu(nut) {
   p.addEventListener("keydown", function(e) { if (e.key === "Escape") dong(); if (e.key === "Enter") luu(p.querySelector('[data-pt="1"]')); });
   p.addEventListener("click", function(e) { var bt = e.target.closest("[data-pt]"); if (!bt) return; if (bt.dataset.pt !== "1") return dong(); luu(bt); });
 }
+var TM_LE = false;
+function phayNghin(el) { var d = String(el.value || "").replace(/[^\d]/g, ""); el.value = d ? Number(d).toLocaleString("en-US") : ""; }   /* ô tiền Airbnb: gõ tới đâu thêm dấu phẩy hàng nghìn tới đó */
 function tienM(x) {
   var s = String(x == null ? "" : x).trim(), m = s.match(/^(\(?)(-?)([\d,.]+)(\)?)$/); if (!m) return esc(s);
   var n = Number(m[3].replace(/[,.]/g, "")); if (!(n >= 1000)) return esc(s);
+  if (TM_LE && n % 1000) return m[1] + m[2] + n.toLocaleString("en-US") + m[4];   /* tổng Airbnb số lẻ: ghi đủ, không làm tròn */
   if (n >= 1e6 ? n % 1000 : n % 100) n = Math.round(n / (n >= 1e6 ? 1000 : 100)) * (n >= 1e6 ? 1000 : 100);   // số lẻ (giảm giá Airbnb…): làm tròn, số đúng vẫn ở tooltip
   var tr = Math.floor(n / 1e6), le = (n % 1e6) / 1000;
   var t = tr ? tr + "<b>m</b>" + (le ? ("00" + le).slice(-3) : "") : le % 1 ? Math.floor(le) + "k" + Math.round(le % 1 * 10) : le + "k";
@@ -2569,14 +2582,14 @@ function bangDT(b, ds, mo, dt) {
           if (g[0] === 19 && r.gopDs && r.gopDs.length > 1) { if (r.gop === -1) return ""; return '<td class="o-tien o2 o-tien-nhom" rowspan="' + r.gopDs.length + '">' + tienNhom(r.gopDs) + '<div class="sp-nhom">' + stPhuNhom(r.gopDs) + "</div></td>"; }   // khách nhiều phòng: 1 khung tiền chung
           if (g[0] === 19) {   // Invoice chữ đứng bên trái, Cọc / Còn lại 2 dòng bên phải; khách cùng tên: dòng đầu ghi tổng, dòng sau ghi 〃
             var hd = r.gop > 1 ? '<div class="ct hd-v gop-o" title="Tổng ' + r.gop + ' đơn cùng tên: ' + r.gopTong.toLocaleString("en-US") + " · đơn này: " + esc(r.o[19]) + '">' + tienM(r.gopTong.toLocaleString("en-US")) + "<small>×" + r.gop + "</small></div>"
-              : r.gop === -1 ? '<div class="ct hd-v gop-tiep" title="Gộp với đơn cùng tên phía trên · đơn này: ' + esc(r.o[19]) + '">〃</div>' : oj(r, 19).replace('<div class="', '<div class="hd-v ');
+              : r.gop === -1 ? '<div class="ct hd-v gop-tiep" title="Gộp với đơn cùng tên phía trên · đơn này: ' + esc(r.o[19]) + '">〃</div>' : (function() { TM_LE = laABr(r); try { return oj(r, 19); } finally { TM_LE = false; } })().replace('<div class="', '<div class="hd-v ');
             var khongCoc = r.ab && !Number(String(r.o[20] || "").replace(/[^\d]/g, ""));   // Airbnb không cọc: Tổng và Còn lại cùng hàng
             return td.replace('class="', 'class="o-tien ') + '><div class="hdg' + (khongCoc ? " hdg-ab" : "") + '">' + hd + "<div>" + (khongCoc ? "" : oj(r, 20)) + oj(r, 21) + "</div></div>" + stPhu(r) + "</td>";
           }
           if (g[0] === "thue" && r.gopDs && r.gopDs.length > 1) { if (r.gop === -1) return ""; return '<td class="o-thue o-thue-nhom" rowspan="' + r.gopDs.length + '">' + thueNhom(r.gopDs) + "</td>"; }   // khách nhiều phòng: 1 khung VAT chung
           if (g[0] === "thue") { var ng = r.ngThue || [], ab = /air\s*b\s*n\s*b/i.test(String(r.o[1] || "")), chung = ng[0] && (ng[0] === ng[1] || (ab && ng.length === 1 && r.thue1 && r.thue2)), gop = r.gopThue > 1 ? '<i class="t-gop" title="1 lần nhập thuế chung cho ' + r.gopThue + ' phòng của cùng khách">🔗×' + r.gopThue + "</i>" : ""; if (ab) { var coA = r.thue2 || (r.thue1 && ng.length >= 1), tA = (r.tienThue || []).reduce(function(a2, b2) { return a2 + b2; }, 0);   // Airbnb: tiền về 1 lần (sau khi Airbnb trả) -> 1 nút tích thuế duy nhất, không có lần 1 / lần 2
             return '<td class="o-thue o-thue-ab"><label class="t-ck t-ab' + (coA ? " on" : "") + '" title="Thuế Airbnb (1 lần)' + (coA ? ": đã nhập" : ": chưa nhập — tích để ghi sổ thuế") + '"><input type="checkbox" data-thue="2" data-ab="1" data-dong="' + r.dong + '"' + (coA ? " checked" : "") + "><span>Thuế</span>" + (ng[0] ? '<small class="t-ng">' + esc(ng[ng.length - 1]) + "</small>" + (tA ? '<small class="t-tien">' + tienM(String(tA)) + "</small>" : "") : "") + "</label>" + (coA || r.an ? '<button type="button" class="ab-an' + (r.an ? " dang" : "") + '" data-act="nhAn" data-v="' + r.dong + '" title="' + (r.an ? "Bỏ ẩn dòng khách Airbnb" : "Ẩn dòng khách Airbnb (đã nhập thuế)") + '" aria-label="' + (r.an ? "Bỏ ẩn dòng" : "Ẩn dòng") + '">' + (r.an ? IC_HIEN : IC_AN) + "</button>" : "") + oHoan(r) + "</td>"; }
-          return '<td class="o-thue' + (gop ? " thue-gop" : "") + '">' + ((r.thue1 || r.thue2) && r.code ? '<button type="button" class="t-sua" data-suathue="' + esc(r.code) + '" title="Sửa ngày / số tiền đã ghi sổ thuế" aria-label="Sửa sổ thuế">✎</button>' : "") + [1, 2].map(function(l) { var co = l === 1 ? r.thue1 : r.thue2; if (l === 2 && !co && r.thue1 && (r.huy || /hoàn cọc/i.test(String(r.o[16] || "")))) return "";   /* đã hoàn cọc / huỷ: không còn lần 2 */ return '<label class="t-ck' + (co ? " on" : "") + '" title="Thuế lần ' + l + (co ? ": đã nhập" : ": chưa nhập — tích để ghi sổ thuế") + '"><input type="checkbox" data-thue="' + l + '" data-dong="' + r.dong + '"' + (co ? " checked" : "") + '><span>L' + l + "</span>" + (!chung && ng[l - 1] ? '<small class="t-ng">' + esc(ng[l - 1]) + (l === 1 ? gop : "") + "</small>" + ((r.tienThue || [])[l - 1] ? '<small class="t-tien">' + tienM((r.tienThue || [])[l - 1]) + "</small>" : "") : "") + "</label>"; }).join("") + (chung ? '<small class="t-ng t-chung">' + esc(ng[0]) + gop + "</small>" + ((r.tienThue || [])[0] ? '<small class="t-tien t-chung">' + tienM(r.tienThue.slice(0, ng[0] === ng[1] ? 2 : 1).reduce(function(a, b) { return a + b; }, 0)) + "</small>" : "") : "") + oHoan(r) + "</td>"; }
+          return '<td class="o-thue' + (gop ? " thue-gop" : "") + '">' + ((r.thue1 || r.thue2) && r.code ? '<button type="button" class="t-sua" data-suathue="' + esc(r.code) + '" title="Sửa ngày / số tiền đã ghi sổ thuế" aria-label="Sửa sổ thuế">✎</button>' : "") + [1, 2].map(function(l) { var co = l === 1 ? r.thue1 : r.thue2; if (l === 2 && !co && r.thue1 && (r.huy || /hoàn cọc/i.test(String(r.o[16] || "")) || l1DuTong(r))) return "";   /* đã hoàn cọc / huỷ: không còn lần 2 */ return '<label class="t-ck' + (co ? " on" : "") + '" title="Thuế lần ' + l + (co ? ": đã nhập" : ": chưa nhập — tích để ghi sổ thuế") + '"><input type="checkbox" data-thue="' + l + '" data-dong="' + r.dong + '"' + (co ? " checked" : "") + '><span>L' + l + "</span>" + (!chung && ng[l - 1] ? '<small class="t-ng">' + esc(ng[l - 1]) + (l === 1 ? gop : "") + "</small>" + ((r.tienThue || [])[l - 1] ? '<small class="t-tien">' + tienM((r.tienThue || [])[l - 1]) + "</small>" : "") : "") + "</label>"; }).join("") + (chung ? '<small class="t-ng t-chung">' + esc(ng[0]) + gop + "</small>" + ((r.tienThue || [])[0] ? '<small class="t-tien t-chung">' + tienM(r.tienThue.slice(0, ng[0] === ng[1] ? 2 : 1).reduce(function(a, b) { return a + b; }, 0)) + "</small>" : "") : "") + oHoan(r) + "</td>"; }
           if (r.gopDs && r.gopDs.length > 1 && g[0] === 1 && r.gopDs.every(function(x) { return String(x.o[1] || "").trim() === String(r.gopDs[0].o[1] || "").trim(); }) && !r.gopDs.every(function(x) { return String(x.o[4] || "").trim() === String(r.gopDs[0].o[4] || "").trim(); })) {   // cùng nguồn, khác trạng thái: 1 icon nguồn chung + tóm tắt trạng thái
             if (r.gop === -1) return ""; var nDone = r.gopDs.filter(function(x) { return TRANG_THAI_OK(x.o[4]) === "Done"; }).length;
             return td.replace('class="', 'class="o-chung ') + ' rowspan="' + r.gopDs.length + '">' + oj(r, 1) + '<small class="tt-nhom" title="' + esc(r.gopDs.map(function(x) { return String(x.o[9] || "").trim() + ": " + (String(x.o[4] || "").trim() || "Book"); }).join(" · ")) + '">' + (nDone ? "✓ Done " + nDone + "/" + r.gopDs.length : "") + "</small></td>";
@@ -2748,7 +2761,7 @@ function thueNhom(ds) {
     var trang = !thu ? '<b class="tn-thieu">chưa thu</b>' : con <= 1000 ? '<b class="tn-du">đủ ✓</b>' : Math.abs(thu - coc50) <= Math.max(1000, coc50 * 0.03) ? '<b class="tn-du">cọc ✓</b>' : '<b class="tn-thieu tn-lech" title="Đã thu ' + f2(thu) + ' — ' + (thu < coc50 ? "thiếu" : "dư") + ' so với cọc 50% (' + f2(coc50) + ')">' + (thu < coc50 ? "−" : "+") + f(Math.abs(thu - coc50)) + " <small>so 50%</small></b>";   // số tiền cọc đã có ở cột tiền bên trái -> chỉ ghi lệch so với 50%
     var tip = dd(k) + "–" + dd(ngayOUT(g[0], th)) + " · tổng " + f2(tong) + " · cọc 50% " + f2(coc50) + (ls.length ? "\nĐã nhập thuế: " + ls.map(function(x) { return (x.ng || "?") + " " + f2(x.t); }).join(" · ") : "") + "\nĐã thu " + f2(thu) + " · còn " + f2(con);
     return '<div class="tn-dot2"><b class="tn-d">' + dd(k) + '</b><span class="tn-pp">' + g.map(function(r) { return esc(String(r.o[9] || "").trim().slice(0, 3)); }).join("+") + '</span><span class="tn-tt">' + trang + iInfo(tip) + "</span></div>";
-  }).join("") + '</div><div class="tn-ph">' + ds.map(function(r) { return '<span class="tn-p"><small>' + esc(String(r.o[9] || "").trim() || String(r.o[5] || "").split(".")[0]) + " <i title=\"" + esc(String(r.o[5] || "")) + "\">" + esc(maGon(r.o[5]).split("+")[0]) + "</i></small>" + [1, 2].map(function(l) { var co = l === 1 ? r.thue1 : r.thue2; if (l === 2 && !co && r.thue1 && (r.huy || /hoàn cọc/i.test(String(r.o[16] || "")))) return "";   /* đã hoàn cọc / huỷ: không còn lần 2 */ var ngL = l === 1 && co ? (r.ngThue || [])[0] : "", tL = l === 1 && co ? (r.tienThue || [])[0] : 0; return '<label class="t-ck tn-ck' + (co ? " on" : "") + '" title="' + esc(String(r.o[5] || "")) + " · thuế lần " + l + '"><input type="checkbox" data-thue="' + l + '" data-dong="' + r.dong + '"' + (co ? " checked" : "") + "><span>L" + l + "</span>" + (ngL ? '<small class="t-ng">' + esc(ngL) + "</small>" : "") + "</label>"; }).join("") + (oHoan(r, 1) || "<i></i>") + "</span>"; }).join("") + "</div>";
+  }).join("") + '</div><div class="tn-ph">' + ds.map(function(r) { return '<span class="tn-p"><small>' + esc(String(r.o[9] || "").trim() || String(r.o[5] || "").split(".")[0]) + " <i title=\"" + esc(String(r.o[5] || "")) + "\">" + esc(maGon(r.o[5]).split("+")[0]) + "</i></small>" + [1, 2].map(function(l) { var co = l === 1 ? r.thue1 : r.thue2; if (l === 2 && !co && r.thue1 && (r.huy || /hoàn cọc/i.test(String(r.o[16] || "")) || l1DuTong(r))) return "";   /* đã hoàn cọc / huỷ: không còn lần 2 */ var ngL = l === 1 && co ? (r.ngThue || [])[0] : "", tL = l === 1 && co ? (r.tienThue || [])[0] : 0; return '<label class="t-ck tn-ck' + (co ? " on" : "") + '" title="' + esc(String(r.o[5] || "")) + " · thuế lần " + l + '"><input type="checkbox" data-thue="' + l + '" data-dong="' + r.dong + '"' + (co ? " checked" : "") + "><span>L" + l + "</span>" + (ngL ? '<small class="t-ng">' + esc(ngL) + "</small>" : "") + "</label>"; }).join("") + (oHoan(r, 1) || "<i></i>") + "</span>"; }).join("") + "</div>";
 }
 document.addEventListener("mouseover", function(e) { var tr = e.target.closest && e.target.closest(".nh-dt tbody tr"); var cu = document.querySelectorAll(".nh-dt tr.sang"); var k = tr && tr.dataset.nhom;
   [].forEach.call(cu, function(x) { if (!k || x.dataset.nhom !== k) x.classList.remove("sang"); }); if (k) [].forEach.call(document.querySelectorAll('.nh-dt tr[data-nhom="' + k + '"]'), function(x) { x.classList.add("sang"); }); });
@@ -3640,21 +3653,27 @@ function suaO(td) {
   var ip = dsPh ? '<select class="nh-o">' + (dsPh.indexOf(cu) < 0 ? "<option selected>" + esc(cu) + "</option>" : "") + dsPh.map(function(t) { return "<option" + (t === cu ? " selected" : "") + ">" + esc(t) + "</option>"; }).join("") + "</select>"
     : j === COT_TT_J ? '<select class="nh-o">' + ["Waiting", "Keep", "Book", "Done"].map(function(t) { return "<option" + (t === cu ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select>"
     : '<input class="nh-o' + (td.classList.contains("num") ? " num" : "") + '" value="' + esc(COT_NGAY_J[j] ? hienNgaySua(cu) : cu) + '"' + (COT_NGAY_J[j] ? ' placeholder="ngày/tháng"' : "") + ">";
-  var goc = td.innerHTML; td.classList.add("dang"); td.innerHTML = ip;   // goc: giữ nguyên hình ô cũ (icon / ô trống) để huỷ thì trả lại đúng
-  var o = td.firstChild, xong = false; o.focus(); if (o.select) o.select();
-  var huy = function() { if (xong) return; xong = true; td.classList.remove("dang"); td.innerHTML = goc; };
+  var abT = j === 19 && laABr(r);   // Airbnb: ô nhập tổng tiền to, nổi trên bảng (điện thoại không bị cắt số)
+  var abP = null;
+  if (abT) { abP = document.createElement("div"); abP.className = "ab-pop"; abP.innerHTML = '<label class="ab-tong"><small>Tổng tiền Airbnb gửi · ' + esc(String(r.o[13] || "")) + '</small><input class="nh-o num" inputmode="numeric" value="' + esc((function(d) { return d ? Number(d).toLocaleString("en-US") : ""; })(String(cu || "").replace(/[^\d]/g, ""))) + '" placeholder="vd 1,650,300"><small class="muted">Gõ đúng số Airbnb gửi, số lẻ được · Enter lưu</small><span class="ab-nut"><button type="button" class="btn" data-x="0">Huỷ</button><button type="button" class="btn pri" data-x="1">Lưu</button></span></label>'; document.body.appendChild(abP); }
+  var goc = td.innerHTML; td.classList.add("dang"); if (!abT) td.innerHTML = ip;   // goc: giữ nguyên hình ô cũ (icon / ô trống) để huỷ thì trả lại đúng
+  var o = abT ? abP.querySelector("input") : td.firstChild, xong = false; o.focus(); if (o.select) o.select();
+  var huy = function() { if (xong) return; xong = true; if (abP) abP.remove(); td.classList.remove("dang"); td.innerHTML = goc; };
+  if (abP) o.addEventListener("input", function() { phayNghin(o); });
+  if (abP) abP.addEventListener("mousedown", function(e) { var b = e.target.closest("button[data-x]"); if (b) { e.preventDefault(); if (b.dataset.x === "1") luu(); else huy(); } else if (e.target === abP) { e.preventDefault(); huy(); } });
   var luu = function() {
     if (xong) return; var v = o.value.trim();
     if (v === (COT_NGAY_J[j] ? hienNgaySua(cu) : cu)) return huy();
+    if (abT && tnDocTien(v) === Number(String(cu || "").replace(/[^\d]/g, ""))) return huy();   /* Airbnb: số không đổi -> không ghi đè công thức */
     if (COT_NGAY_J[j] && v) { var g = docNgayNhap(v); if (!g) { toast("⚠️ Ngày chưa đúng, gõ ngày/tháng (vd 21/11)"); o.focus(); return; } v = g; }
     if (j === 0 || j === 13) v = hoaDau(v);   // cột Name (B) / Name (O): viết hoa chữ đầu mỗi từ
-    xong = true; td.classList.remove("dang"); td.classList.add("luu"); td.textContent = "Đang lưu…";
+    xong = true; if (abP) abP.remove(); td.classList.remove("dang"); td.classList.add("luu"); td.textContent = "Đang lưu…";
     var s = {}; s[j + 2] = v;
     if (j === 19 && laABr(r)) { var moi = tnDocTien(v); if (!(moi > 0)) { td.classList.remove("luu"); td.innerHTML = goc; return toast("Nhập tổng tiền Airbnb (vd 1650300)"); } s[21] = String(moi); }   // Airbnb tổng tiền lẻ: ghi thẳng số Airbnb trả vào ô Invoice
     api("suaDong", [dong, s], function() { ghiHoanTac(dong, s); toast("✔ Đã sửa dòng " + dong); taiLich(); if (NH.che === "ds") { td.classList.remove("luu"); lamMoiBang(); } else { NH.bang = null; veNhap(); } }, function(e) { td.classList.remove("luu"); td.innerHTML = goc; loiChung(e); });
   };
   o.addEventListener("keydown", function(e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); luu(); } else if (e.key === "Escape") huy(); });
-  o.addEventListener("blur", luu);
+  if (!abT) o.addEventListener("blur", luu);
   if (o.tagName === "SELECT") o.addEventListener("change", luu);
 }
 /* "Nov 21" / "21/11" trong sheet -> "21/11" để sửa */
@@ -3686,10 +3705,14 @@ function capNhatPhongNhap(i) { var s = document.querySelector('.nh-o[data-i="' +
 /* chỉ cập nhật các ô tự tính của 1 dòng (không vẽ lại bảng để khỏi mất chữ đang gõ) */
 function tinhDongNhap(i) {
   var r = NH.dong[i], t = $("#nh-tong-" + i), q = $("#nh-kq-" + i); if (!r || !t) return;
-  t.textContent = r.xem && r.xem.tong != null ? tien(r.xem.tong) : "";
+  var tinhT = r.xem && r.xem.tong != null ? tien(r.xem.tong) : "", abN = /air\s*b\s*n\s*b/i.test(String(r.agent || "")), ipA = t.querySelector(".nh-ab-tong"), spT = t.querySelector(".nh-tong-t");
+  if (ipA) { ipA.hidden = !abN; if (abN) ipA.placeholder = tinhT ? "Airbnb gửi (giá web " + tinhT + ")" : "Số Airbnb gửi"; t.classList.toggle("nh-ab", abN); if (spT) spT.textContent = abN ? "" : tinhT; } else t.textContent = tinhT;
+  var vK = docNgayNhap(r.vao), rK = docNgayNhap(r.ra), leN = vK && rK && vK < rK && typeof leTrongKy === "function" ? leTrongKy(vK, rK) : [];   // 🎉 ngày ở rơi vào lễ / sự kiện -> báo ngay ở dòng nhập
+  var leT = leN.map(function(x) { var d1 = dk(x.tu), d2 = dk(x.den); return x.ten + " " + d1.getDate() + (x.den !== x.tu ? "–" + d2.getDate() : "") + "/" + (d2.getMonth() + 1); }).join(" · ");
   q.className = "nh-t nh-kq " + (r.loi || (!r.phong && r.thongBao) ? "err" : r.kq ? "ok-t" : r.xem && r.xem.trung.length ? "err" : "");
   q.textContent = r.loi || r.kq || (!r.phong && r.thongBao ? r.thongBao : r.trong && !r.phong ? "Chọn ROOM (" + r.trong.length + " phòng trống)" : "") || (r.xem && r.xem.trung.length ? "⚠️ Trùng: " + r.xem.trung.join(", ") : r.xem && r.xem.khoa && r.xem.khoa.length ? "🔒 Đang khoá tạm" : r.xem && r.xem.loiGia ? "✅ Trống · giá: " + r.xem.loiGia : r.xem ? "✅ Còn trống" : "");
-  q.title = q.textContent;
+  if (leT && !r.kq) q.innerHTML = '<span class="nh-le">' + esc(leT) + "</span>" + (q.textContent ? "<br>" + esc(q.textContent) : "");
+  q.title = (leT ? leT + " · " : "") + q.textContent;
 }
 function nhapDoi(i, k, v, veLai) {
   var r = NH.dong[i]; if (!r || r.kq) return;
@@ -3712,6 +3735,7 @@ function nhapDoi(i, k, v, veLai) {
   }
   if (k === "phong") r.thongBao = "";
   if (k === "vao" || k === "ra" || k === "dem") { clearTimeout(NH.hen["p" + i]); NH.hen["p" + i] = setTimeout(function() { phongTrongNhap(i); }, 500); }
+  if (k === "agent" || ((k === "vao" || k === "ra" || k === "dem") && !r.phong)) tinhDongNhap(i);   // đổi kênh (Airbnb hiện ô tổng tiền) / ngày (báo lễ) -> cập nhật ngay
   if (["phong", "vao", "ra", "dem", "nlThem", "te", "giam", "inSom", "outTre"].indexOf(k) >= 0) { clearTimeout(NH.hen[i]); NH.hen[i] = setTimeout(function() { if (r.phong) xemNhap(i); else { r.xem = null; tinhDongNhap(i); } }, 600); }
   if (k === "ten" || k === "vao") { var nut = document.querySelector('[data-act="nhLuu"]'), n = NH.dong.filter(function(x) { return !x.kq; }).length; if (nut) { nut.disabled = !n; nut.textContent = "💾 Lưu " + n + " đơn vào sheet"; } }
 }
@@ -3819,7 +3843,10 @@ function luuNhap() {
       r.vanLuu = true;
     }
     r.kq = "Đang lưu…"; tinhDongNhap(ds[n]);
-    api("themDon", [o], function(k) { r.kq = "✔ " + k.code + " · dòng " + k.dong; tinhDongNhap(ds[n]); buoc(n + 1); }, function(e) { r.kq = ""; r.loi = e; tinhDongNhap(ds[n]); buoc(n + 1); });
+    api("themDon", [o], function(k) { r.kq = "✔ " + k.code + " · dòng " + k.dong; tinhDongNhap(ds[n]);
+      var tAB = /air\s*b\s*n\s*b/i.test(String(r.agent || "")) ? tnDocTien(r.tongAB) : 0;   // Airbnb: ghi tổng tiền theo số Airbnb gửi vào ô INVOICE (như sửa ô trong sổ)
+      if (tAB > 0) return api("suaDong", [k.dong, { 21: String(tAB) }], function() { r.kq += " · tổng Airbnb " + tAB.toLocaleString("en-US"); tinhDongNhap(ds[n]); buoc(n + 1); }, function(e) { r.kq += " · ⚠ chưa ghi tổng Airbnb: " + e; tinhDongNhap(ds[n]); buoc(n + 1); });
+      buoc(n + 1); }, function(e) { r.kq = ""; r.loi = e; tinhDongNhap(ds[n]); buoc(n + 1); });
   };
   buoc(0);
 }
@@ -3940,6 +3967,8 @@ function chonDaTich(r, lan, neo, boTich) {   // ô L1/L2 đã tích: bấm -> ch
   setTimeout(function() { document.addEventListener("mousedown", ngoai, true); }, 0);
   p.addEventListener("click", function(e) { if (e.target.closest(".pt-x")) return dong(); var c = e.target.closest("[data-c]"); if (!c) return; dong(); if (c.dataset.c === "bu") hoiNgayThue(r, lan, neo, true); else boTich(); });
 }
+/* L1 đã nhận đủ tổng tiền (cọc = tổng) -> không còn lần 2; phụ thu làm tổng cao hơn tiền đã nhận thì L2 hiện lại */
+function l1DuTong(r) { var so = function(v) { return Number(String(v == null ? "" : v).replace(/[^\d-]/g, "")) || 0; }, inv = so(r.o ? r.o[19] : r.invoice) || r.invoice || 0, da = (r.tienThue || [])[0] || 0; return !(r.gopThue > 1) && inv > 0 && da > 0 && da >= inv - 1000; }   // khách nhiều phòng chuyển chung: tiền dòng là của cả nhóm -> không ẩn
 function hoiNgayThue(r, lan, neo, bu) {   // bu: đã tích lần này rồi, khách chuyển bù thêm -> ghi 1 dòng sổ thuế riêng 'L1b (chuyển bù)', máy chủ cộng chung vào lần này
   var cu = document.querySelector(".pop-thue"); if (cu) cu.remove();
   var ab1 = laABr(r), c50 = function(inv, coc) { return coc || (ab1 ? inv : Math.round(inv / 2 / 1000) * 1000); };   // L1 mặc định cọc 50% INVOICE (Airbnb trả 1 lần = cả INVOICE); vẫn sửa được trong ô Số tiền
@@ -4216,7 +4245,7 @@ function amLich(dd, mm, yy) {   // 🌙 dương → âm lịch VN (thuật toán
 function taiNgayLe() {   // 🎉 ngày lễ VN: máy chủ tự lấy từ lịch ngày lễ công khai của Google
   if (Q.le || LE_DANG) return; LE_DANG = 1;
   try { var c = JSON.parse(localStorage.getItem("ngayLe") || "null"); if (c && c.t > Date.now() - 864e5) { Q.le = c.d; return; } if (c) Q.le = c.d; } catch (e) {}
-  api("ngayLe", [], function(d) { if (d && typeof d === "object" && Object.keys(d).length) { Q.le = d; try { localStorage.setItem("ngayLe", JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} if (typeof veTimeline === "function" && document.querySelector(".tl-g")) veTimeline(); } LE_DANG = 0; }, function() { LE_DANG = 0; });
+  api("ngayLe", [], function(d) { if (d && typeof d === "object" && Object.keys(d).length) { Q.le = d; try { localStorage.setItem("ngayLe", JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} (NH.dong || []).forEach(function(x, i) { tinhDongNhap(i); }); if (typeof veTimeline === "function" && document.querySelector(".tl-g")) veTimeline(); } LE_DANG = 0; }, function() { LE_DANG = 0; });
 }
 /** ô (phòng, đêm k) đã có khách / Airbnb chặn / khoá -> không mở form thêm đơn khi bấm */
 function coKhachO(phong, k) { var L = Q.lich || {}; return [].concat(L.ds || [], L.ab || [], L.kh || []).some(function(b) { return b.phong === phong && b.vao <= k && b.ra > k && !/huỷ|hủy|cancel/i.test(b.trangThai || ""); }); }
@@ -5305,6 +5334,12 @@ function tagThue(r) {
     var daThu = ((TH.sh || {}).tienMa || {})[String(bk.code).toLowerCase()] || 0, conPhai = (bk.invoice || 0) - daThu;
     var thuCon = !(TH.sh || {}).tienMa ? "" : conPhai > 1000 ? '<span class="tx-tag con" title="Tổng ' + f0(bk.invoice || 0) + " − đã vào sổ thuế " + f0(daThu) + '">còn phải thu ' + f0(conPhai) + (bk.thue2 ? "" : " · chưa nhập lần 2") + "</span>" : conPhai < -1000 ? '<span class="tx-tag la" title="Sổ thuế đã ghi nhiều hơn tổng tiền đơn">sổ dư ' + f0(-conPhai) + " so tổng</span>" : "";
     if (/✓ đã xác nhận/.test(gc)) return '<span class="tx-tag xn" title="' + esc(chiTietTam(bk, t)) + '">✓ đã xác nhận đúng khách · ' + cach + "</span>" + thuCon;
+    var mL = gc.match(/^\s*L([12])([ab])\b/i);   // L1a + L1b (khách chuyển 2 lần): so TỔNG 2 dòng với số cần, không báo lệch từng dòng
+    if (mL) { var reL = new RegExp("^\\s*L" + mL[1] + "[ab]\\b", "i"), cungL = ((TH.sh || {}).ds || []).filter(function(x) { return String(x.o[8] || "").trim().toLowerCase() === ma.toLowerCase() && reL.test(String(x.o[6] || "")); });
+      var tongL = cungL.reduce(function(a2, x) { return a2 + (Number(String(x.o[5] || "").replace(/[^\d-]/g, "")) || 0); }, 0) || t, totL = null;
+      thu.forEach(function(x) { if (!(x[1] > 0)) return; var m = mucKhopTien(x[1], tongL); if (m <= 2 && (!totL || m < totL.m)) totL = { x: x, m: m }; });
+      var lechL = totL ? tongL - totL.x[1] : 0, nhanL = "L" + mL[1] + mL[2].toLowerCase() + " · L" + mL[1] + "a+L" + mL[1] + "b " + f0(tongL);
+      return '<span class="tx-tag' + (totL && Math.abs(lechL) <= 1000 ? "" : " la") + '" title="' + esc(bk.ten + " · " + cungL.length + " dòng cộng chung lần " + mL[1] + " · tổng " + f0(tongL) + (totL ? " · so " + totL.x[0] + " " + f0(totL.x[1]) : "")) + '">' + esc(nhanL) + (totL ? (Math.abs(lechL) > 1000 ? (lechL > 0 ? " · dư " : " · thiếu ") + f0(Math.abs(lechL)) : " · khớp") : "") + " · " + cach + "</span>" + thuCon; }
     var tot = null; thu.forEach(function(x) { if (!(x[1] > 0)) return; var m = mucKhopTien(x[1], t); if (m <= 2 && (!tot || m < tot.m)) tot = { x: x, m: m }; });   // dòng đã ghi mã: chấp nhận chuyển chẵn / thiếu (≥50%), hiện rõ dư / thiếu bao nhiêu
     var chiTiet = "Khách CK " + f0(t) + " · cọc " + f0(bk.coc || 0) + " · còn lại " + f0(con(bk)) + " · tổng " + f0(bk.invoice || 0) + (nhom.length > 1 ? " · cả nhóm " + nhom.map(function(b) { return b.code; }).join(" + ") + ": cọc " + f0(tong(function(b) { return b.coc || 0; })) + ", tổng " + f0(tong(function(b) { return b.invoice || 0; })) : "");
     if (tot) { var lech = t - tot.x[1];
