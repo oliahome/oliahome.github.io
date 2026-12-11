@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="d1c7461a71">
+<meta name="olia-ban" content="1f0e7ca947">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3901,7 +3901,7 @@ function nhomTL() {
     var ph = x.map(function(y) { return y.phong; }).join(", "), cum = [];
     x.forEach(function(b, i) { var tr = x[i - 1];   // cụm = phòng liền nhau trên lịch + cùng ngày IN/OUT -> 1 khung
       if (tr && thu[b.phong] === thu[tr.phong] + 1 && b.ra === tr.ra) cum[cum.length - 1].push(b); else cum.push([b]); });
-    cum.forEach(function(c, j) { c.forEach(function(b, i) { m[b.dong] = { dau: j === 0, con: con, so: x.length, kh: x.reduce(function(t, y) { return t + (+y.nl || 0) + (+y.te || 0); }, 0), ph: ph, cao: i === 0 ? c.length : 0, an: i > 0, phC: c.map(function(y) { return y.phong; }).join(" + ") }; }); }); });
+    cum.forEach(function(c, j) { c.forEach(function(b, i) { m[b.dong] = { dau: j === 0, con: con, so: x.length, kh: x.reduce(function(t, y) { return t + 2 + (+y.nl || 0) + (+y.te || 0); }, 0), ex: x.reduce(function(t, y) { return t + (+y.nl || 0) + (+y.te || 0); }, 0), ph: ph, cao: i === 0 ? c.length : 0, an: i > 0, phC: c.map(function(y) { return y.phong; }).join(" + ") }; }); }); });
   var ab = ((Q.lich && Q.lich.ab) || []).filter(function(x) { return /chặn ngày/.test(x.ten); }), ga = {};   // 🚫 chặn Airbnb cùng ngày ở phòng liền nhau -> 1 khung
   ab.forEach(function(x) { var k = x.vao + "|" + x.ra; (ga[k] = ga[k] || []).push(x); });
   Object.keys(ga).forEach(function(k) { var x = ga[k].sort(function(a, b) { return (thu[a.phong] || 0) - (thu[b.phong] || 0); }), cum = [];
@@ -4041,7 +4041,7 @@ function veTimeline() {
       if (gV) cls += " co-gv"; if (gR) cls += " co-gr";
       if (ntc && ntc.cao > 1) { cls += " bk-gop"; }
       return '<button class="' + cls + '" data-act="mo" data-v="' + b.dong + '" style="left:' + (l * colW + 2) + "px;width:" + ((r - l) * colW - 4) + "px" + (ntc && ntc.cao > 1 ? ";bottom:calc(5px - " + (ntc.cao - 1) + "00%)!important" : "") + '"' + (ntc && ntc.cao > 1 ? ' title="' + esc(b.ten) + " · " + ntc.cao + " phòng: " + esc(ntc.phC) + '"' : "") + '>' + (ntc && ntc.cao > 1 ? '<i class="bk-phc">' + esc(ntc.phC) + "</i>" : "") +
-        (nt && !tiny ? demTag(b.vao, b.ra).replace('<i class="dem-tag" title="', '<i class="dem-tag" title="Khách ' + nt.so + " phòng: " + esc(nt.ph) + (nt.dau ? "" : " — tiền còn lại ghi ở phòng " + esc(nt.ph.split(", ")[0])) + " · " + (nt.kh ? nt.kh + " khách (gồm extra) · " : "")).replace(/(<i class="dem-tag"[^>]*>)/, "$1" + icn("nl", 10) + (nt.kh || nt.so) + '<span class="dt-ng"></span>') : demTag(b.vao, b.ra)) + (gV ? '<i class="bk-gio gv" title="IN ' + gTxt(gG.vao) + '">' + gTxt(gG.vao) + "</i>" : "") + (gR ? '<i class="bk-gio gr" title="OUT ' + gTxt(gG.ra) + '">' + gTxt(gG.ra) + "</i>" : "") +
+        (nt && !tiny ? demTag(b.vao, b.ra).replace('<i class="dem-tag" title="', '<i class="dem-tag" title="Khách ' + nt.so + " phòng: " + esc(nt.ph) + (nt.dau ? "" : " — tiền còn lại ghi ở phòng " + esc(nt.ph.split(", ")[0])) + " · " + nt.kh + " khách" + (nt.ex ? " (gồm " + nt.ex + " extra)" : "") + " · ").replace(/(<i class="dem-tag"[^>]*>)/, "$1" + icn("nl", 10) + nt.kh + '<span class="dt-ng"></span>') : demTag(b.vao, b.ra)) + (gV ? '<i class="bk-gio gv" title="IN ' + gTxt(gG.vao) + '">' + gTxt(gG.vao) + "</i>" : "") + (gR ? '<i class="bk-gio gr" title="OUT ' + gTxt(gG.ra) + '">' + gTxt(gG.ra) + "</i>" : "") +
         '<b>' + bkIcon(b) + (b.khop === "ten" ? '<i class="nghi" title="Tự Done vì khớp TÊN khách trong sổ thuế (không khớp mã) — kiểm tra lại">!</i>' : "") + (b.choCoc ? "⏳ " : "") + '<i class="bk-t" data-ten="' + esc(b.ten) + '">' + esc(tiny ? b.ten : tenVua(b.ten, (r - l) * colW - (hep ? 8 : 34))) + "</i>" + (hep && !tiny ? " " + ngayNganBk(b.vao, b.ra) : "") + '</b><span><i class="bk-ng">' + (hep ? "" : ngan(b.vao) + "→" + ngan(b.ra)) + "</i>" + con + "</span></button>";
     }).join("") + vachDon(cua, abP, n, colW, hn) + "</div>";
   });
