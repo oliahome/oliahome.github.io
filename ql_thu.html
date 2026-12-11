@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="509fa2a1c9">
+<meta name="olia-ban" content="e71df7ae14">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2191,7 +2191,7 @@ function nhGop(i, k) {
 function ganNhap() {
   var b = $(".nh-n"); if (!b) return;
   NH.dong.forEach(function(r, i) { tinhDongNhap(i); });
-  b.addEventListener("input", function(e) { var t = e.target; if (t.dataset.k && t.tagName !== "SELECT") nhapDoi(+t.dataset.i, t.dataset.k, t.value); });
+  b.addEventListener("input", function(e) { var t = e.target; if (t.dataset.k === "tongAB") phayNghin(t); if (t.dataset.k && t.tagName !== "SELECT") nhapDoi(+t.dataset.i, t.dataset.k, t.value); });
   b.addEventListener("change", function(e) { var t = e.target; if (t.dataset.k && t.tagName === "SELECT") nhapDoi(+t.dataset.i, t.dataset.k, t.value); });
   b.addEventListener("keydown", function(e) {
     var t = e.target; if (!t.dataset.k || e.key !== "Enter" || e.isComposing || t.tagName === "SELECT") return;
@@ -2363,6 +2363,7 @@ function moPhuThu(nut) {
   p.addEventListener("click", function(e) { var bt = e.target.closest("[data-pt]"); if (!bt) return; if (bt.dataset.pt !== "1") return dong(); luu(bt); });
 }
 var TM_LE = false;
+function phayNghin(el) { var d = String(el.value || "").replace(/[^\d]/g, ""); el.value = d ? Number(d).toLocaleString("en-US") : ""; }   /* ô tiền Airbnb: gõ tới đâu thêm dấu phẩy hàng nghìn tới đó */
 function tienM(x) {
   var s = String(x == null ? "" : x).trim(), m = s.match(/^(\(?)(-?)([\d,.]+)(\)?)$/); if (!m) return esc(s);
   var n = Number(m[3].replace(/[,.]/g, "")); if (!(n >= 1000)) return esc(s);
@@ -3654,10 +3655,11 @@ function suaO(td) {
     : '<input class="nh-o' + (td.classList.contains("num") ? " num" : "") + '" value="' + esc(COT_NGAY_J[j] ? hienNgaySua(cu) : cu) + '"' + (COT_NGAY_J[j] ? ' placeholder="ngày/tháng"' : "") + ">";
   var abT = j === 19 && laABr(r);   // Airbnb: ô nhập tổng tiền to, nổi trên bảng (điện thoại không bị cắt số)
   var abP = null;
-  if (abT) { abP = document.createElement("div"); abP.className = "ab-pop"; abP.innerHTML = '<label class="ab-tong"><small>Tổng tiền Airbnb gửi · ' + esc(String(r.o[13] || "")) + '</small><input class="nh-o num" inputmode="numeric" value="' + esc(String(cu || "").replace(/[^\d]/g, "")) + '" placeholder="vd 1650300"><small class="muted">Gõ đúng số Airbnb gửi, số lẻ được · Enter lưu</small><span class="ab-nut"><button type="button" class="btn" data-x="0">Huỷ</button><button type="button" class="btn pri" data-x="1">Lưu</button></span></label>'; document.body.appendChild(abP); }
+  if (abT) { abP = document.createElement("div"); abP.className = "ab-pop"; abP.innerHTML = '<label class="ab-tong"><small>Tổng tiền Airbnb gửi · ' + esc(String(r.o[13] || "")) + '</small><input class="nh-o num" inputmode="numeric" value="' + esc((function(d) { return d ? Number(d).toLocaleString("en-US") : ""; })(String(cu || "").replace(/[^\d]/g, ""))) + '" placeholder="vd 1,650,300"><small class="muted">Gõ đúng số Airbnb gửi, số lẻ được · Enter lưu</small><span class="ab-nut"><button type="button" class="btn" data-x="0">Huỷ</button><button type="button" class="btn pri" data-x="1">Lưu</button></span></label>'; document.body.appendChild(abP); }
   var goc = td.innerHTML; td.classList.add("dang"); if (!abT) td.innerHTML = ip;   // goc: giữ nguyên hình ô cũ (icon / ô trống) để huỷ thì trả lại đúng
   var o = abT ? abP.querySelector("input") : td.firstChild, xong = false; o.focus(); if (o.select) o.select();
   var huy = function() { if (xong) return; xong = true; if (abP) abP.remove(); td.classList.remove("dang"); td.innerHTML = goc; };
+  if (abP) o.addEventListener("input", function() { phayNghin(o); });
   if (abP) abP.addEventListener("mousedown", function(e) { var b = e.target.closest("button[data-x]"); if (b) { e.preventDefault(); if (b.dataset.x === "1") luu(); else huy(); } else if (e.target === abP) { e.preventDefault(); huy(); } });
   var luu = function() {
     if (xong) return; var v = o.value.trim();
