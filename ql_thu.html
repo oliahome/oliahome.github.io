@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="7a70383d8f">
+<meta name="olia-ban" content="42ec692741">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1139,6 +1139,10 @@ html body #app .bk .bk-t{word-break:keep-all!important;overflow-wrap:normal!impo
 html body #app .bk .bk-ng[hidden]{display:none!important}html body #app .bk .bk-con.con-gon .icn{display:inline-block!important;vertical-align:-1px;margin-right:1px}
 html body #app .bk .dem-tag.chat .dt-ng{display:none!important}html body #app .bk .dem-tag.chat{justify-content:space-around!important;padding:2px 2px!important}html body #app .bk .dem-tag.chat2>.dt-dem:last-child{display:none!important}
 html body #app .bk .dem-tag.chat3 .bk-ck svg{display:none!important}html body #app .bk .dem-tag.chat3 .bk-ck{color:var(--ck)!important}html body #app .bk .dem-tag.chat4 .bk-ck{display:none!important}
+#tbMac .tbIc.tb-ab,.tbThe .tbIc.tb-ab{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.08)}.tbThe .tbIc.tb-ab svg{display:block}
+/* nút Xem nhỏ cạnh chữ OLIA */
+html body .tbThe .tbDau .tbXem{position:static!important;display:inline-flex!important;align-items:center;height:18px;padding:0 8px!important;margin:0 0 0 6px!important;font-size:11px!important;font-weight:700;border-radius:9px!important;min-width:0!important;min-height:0!important;line-height:1!important;grid-area:auto!important;transform:none!important}
+html body .tbThe .tbDau{display:flex;align-items:center}html body .tbThe .tbDau>span:last-child{margin-left:auto}
 </style>
 </head>
 <body>
@@ -1402,8 +1406,16 @@ function tbPhongDong(t) {
   nhom.forEach(function(g) { g.ps.sort(function(a, b) { return thu[a] - thu[b]; }); });
   return nhom.sort(function(a, b) { return thu[a.ps[0]] - thu[b.ps[0]]; });
 }
+/** nội dung thông báo gọn, dễ hiểu (chỉ hiển thị, không đổi dữ liệu): bỏ emoji lỗi font, rác email ("Trả lời [", "Về: Đặt phòng tại …"), tiền tố "Airbnb ·" đã có icon */
+function tbGon(x, tieu) { x = String(x || "");
+  x = x.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]\uFE0F?\s*/gu, "");
+  x = x.replace(/\s*Trả lời\s*\[?\s*$/gim, "").replace(/^\s*[\[\]]\s*$/gm, "");
+  x = x.replace(/\s*·?\s*Về:\s*(Đặt phòng|Yêu cầu|Reservation|Inquiry)[^\n]*/gi, "");
+  if (tieu) x = x.replace(/^\s*Airbnb\s*·\s*/i, "");
+  return x.replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").replace(/\s*·\s*$/gm, "").trim(); }
 function tbIcon(t) {
   if (tbPhongDong(t)) return "";   // bảng nhiều khách: bỏ icon để rộng chỗ
+  if (/airbnb/i.test((t.tieu || "") + " " + (t.loai || "") + " " + (t.nguon || ""))) return '<div class="tbIc tb-ab" title="Airbnb">' + (IC_AG && IC_AG.ab ? IC_AG.ab.replace(/width="\d+" height="\d+"/, 'width="26" height="26"') : "A") + "</div>";   // thông báo từ Airbnb -> icon Airbnb
   var chu = (t.tieu || "") + " " + (t.ct || ""), ph = ((Q.d && Q.d.phong) || []).filter(function(p) { return new RegExp("(^|[^\\p{L}])" + p.id + "($|[^\\p{L}])", "iu").test(chu); });
   if (ph.length) return '<div class="tbIc tb-ph' + (ph.length > 1 ? " nhieu" : "") + '">' + ph.slice(0, 3).map(function(p) { var m = mauPhong(p.id); return '<span style="background:' + m[0] + ";border-color:" + m[1] + ";color:" + m[1] + '">' + esc(p.id) + "</span>"; }).join("") + (ph.length > 3 ? "<small>+" + (ph.length - 3) + "</small>" : "") + "</div>";
   var lg = document.getElementById("logoImg");   // không nhắc phòng -> logo Olia tròn
@@ -1434,7 +1446,7 @@ function tbHop() { var h = $("#tbMac"); if (!h) { h = document.createElement("di
 function tbLuc(ms) { var p = Math.round((Date.now() - ms) / 6e4); return p < 1 ? "bây giờ" : p < 60 ? p + " phút" : p < 1440 ? Math.round(p / 60) + " giờ" : Math.round(p / 1440) + " ngày"; }
 function tbThe(t, giu) {
   var hop = tbHop(), el = document.createElement("div"); el.className = "tbThe tb-" + t.loai;
-  el.innerHTML = tbIcon(t) + '<div class="tbND"><div class="tbDau"><b>OLIA</b>' + (tbPhongDong(t) ? "" : (t.dem && t.het ? ' <span class="tb-dem" data-het="' + t.het + '">' + tbDem(t.het) + "</span>" : "")) + '<span>' + tbLuc(t.luc) + '</span></div><div class="tbTieu">' + esc(t.tieu) + '</div>' + (function() { var pd = tbPhongDong(t); return pd ? '<div class="tbCT tb-dong' + (t.dem && t.het ? " co-dem" : "") + '">' + pd.map(function(x) { var psH = '<span class="tb-ps">' + x.ps.map(function(id) { var m = mauPhong(id); return '<span class="tb-p" title="' + esc(id) + '" style="background:' + m[0] + ";border-color:" + m[1] + ";color:" + m[1] + '">' + esc(id.slice(0, 3)) + "</span>"; }).join("") + "</span>"; return '<div class="tb-k" style="background:' + mauPhong(x.ps[0])[0] + '"><div class="tb-k1">' + (function() { var ps = x.d.split(" · "), ic = "", con = ps.filter(function(o, i) { if (i && !ic && /facebook|^fb|messenger|air\s*bnb|^ab$|instagram|^ig$|website|^web|booking|agoda|tiktok/i.test(o.trim())) { ic = '<span class="tb-ag">' + iconAgent(o.trim()) + "</span>"; return false; } return true; }); return ic + '<span class="tb-ten">' + esc(con.join(" · ")) + "</span>"; })() + '</div><div class="tb-k2">' + psH + (t.dem && t.het ? '<span class="tb-dem" data-het="' + t.het + '">' + tbDem(t.het) + "</span>" : "") + "</div></div>"; }).join("") + "</div>" : '<div class="tbCT">' + esc(t.ct || "") + "</div>"; })() + (t.chiTiet ? '<div class="tbCT2">' + esc(t.chiTiet) + "</div>" : "") + '</div><button class="tbMoRong" title="Hiện / ẩn chi tiết" aria-label="Chi tiết">' + icn("xo", 14) + '</button><button class="tbXem">Xem</button><button class="tbDong" title="Đóng">✕</button>';
+  el.innerHTML = tbIcon(t) + '<div class="tbND"><div class="tbDau"><b>OLIA</b><button class="tbXem">Xem</button>' + (tbPhongDong(t) ? "" : (t.dem && t.het ? ' <span class="tb-dem" data-het="' + t.het + '">' + tbDem(t.het) + "</span>" : "")) + '<span>' + tbLuc(t.luc) + '</span></div><div class="tbTieu">' + esc(tbGon(t.tieu, 1)) + '</div>' + (function() { var pd = tbPhongDong(t); return pd ? '<div class="tbCT tb-dong' + (t.dem && t.het ? " co-dem" : "") + '">' + pd.map(function(x) { var psH = '<span class="tb-ps">' + x.ps.map(function(id) { var m = mauPhong(id); return '<span class="tb-p" title="' + esc(id) + '" style="background:' + m[0] + ";border-color:" + m[1] + ";color:" + m[1] + '">' + esc(id.slice(0, 3)) + "</span>"; }).join("") + "</span>"; return '<div class="tb-k" style="background:' + mauPhong(x.ps[0])[0] + '"><div class="tb-k1">' + (function() { var ps = x.d.split(" · "), ic = "", con = ps.filter(function(o, i) { if (i && !ic && /facebook|^fb|messenger|air\s*bnb|^ab$|instagram|^ig$|website|^web|booking|agoda|tiktok/i.test(o.trim())) { ic = '<span class="tb-ag">' + iconAgent(o.trim()) + "</span>"; return false; } return true; }); return ic + '<span class="tb-ten">' + esc(con.join(" · ")) + "</span>"; })() + '</div><div class="tb-k2">' + psH + (t.dem && t.het ? '<span class="tb-dem" data-het="' + t.het + '">' + tbDem(t.het) + "</span>" : "") + "</div></div>"; }).join("") + "</div>" : '<div class="tbCT">' + esc(tbGon(t.ct)) + "</div>"; })() + (t.chiTiet ? '<div class="tbCT2">' + esc(tbGon(t.chiTiet)) + "</div>" : "") + '</div><button class="tbMoRong" title="Hiện / ẩn chi tiết" aria-label="Chi tiết">' + icn("xo", 14) + '</button><button class="tbDong" title="Đóng">✕</button>';
   if (TB.moHet) el.classList.add("tbRong");
   var bo = function() { el.classList.add("di"); setTimeout(function() { el.remove(); }, 280); }, hen = giu ? 0 : setTimeout(bo, 9000);
   el.onmouseenter = function() { clearTimeout(hen); }; el.onmouseleave = function() { if (!hop.classList.contains("tbMo")) hen = setTimeout(bo, 4000); };
