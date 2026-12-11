@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="784abf43ba">
+<meta name="olia-ban" content="2906ae1135">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1152,6 +1152,8 @@ html body .tbThe .tbDau .tb-ngay{letter-spacing:0!important;text-transform:none!
 html body .tbThe .tbTieu.tb-tin::before{content:"";display:inline-block;width:15px;height:15px;margin-right:6px;vertical-align:-2px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z'/%3E%3C/svg%3E") center/contain no-repeat}
 html body .tbThe .tbMoRong[hidden]{display:none!important}
 html body .tbThe .tbDau .tb-ngay{display:inline-flex;border-radius:999px;overflow:hidden;font-size:11px;line-height:18px;font-weight:800;letter-spacing:0!important;border:1px solid #c47a3e}html body .tbThe .tbDau .tb-ngay i{font-style:normal;padding:0 6px}html body .tbThe .tbDau .tb-ngay i:first-child{background:#c47a3e;color:#fff}html body .tbThe .tbDau .tb-ngay i:last-child{background:rgba(196,122,62,.12);color:#b06a32}
+html body .tbThe .tbDau{display:flex!important;align-items:center!important;line-height:18px!important;min-height:20px}html body .tbThe .tbDau>*{align-self:center!important;line-height:18px!important;margin-top:0!important;margin-bottom:0!important}
+html body .tbThe .tbDau .tbMoRong{width:20px;height:20px;padding:0!important;margin-left:4px;border-radius:50%!important;background:rgba(120,120,128,.16)!important;display:inline-flex;align-items:center;justify-content:center;flex:none;color:inherit}html body .tbThe .tbDau .tbMoRong:hover{background:rgba(120,120,128,.28)!important}html body .tbThe .tbDau .tbMoRong svg{width:12px;height:12px}
 </style>
 </head>
 <body>
@@ -1496,6 +1498,7 @@ function tbThe(t, giu) {
   el.addEventListener("pointermove", function(e) { if (x0 === null) return; dx = Math.max(0, e.clientX - x0); if (dx > 4) { el.style.transform = "translateX(" + dx + "px)"; el.style.opacity = String(Math.max(.2, 1 - dx / 260)); } });
   var tha = function() { if (x0 === null) return; el.style.transition = ""; if (dx > 90) { el._vuot = 1; t.doc = 1; luuTB(); bo(); } else { el.style.transform = ""; el.style.opacity = ""; } x0 = null; setTimeout(function() { el._vuot = 0; }, 50); };
   el.addEventListener("pointerup", tha); el.addEventListener("pointercancel", tha); el.addEventListener("pointerleave", tha);
+  var mr = el.querySelector(".tbMoRong"), xm = el.querySelector(".tbDau .tbXem"); if (mr && xm) xm.after(mr);   /* mũi tên chi tiết nằm cạnh Xem */
   el._t = t; requestAnimationFrame(function() { tbVuaTieu(el); tbKiemMo(el); });
   el.querySelector(".tbXem").onclick = el.querySelector(".tbND").onclick = function(e) { e.stopPropagation(); if (el._vuot || dx > 8) return; t.doc = 1; luuTB(); bo(); tbDongHet(); tbMoCho(t); };
   hop.appendChild(el); return el;
