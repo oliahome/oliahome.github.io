@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="13722410a3">
+<meta name="olia-ban" content="d1dd2359e5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1104,6 +1104,35 @@ html body #app td.nh-tac{position:relative}html body #app td.nh-tac .tac-n{posit
 .tbThe.tbRong .tbTieu{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 .tbThe.tbRong .tb-k1 .tb-ten{-webkit-line-clamp:unset!important;white-space:normal!important}
 .tbThe:not(.tbRong) .tb-dong>.tb-k:nth-child(n+4){display:none!important}
+.dem-tag .dt-dem{opacity:.75}html body #app .bk .dem-tag{white-space:nowrap!important;flex-wrap:nowrap!important;width:max-content!important;max-width:none!important}   /* số đêm chìm, số người nổi */
+html body #app .bk .dem-tag{background:#e9e5dd!important;border-color:rgba(0,0,0,.08)!important;box-shadow:none!important;color:#3f3a32!important}html.toi body #app .bk .dem-tag{background:#5b574f!important;border-color:rgba(255,255,255,.08)!important;color:#f4f1ea!important}   /* nền ô người · đêm chìm 75% */
+html body #app .bk.Ab.chan:not(:hover){background:repeating-linear-gradient(135deg,#f6eef0 0 6px,#fbf6f7 6px 12px)!important;border-color:rgba(180,100,63,.45)!important}html.toi body #app .bk.Ab.chan:not(:hover){background:repeating-linear-gradient(135deg,#46403f 0 6px,#3e3938 6px 12px)!important;border-color:rgba(214,140,100,.72)!important}html body #app .bk.chan:not(:hover)>*{opacity:.45}   /* vùng chặn Airbnb chìm 75%, rê chuột hiện rõ */
+html body #app .bk .dem-tag.tron{left:0!important;right:0!important;width:auto!important;justify-content:space-between!important;padding:2px 7px!important;box-sizing:border-box}   /* ô người · đêm canh đúng 2 viền trái phải của thẻ khách */
+html body #app .bk .dem-tag .dt-dem{display:inline-flex!important;align-items:center;gap:1px;white-space:nowrap;flex:none}html body #app .bk .dem-tag.tron{padding:2px 4px!important}html body #app .bk .dem-tag.tron .dt-ng{flex:1 1 auto;min-width:2px;max-width:12px}
+/* 🧭 khung điều hướng lịch: ‹ ◉ › 📅 14N gom 1 khung, icon thay chữ */
+html body #app .tl-nav{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--soft);flex:none}
+html body #app .tl-nav>.btn{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;min-width:34px;min-height:34px!important;padding:0 8px!important;display:inline-flex;align-items:center;justify-content:center;margin:0!important}
+html body #app .tl-nav>.btn+.btn{border-left:1px solid var(--line)!important}
+html body #app .tl-nav>.btn:hover{background:var(--card)!important}
+html body #app .tl-nav [data-act="homnay"]{color:var(--pri,#d9772b)}
+html body #app .tl-lich{position:relative;cursor:pointer}html body #app .tl-lich input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;border:0;padding:0}
+html body #app .tl-nav select{appearance:none;-webkit-appearance:none;font-weight:700;font-size:13px;padding:0 10px!important;text-align:center;cursor:pointer}
+html body #app .bk .dem-tag,html body #app .bk .dem-tag .dt-dem{flex-direction:row!important;flex-wrap:nowrap!important;white-space:nowrap!important}html body #app .bk .dem-tag svg{display:inline-block!important;flex:none!important;margin:0!important}   /* ô người · đêm luôn 1 dòng */
+html body #app .bk .dem-tag,html body #app .bk .dem-tag.tron{border-radius:0!important}
+/* 🌸 ngày lễ hội: tô trầm cả ô ngày, thanh tên lễ dịu, không chói */
+html body #app .tl-h.le{background:#f3e4e6!important}html.toi body #app .tl-h.le{background:#4a3a3e!important}
+html body #app .tl-le{background:#c98d96!important;color:#fff!important;box-shadow:none!important}html.toi body #app .tl-le{background:#7a4d55!important;color:#f3e4e6!important}
+html body #app .tl-h .tl-al .tl-aln{margin-left:3px}
+/* 🔗 tag cùng khách: nhỏ, góc dưới trái thẻ */
+html body #app .bk .bk-ck{position:absolute;left:6px;bottom:-9px;display:inline-flex;align-items:center;gap:3px;font-style:normal;font-size:11px;font-weight:800;line-height:1;padding:2px 5px 2px 4px;background:#e9e5dd;color:#3f3a32;border:1px solid rgba(0,0,0,.08);border-left:3px solid var(--ck);border-radius:0;z-index:3;white-space:nowrap}
+html.toi body #app .bk .bk-ck{background:#5b574f;color:#f4f1ea;border-color:rgba(255,255,255,.08);border-left-color:var(--ck)}
+html body #app .bk .bk-ck svg{color:var(--ck);flex:none}
+html body #app #tl.ck-soi .bk:not(.ck-on){opacity:.35}html body #app #tl.ck-soi .bk.ck-on{outline:2px solid var(--ck-soi);outline-offset:1px}
+html body #app .bk .dem-tag .bk-ck{position:static!important;background:none!important;border:0!important;padding:0!important;font-size:inherit!important;color:inherit!important;gap:1px}html body #app .bk .dem-tag{pointer-events:auto}
+html body #app .bk .dem-tag .dt-ng{flex:none!important;width:1px!important;min-width:1px!important;max-width:1px!important;height:10px!important;margin:0 4px!important;background:currentColor!important;opacity:.3!important}
+/* thẻ thiếu chiều cao: thu khoảng cách dòng + pill "còn" để không đè/che chữ */
+html body #app .bk.bk-chat{padding-top:1px!important;padding-bottom:1px!important;line-height:1.08!important;justify-content:center!important}
+html body #app .bk.bk-chat .bk-con{padding:0 5px!important;margin-top:1px!important;line-height:1.3!important}
 </style>
 </head>
 <body>
@@ -3687,26 +3716,46 @@ function timDon(dong) { var f = function(b) { return b.dong === dong; }; return 
 /* tên dài không đủ chỗ: viết tắt dần các chữ đầu, giữ tên cuối càng nhiều càng tốt (Nguyễn Hà Anh Thy -> N. Hà Anh Thy -> N.H. Anh Thy -> N.H.A. Thy) */
 /** Tên vừa bề rộng px (đo chữ thật): đủ chỗ thì giữ nguyên, thiếu thì viết tắt dần từ chữ đầu, giữ nguyên các chữ cuối */
 /** Tên trên thanh lịch: đo thật trên màn hình, ưu tiên đủ cả tên; thiếu chỗ thì viết tắt dần chữ ĐẦU, luôn giữ đủ chữ CUỐI */
+/** Kịch bản viết tắt tên (dài -> ngắn), giữ TÊN CHÍNH lâu nhất:
+ *  VN (Họ Đệm1 Đệm2 Tên):  Nguyễn Hà Anh Thy -> N. Hà Anh Thy -> N. Hà A. Thy -> N.H.A. Thy -> Hà Thy -> Thy
+ *  Ghi kiểu Tây (Mai Hân Trần, họ cuối) -> hiểu là Trần Mai Hân: T. Mai Hân -> Mai Hân -> Hân
+ *  Tên Tây không dấu (John Smith) -> John S. -> John */
+var HO_VN = "nguyen tran le pham hoang huynh phan vu vo dang bui do ho ngo duong ly dinh truong lam mai cao ha ta doan luong trinh chau to la luu quach thai kieu tu tang diep than phung trieu mac vuong dam hua nghiem au giang chu kim quan doan luc ton tong trieu".split(" "), HO_MANH = "nguyen tran le pham hoang huynh phan vu vo dang bui do ngo duong".split(" ");
+function tenUngVien(w) { w = w.filter(String); if (w.length < 2) return w.slice(); var bd = function(x) { return boDauQL(x).toLowerCase(); }, cd = function(x) { return x.charAt(0).toUpperCase() + "."; };
+  var coDau = /[^\x00-\x7f]/.test(w.join("")), dau = bd(w[0]), cuoi = bd(w[w.length - 1]), v, ho = true;
+  if (HO_MANH.indexOf(cuoi) >= 0 && HO_MANH.indexOf(dau) < 0) v = [w[w.length - 1]].concat(w.slice(0, -1));   // họ ghi ở cuối -> đảo về Họ Đệm Tên
+  else if (HO_VN.indexOf(dau) >= 0) v = w.slice();
+  else if (coDau) { v = w.slice(); ho = false; }   // tên VN không có họ (Vân Khanh): chữ cuối là tên
+  else return [w[0] + " " + w.slice(1).map(cd).join(""), w[0]];   // tên Tây: giữ tên gọi đầu, viết tắt phần sau
+  var h = ho ? v[0] : "", dem = ho ? v.slice(1, -1) : v.slice(0, -1), ten = v[v.length - 1], r = [];
+  var noi = function(a) { return a.filter(String).join(" ").replace(/\. (?=\S\.)/g, "."); };
+  if (ho) r.push(noi([cd(h)].concat(dem, [ten])));   // 1. họ viết tắt
+  for (var i = dem.length - 1; i >= 0; i--) r.push(noi([ho ? cd(h) : ""].concat(dem.slice(0, i), dem.slice(i).map(cd), [ten])));   // 2. đệm sau tắt trước, đệm 1 giữ lâu hơn
+  if (dem.length) { r.push(noi(dem.slice(0, 1).concat([ten]))); }   // 3. bỏ họ: Đệm1 Tên
+  r.push(ten); return r; }
 function vuaTenBk() {
   [].forEach.call(document.querySelectorAll(".bk b .bk-t[data-ten]"), function(t) {
     var b = t.parentNode, bar = b.closest(".bk") || b.parentNode, ten = String(t.dataset.ten || "").trim().replace(/\s+/g, " "), w = ten.split(" ");
     if (!b.clientWidth) return;
     var goc = ten.replace(/\s*[(\[].*?[)\]]\s*/g, " ").trim() || ten, ung = [ten];   // ghi chú trong ngoặc bỏ trước khi viết tắt
     if (goc !== ten) { ung.push(goc); w = goc.split(" "); }
-    for (var k = 1; k < w.length; k++) ung.push(tatDau(w.slice(0, k)) + " " + w.slice(k).join(" "));
-    if (w.length > 1) ung.push(w[w.length - 1]);
-    var vua = function() { return b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1 && bar.scrollHeight <= bar.clientHeight + 1; };
+    tenUngVien(w).forEach(function(x) { if (ung.indexOf(x) < 0) ung.push(x); });
+    var vua = function() { return b.scrollWidth <= b.clientWidth + 1; };   /* tên chỉ viết tắt khi thiếu BỀ NGANG -> cùng tên, cùng bề rộng thẻ thì hiện giống nhau */
     var thu = function() { for (var n = 0; n < ung.length; n++) { t.textContent = ung[n]; if (vua()) return true; } return false; };
     b.classList.remove("bk-2"); t.textContent = ten;
     if (!vua()) {
       b.classList.add("bk-2");   // thanh còn đủ cao: cho tên xuống 2 dòng trước khi viết tắt
-      if (!thu()) { b.classList.remove("bk-2"); thu(); }
+      if (!(vua() && b.scrollHeight <= b.clientHeight + 1 && bar.scrollHeight <= bar.clientHeight + 1)) { b.classList.remove("bk-2"); thu(); }   /* 2 dòng chỉ khi thẻ còn đủ cao */
     }
+    bar.classList.remove("bk-chat"); if (bar.scrollHeight > bar.clientHeight + 1) bar.classList.add("bk-chat");   /* thiếu chiều cao: thu dòng, không cắt tên */
     t.dataset.xong = b.clientWidth;
   });
 }
 (function() { var hen; new MutationObserver(function() { clearTimeout(hen); hen = setTimeout(function() { if (document.querySelector('.bk-t[data-ten]:not([data-xong])')) vuaTenBk(); }, 60); }).observe(document.documentElement, { childList: true, subtree: true });
   addEventListener("resize", function() { clearTimeout(hen); hen = setTimeout(vuaTenBk, 150); }); })();
+/** đo lại tên khi font đã tải xong / thẻ đổi bề ngang (lúc vẽ đầu font chưa có -> đo sai, tên bị cắt quá tay) */
+function doLaiTen() { document.querySelectorAll(".bk-t[data-xong]").forEach(function(x) { x.removeAttribute("data-xong"); }); vuaTenBk(); }
+try { document.fonts.ready.then(doLaiTen); document.fonts.addEventListener("loadingdone", doLaiTen); } catch (e) {}
 function tenVua(ten, px) {
   ten = String(ten || "").trim().replace(/\s+/g, " ");
   var c = tenVua.c || (tenVua.c = document.createElement("canvas").getContext("2d"));
@@ -3802,7 +3851,7 @@ function hoiNgayThue(r, lan, neo) {
 }
 
 /* tag nhỏ số đêm ở góc dưới phải thẻ khách */
-function demTag(vao, ra) { var d = soDem(vao, ra); return d > 0 ? '<i class="dem-tag" title="' + d + ' đêm">' + icn("dem", 9) + d + "</i>" : ""; }
+function demTag(vao, ra) { var d = soDem(vao, ra); return d > 0 ? '<i class="dem-tag" title="' + d + ' đêm">' + '<span class="dt-dem">' + icn("dem", 9) + d + "</span></i>" : ""; }
 /* ⚡ vạch nháy giữa 2 khách cùng phòng (từ hôm nay): còn ≤1 ngày để dọn = đỏ, 2 ngày = cam, 3 ngày = xanh; khách cuối chưa có khách sau = vạch xanh nhạt mảnh */
 function vachDon(cua, abP, n, colW, hn) {
   var ds = cua.filter(function(b) { return !b.huy && b.vao && b.ra; }).concat((abP || []).filter(function(x) { return !/chặn ngày/.test(x.ten); }))
@@ -3894,6 +3943,19 @@ function khachChuanDon(b) { var c = ((Q.d.phong || []).filter(function(q) { retu
   if (/indigo/i.test(b.phong) && +b.invoice > 0 && +b.invoice / Math.max(1, +b.dem || soDem(b.vao, b.ra) || 1) < 800000) c = 2;   // Indigo giá dưới 800k/đêm = bán cho 2 người
   return c; }
 function khachPhong(b) { return khachChuanDon(b) + (+b.nl || 0) + (+b.te || 0); }
+/** 🔗 cùng khách: đơn cùng SĐT (hoặc cùng tên) có ngày nối/chồng nhau -> 1 chuỗi, mỗi chuỗi 1 chữ + 1 màu */
+var CK = {};
+function cungKhach(NTL) { NTL = NTL || {}; var ds = ((Q.lich && Q.lich.ds) || []).filter(function(b) { return b.ten && !/huỷ|hủy|cancel/i.test(b.trangThai); }), g = {}, m = {}, so = 0;
+  var MAU = ["#8fb3c9", "#c9a46a", "#a7c48f", "#c99aa8", "#a99ac9", "#8fc4bb", "#c9b38f"];
+  ds.forEach(function(b) { var sd = String(b.sdt || "").replace(/\D/g, ""), k = sd.length >= 8 ? "s" + sd.slice(-9) : "t" + boDauQL(b.ten).split(/\s+/).filter(String).sort().join(" "); (g[k] = g[k] || []).push(b); });
+  Object.keys(g).forEach(function(k) { var x = g[k].sort(function(a, b) { return a.vao < b.vao ? -1 : 1; }), ch = [];
+    x.forEach(function(b) { var c = ch[ch.length - 1]; if (c && b.vao <= c.ra) { c.ds.push(b); if (b.ra > c.ra) c.ra = b.ra; } else ch.push({ ra: b.ra, ds: [b] }); });
+    ch.forEach(function(c) { c.ds = c.ds.filter(function(b) { return !(NTL[b.dong] && NTL[b.dong].an); });
+      if (c.ds.length < 2 || c.ds.every(function(b) { return b.phong === c.ds[0].phong; })) return; var id = String.fromCharCode(65 + so % 26), mau = MAU[so % MAU.length]; so++;
+      var tip = "Cùng khách " + c.ds[0].ten + " · " + c.ds.length + " đơn: " + c.ds.map(function(y) { return y.phong + " " + ngan(y.vao) + "→" + ngan(y.ra); }).join(", ");
+      c.ds.forEach(function(b, i) { m[b.dong] = { id: id, mau: mau, tip: tip, th: i + 1, so: c.ds.length }; }); }); });
+  return m; }
+function ckTag(b) { var t = CK[b.dong]; return t ? '<i class="bk-ck" style="--ck:' + t.mau + '" data-ck="' + t.id + '" title="' + esc(t.tip) + '"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>' + t.th + "/" + t.so + "</i>" : ""; }
 function nhomTL() {
   var ds = (Q.lich && Q.lich.ds) || [], thu = {}, g = {};
   (Q.d.phong || []).forEach(function(p, i) { thu[p.id || p] = i; });
@@ -3956,7 +4018,7 @@ function amNhan(k) {   // 🌙 dòng nhỏ dưới ngày: lễ phụ (trùng ng�
   else if (ld === 15) am = "Rằm";
   else if (ld === a[4]) am = ld + " âm";
   var ic = !am ? "" : /Tết|Giao thừa/.test(am) ? "🧧" : ld === 15 ? "🌕" : ld === 1 ? "🌑" : "🌘";
-  return { h: "", am: t.join("") + (am ? ' <i class="tl-al" title="' + esc(am) + '">' + ic + ld + "</i>" : ""), ten: am ? "🌙 " + am : "", tip: "Âm lịch " + ld + "/" + lm + (a[3] ? " nhuận" : "") + (am ? " · " + am : "") };
+  return { h: "", am: t.join("") + (am ? ' <i class="tl-al" title="' + esc(am) + '">' + ic + '<span class="tl-aln">' + ld + "</span></i>" : ""), ten: am ? "🌙 " + am : "", tip: "Âm lịch " + ld + "/" + lm + (a[3] ? " nhuận" : "") + (am ? " · " + am : "") };
 }
 function amLich(dd, mm, yy) {   // 🌙 dương → âm lịch VN (thuật toán Hồ Ngọc Đức, múi giờ +7): [ngày, tháng, năm, nhuận]
   var PI = Math.PI, TZ = 7, F = Math.floor;
@@ -3985,17 +4047,20 @@ function taiNgayLe() {   // 🎉 ngày lễ VN: máy chủ tự lấy từ lịc
 }
 /** ô (phòng, đêm k) đã có khách / Airbnb chặn / khoá -> không mở form thêm đơn khi bấm */
 function coKhachO(phong, k) { var L = Q.lich || {}; return [].concat(L.ds || [], L.ab || [], L.kh || []).some(function(b) { return b.phong === phong && b.vao <= k && b.ra > k && !/huỷ|hủy|cancel/i.test(b.trangThai || ""); }); }
+/** ô 👤·☾: thẻ hẹp (ô gần bằng bề ngang thẻ) -> kéo ô canh đúng 2 viền trái phải của thẻ; thẻ rộng giữ ô nhỏ bên phải */
+function demTagVua() { document.querySelectorAll("#tl .bk > .bk-ck").forEach(function(c) { var d = c.parentElement.querySelector(".dem-tag"); if (!d) return; var g = document.createElement("span"); g.className = "dt-ng"; d.insertBefore(g, d.firstChild); d.insertBefore(c, d.firstChild); });   // 🔗 vào chung ô 👤·☾
+  document.querySelectorAll("#tl .bk .dem-tag").forEach(function(t) { var w = t.parentElement.offsetWidth; t.classList.remove("tron"); if (w && t.offsetWidth >= w - 36) t.classList.add("tron"); }); }
 function veTimeline() {
-  taiNgayLe(); var NTL = nhomTL();
+  taiNgayLe(); var NTL = nhomTL(); CK = cungKhach(NTL);
   if (TL.tuNay && Q.lich && Q.d && Q.tu <= Q.d.homNay) { var g0 = ngayGoc(); if (g0 < Q.tu) { var lech = Math.round((dk(Q.tu) - dk(g0)) / 864e5); Q.tu = g0; Q.soNgay = Math.max(14, Q.soNgay + lech); } }
   var n = Q.soNgay, ngay = [], hn = Q.d.homNay;
   for (var i = 0; i < n; i++) ngay.push(cong(Q.tu, i));
   var rong = Math.max(320, ($("#app").clientWidth || window.innerWidth) - 2);
   var cotPhong = TL.cotPhong = cotPhongVua();   // cột tên phòng: vừa đủ tên dài nhất (đo chữ thật), không thừa khoảng trống
   var colW = TL.colW = Math.max(window.innerWidth < 700 ? 18 : 40, Math.floor((rong - cotPhong) / Q.zoom));   // điện thoại: co cột để thấy trọn số ngày đang chọn, không phải lướt
-  var h = '<div class="bar"><button class="btn" data-act="lui" aria-label="Lùi">◀</button><button class="btn" data-act="homnay">Hôm nay</button><button class="btn" data-act="toi" aria-label="Tới">▶</button>' +
-    '<input class="btn" type="date" id="tuNgay" value="' + (TL.den || hn) + '"><div class="bar2"><select class="btn" id="soNgay" aria-label="Số ngày hiển thị">' + [7, 14, 30].map(function(x) {
-      return '<option value="' + x + '"' + (x === Q.zoom ? " selected" : "") + ">" + x + " ngày</option>"; }).join("") + "</select>" +
+  var h = '<div class="bar"><span class="tl-nav"><button class="btn" data-act="lui" aria-label="Lùi" title="Lùi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button class="btn" data-act="homnay" aria-label="Về hôm nay" title="Về hôm nay"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button><button class="btn" data-act="toi" aria-label="Tới" title="Tới"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>' +
+    '<label class="btn tl-lich" title="Chọn ngày"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><input type="date" id="tuNgay" value="' + (TL.den || hn) + '"></label><select class="btn" id="soNgay" aria-label="Số ngày hiển thị" title="Số ngày hiển thị">' + [7, 14, 30].map(function(x) {
+      return '<option value="' + x + '"' + (x === Q.zoom ? " selected" : "") + ">" + x + "N</option>"; }).join("") + "</select></span><div class=\"bar2\">" +
     '<button class="btn" data-act="taiLai" aria-label="Tải lại">↻</button>' + (laChu() ? '<button class="btn pri" data-act="themDon" title="Thêm đơn">＋<span class="ch"> Thêm đơn</span></button><button class="btn" data-act="moKhoa" title="Khoá / Đóng ngày">🔒<span class="ch"> Khoá</span></button>' : "") +
     '<label class="btn tl-nay" title="Chỉ hiện từ hôm nay, không lướt về ngày đã qua"><input type="checkbox" id="tlTuNay"' + (TL.tuNay ? " checked" : "") + "><span class='ch'> Từ nay</span></label>" + '<b id="tlThang" class="muted"></b>' +
     '</div><div class="kenh-cj">' + ["ab", "fb", "ig", "web"].map(function(k) { var c = { ab: "#b4643f", fb: "#3b6fd4", ig: "#b93a8c", web: "#d9772b" }[k];   // chú thích kênh: icon cùng màu thẻ khách, không chữ
@@ -4046,7 +4111,7 @@ function veTimeline() {
       if (gV) cls += " co-gv"; if (gR) cls += " co-gr";
       if (ntc && ntc.cao > 1) { cls += " bk-gop"; }
       return '<button class="' + cls + '" data-act="mo" data-v="' + b.dong + '" style="left:' + (l * colW + 2) + "px;width:" + ((r - l) * colW - 4) + "px" + (ntc && ntc.cao > 1 ? ";bottom:calc(5px - " + (ntc.cao - 1) + "00%)!important" : "") + '"' + (ntc && ntc.cao > 1 ? ' title="' + esc(b.ten) + " · " + ntc.cao + " phòng: " + esc(ntc.phC) + '"' : "") + '>' + (ntc && ntc.cao > 1 ? '<i class="bk-phc">' + esc(ntc.phC) + "</i>" : "") +
-        (nt && !tiny ? demTag(b.vao, b.ra).replace('<i class="dem-tag" title="', '<i class="dem-tag" title="Khách ' + nt.so + " phòng: " + esc(nt.ph) + (nt.dau ? "" : " — tiền còn lại ghi ở phòng " + esc(nt.ph.split(", ")[0])) + " · " + (nt.cao > 1 ? nt.phC + ": " : b.phong + ": ") + nt.khC + " khách" + (nt.exC ? " (gồm " + nt.exC + " extra)" : "") + " · cả nhóm " + nt.kh + " khách · ").replace(/(<i class="dem-tag"[^>]*>)/, "$1" + icn("nl", 10) + nt.khC + '<span class="dt-ng"></span>') : demTag(b.vao, b.ra)) + (gV ? '<i class="bk-gio gv" title="IN ' + gTxt(gG.vao) + '">' + gTxt(gG.vao) + "</i>" : "") + (gR ? '<i class="bk-gio gr" title="OUT ' + gTxt(gG.ra) + '">' + gTxt(gG.ra) + "</i>" : "") +
+        (nt && !tiny ? demTag(b.vao, b.ra).replace('<i class="dem-tag" title="', '<i class="dem-tag" title="Khách ' + nt.so + " phòng: " + esc(nt.ph) + (nt.dau ? "" : " — tiền còn lại ghi ở phòng " + esc(nt.ph.split(", ")[0])) + " · " + (nt.cao > 1 ? nt.phC + ": " : b.phong + ": ") + nt.khC + " khách" + (nt.exC ? " (gồm " + nt.exC + " extra)" : "") + " · cả nhóm " + nt.kh + " khách · ").replace(/(<i class="dem-tag"[^>]*>)/, "$1" + '<span class="dt-dem">' + icn("nl", 10) + nt.khC + '</span><span class="dt-ng"></span>') : demTag(b.vao, b.ra).replace('<i class="dem-tag" title="', '<i class="dem-tag" title="' + khachPhong(b) + " khách" + ((+b.nl || 0) + (+b.te || 0) ? " (gồm " + ((+b.nl || 0) + (+b.te || 0)) + " extra)" : "") + " · ").replace(/(<i class="dem-tag"[^>]*>)/, "$1" + '<span class="dt-dem">' + icn("nl", 10) + khachPhong(b) + '</span><span class="dt-ng"></span>')) + ckTag(b) + (gV ? '<i class="bk-gio gv" title="IN ' + gTxt(gG.vao) + '">' + gTxt(gG.vao) + "</i>" : "") + (gR ? '<i class="bk-gio gr" title="OUT ' + gTxt(gG.ra) + '">' + gTxt(gG.ra) + "</i>" : "") +
         '<b>' + bkIcon(b) + (b.khop === "ten" ? '<i class="nghi" title="Tự Done vì khớp TÊN khách trong sổ thuế (không khớp mã) — kiểm tra lại">!</i>' : "") + (b.choCoc ? "⏳ " : "") + '<i class="bk-t" data-ten="' + esc(b.ten) + '">' + esc(tiny ? b.ten : tenVua(b.ten, (r - l) * colW - (hep ? 8 : 34))) + "</i>" + (hep && !tiny ? " " + ngayNganBk(b.vao, b.ra) : "") + '</b><span><i class="bk-ng">' + (hep ? "" : ngan(b.vao) + "→" + ngan(b.ra)) + "</i>" + con + "</span></button>";
     }).join("") + vachDon(cua, abP, n, colW, hn) + "</div>";
   });
@@ -4055,11 +4120,17 @@ function veTimeline() {
   datApp(h); datVachGio();
   var can = doCotPhong(); if (can && Math.abs(can - cotPhong) > 1 && TL.cotSua !== TL.cotK) { TL.cotSua = TL.cotK; TL.cotV = can; return veTimeline(); }   // đo chữ thật -> chỉnh cột vừa khít (1 lần)
   var tl = $("#tl");
-  requestAnimationFrame(vuaTenBk);
+  requestAnimationFrame(vuaTenBk); requestAnimationFrame(demTagVua); setTimeout(doLaiTen, 400);
+  (function() { var tlE = $("#tl"); if (!tlE) return;   // rê / chạm thẻ có 🔗 -> sáng các đơn cùng khách, mờ phần còn lại
+    var tat = function() { tlE.classList.remove("ck-soi"); tlE.querySelectorAll(".bk.ck-on").forEach(function(x) { x.classList.remove("ck-on"); }); };
+    tlE.addEventListener("mouseover", function(e) { var bk = e.target.closest && e.target.closest(".bk"), t = bk && bk.querySelector(".bk-ck"); tat(); if (!t) return;
+      tlE.querySelectorAll('.bk-ck[data-ck="' + t.dataset.ck + '"]').forEach(function(x) { x.closest(".bk").classList.add("ck-on"); }); tlE.style.setProperty("--ck-soi", t.style.getPropertyValue("--ck")); tlE.classList.add("ck-soi"); });
+    tlE.addEventListener("mouseleave", tat); })();
   cuonToi(TL.den || hn, false);   // luôn mở từ hôm nay
   capNhatThang();
   tl.addEventListener("scroll", function() { capNhatThang(); kiemMep(); }, { passive: true });
   ganKeo(tl);
+  $("#tuNgay").addEventListener("click", function(e) { try { e.target.showPicker(); } catch (x) {} });   // bấm icon lịch -> mở bảng chọn ngày
   $("#tuNgay").addEventListener("change", function(e) { if (e.target.value) denNgay(e.target.value); });
   $("#tlTuNay").addEventListener("change", function(e) {
     TL.tuNay = e.target.checked; try { localStorage.setItem("olia_tu_nay", TL.tuNay ? "1" : "0"); } catch (er) {}
