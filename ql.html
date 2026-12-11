@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="99bad207b1">
+<meta name="olia-ban" content="97f97cdcae">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1181,6 +1181,7 @@ html body #tl{overscroll-behavior:contain}
 html body .nh-cuon{overscroll-behavior:contain}
 @media (orientation:landscape) and (max-height:500px){html body .nut-rail{left:calc(env(safe-area-inset-left,0px) + 10px)!important;width:36px!important;height:22px!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;border-radius:8px!important;border:1px solid var(--line)!important}html body.an-rail .nut-rail{left:env(safe-area-inset-left,0px)!important;width:18px!important;height:40px!important;border-radius:0 10px 10px 0!important;border-left:0!important}}   /* nút ‹ nằm gọn trong cột menu, không che chữ */
 @media (orientation:landscape) and (max-height:500px){html body #menu{left:calc(64px + env(safe-area-inset-left,0px))!important;max-height:calc(100dvh - 72px)!important}html body.an-rail #menu{left:calc(8px + env(safe-area-inset-left,0px))!important}}   /* xoay ngang: menu ☰ nằm cạnh cột menu, không bị che */
+@keyframes tbSang{0%,100%{box-shadow:0 0 0 0 rgba(196,122,62,0)}25%,75%{box-shadow:0 0 0 3px #c47a3e}}html body .tbThe.tb-sang{animation:tbSang 1.2s ease 3}
 </style>
 </head>
 <body>
@@ -1531,6 +1532,14 @@ function tbThe(t, giu) {
   hop.appendChild(el); return el;
 }
 var TAB_DAU = (location.hash.match(/^#tab=(\w+)/) || [])[1] || "";
+/* 📲 bấm thông báo iPhone → mở bảng thông báo trên trang, sáng đúng thẻ đó (tìm theo tên khách / loại) */
+var TB_PUSH = (function() { var m = location.hash.match(/^#tb=([^&]*)&tt=(.*)$/); if (!m) return null; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} return { tag: decodeURIComponent(m[1]), tieu: decodeURIComponent(m[2]) }; })();
+function tbTuPush(x) { var n = 0, cho = setInterval(function() { if (!window.TB || !TB.ds || (!TB.ds.length && ++n < 40)) return; if (++n > 60) return clearInterval(cho); clearInterval(cho);
+  tbHienTatCa(); setTimeout(function() { var tieu = String(x.tieu || ""), ten = boDauQL((tieu.split("·").pop() || "").replace(/\(.*?\)/g, "")).trim(), loai = { don: /don|khach|nhap/, chat: /chat|tin/, airbnb: /airbnb|ab/, khach: /khach|mai/ }[x.tag];
+    var the = [].slice.call(document.querySelectorAll(".tbThe")).filter(function(e) { return e._t; }), hop = function(e) { return boDauQL(e.textContent || ""); };
+    var chon = (ten.length > 1 && the.filter(function(e) { return hop(e).indexOf(ten) >= 0; })[0]) || (loai && the.filter(function(e) { return loai.test(String(e._t.loai || "")); })[0]) || the[0];
+    if (!chon) return; chon.scrollIntoView({ block: "center", behavior: "smooth" }); chon.classList.remove("tb-sang"); void chon.offsetWidth; chon.classList.add("tb-sang"); setTimeout(function() { chon.classList.remove("tb-sang"); }, 3600); }, 350); }, 250); }
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", function(e) { if (e.data && e.data.olia === "tb") tbTuPush(e.data); });
 TAB_DAU = { so: "nhap", lich: "tl", tien: "thue" }[TAB_DAU] || TAB_DAU;   // địa chỉ gõ theo tên nhóm (#tab=so) -> trang thật, không kẹt "Đang tải"
 /* 🖱 Chuột giữa (hoặc Ctrl/⌘ + bấm) vào nút chuyển trang -> mở trang đó ở tab trình duyệt mới (đăng nhập dùng chung) */
 (function() {
@@ -1854,6 +1863,7 @@ function batDau() {
     if (!daVe) { Q.tu = cong(d.homNay, -21); TL.den = cong(d.homNay, -1); Q.tab = d.vai === "nv" ? "don" : d.lk ? tabDauLk(d.lk.quyen) : "tl";
       if (d.vai === "chu" && !d.lk) try { var dx = JSON.parse(localStorage.getItem("olia_dang_xem") || "null");   // mở lại trang đang làm trước khi tải lại (trong 7 ngày)
         if (dx && Date.now() - dx.luc < 7 * 864e5 && ["tl", "cho", "thue", "ds", "chat", "nhap", "so", "thuchi", "chart", "don"].indexOf(dx.tab) >= 0) { Q.tab = dx.tab; if (/^\d{4}-\d{2}$/.test(dx.th)) TH.thang = dx.th; if (/^\d{4}-\d{2}$/.test(dx.tc)) TC.thang = dx.tc; } } catch (e) {}
+      if (TB_PUSH) { var tp = TB_PUSH; TB_PUSH = null; setTimeout(function() { tbTuPush(tp); }, 600); }
       var tH = TAB_DAU || (location.hash.match(/^#tab=(\w+)/) || [])[1];   /* mở từ chuột giữa: ql#tab=chart -> vào thẳng trang đó */
       if (d.vai === "chu" && tH && ["tl", "cho", "thue", "ds", "chat", "nhap", "so", "thuchi", "chart", "don", "tien"].indexOf(tH) >= 0) { Q.tab = tH; }
       veTabs(); ganTimKiem(); kepTuNay(); }
