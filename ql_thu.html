@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="42ec692741">
+<meta name="olia-ban" content="c94a6a8d6d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1143,6 +1143,8 @@ html body #app .bk .dem-tag.chat3 .bk-ck svg{display:none!important}html body #a
 /* nút Xem nhỏ cạnh chữ OLIA */
 html body .tbThe .tbDau .tbXem{position:static!important;display:inline-flex!important;align-items:center;height:18px;padding:0 8px!important;margin:0 0 0 6px!important;font-size:11px!important;font-weight:700;border-radius:9px!important;min-width:0!important;min-height:0!important;line-height:1!important;grid-area:auto!important;transform:none!important}
 html body .tbThe .tbDau{display:flex;align-items:center}html body .tbThe .tbDau>span:last-child{margin-left:auto}
+html body .tbThe:not(.tbRong) .tbTieu{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;-webkit-line-clamp:unset!important}
+html body .tbThe:not(.tbRong) .tbCT:not(.tb-dong){white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important}
 </style>
 </head>
 <body>
@@ -1407,11 +1409,13 @@ function tbPhongDong(t) {
   return nhom.sort(function(a, b) { return thu[a.ps[0]] - thu[b.ps[0]]; });
 }
 /** nội dung thông báo gọn, dễ hiểu (chỉ hiển thị, không đổi dữ liệu): bỏ emoji lỗi font, rác email ("Trả lời [", "Về: Đặt phòng tại …"), tiền tố "Airbnb ·" đã có icon */
-function tbGon(x, tieu) { x = String(x || "");
+function tbGon(x, tieu) { x = String(x || ""); if (tieu) x = x.replace(/^Khách mới nhập\s*·/i, "Khách mới ·");
   x = x.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]\uFE0F?\s*/gu, "");
   x = x.replace(/\s*Trả lời\s*\[?\s*$/gim, "").replace(/^\s*[\[\]]\s*$/gm, "");
   x = x.replace(/\s*·?\s*Về:\s*(Đặt phòng|Yêu cầu|Reservation|Inquiry)[^\n]*/gi, "");
   if (tieu) x = x.replace(/^\s*Airbnb\s*·\s*/i, "");
+  x = x.replace(/(\d{1,2})\/(\d{1,2})\s*→\s*(\d{1,2})\/(\d{1,2})/g, function(a, d1, m1, d2, m2) { return m1 === m2 ? d1 + "–" + d2 + "/" + m2 : d1 + "/" + m1 + "–" + d2 + "/" + m2; });   /* 12/12 → 13/12 -> 12–13/12 */
+  x = x.replace(/\s*·\s*[A-Za-z]{2,4}\.\d{3,4}[A-Za-z0-9]*\s*$/gm, "");   /* bỏ mã đơn (Blu.1212) cho gọn */
   return x.replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").replace(/\s*·\s*$/gm, "").trim(); }
 function tbIcon(t) {
   if (tbPhongDong(t)) return "";   // bảng nhiều khách: bỏ icon để rộng chỗ
@@ -1425,12 +1429,17 @@ function tbThuocMuc(t, m) { return !m || (m === "tin" ? /^(chat|don|thu)$/.test(
 var TB = { ds: [], daCo: {} };
 try { TB.ds = JSON.parse(localStorage.getItem("olia_tb") || "[]"); TB.daCo = JSON.parse(localStorage.getItem("olia_tb_co") || "{}"); } catch (e) {}
 /** thông báo hết hạn: có het (giờ nhận phòng…) đã qua, hoặc "ngày mai có khách" khi đã tới ngày đó -> tự xoá */
-function tbHet(t) { var hn = Q.d && Q.d.homNay; return (t.het && Date.now() > t.het) || (t.mo && t.mo[0] === "mai" && hn && t.mo[1] <= hn && !t.nhom); }
+/** "Khách mới nhập" đã tích thuế L1 -> coi như xong, tự ẩn (chỉ ẩn thông báo, không đổi dữ liệu) */
+function tbDaThue(t) { if (!/^Khách mới nhập/i.test(t.tieu || "")) return false; var m = String(t.ct || "").match(/(?:^|·)\s*([A-Za-z]{2,4}\.\d{3,4}[A-Za-z0-9]*)\s*$/); if (!m) return false;
+  var ds = [].concat((window.NH && NH.bang && NH.bang.ds) || [], (Q.lich && Q.lich.ds) || []);
+  return ds.some(function(r) { return String(r.code || "").trim() === m[1] && r.thue1; }); }
+function tbHet(t) { var hn = Q.d && Q.d.homNay; return tbDaThue(t) || (t.het && Date.now() > t.het) || (t.mo && t.mo[0] === "mai" && hn && t.mo[1] <= hn && !t.nhom); }
 /** ⏱ đồng hồ đếm ngược tới giờ nhận phòng (h:mm:ss), chạy mỗi giây */
 function tbDem(het) { var c = Math.max(0, Math.floor((het - Date.now()) / 1000)), h = Math.floor(c / 3600), m = Math.floor(c % 3600 / 60), g = c % 60; return "⏱ " + h + ":" + (m < 10 ? "0" : "") + m + ":" + (g < 10 ? "0" : "") + g; }
 setInterval(function() { document.querySelectorAll(".tb-dem[data-het]").forEach(function(e) { e.textContent = tbDem(+e.dataset.het); }); }, 1000);
-function tbDonHet() { var n = TB.ds.length; TB.ds = TB.ds.filter(function(t) { return !tbHet(t); }); if (TB.ds.length !== n) { luuTB(); var hop = document.querySelector(".tbMo"); if (hop) try { tbHienTatCa(); } catch (e) {} } }
+function tbDonHet() { document.querySelectorAll("#tbMac .tbThe").forEach(function(el) { if (el._t && tbHet(el._t)) el.remove(); }); var n = TB.ds.length; TB.ds = TB.ds.filter(function(t) { return !tbHet(t); }); if (TB.ds.length !== n) { luuTB(); var hop = document.querySelector(".tbMo"); if (hop) try { tbHienTatCa(); } catch (e) {} } }
 setInterval(tbDonHet, 60000);
+document.addEventListener("change", function(e) { if (e.target && e.target.matches && e.target.matches("input[data-thue]")) [800, 3000, 8000].forEach(function(ms) { setTimeout(tbDonHet, ms); }); });   /* tích thuế -> ẩn "Khách mới nhập" tương ứng */
 function luuTB() { try { localStorage.setItem("olia_tb", JSON.stringify(TB.ds.slice(0, 50))); localStorage.setItem("olia_tb_co", JSON.stringify(TB.daCo)); } catch (e) {} demTB(); }
 function demTB() { var n = TB.ds.filter(function(t) { return !t.doc; }).length, b = $("#tbSo"); if (b) { b.hidden = !n; b.textContent = n > 9 ? "9+" : n; }
   var d0 = new Date(); d0.setHours(0, 0, 0, 0); var c = $("#chuong"); if (c) c.classList.toggle("rung", TB.ds.some(function(t) { return !t.doc && t.luc >= d0.getTime(); }));   // 🔔 có thông báo chưa đọc trong ngày -> chuông rung nhẹ
@@ -1457,6 +1466,7 @@ function tbThe(t, giu) {
   el.addEventListener("pointermove", function(e) { if (x0 === null) return; dx = Math.max(0, e.clientX - x0); if (dx > 4) { el.style.transform = "translateX(" + dx + "px)"; el.style.opacity = String(Math.max(.2, 1 - dx / 260)); } });
   var tha = function() { if (x0 === null) return; el.style.transition = ""; if (dx > 90) { el._vuot = 1; t.doc = 1; luuTB(); bo(); } else { el.style.transform = ""; el.style.opacity = ""; } x0 = null; setTimeout(function() { el._vuot = 0; }, 50); };
   el.addEventListener("pointerup", tha); el.addEventListener("pointercancel", tha); el.addEventListener("pointerleave", tha);
+  el._t = t;
   el.querySelector(".tbXem").onclick = el.querySelector(".tbND").onclick = function(e) { e.stopPropagation(); if (el._vuot || dx > 8) return; t.doc = 1; luuTB(); bo(); tbDongHet(); tbMoCho(t); };
   hop.appendChild(el); return el;
 }
