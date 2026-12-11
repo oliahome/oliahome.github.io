@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="d511c4219b">
+<meta name="olia-ban" content="9a8a52b096">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3662,6 +3662,7 @@ function suaO(td) {
   var luu = function() {
     if (xong) return; var v = o.value.trim();
     if (v === (COT_NGAY_J[j] ? hienNgaySua(cu) : cu)) return huy();
+    if (abT && tnDocTien(v) === Number(String(cu || "").replace(/[^\d]/g, ""))) return huy();   /* Airbnb: số không đổi -> không ghi đè công thức */
     if (COT_NGAY_J[j] && v) { var g = docNgayNhap(v); if (!g) { toast("⚠️ Ngày chưa đúng, gõ ngày/tháng (vd 21/11)"); o.focus(); return; } v = g; }
     if (j === 0 || j === 13) v = hoaDau(v);   // cột Name (B) / Name (O): viết hoa chữ đầu mỗi từ
     xong = true; if (abP) abP.remove(); td.classList.remove("dang"); td.classList.add("luu"); td.textContent = "Đang lưu…";
