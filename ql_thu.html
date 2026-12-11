@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="f6fe99265a">
+<meta name="olia-ban" content="46c0c326ee">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -4139,11 +4139,13 @@ function taiNgayLe() {   // 🎉 ngày lễ VN: máy chủ tự lấy từ lịc
 function coKhachO(phong, k) { var L = Q.lich || {}; return [].concat(L.ds || [], L.ab || [], L.kh || []).some(function(b) { return b.phong === phong && b.vao <= k && b.ra > k && !/huỷ|hủy|cancel/i.test(b.trangThai || ""); }); }
 /** ô 👤·☾: thẻ hẹp (ô gần bằng bề ngang thẻ) -> kéo ô canh đúng 2 viền trái phải của thẻ; thẻ rộng giữ ô nhỏ bên phải */
 function demTagVua() { document.querySelectorAll("#tl .bk").forEach(function(b) { var d = b.querySelector(":scope > .dem-tag"); if (!d) return; var cn = b.querySelector(":scope > span .bk-con"), kn = b.querySelector(":scope > b .bk-kn");   /* 💰 còn + icon nguồn lên đầu thẻ 👤☾ */
-    if (cn) { var g = document.createElement("span"); g.className = "dt-ng"; d.insertBefore(g, d.firstChild); d.insertBefore(cn, d.firstChild); }
+    if (cn) { var g = document.createElement("span"); g.className = "dt-ng dt-ng-con"; cn._goc = cn.parentElement; d.insertBefore(g, d.firstChild); d.insertBefore(cn, d.firstChild); }
     if (kn) d.insertBefore(kn, d.firstChild); });
   document.querySelectorAll("#tl .bk > .bk-ck").forEach(function(c) { var d = c.parentElement.querySelector(".dem-tag"); if (!d) return; var g = document.createElement("span"); g.className = "dt-ng"; d.insertBefore(g, d.firstChild); d.insertBefore(c, d.firstChild); });   // 🔗 vào chung ô 👤·☾
   document.querySelectorAll("#tl .bk .dem-tag").forEach(function(t) { var w = t.parentElement.offsetWidth; t.classList.remove("tron", "chat", "chat2", "chat3", "chat4"); if (w) t.classList.add("tron");   /* luôn tràn bằng ô khách */
     var tran = function() { return t.scrollWidth > t.clientWidth + 1; };   /* ô không đủ chỗ: bỏ vạch ngăn -> ẩn số đêm (giữ 🔗 + 👤) */
+    var cn = t.querySelector(".bk-con");   /* không đủ chỗ: trả "còn" về chỗ cũ trong ô */
+    if (cn && cn._goc && tran()) { cn._goc.appendChild(cn); var ng = t.querySelector(".dt-ng-con"); if (ng) ng.remove(); }
     if (t.classList.contains("tron") && tran()) { t.classList.add("chat"); if (tran()) t.classList.add("chat2"); if (tran()) t.classList.add("chat3"); if (tran()) t.classList.add("chat4"); } }); }
 function veTimeline() {
   taiNgayLe(); var NTL = nhomTL(); CK = cungKhach(NTL);
