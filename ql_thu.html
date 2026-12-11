@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="4f6fdb4bcd">
+<meta name="olia-ban" content="9d5bb85fbf">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2361,9 +2361,11 @@ function moPhuThu(nut) {
   p.addEventListener("keydown", function(e) { if (e.key === "Escape") dong(); if (e.key === "Enter") luu(p.querySelector('[data-pt="1"]')); });
   p.addEventListener("click", function(e) { var bt = e.target.closest("[data-pt]"); if (!bt) return; if (bt.dataset.pt !== "1") return dong(); luu(bt); });
 }
+var TM_LE = false;
 function tienM(x) {
   var s = String(x == null ? "" : x).trim(), m = s.match(/^(\(?)(-?)([\d,.]+)(\)?)$/); if (!m) return esc(s);
   var n = Number(m[3].replace(/[,.]/g, "")); if (!(n >= 1000)) return esc(s);
+  if (TM_LE && n % 1000) return m[1] + m[2] + n.toLocaleString("en-US") + m[4];   /* tổng Airbnb số lẻ: ghi đủ, không làm tròn */
   if (n >= 1e6 ? n % 1000 : n % 100) n = Math.round(n / (n >= 1e6 ? 1000 : 100)) * (n >= 1e6 ? 1000 : 100);   // số lẻ (giảm giá Airbnb…): làm tròn, số đúng vẫn ở tooltip
   var tr = Math.floor(n / 1e6), le = (n % 1e6) / 1000;
   var t = tr ? tr + "<b>m</b>" + (le ? ("00" + le).slice(-3) : "") : le % 1 ? Math.floor(le) + "k" + Math.round(le % 1 * 10) : le + "k";
@@ -2578,7 +2580,7 @@ function bangDT(b, ds, mo, dt) {
           if (g[0] === 19 && r.gopDs && r.gopDs.length > 1) { if (r.gop === -1) return ""; return '<td class="o-tien o2 o-tien-nhom" rowspan="' + r.gopDs.length + '">' + tienNhom(r.gopDs) + '<div class="sp-nhom">' + stPhuNhom(r.gopDs) + "</div></td>"; }   // khách nhiều phòng: 1 khung tiền chung
           if (g[0] === 19) {   // Invoice chữ đứng bên trái, Cọc / Còn lại 2 dòng bên phải; khách cùng tên: dòng đầu ghi tổng, dòng sau ghi 〃
             var hd = r.gop > 1 ? '<div class="ct hd-v gop-o" title="Tổng ' + r.gop + ' đơn cùng tên: ' + r.gopTong.toLocaleString("en-US") + " · đơn này: " + esc(r.o[19]) + '">' + tienM(r.gopTong.toLocaleString("en-US")) + "<small>×" + r.gop + "</small></div>"
-              : r.gop === -1 ? '<div class="ct hd-v gop-tiep" title="Gộp với đơn cùng tên phía trên · đơn này: ' + esc(r.o[19]) + '">〃</div>' : oj(r, 19).replace('<div class="', '<div class="hd-v ');
+              : r.gop === -1 ? '<div class="ct hd-v gop-tiep" title="Gộp với đơn cùng tên phía trên · đơn này: ' + esc(r.o[19]) + '">〃</div>' : (function() { TM_LE = laABr(r); try { return oj(r, 19); } finally { TM_LE = false; } })().replace('<div class="', '<div class="hd-v ');
             var khongCoc = r.ab && !Number(String(r.o[20] || "").replace(/[^\d]/g, ""));   // Airbnb không cọc: Tổng và Còn lại cùng hàng
             return td.replace('class="', 'class="o-tien ') + '><div class="hdg' + (khongCoc ? " hdg-ab" : "") + '">' + hd + "<div>" + (khongCoc ? "" : oj(r, 20)) + oj(r, 21) + "</div></div>" + stPhu(r) + "</td>";
           }
