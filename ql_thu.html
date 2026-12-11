@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="c24f3f05d7">
+<meta name="olia-ban" content="22b1d67f6e">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3926,8 +3926,8 @@ function cungKhach(NTL) { NTL = NTL || {}; var ds = ((Q.lich && Q.lich.ds) || []
   ds.forEach(function(b) { var sd = String(b.sdt || "").replace(/\D/g, ""), k = sd.length >= 8 ? "s" + sd.slice(-9) : "t" + boDauQL(b.ten).split(/\s+/).filter(String).sort().join(" "); (g[k] = g[k] || []).push(b); });
   Object.keys(g).forEach(function(k) { var x = g[k].sort(function(a, b) { return a.vao < b.vao ? -1 : 1; }), ch = [];
     x.forEach(function(b) { var c = ch[ch.length - 1]; if (c && b.vao <= c.ra) { c.ds.push(b); if (b.ra > c.ra) c.ra = b.ra; } else ch.push({ ra: b.ra, ds: [b] }); });
-    ch.forEach(function(c) { c.ds = c.ds.filter(function(b) { return !(NTL[b.dong] && NTL[b.dong].an); });   // chỉ thẻ đang hiện (bỏ phòng đã gộp vào 1 khung)
-      if (c.ds.length < 2 || c.ds.every(function(b) { return b.phong === c.ds[0].phong; })) return;   // 1 khung / cùng 1 dòng phòng -> không cần tag var id = String.fromCharCode(65 + so % 26), mau = MAU[so % MAU.length]; so++;
+    ch.forEach(function(c) { c.ds = c.ds.filter(function(b) { return !(NTL[b.dong] && NTL[b.dong].an); });
+      if (c.ds.length < 2 || c.ds.every(function(b) { return b.phong === c.ds[0].phong; })) return; var id = String.fromCharCode(65 + so % 26), mau = MAU[so % MAU.length]; so++;
       var tip = "Cùng khách " + c.ds[0].ten + " · " + c.ds.length + " đơn: " + c.ds.map(function(y) { return y.phong + " " + ngan(y.vao) + "→" + ngan(y.ra); }).join(", ");
       c.ds.forEach(function(b, i) { m[b.dong] = { id: id, mau: mau, tip: tip, th: i + 1, so: c.ds.length }; }); }); });
   return m; }
