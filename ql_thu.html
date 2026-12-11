@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="82469cd939">
+<meta name="olia-ban" content="8ff2be6caf">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -5305,6 +5305,12 @@ function tagThue(r) {
     var daThu = ((TH.sh || {}).tienMa || {})[String(bk.code).toLowerCase()] || 0, conPhai = (bk.invoice || 0) - daThu;
     var thuCon = !(TH.sh || {}).tienMa ? "" : conPhai > 1000 ? '<span class="tx-tag con" title="Tổng ' + f0(bk.invoice || 0) + " − đã vào sổ thuế " + f0(daThu) + '">còn phải thu ' + f0(conPhai) + (bk.thue2 ? "" : " · chưa nhập lần 2") + "</span>" : conPhai < -1000 ? '<span class="tx-tag la" title="Sổ thuế đã ghi nhiều hơn tổng tiền đơn">sổ dư ' + f0(-conPhai) + " so tổng</span>" : "";
     if (/✓ đã xác nhận/.test(gc)) return '<span class="tx-tag xn" title="' + esc(chiTietTam(bk, t)) + '">✓ đã xác nhận đúng khách · ' + cach + "</span>" + thuCon;
+    var mL = gc.match(/^\s*L([12])([ab])\b/i);   // L1a + L1b (khách chuyển 2 lần): so TỔNG 2 dòng với số cần, không báo lệch từng dòng
+    if (mL) { var reL = new RegExp("^\\s*L" + mL[1] + "[ab]\\b", "i"), cungL = ((TH.sh || {}).ds || []).filter(function(x) { return String(x.o[8] || "").trim().toLowerCase() === ma.toLowerCase() && reL.test(String(x.o[6] || "")); });
+      var tongL = cungL.reduce(function(a2, x) { return a2 + (Number(String(x.o[5] || "").replace(/[^\d-]/g, "")) || 0); }, 0) || t, totL = null;
+      thu.forEach(function(x) { if (!(x[1] > 0)) return; var m = mucKhopTien(x[1], tongL); if (m <= 2 && (!totL || m < totL.m)) totL = { x: x, m: m }; });
+      var lechL = totL ? tongL - totL.x[1] : 0, nhanL = "L" + mL[1] + mL[2].toLowerCase() + " · L" + mL[1] + "a+L" + mL[1] + "b " + f0(tongL);
+      return '<span class="tx-tag' + (totL && Math.abs(lechL) <= 1000 ? "" : " la") + '" title="' + esc(bk.ten + " · " + cungL.length + " dòng cộng chung lần " + mL[1] + " · tổng " + f0(tongL) + (totL ? " · so " + totL.x[0] + " " + f0(totL.x[1]) : "")) + '">' + esc(nhanL) + (totL ? (Math.abs(lechL) > 1000 ? (lechL > 0 ? " · dư " : " · thiếu ") + f0(Math.abs(lechL)) : " · khớp") : "") + " · " + cach + "</span>" + thuCon; }
     var tot = null; thu.forEach(function(x) { if (!(x[1] > 0)) return; var m = mucKhopTien(x[1], t); if (m <= 2 && (!tot || m < tot.m)) tot = { x: x, m: m }; });   // dòng đã ghi mã: chấp nhận chuyển chẵn / thiếu (≥50%), hiện rõ dư / thiếu bao nhiêu
     var chiTiet = "Khách CK " + f0(t) + " · cọc " + f0(bk.coc || 0) + " · còn lại " + f0(con(bk)) + " · tổng " + f0(bk.invoice || 0) + (nhom.length > 1 ? " · cả nhóm " + nhom.map(function(b) { return b.code; }).join(" + ") + ": cọc " + f0(tong(function(b) { return b.coc || 0; })) + ", tổng " + f0(tong(function(b) { return b.invoice || 0; })) : "");
     if (tot) { var lech = t - tot.x[1];
