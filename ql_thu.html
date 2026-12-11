@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="112b7af568">
+<meta name="olia-ban" content="0745201216">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3713,14 +3713,30 @@ function timDon(dong) { var f = function(b) { return b.dong === dong; }; return 
 /* tên dài không đủ chỗ: viết tắt dần các chữ đầu, giữ tên cuối càng nhiều càng tốt (Nguyễn Hà Anh Thy -> N. Hà Anh Thy -> N.H. Anh Thy -> N.H.A. Thy) */
 /** Tên vừa bề rộng px (đo chữ thật): đủ chỗ thì giữ nguyên, thiếu thì viết tắt dần từ chữ đầu, giữ nguyên các chữ cuối */
 /** Tên trên thanh lịch: đo thật trên màn hình, ưu tiên đủ cả tên; thiếu chỗ thì viết tắt dần chữ ĐẦU, luôn giữ đủ chữ CUỐI */
+/** Kịch bản viết tắt tên (dài -> ngắn), giữ TÊN CHÍNH lâu nhất:
+ *  VN (Họ Đệm1 Đệm2 Tên):  Nguyễn Hà Anh Thy -> N. Hà Anh Thy -> N. Hà A. Thy -> N.H.A. Thy -> Hà Thy -> Thy
+ *  Ghi kiểu Tây (Mai Hân Trần, họ cuối) -> hiểu là Trần Mai Hân: T. Mai Hân -> Mai Hân -> Hân
+ *  Tên Tây không dấu (John Smith) -> John S. -> John */
+var HO_VN = "nguyen tran le pham hoang huynh phan vu vo dang bui do ho ngo duong ly dinh truong lam mai cao ha ta doan luong trinh chau to la luu quach thai kieu tu tang diep than phung trieu mac vuong dam hua nghiem au giang chu kim quan doan luc ton tong trieu".split(" "), HO_MANH = "nguyen tran le pham hoang huynh phan vu vo dang bui do ngo duong".split(" ");
+function tenUngVien(w) { w = w.filter(String); if (w.length < 2) return w.slice(); var bd = function(x) { return boDauQL(x).toLowerCase(); }, cd = function(x) { return x.charAt(0).toUpperCase() + "."; };
+  var coDau = /[^\x00-\x7f]/.test(w.join("")), dau = bd(w[0]), cuoi = bd(w[w.length - 1]), v, ho = true;
+  if (HO_MANH.indexOf(cuoi) >= 0 && HO_MANH.indexOf(dau) < 0) v = [w[w.length - 1]].concat(w.slice(0, -1));   // họ ghi ở cuối -> đảo về Họ Đệm Tên
+  else if (HO_VN.indexOf(dau) >= 0) v = w.slice();
+  else if (coDau) { v = w.slice(); ho = false; }   // tên VN không có họ (Vân Khanh): chữ cuối là tên
+  else return [w[0] + " " + w.slice(1).map(cd).join(""), w[0]];   // tên Tây: giữ tên gọi đầu, viết tắt phần sau
+  var h = ho ? v[0] : "", dem = ho ? v.slice(1, -1) : v.slice(0, -1), ten = v[v.length - 1], r = [];
+  var noi = function(a) { return a.filter(String).join(" ").replace(/\. (?=\S\.)/g, "."); };
+  if (ho) r.push(noi([cd(h)].concat(dem, [ten])));   // 1. họ viết tắt
+  for (var i = dem.length - 1; i >= 0; i--) r.push(noi([ho ? cd(h) : ""].concat(dem.slice(0, i), dem.slice(i).map(cd), [ten])));   // 2. đệm sau tắt trước, đệm 1 giữ lâu hơn
+  if (dem.length) { r.push(noi(dem.slice(0, 1).concat([ten]))); }   // 3. bỏ họ: Đệm1 Tên
+  r.push(ten); return r; }
 function vuaTenBk() {
   [].forEach.call(document.querySelectorAll(".bk b .bk-t[data-ten]"), function(t) {
     var b = t.parentNode, bar = b.closest(".bk") || b.parentNode, ten = String(t.dataset.ten || "").trim().replace(/\s+/g, " "), w = ten.split(" ");
     if (!b.clientWidth) return;
     var goc = ten.replace(/\s*[(\[].*?[)\]]\s*/g, " ").trim() || ten, ung = [ten];   // ghi chú trong ngoặc bỏ trước khi viết tắt
     if (goc !== ten) { ung.push(goc); w = goc.split(" "); }
-    for (var k = 1; k < w.length; k++) ung.push(tatDau(w.slice(0, k)) + " " + w.slice(k).join(" "));
-    if (w.length > 1) ung.push(w[w.length - 1]);
+    tenUngVien(w).forEach(function(x) { if (ung.indexOf(x) < 0) ung.push(x); });
     var vua = function() { return b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1 && bar.scrollHeight <= bar.clientHeight + 1; };
     var thu = function() { for (var n = 0; n < ung.length; n++) { t.textContent = ung[n]; if (vua()) return true; } return false; };
     b.classList.remove("bk-2"); t.textContent = ten;
