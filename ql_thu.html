@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="895464ab86">
+<meta name="olia-ban" content="3bf49c6c75">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -225,7 +225,7 @@ table.so td{overflow-wrap:anywhere}
 .menu-w{position:relative}
 .menu-b{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px}
 .menu{position:absolute;top:calc(100% + 6px);left:0;z-index:45;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.16);width:min(300px,86vw);padding:6px;display:flex;flex-direction:column}
-.menu-h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 10px 4px;font-weight:700}
+.mn-dau{display:flex;gap:4px;padding-bottom:4px;margin-bottom:2px;border-bottom:1px solid var(--line)}.mn-dau>button{flex:1;min-width:0;white-space:nowrap}.mn-g>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px;border-radius:9px;font-weight:700;font-size:14px}.mn-g>summary::-webkit-details-marker{display:none}.mn-g>summary::after{content:'›';margin-left:auto;color:var(--muted);font-size:18px;transition:transform .15s}.mn-g[open]>summary::after{transform:rotate(90deg)}.mn-g>summary:hover{background:var(--soft)}.mn-g>:not(summary){margin-left:14px}.mn-g[open]{padding-bottom:4px}.menu-h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 10px 4px;font-weight:700}
 .menu button,.menu a{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:0;background:none;text-align:left;padding:9px 10px;border-radius:9px;text-decoration:none;color:var(--fg);font-weight:600;font-size:14px}
 .menu a{flex-direction:row;flex-wrap:wrap;column-gap:8px}.menu a small{flex-basis:100%;padding-left:26px;font-weight:400}
 .menu button:hover,.menu a:hover{background:var(--soft)}
@@ -4625,13 +4625,15 @@ function veMenu() {
   var laLk = !!Q.d.lk;
   if (laLk) { m.innerHTML = '<div class="menu-h">🔗 ' + esc(Q.d.lk.ten) + '</div><div class="sm muted" style="padding:4px 12px 8px">Link chỉ dùng trên thiết bị này</div>' + dong("🏡", "Trang đặt phòng", L.web); return; }
   var gd = gdLay(), gdNut = '<button data-act="doiGD" class="menu-gd"><span>' + GD_IC[gd] + '</span>' + GD_TEN[gd] + '</button>';
-  m.innerHTML = '<div class="menu-h">Giao diện</div>' + gdNut + (laChu() ? '<div class="menu-h">Việc nhanh</div>' + nut("themDon", "➕", "Thêm đơn") + nut("moKhoa", "🔒", "Khoá phòng tạm") +
-      '<div class="menu-h">Cài đặt</div>' + nut("moGia", "💰", "Giá phòng & ngày lễ") + nut("moMaGiam", "🏷️", "Mã giảm giá") + nut("moICal", "📅", "Đồng bộ Airbnb") + nut("moHDAB", "📖", "Hướng dẫn khoá Airbnb") + nut("khachMai", "🛎️", "Khách đến ngày mai") + nut("hdApp", "📱", "Cài app trên iPhone") +
-      nut("moFB", "💬", "Kết nối Messenger") + nut("moDay", "📲", "Thông báo điện thoại") + '<button data-act="chuong"><span>' + (CHUONG.bat ? "🔔" : "🔕") + "</span>Âm báo: " + (CHUONG.bat ? "bật" : "tắt") + "</button>" +
-      nut("moQuyen", "👤", "Phân quyền") + nut("moLink", "🔗", "Link truy cập 1 thiết bị") + nut("moNhatKy", "📝", "Nhật ký thao tác") + nut("moFile", "🗂️", "File dữ liệu") : "") +
-    '<div class="menu-h">Mở nhanh</div>' +
-    dong("🏡", "Trang đặt phòng", L.web) + dong("🔎", "Trang tra cứu đơn", L.traCuu) + dong("🧹", "Trang dọn phòng (nhân viên)", L.nhanVien) +
-    dong("📗", "Google Sheet", L.sheet) + dong("💬", "Meta Business Suite", L.meta) + (laChu() ? dong("⚙️", "Apps Script", L.script) : "");
+  var nhom = function(ic, ten, ruot) { return ruot ? '<details class="mn-g" name="mn"><summary><span>' + ic + "</span>" + ten + "</summary>" + ruot + "</details>" : ""; };   // 🗂 menu gọn: nhóm thu gọn, bấm mới mở (mở 1 nhóm/lần)
+  var amNut = '<button data-act="chuong" class="menu-gd"><span>' + (CHUONG.bat ? "🔔" : "🔕") + "</span>Âm báo " + (CHUONG.bat ? "bật" : "tắt") + "</button>";
+  m.innerHTML = '<div class="mn-dau">' + gdNut + (laChu() ? amNut : "") + "</div>" + (laChu() ?
+      nhom("💰", "Giá & khuyến mãi", nut("moGia", "💰", "Giá phòng & ngày lễ") + nut("moMaGiam", "🏷️", "Mã giảm giá")) +
+      nhom("📅", "Airbnb", nut("moICal", "📅", "Đồng bộ lịch") + nut("moHDAB", "📖", "Hướng dẫn khoá")) +
+      nhom("🔔", "Thông báo", nut("khachMai", "🛎️", "Khách đến ngày mai") + nut("moDay", "📲", "Thông báo điện thoại") + nut("moFB", "💬", "Kết nối Messenger") + nut("hdApp", "📱", "Cài app trên iPhone")) +
+      nhom("👤", "Quản trị", nut("moQuyen", "👤", "Phân quyền") + nut("moLink", "🔗", "Link 1 thiết bị") + nut("moNhatKy", "📝", "Nhật ký thao tác") + nut("moFile", "🗂️", "File dữ liệu")) : "") +
+    nhom("↗", "Mở nhanh", dong("🏡", "Trang đặt phòng", L.web) + dong("🔎", "Tra cứu đơn", L.traCuu) + dong("🧹", "Trang dọn phòng", L.nhanVien) +
+      dong("📗", "Google Sheet", L.sheet) + dong("💬", "Meta Business Suite", L.meta) + (laChu() ? dong("⚙️", "Apps Script", L.script) : ""));
 }
 
 /* ---------- Thêm đơn thủ công ---------- */
