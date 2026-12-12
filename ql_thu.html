@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="c576aa9559">
+<meta name="olia-ban" content="9b4324cffa">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1352,6 +1352,8 @@ html body .nh-dt .m5 .io-d{display:inline-block!important;min-width:22px;text-al
 html body .nh-dt .m5{padding:0 0 0 6px!important;overflow:hidden;align-items:stretch}
 html body .nh-dt .m5 .io-d,html body .nh-dt .m5 .m5-g{align-self:center}
 html body .nh-dt .m5 .m5-o{height:auto!important;min-height:24px;width:26px!important;border-radius:4px 999px 999px 4px!important;margin-left:6px!important}
+html body .nh-dt .k5-tong{display:inline-flex;align-items:center;gap:4px;min-width:0}
+html body .nh-dt .k5-tong .st-phu{position:static!important;left:auto!important;bottom:auto!important;margin:0!important;flex:none}
 </style>
 </head>
 <body>
@@ -2768,7 +2770,7 @@ function bangDT(b, ds, mo, dt) {
               var ngI = ngayIN(r, Q.d.homNay), treT = !duTT && !r.huy && cocT < invT && quaOut(r), zT = duTT ? "g" : (cocT <= 0 || treT) ? "r" : "y";
               var khT = ""; for (var kI = 0; kI < 4; kI++) { var fT = duTT ? 1 : Math.max(0, Math.min(1, pT / 25 - kI)); khT += '<i class="' + (cocT <= 0 && !duTT ? "k5-0" : treT && fT < 1 ? "k5-tre" : "") + '"><b style="width:' + Math.round(fT * 100) + '%"></b></i>'; }
               var noteT = duTT ? "Done" : cocT <= 0 ? "chưa cọc" : (treT ? "trễ · " : "") + "còn " + tienM(Math.max(0, invT - cocT).toLocaleString("en-US"));
-              return td.replace('class="', 'class="o-tien o-k5 ') + '><div class="k5 k5-' + zT + '"><div class="k5-d">' + hd + '</div><div class="sua k5-s" data-dong="' + r.dong + '" data-j="20" title="Cọc: ' + cocT.toLocaleString("en-US") + " (" + pT + '%) · nhấp đúp để sửa cọc">' + khT + '</div><div class="sua k5-n" data-dong="' + r.dong + '" data-j="21" title="Còn lại: ' + esc(String(r.o[21] || "")) + (treT ? " · đã qua ngày nhận phòng" : "") + '">' + noteT + "</div></div>" + stPhu(r) + "</td>";
+              return td.replace('class="', 'class="o-tien o-k5 ') + '><div class="k5 k5-' + zT + '"><div class="k5-d"><span class="k5-tong">' + stPhu(r) + hd + "</span>" + '</div><div class="sua k5-s" data-dong="' + r.dong + '" data-j="20" title="Cọc: ' + cocT.toLocaleString("en-US") + " (" + pT + '%) · nhấp đúp để sửa cọc">' + khT + '</div><div class="sua k5-n" data-dong="' + r.dong + '" data-j="21" title="Còn lại: ' + esc(String(r.o[21] || "")) + (treT ? " · đã qua ngày nhận phòng" : "") + '">' + noteT + "</div></div></td>";
             }
             return td.replace('class="', 'class="o-tien ') + '><div class="hdg' + (khongCoc ? " hdg-ab" : "") + (duTT ? " hdg-du" : "") + '">' + hd + "<div>" + (duTT ? '<div class="sua moc-du" data-dong="' + r.dong + '" data-j="20" title="' + (r.thue1 && r.thue2 ? "Đã tích L1 + L2" : "Cọc đủ tổng tiền") + " · cọc " + cocT.toLocaleString("en-US") + ' · bấm để sửa cọc"><svg viewBox="0 0 52 52" width="42" height="42" aria-label="Done"><defs><filter id="mocMuc" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.4 1.25" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></defs><g filter="url(#mocMuc)" fill="none" stroke="currentColor"><circle cx="26" cy="26" r="23" stroke-width="2.6"/><circle cx="26" cy="26" r="19.5" stroke-width="1"/><text x="26" y="29.6" text-anchor="middle" font-size="10" font-weight="900" letter-spacing="1" fill="currentColor" stroke="none" font-family="Georgia,serif">DONE</text></g></svg></div>' : (khongCoc ? "" : coc50T ? '<div class="sua coc-50" data-dong="' + r.dong + '" data-j="20" title="Đã cọc 50%: ' + cocT.toLocaleString("en-US") + ' · bấm để sửa cọc"><i class="oi">' + icn("coc", 13) + '</i><span><b>50%</b></span></div>' : oj(r, 20)) + oj(r, 21)) + "</div></div>" + stPhu(r) + "</td>";
           }
