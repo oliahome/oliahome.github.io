@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="2ee80debbd">
+<meta name="olia-ban" content="a5a30ef7b3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2983,6 +2983,12 @@ function bangDT(b, ds, mo, dt) {
             if (dai > 1) { var td2 = td.replace('class="', 'class="o-chung ') + ' rowspan="' + dai + '"'; return td2 + ">" + (g[0] === 10 ? oIO(r, oj) : g.map(function(j) { return oj(r, j); }).join("")) + "</td>"; }
           }
           if (g[0] === 13 && r.gopDs && r.gopDs.length > 1) { if (r.gop === -1) return ""; return td.replace('class="', 'class="o-ten-nhom ') + ' rowspan="' + r.gopDs.length + '">' + g.map(function(j) { return oj(r, j); }).join("") + tagMoi(Math.max.apply(null, r.gopDs.map(function(x) { return x.nhapLuc || 0; }))) + tenNhom(r.gopDs, !NH.thang || NH.thang === "all" ? Q.d.homNay.slice(0, 7) : NH.thang) + "</td>"; }   // khách nhiều phòng: 1 khung tên chung
+          if (g[0] === 7 && r.gopDs && r.gopDs.length > 1) {   /* 🏷 khách nhiều phòng: 1 ô giảm giá chung (tổng tiền giảm, % nếu giống nhau) */
+            if (r.gop === -1) return "";
+            var gT = 0, gP = {}; r.gopDs.forEach(function(y) { gT += Number(String(y.o[7] == null ? "" : y.o[7]).replace(/[^\d-]/g, "")) || 0; var pp = String(y.o[8] == null ? "" : y.o[8]).trim(); if (pp) gP[pp] = 1; });
+            var gPs = Object.keys(gP), rg = Object.assign({}, r, { o: r.o.slice(), ct: (r.ct || []).slice() }); rg.o[7] = gT || ""; rg.o[8] = gPs.length === 1 ? gPs[0] : ""; rg.ct[7] = rg.ct[8] = true;
+            return td.replace('class="', 'class="o-giam-nhom ') + ' rowspan="' + r.gopDs.length + '" title="' + esc(r.gopDs.map(function(y) { return String(y.o[9] || "").trim() + ": " + (y.o[7] || 0) + (String(y.o[8] || "").trim() ? " · " + String(y.o[8]).trim() : ""); }).join("\n")) + '">' + g.map(function(j) { return oj(rg, j); }).join("") + "</td>";
+          }
           if (g[0] === 10) return td.replace('class="', 'class="o-m5 ') + ">" + oIO(r, oj) + "</td>";
           if (g[0] === 9 && g.indexOf(10) >= 0) {
             var cumDs = null;
