@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="e567ffe3d0">
+<meta name="olia-ban" content="6327d74be1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3413,7 +3413,7 @@ function veBangSheet0() {
   (function() {   /* 👆 nhấn giữ (chuột hoặc ngón tay) -> hiện chi tiết; ô tiền có nút Sửa (điện thoại) · rê chuột không hiện chú thích nữa */
     var bang = $(".nh-s"), hen = null, x0 = 0, y0 = 0, vuaGiu = 0, pop = null;
     var dongPop = function() { if (pop) { pop.remove(); pop = null; } };
-    bang.addEventListener("mouseover", function(e) { var el = e.target.closest("[title]"); if (el && bang.contains(el) && !el.closest("button,thead")) { el.dataset.tt = el.getAttribute("title"); el.removeAttribute("title"); } }, true);
+    bang.addEventListener("mouseover", function(e) { var el = e.target.closest("[title]"); if (el && bang.contains(el)) { if (!el.getAttribute("aria-label")) el.setAttribute("aria-label", el.getAttribute("title")); el.dataset.tt = el.getAttribute("title"); el.removeAttribute("title"); } }, true);
     var moPop = function(el) { dongPop(); var tt = el.dataset.tt || el.getAttribute("title") || ""; if (!tt) { var o = el.parentElement && el.parentElement.closest("[data-tt],[title]"); if (!o || !bang.contains(o)) return; el = o; tt = o.dataset.tt || o.getAttribute("title"); }
       if (el.hasAttribute("title")) { el.dataset.tt = tt; el.removeAttribute("title"); }
       var suaEl = el.closest("td.sua, .nh-dt div.sua"); suaEl = suaEl && laTien(suaEl) ? suaEl : null;
