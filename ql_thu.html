@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="f1f2ad9bd1">
+<meta name="olia-ban" content="a97a08ba2a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1811,6 +1811,7 @@ html body #app .nh-dt td [data-j="14"]:has(>span:empty)>.oi,html body #app .nh-d
 html body #app .nh-dt td .tn-so,html body #app .nh-dt td .tn-nhom{opacity:.75!important}html body #app .nh-dt td .tn-so .tn-ic{opacity:1!important}
 html body #app .nh-dt td.nh-tac .tac-g>button:not(.on):not([aria-pressed="true"]){color:#9b9a98!important;opacity:.85!important;filter:none!important}html body #app .nh-dt td.nh-tac .tac-g>button:not(.on):not([aria-pressed="true"]) svg *{stroke:currentColor!important}html body #app .nh-dt td.nh-tac .tac-g>button:not(.on):not([aria-pressed="true"]) svg [fill]:not([fill="none"]){fill:currentColor!important}
 html body #app .nh-dt td.o-tien .k5-n{text-align:right!important;justify-content:flex-end!important}
+html body #app .nh-bar .nh-thang,html body #app .nh-bar [data-act="nhTatCa"],html body #app .nh-bar [data-act="dtKieu"]{display:none!important}
 </style>
 </head>
 <body>
@@ -2752,7 +2753,7 @@ function docNgayNhap(v, moc) {
 function hienNgayNhap(k) { if (!k) return ""; var d = new Date(k + "T00:00:00"); return ["CN", "T2", "T3", "T4", "T5", "T6", "T7"][d.getDay()] + " " + k.slice(8, 10) + "/" + k.slice(5, 7) + (k.slice(0, 4) !== Q.d.homNay.slice(0, 4) ? "/" + k.slice(2, 4) : ""); }
 function cotNhap() { return NH_COT.filter(function(c) { return (NH.mo || !c[4]) && c[0] !== "te"; }); }   // Trẻ em nằm chung ô với NL + (hàng dưới)
 /** 🔍 Tìm tên / ngày in ở ô tìm trên cùng -> khách đã ẩn khớp được hiện tạm trong sổ booking (giữ tới khi tải lại trang) */
-function mdTim(q) { q = boDau(q).trim(); var m = q.match(/^(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?:\s*[\/.\-]\s*\d{2,4})?$/); if (m) return ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2);
+function mdTim(q) { q = boDau(q).trim(); var mt = q.match(/^(?:t|th|thang)\s*(\d{1,2})(?:\s*[\/.\-]\s*\d{2,4})?$/) || q.match(/^(\d{1,2})\s*[\/.\-]\s*(?:20)?\d{2}\d{0,0}$/) && q.match(/^(\d{1,2})\s*[\/.\-]\s*\d{4}$/); if (mt && +mt[1] >= 1 && +mt[1] <= 12) return ("0" + mt[1]).slice(-2) + "-"; var me = q.match(/^([a-z]{3,9})$/); if (me && THANG_EN[me[1].slice(0, 3)] && (me[1].length === 3 || me[1].length > 3)) { var tn = THANG_EN[me[1].slice(0, 3)]; if (tn && /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/.test(me[1])) return ("0" + tn).slice(-2) + "-"; } var m = q.match(/^(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?:\s*[\/.\-]\s*\d{2,4})?$/); if (m) return ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2);
   m = q.match(/^([a-z]{3})[a-z]*\.?\s+(\d{1,2})$/) || q.match(/^(\d{1,2})\s+([a-z]{3})[a-z]*$/); if (!m) return ""; var th = /^\d/.test(m[1]) ? m[2] : m[1], d = /^\d/.test(m[1]) ? m[1] : m[2], t = THANG_EN[th]; return t ? ("0" + t).slice(-2) + "-" + ("0" + d).slice(-2) : ""; }
 function mdIN(r) { var v = String(r.o[10] || "").trim(), m = v.match(/^\d{4}-(\d\d-\d\d)$/); if (m) return m[1]; m = v.match(/^([A-Za-z]{3})\w*\s+(\d{1,2})$/); var t = m && THANG_EN[m[1].toLowerCase()]; return t ? ("0" + t).slice(-2) + "-" + ("0" + m[2]).slice(-2) : ""; }
 /* 🔍 Đang tìm: dòng khớp nổi, dòng khác chìm (độ mờ chỉnh được, nhớ theo máy) */
@@ -2773,7 +2774,7 @@ function dongMuiTen() {   // mũi tên xổ chi tiết nằm trong ô icon agent
 }
 function timHienAn(q) {
   var ds = (NH.bang && NH.bang.ds) || [], md = mdTim(q), qb = boDau(q).trim(); if (!ds.length || qb.length < 2) return [];
-  var so = qb.replace(/\D/g, ""), khop = ds.filter(function(r) { return md ? mdIN(r) === md : [r.o[13], r.o[0], r.o[5]].some(function(x) { return boDau(x || "").indexOf(qb) >= 0; }) || (so.length >= 4 && String(r.o[2] || "").replace(/\D/g, "").indexOf(so) >= 0); });
+  var so = qb.replace(/\D/g, ""), khop = ds.filter(function(r) { return md ? (md.length === 3 ? mdIN(r).indexOf(md) === 0 : mdIN(r) === md) : [r.o[13], r.o[0], r.o[5]].some(function(x) { return boDau(x || "").indexOf(qb) >= 0; }) || (so.length >= 4 && String(r.o[2] || "").replace(/\D/g, "").indexOf(so) >= 0); });
   NH.timKhop = {}; khop.forEach(function(r) { NH.timKhop[r.dong] = 1; }); apDungTim();
   var moi = khop.filter(function(r) { return r.an && !(NH.timHien && NH.timHien[r.dong]); }); NH.timHien = NH.timHien || {};
   moi.forEach(function(r) { NH.timHien[r.dong] = Date.now(); });
@@ -7676,6 +7677,12 @@ function thayIcon(goc) {
   }
   var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(to, 300); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
   setTimeout(to, 800);
+})();
+</script>
+<script>
+(function() { try { localStorage.setItem("olia_nh_xem", "all"); } catch (e) {} if (window.NH) NH.thang = "all";
+  var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(function() { if (window.NH && NH.thang !== "all" && window.Q && Q.tab === "nhap" && typeof veNhap === "function") { NH.thang = "all"; veNhap(); } }, 200); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+  var o = document.getElementById("timO"); if (o && !/tháng/.test(o.placeholder)) o.placeholder = "🔍 Tìm khách: tên, SĐT, mã đơn, tháng (t12)…";
 })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
