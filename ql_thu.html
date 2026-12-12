@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="23bd0c9a08">
+<meta name="olia-ban" content="fac523303d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2792,7 +2792,7 @@ function thueNhom(ds) {
   var so = function(v) { return Number(String(v || "").replace(/[^\d-]/g, "")) || 0; }, f = function(n) { return tienM(String(Math.round(n))); }, f2 = function(n) { return Math.round(n).toLocaleString("en-US"); };
   var th = !NH.thang || NH.thang === "all" ? Q.d.homNay.slice(0, 7) : NH.thang, dd = function(k) { return k ? Number(k.slice(8)) + "/" + Number(k.slice(5, 7)) : "?"; };
   var dot = {}; ds.forEach(function(r) { var k = ngayIN(r, th) || "?"; (dot[k] = dot[k] || []).push(r); });
-  var giong = ds.every(function(x) { return [1, 2].every(function(l) { return !!x["thue" + l] === !!ds[0]["thue" + l] && ((x.ngThue || [])[l - 1] || "") === ((ds[0].ngThue || [])[l - 1] || ""); }); });   /* các phòng nhập thuế cùng lần (hoặc chưa nhập) -> 1 cặp L1/L2; khác lần / khác ngày mới tách từng phòng */
+  var giong = [1, 2].every(function(l) { var ngs = {}; ds.forEach(function(x) { var v = (x.ngThue || [])[l - 1]; if (v) ngs[v] = 1; }); return ds.every(function(x) { return !!x["thue" + l] === !!ds[0]["thue" + l]; }) && Object.keys(ngs).length <= 1; });   /* phòng tích chung không có ngày riêng = cùng lần */   /* các phòng nhập thuế cùng lần (hoặc chưa nhập) -> 1 cặp L1/L2; khác lần / khác ngày mới tách từng phòng */
   return '<div class="tn-dots">' + Object.keys(dot).sort().map(function(k) {
     var g = dot[k], tong = g.reduce(function(a, r) { return a + so(r.o[19]); }, 0), coc50 = tong / 2, lan = {}, thu = 0;
     g.forEach(function(r) { (r.ngThue || []).forEach(function(ng, i) { var t = (r.tienThue || [])[i] || 0; var kk = ng + "|" + t; if (t && !lan[kk]) { lan[kk] = { ng: ng, t: t }; thu += t; } }); });
