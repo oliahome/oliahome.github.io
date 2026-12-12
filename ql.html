@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="cf43fabfd3">
+<meta name="olia-ban" content="14cd082d59">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1906,6 +1906,7 @@ html body #app tr.dt-ct .dt-g [data-j],html body #app tr.dt-ct .dt-g .sua{pointe
 @media(min-width:701px){html body #app tr.dt-nhom td>.dt-g,html body #app tr.dt-nhom td>.dtn-ds,html body #app tr.dt-nhom td>.dt-nut,html body #app tr.dt-nhom td>.dt-h{max-width:560px!important}html body #app tr.dt-nhom .dtn-r{grid-template-columns:80px max-content max-content 1fr max-content max-content!important;column-gap:12px!important;max-width:560px}html body #app tr.dt-nhom .dt-nut{flex-wrap:wrap!important}html body #app tr.dt-nhom .dt-nut>.xoa{margin-left:0!important}}
 @media(min-width:1200px){html body #app .nh .nh-cuon.nh-cuon>table.nh-dt.nh-dt.nh-dt{width:auto!important;min-width:0!important;max-width:1180px!important}html body #app .nh-cuon>table.nh-dt td.o-phng+td{min-width:220px}}
 @media(min-width:1200px){html body .top,html body #app .nh>.nh-bar,html body #app .nh .nh-bar,html body #tabs{zoom:var(--zk,1)}}
+@media(min-width:1200px){html body .top{zoom:var(--zk,var(--zt,1))}html body #app>:not(.nh):not(script){zoom:var(--zt,1)}html body #tabs{zoom:var(--zt,1)}}
 </style>
 </head>
 <body>
@@ -8066,6 +8067,7 @@ document.addEventListener("click", function(e) { var v = e.target.closest && e.t
   addEventListener("resize",hen); hen();
 })();
 </script>
+<script>(function(){function d(){if(innerWidth<1200){document.documentElement.style.removeProperty("--zt");return;}var k=Math.round(Math.max(1,Math.min(1.35,innerWidth/1350))*100)/100;document.documentElement.style.setProperty("--zt",String(k));}addEventListener("resize",d);d();})();</script>
 <script>/* tự tải lại khi có bản mới */(function(){
 var m=document.querySelector('meta[name="olia-ban"]'),ban=m&&m.content,dang=0,luc=0;
 function dangSuaGi(){return document.querySelector("input:focus,textarea:focus,select:focus,[contenteditable]:focus")||document.querySelector(".tx-xn,.pop-thue,#nhCoc,.ab-nhap,#drawer.open")}
