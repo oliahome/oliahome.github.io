@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="b5e7a7dda1">
+<meta name="olia-ban" content="d6c40e1bd5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2692,7 +2692,7 @@ addEventListener("resize", dongMenuCon); addEventListener("keydown", function(e)
     if (document.querySelector(".nut-rail")) return;
     try { if (localStorage.getItem("olia_an_rail") === "1") document.body.classList.add("an-rail"); } catch (e) {}
     var n = document.createElement("button"); n.type = "button"; n.className = "nut-rail";
-    var dat = function() { var a = document.body.classList.contains("an-rail"); n.title = a ? "Hiện menu" : "Thu gọn menu"; n.setAttribute("aria-label", n.title); };
+    var dat = function() { var a = document.body.classList.contains("an-rail"); n.removeAttribute("title"); n.setAttribute("aria-label", a ? "Hiện menu" : "Thu gọn menu"); };
     n.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
     n.addEventListener("click", function() { var a = document.body.classList.toggle("an-rail"); try { localStorage.setItem("olia_an_rail", a ? "1" : "0"); } catch (e) {} dat(); dongMenuCon(); setTimeout(function() { dispatchEvent(new Event("resize")); }, 260); });
     dat(); document.body.appendChild(n);
@@ -7964,6 +7964,7 @@ document.addEventListener("click", function(e) { var v = e.target.closest && e.t
   hen();
 })();
 </script>
+<script>(function(){var h=0;function bo(){document.querySelectorAll(".nut-gon[title],.nut-xoay[title],.nut-rail[title]").forEach(function(n){if(!n.getAttribute("aria-label"))n.setAttribute("aria-label",n.title);n.removeAttribute("title");});}new MutationObserver(function(){if(h)return;h=setTimeout(function(){h=0;bo();},300);}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["title"]});bo();})();</script>
 <script>/* tự tải lại khi có bản mới */(function(){
 var m=document.querySelector('meta[name="olia-ban"]'),ban=m&&m.content,dang=0,luc=0;
 function dangSuaGi(){return document.querySelector("input:focus,textarea:focus,select:focus,[contenteditable]:focus")||document.querySelector(".tx-xn,.pop-thue,#nhCoc,.ab-nhap,#drawer.open")}
