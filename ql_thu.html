@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="e144e7749b">
+<meta name="olia-ban" content="42a671799c">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1508,7 +1508,7 @@ html body #app .nh-dt tbody td.nh-tac.co-ag .tac-ag>[data-j="4"]:has(.tt-Done){l
 html body #app .nh-dt tbody tr.gop:not(.gop-cuoi)>td{border-bottom:0!important}
 html body #app .nh-dt tbody tr.gop:not(.gop-dau)>td{border-top:0!important}
 /* cuộn dọc không bị khung bảng giữ lại */
-html body #app .nh-cuon.cuon-ngang{overflow-y:hidden!important;overscroll-behavior-y:auto!important}
+html body #app .nh-cuon.cuon-ngang:not(.cuon-ngang-k){overflow-y:hidden!important;overscroll-behavior-y:auto!important}
 /* thuế nhóm so hàng với dòng lẻ: ngày trên, tiền dưới, canh dưới L1 */
 html body #app .nh-dt td.o-thue-nhom .tn-tom{gap:8px!important;padding:0!important}
 html body #app .nh-dt td.o-thue-nhom .tn-tom .tt-ln{display:flex!important;flex-direction:column;align-items:center;line-height:1.2}
@@ -1540,6 +1540,8 @@ html body .tbDauMac button.tb-ic{width:34px!important;height:30px!important;padd
 html body #app .nh-dt thead th{z-index:30!important}
 html body #app .nh-dt td.o-phng{min-width:240px!important}
 html body #app .nh-dt td.o-phng .ph-ngay{flex-wrap:nowrap!important}
+html body #app .nh-dt td.o-phng .ph-ngay{flex-direction:row!important;flex:0 0 auto!important}
+html body #app .nh-dt td.o-cum .ph-ngay{flex:1 1 100%!important}
 </style>
 </head>
 <body>
