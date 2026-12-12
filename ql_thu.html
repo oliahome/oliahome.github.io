@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="5ec416e67f">
+<meta name="olia-ban" content="7629104b4b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -7416,6 +7416,13 @@ function thayIcon(goc) {
       var tr = t.closest("tr"), ck = tr && tr.querySelector(".m5-gh:not(.co-vong)"); if (!ck) return;
       var v = document.createElement("span"); v.className = "vg-dh " + [].filter.call(t.classList, function(c) { return /^stt-/.test(c); }).join(" "); v.title = t.title; v.innerHTML = t.innerHTML;
       ck.classList.add("co-vong"); ck.appendChild(v); t.remove();
+    });
+    var ds = (window.NH && NH.bang && NH.bang.ds) || [];
+    document.querySelectorAll(".nh-dt tbody .m5-gh:not(.co-vong)[data-v]").forEach(function(ck) {
+      var r = ds.filter(function(x) { return String(x.dong) === ck.dataset.v; })[0], h = r && typeof tagCon === "function" ? tagCon(r) : ""; if (!h) return;
+      var tm = document.createElement("div"); tm.innerHTML = h; var t = tm.firstChild; if (!t || !t.classList || !t.classList.contains("vong")) return;
+      var v = document.createElement("span"); v.className = "vg-dh " + [].filter.call(t.classList, function(c) { return /^stt-/.test(c); }).join(" "); v.title = t.title; v.innerHTML = t.innerHTML;
+      ck.classList.add("co-vong"); ck.appendChild(v);
     });
   }
   var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(chuyen, 40); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true }); setTimeout(chuyen, 300);
