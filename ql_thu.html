@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="8c35f74ff4">
+<meta name="olia-ban" content="a98a8f072d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1680,6 +1680,10 @@ html body #app .bk.Done.dn-xam{background:#5f6166!important;border-color:#77797e
 html:not(.toi) body #app .bk.Done.dn-xam{background:#c9cacd!important;border-color:#b4b5b8!important}
 html body #app .bk.Done.dn-cu::after{display:none!important}
 html body #app .bk.Done::after{top:var(--dt,50%)!important;transform-origin:100% 0!important;transform:scale(var(--ds,1)) rotate(-5deg)!important;margin-top:1px}
+/* Cuộn: thanh trên tự ẩn khi cuộn xuống, tiêu đề bảng dính ngay dưới thanh */
+html body header.top{transition:transform .22s ease}
+html.an-dau body header.top{transform:translateY(-100%)}
+html body #app .nh-b th{top:var(--dauH,0px)!important;transition:top .22s ease}
 </style>
 </head>
 <body>
@@ -7350,6 +7354,14 @@ function thayIcon(goc) {
   }
   var hen; new MutationObserver(function() { clearTimeout(hen); hen = setTimeout(doDau, 60); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
   addEventListener("resize", function() { clearTimeout(hen); hen = setTimeout(doDau, 80); }); addEventListener("scroll", function() { clearTimeout(hen); hen = setTimeout(doDau, 80); }, true); setTimeout(doDau, 300); window.doDauLich = doDau;
+})();
+</script>
+<script>
+(function() {
+  var truoc = scrollY, H = document.documentElement;
+  function dat() { var h = document.querySelector("header.top"); if (!h) return; var st = getComputedStyle(h).position === "sticky" || getComputedStyle(h).position === "fixed"; H.style.setProperty("--dauH", st && !H.classList.contains("an-dau") ? h.offsetHeight + "px" : "0px"); }
+  addEventListener("scroll", function() { var y = scrollY, d = y - truoc; if (Math.abs(d) < 6) return; var an = d > 0 && y > 160 && !document.querySelector("header.top .menu:not([hidden]), #menu.mo, #menu:not([hidden]).on"); if (y < 80) an = false; if (H.classList.contains("an-dau") !== an) { H.classList.toggle("an-dau", an); dat(); } truoc = y; }, { passive: true });
+  addEventListener("resize", dat); setTimeout(dat, 300); setTimeout(dat, 3000);
 })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
