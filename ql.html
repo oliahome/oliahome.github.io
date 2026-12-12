@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="e54c9b9703">
+<meta name="olia-ban" content="1beb57685f">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3829,21 +3829,32 @@ function moDoiChieu(nut) {
   var cu = $("#dcDs"); if (cu) return cu.remove(); if (vuaBoQH("dcDs")) return;
   var so = function(v) { return Number(String(v || "").replace(/[^\d-]/g, "")) || 0; }, f2 = function(n) { return Math.round(n).toLocaleString("en-US"); };
   var da = {}, ds = [], tongThu = 0, tongThue = 0, khop = 0;
-  (NH.bang && NH.bang.ds || []).forEach(function(r) { if (r.huy || da[r.dong] || !String(r.o[13] || r.o[0] || "").trim()) return;
-    var g = null; Object.keys(NH.nhomMap || {}).some(function(k) { var n = NH.nhomMap[k]; if (n.some(function(x) { return x.dong === r.dong; })) { g = n; return true; } return false; }); g = g || [r];
-    g.forEach(function(x) { da[x.dong] = 1; });
-    var thu = 0, lan = {}, thue = 0; g.forEach(function(x) { thu += TRANG_THAI_OK(x.tt) === "Done" ? so(x.o[19]) : so(x.o[20]);
+  var tat = (NH.bang && NH.bang.ds || []).filter(function(r) { return !r.huy && String(r.o[13] || r.o[0] || "").trim(); });
+  var cha = {}, tim = function(d) { while (cha[d] !== d) { cha[d] = cha[cha[d]]; d = cha[d]; } return d; }, noi2 = function(a2, b2) { a2 = tim(a2); b2 = tim(b2); if (a2 !== b2) cha[a2] = b2; };
+  tat.forEach(function(r) { cha[r.dong] = r.dong; });
+  var tenK = function(r) { return String(r.o[13] || r.o[0] || "").trim().toLowerCase().replace(/\s+/g, " "); }, theoTen = {};
+  tat.forEach(function(r) { (theoTen[tenK(r)] = theoTen[tenK(r)] || []).push(r); });
+  Object.keys(NH.nhomMap || {}).forEach(function(k) { var n = NH.nhomMap[k].filter(function(x) { return cha[x.dong] !== undefined; }); for (var i = 1; i < n.length; i++) noi2(n[0].dong, n[i].dong); });
+  tat.forEach(function(r) { (r.noi || []).forEach(function(x) { if (cha[x.dong] !== undefined) noi2(r.dong, x.dong); }); });
+  Object.keys(theoTen).forEach(function(t) { var n = theoTen[t]; for (var i = 0; i < n.length; i++) for (var j = i + 1; j < n.length; j++) { var x = n[i], y = n[j];
+    var lien = String(x.o[11] || "").trim() && (String(x.o[11]).trim() === String(y.o[10] || "").trim() || String(y.o[11] || "").trim() === String(x.o[10] || "").trim());
+    var chung = (x.ngThue || []).some(function(ng, a3) { var t3 = (x.tienThue || [])[a3]; return t3 && (y.ngThue || []).some(function(ng2, b3) { return ng2 === ng && (y.tienThue || [])[b3] === t3; }); });
+    if (lien || chung) noi2(x.dong, y.dong); } });
+  var cum = {}; tat.forEach(function(r) { (cum[tim(r.dong)] = cum[tim(r.dong)] || []).push(r); });
+  Object.keys(cum).forEach(function(kc) { var g = cum[kc], r = g[0];
+    var thu = 0, lan = {}, thue = 0; g.forEach(function(x) { var tx = 0; (x.tienThue || []).forEach(function(t4) { tx += t4 || 0; });
+      if (laABr(x)) { thu += (x.thue2 || (x.thue1 && (x.ngThue || []).length)) ? tx : 0; } else thu += TRANG_THAI_OK(x.tt) === "Done" ? so(x.o[19]) : so(x.o[20]);
       (x.ngThue || []).forEach(function(ng, i) { var t = (x.tienThue || [])[i] || 0, k = ng + "|" + t; if (t && !lan[k]) { lan[k] = 1; thue += t; } }); });
     if (!thu && !thue) return; tongThu += thu; tongThue += thue;
     var lech = thu - thue; if (Math.abs(lech) <= 1000) { khop++; return; }
-    ds.push({ r: g[0], g: g, thu: thu, thue: thue, lech: lech }); });
+    ds.push({ r: g[0], g: g, thu: thu, thue: thue, lech: lech, chuaSo: !thue && g.some(function(x) { return x.thue1 || x.thue2; }) }); });
   ds.sort(function(a, b) { return Math.abs(b.lech) - Math.abs(a.lech); });
   var p = document.createElement("div"); p.id = "dcDs"; p.className = "tx-xn qh-ds dc-ds"; p.setAttribute("role", "dialog");
   p.innerHTML = '<div class="tx-xn-n"><b>🧮 Đối chiếu thu – thuế</b> <small class="muted">' + khop + " khách khớp · " + ds.length + " lệch</small></div>" +
     '<div class="dc-tong"><span>Đã thu <b>' + f2(tongThu) + '</b></span><span>Sổ thuế <b>' + f2(tongThue) + '</b></span><span class="' + (Math.abs(tongThu - tongThue) > 1000 ? "dc-am" : "dc-ok") + '">Lệch <b>' + f2(tongThu - tongThue) + "</b></span></div>" +
     '<div class="qh-l">' + (ds.length ? ds.map(function(x) { var r = x.r;
-      return '<button type="button" class="qh-i dc-i" data-dc="' + r.dong + '"><span class="qh-t"><b>' + esc(hoaDau(r.o[13] || r.o[0])) + "</b> <small>" + esc(x.g.map(function(y) { return String(y.o[9] || "").trim(); }).join("+")) + " · " + esc(String(r.o[10] || "")) + '</small></span><span class="qh-m"><small>thu ' + f2(x.thu) + " · thuế " + f2(x.thue) + '</small><i class="' + (x.lech > 0 ? "qh-con" : "qh-l2") + '">' + (x.lech > 0 ? "thuế thiếu " : "thuế dư ") + f2(Math.abs(x.lech)) + "</i></span></button>"; }).join("") : '<div class="muted sm" style="padding:8px">✓ Tất cả khớp</div>') + "</div>" +
-    '<small class="muted">Đã thu = ô Cọc (đơn Done = tổng hoá đơn) · chỉ tính các dòng đang có trong bảng</small><div class="tx-xn-b"><button type="button" class="btn" data-dc="0">Đóng</button></div>';
+      return '<button type="button" class="qh-i dc-i" data-dc="' + r.dong + '"><span class="qh-t"><b>' + esc(hoaDau(r.o[13] || r.o[0])) + "</b> <small>" + esc(x.g.map(function(y) { return String(y.o[9] || "").trim(); }).join("+")) + " · " + esc(String(r.o[10] || "")) + '</small></span><span class="qh-m"><small>thu ' + f2(x.thu) + " · thuế " + f2(x.thue) + '</small><i class="' + (x.lech > 0 ? "qh-con" : "qh-l2") + '">' + (x.chuaSo ? "đã tích L1 nhưng chưa có số " : x.lech > 0 ? "thuế thiếu " : "thuế dư ") + f2(Math.abs(x.lech)) + "</i></span></button>"; }).join("") : '<div class="muted sm" style="padding:8px">✓ Tất cả khớp</div>') + "</div>" +
+    '<small class="muted">Đã thu = tiền thật đã nhận: ô Cọc (đơn Done = tổng hoá đơn), Airbnb = tiền Airbnb đã trả · không tính phần còn lại · gộp khách nhiều phòng / ở nối</small><div class="tx-xn-b"><button type="button" class="btn" data-dc="0">Đóng</button></div>';
   document.body.appendChild(p);
   var b = nut.getBoundingClientRect(); p.style.left = (Math.max(8, Math.min(b.left, innerWidth - p.offsetWidth - 8)) + scrollX) + "px"; p.style.top = (b.bottom + 6 + scrollY) + "px";
   p.addEventListener("click", function(e) { var bt = e.target.closest("[data-dc]"); if (!bt) return; var d = Number(bt.dataset.dc); p.remove(); if (!d) return;
