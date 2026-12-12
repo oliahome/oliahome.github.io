@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="062d69763a">
+<meta name="olia-ban" content="6cb328096e">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1572,6 +1572,10 @@ html body #app .nh-dt td.o-nhieu .ph-trai.ph-ds{flex:1 1 auto!important;min-widt
 html.toi body #app .nh-dt tbody tr>td{border-top-color:rgba(255,255,255,.29)!important}
 html:not(.toi) body #app .nh-dt tbody tr>td{border-top-color:rgba(0,0,0,.2)!important}
 html body #app .nh-dt tbody tr.gop:not(.gop-dau)>td{border-top:0!important}
+/* viên ngày khác tháng: tự nới, không đè dấu – */
+html body #app .nh-dt .m5:has(sub){width:auto!important;min-width:104px!important}
+html body #app .nh-dt .m5 sub{font-size:.62em;margin-left:1px;margin-right:2px;vertical-align:baseline;position:relative;top:.15em}
+html body #app .nh-dt .m5 .m5-g{margin:0 4px!important;position:relative;z-index:1}
 </style>
 </head>
 <body>
