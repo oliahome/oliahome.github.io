@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="d037cd6169">
+<meta name="olia-ban" content="2fc08094f2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -7836,6 +7836,17 @@ document.addEventListener("click", function(e) { var v = e.target.closest && e.t
       if (th && th.nextElementSibling) th.nextElementSibling.classList.toggle("ten-goc", bat); }); }
   var h; new MutationObserver(function() { if (h) return; h = setTimeout(function() { h = 0; chay(); }, 250); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
   addEventListener("resize", function() { setTimeout(chay, 100); }); setTimeout(chay, 600);
+})();
+</script>
+<script>
+(function() {
+  function chay() { document.querySelectorAll("table.nh-dt td.o-phng .ph-gop").forEach(function(g) { var tr = g.querySelector(".ph-trai.ph-ds"), ng = g.querySelector(".ph-ngay"); if (!tr || !ng) return;
+      var ds = tr.querySelectorAll('.ph-1>[data-j="9"]'); if (ds.length < 2) return;
+      ds.forEach(function(d) { if (d.dataset.tenDu && d.textContent !== d.dataset.tenDu && d.textContent !== d.dataset.tenDu.slice(0, 3)) delete d.dataset.tenDu; });
+      ds.forEach(function(d) { if (d.dataset.tenDu) d.textContent = d.dataset.tenDu; });
+      if (ng.getBoundingClientRect().top >= tr.getBoundingClientRect().bottom - 2) ds.forEach(function(d) { var t = d.textContent.trim(); if (t.length > 3) { d.dataset.tenDu = t; d.textContent = t.slice(0, 3); } }); }); }
+  var h; new MutationObserver(function() { if (h) return; h = setTimeout(function() { h = 0; chay(); }, 400); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+  addEventListener("resize", function() { setTimeout(chay, 200); }); setTimeout(chay, 900);
 })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
