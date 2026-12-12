@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="7a2785d9ba">
+<meta name="olia-ban" content="6514207040">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1757,6 +1757,8 @@ html body #app .nh .nh-bar.nh-bar.bar-mo{flex-wrap:wrap!important;overflow:visib
 html body #app .nh .nh-bar.nh-bar.bar-mo>.cum{flex-wrap:nowrap!important}
 html body #app .nh .nh-bar.nh-bar:not(.bar-mo){overflow:hidden!important}
 }
+html body #app table.nh-dt td.o-thue{overflow:hidden!important}
+html body #app table.nh-dt td.o-thue .tn-dot2,html body #app table.nh-dt td.o-thue .tn-dots{flex-wrap:wrap!important;white-space:normal!important;max-width:100%}
 </style>
 </head>
 <body>
@@ -7502,6 +7504,8 @@ function thayIcon(goc) {
     if (typeof vuaKhung !== "function" || (window.VK && VK.that) || Date.now() - luc < 600) return;
     var lech = [].some.call(document.querySelectorAll(".vk"), function(bc) { var t = bc.querySelector("table.nh-dt"); if (!t || !bc.offsetWidth) return false; var w = t.getBoundingClientRect().width; return w > bc.clientWidth + 2 || w < bc.clientWidth - 16; });
     if (lech) { luc = Date.now(); vuaKhung(); }
+    document.querySelectorAll(".vk").forEach(function(bc) { var t = bc.querySelector("table.nh-dt"); if (!t || !bc.offsetWidth || bc.classList.contains("cuon-ngang")) return; var W = bc.clientWidth - 2;
+      for (var i = 0; i < 3; i++) { var r = t.getBoundingClientRect().width, z = parseFloat(t.style.zoom) || 1; if (!r || Math.abs(r - W) <= 1.5) break; z = Math.min(1.2, z * W / r); t.style.zoom = z.toFixed(4); t.style.setProperty("--vkW", (W / z).toFixed(0) + "px"); } });
   }
   var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(vua, 350); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
   addEventListener("resize", function() { clearTimeout(h); h = setTimeout(vua, 400); }); setTimeout(vua, 900);
