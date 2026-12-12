@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="d78d7c3c3c">
+<meta name="olia-ban" content="c96133b7c3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -7687,11 +7687,12 @@ function thayIcon(goc) {
       var moi = Math.abs(dich) > 0.5 ? "translateX(" + Math.round(dich) + "px)" : ""; if (Math.abs(dich - cx) > 1.5 && moi !== cu) { g.style.transform = moi; doi = 1; }
       var dn = td.querySelector('[data-j="4"]'); if (dn && dn.offsetWidth && /DONE/.test(getComputedStyle(dn, "::after").content)) { var cu2 = dn.style.translate, c2 = parseFloat(cu2) || 0, p = dn.getBoundingClientRect(), gq = g.getBoundingClientRect(), d2 = ((gq.left + gq.width / 2) - (p.left + p.width / 2)) / z + c2, m2 = Math.abs(d2) > 0.5 ? d2.toFixed(1) + "px 0" : ""; if (Math.abs(d2 - c2) > 1.5 && m2 !== cu2) dn.style.translate = m2; }
     });
-    if (doi) { tu = 1; dispatchEvent(new Event("resize")); tu = 0; }
+    if (doi) { tu = 1; khoa = Date.now(); dispatchEvent(new Event("resize")); tu = 0; }
   }
-  var h, tu = 0; new MutationObserver(function() { clearTimeout(h); h = setTimeout(giua, 160); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
-  addEventListener("resize", function() { if (tu) return; clearTimeout(h); h = setTimeout(giua, 160); }); setTimeout(giua, 600);
-  new MutationObserver(function(ms) { if (!ms.some(function(m) { return !(m.target.classList && (m.target.classList.contains("tac-g") || m.target.getAttribute("data-j") === "4")); })) return; clearTimeout(h); h = setTimeout(giua, 160); }).observe(document.getElementById("app") || document.body, { attributes: true, attributeFilter: ["style"], subtree: true });
+  var h, tu = 0, khoa = 0, hen = function() { if (Date.now() - khoa < 900) return; clearTimeout(h); h = setTimeout(giua, 160); };
+  new MutationObserver(function(ms) { if (ms.some(function(m) { return [].some.call(m.addedNodes, function(n) { return n.nodeType === 1 && n.tagName !== "SPAN"; }); })) khoa = 0; hen(); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+  addEventListener("resize", function() { if (tu) return; khoa = 0; hen(); }); setTimeout(giua, 600);
+  new MutationObserver(function(ms) { if (!ms.some(function(m) { return !(m.target.classList && (m.target.classList.contains("tac-g") || m.target.getAttribute("data-j") === "4")); })) return; hen(); }).observe(document.getElementById("app") || document.body, { attributes: true, attributeFilter: ["style"], subtree: true });
 })();
 </script>
 <script>
