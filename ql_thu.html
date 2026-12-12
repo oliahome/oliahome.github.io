@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="78c8a4f98d">
+<meta name="olia-ban" content="580cebf8ba">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3228,7 +3228,7 @@ function nutKichBan(ds, mot) {
   var nut = { an: [anB, hd], hoan: [hd, mot ? anB : ""], done: [mot ? anB : "", hd], chua: [nc, hd], coc: [hd, hc] }[kb[0]];
   return '<div class="dt-nut"><span class="kb-tt kb-' + kb[0] + '">' + kb[1] + "</span>" + nut.join("") + sua + (mot ? "" : '<button class="btn dtn-tach" type="button" title="Tách lẻ: xổ chi tiết riêng từng phòng"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Tách lẻ từng phòng</button>') + xoa + "</div>";
 }
-function gioNhapCT(ms) { if (!(ms > 0)) return ""; var d = new Date(ms), z = function(n) { return ("0" + n).slice(-2); };
+function gioNhapCT(ms) { if (!(ms > 0) || !isFinite(ms)) return ""; var d = new Date(ms), z = function(n) { return ("0" + n).slice(-2); };
   return '<div class="dt-nhap"><span>' + '<svg class="icn" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></svg>' + " Thời gian nhập</span><b>" + z(d.getHours()) + ":" + z(d.getMinutes()) + " · " + z(d.getDate()) + "/" + z(d.getMonth() + 1) + "/" + d.getFullYear() + "</b></div>"; }
 function chiTietDT(r, b, ncot) {
   var an = r.an;
