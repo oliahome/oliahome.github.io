@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="3396251475">
+<meta name="olia-ban" content="2ee80debbd">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1466,6 +1466,27 @@ html body #app .nh-dt td.o-mota>div{overflow-wrap:anywhere;white-space:normal!im
 html body #app .nh-dt tbody td.nh-tac.co-ag .tac-ag>[data-j="4"]:has(.tt-Done){left:-64px!important;top:calc(100% + 2px)!important;width:56px!important;transform:rotate(-6deg)!important;display:flex!important;justify-content:center}
 html body #app .nh-dt tbody td.nh-tac.co-ag .tac-ag>[data-j="4"]:has(.tt-Done)::after{font-size:9px!important;letter-spacing:1.5px!important;padding:0 5px!important;border-width:1.5px!important;border-radius:4px!important;color:rgba(255,255,255,.18)!important;border-color:rgba(255,255,255,.16)!important}
 html body #app .nh-dt td.o-thue .t-ck>span{min-width:40px!important;box-sizing:border-box!important;display:inline-flex!important;justify-content:center!important}
+html body #app .nh-dt .m5 .m5-o{background:#5b5d62!important;color:#fff!important}
+html body #app .nh-dt td [data-j="13"]{white-space:nowrap}
+html body #app table.nh-dt{margin-left:auto!important;margin-right:auto!important}
+html body #app .nh-dt th.o-mota,html body #app .nh-dt td.o-mota{min-width:120px!important;max-width:200px!important}
+html body #app .nh-dt tbody td:has(>.tag-con),html body #app .nh-dt tbody td:has(.tag-con){padding-bottom:18px!important}
+html body #app .nh-dt td.o-cum .ph-trai.ph-ds{flex:1 1 100%!important;min-width:0!important;max-width:150px!important;flex-wrap:wrap!important}
+html body #app .nh-dt td.o-cum{max-width:180px}
+/* thuế nhóm: 1 cột L1 / L2 + các lần chuyển, bấm để xem theo phòng */
+html body #app .nh-dt td.o-thue-nhom.co-tom:not(.mo-ct) .tn-ph{display:none!important}
+html body #app .nh-dt td.o-thue-nhom.mo-ct .tn-tom{display:none!important}
+html body #app .nh-dt td.o-thue-nhom .tn-tom{all:unset;cursor:pointer;display:flex;gap:6px;align-items:flex-start;justify-content:flex-start;padding:2px 0}
+html body #app .nh-dt td.o-thue-nhom .tn-tom .tt-c{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:40px}
+html body #app .nh-dt td.o-thue-nhom .tn-tom .tt-p{min-width:40px;box-sizing:border-box;text-align:center;border-radius:999px;font-size:11px;font-weight:700;padding:2px 6px;border:1.5px dashed rgba(255,255,255,.3);color:rgba(255,255,255,.55)}
+html body #app .nh-dt td.o-thue-nhom .tn-tom .tt-p.on{background:#4f9a3a;border:1.5px solid #4f9a3a;color:#fff}
+html body #app .nh-dt td.o-thue-nhom .tn-tom .tt-ln{font-size:10px;line-height:1.25;color:rgba(255,255,255,.7);white-space:nowrap;font-variant-numeric:tabular-nums}
+html body #app .nh-dt td.o-thue-nhom .tn-tom .tt-ln b{color:#8fd07a;font-weight:700}
+/* phân bổ lại: phòng rộng hơn, ghi chú gọn */
+html body #app .nh-dt td.o-phng{min-width:178px!important}
+html body #app .nh-dt td.o-cum{max-width:none!important}
+html body #app .nh-dt td.o-cum .ph-trai.ph-ds{max-width:none!important}
+html body #app .nh-dt th.o-mota,html body #app .nh-dt td.o-mota{min-width:90px!important;max-width:170px!important}
 </style>
 </head>
 <body>
@@ -2901,7 +2922,7 @@ function bangDT(b, ds, mo, dt) {
   if (mo) NHOM.unshift([0]);
   var so = { 6: 1, 7: 1, 8: 1, 12: 1, 14: 1, 15: 1, 17: 1, 18: 1, 19: 1, 20: 1, 21: 1 }, giua = { 1: 1, 3: 1, 4: 1, 5: 1, 9: 1, 12: 1, 14: 1, 15: 1 };
   var oj = function(r, j) {
-    var x = r.o[j], st = (r.chu[j] && r.chu[j] !== "#000000" ? "color:" + r.chu[j] + ";" : "") + (r.dam[j] ? "font-weight:700;" : "");
+    var x = j === 16 ? boMau(r.o[j]) : r.o[j], st = (r.chu[j] && r.chu[j] !== "#000000" ? "color:" + r.chu[j] + ";" : "") + (r.dam[j] ? "font-weight:700;" : "");
     var daCoc = j === 20 && Number(String(x || "").replace(/[^\d]/g, "")) > 0;   // đã cọc: số tiền cọc in đậm
     var h0 = '<div class="' + (j === 15 && !String(x == null ? "" : x).trim() ? "te-rong " : "") + (so[j] ? "num " : giua[j] ? "giua " : "") + (daCoc ? "da-coc " : "") + (r.ct[j] && !(j === 19 && laABr(r)) ? "ct" : "sua") + '" data-dong="' + r.dong + '" data-j="' + j + '"' + (st ? ' style="' + st + '"' : "") + ' title="' + esc(b.tieuDe[j] + ": " + x) + '">' + (ICON_O[j] ? '<i class="oi' + (String(x == null ? "" : x).trim() || (j === 7 && String(r.o[8] || "").trim()) ? (j === 7 ? " co-giam" : "") : " rong") + '">' + icn(ICON_O[j], j === 21 ? 17 : 12) + "</i><span>" + oDT(j, x, dt) + "</span>" : oDT(j, x, dt)) + "</div>";
     if (j === 12) {   // IN sớm / OUT trễ: nhãn nhỏ sát mép trên / dưới ô số đêm (không nở ô) — giờ lấy từ Mô tả, không có giờ mà có phụ thu thì ghi "sớm"/"trễ"
@@ -2952,7 +2973,7 @@ function bangDT(b, ds, mo, dt) {
             return td.replace('class="', 'class="o-chung ') + ' rowspan="' + r.gopDs.length + '">' + oj(r, 1) + '<small class="tt-nhom" title="' + esc(r.gopDs.map(function(x) { return String(x.o[9] || "").trim() + ": " + (String(x.o[4] || "").trim() || "Book"); }).join(" · ")) + '">' + (nDone ? "✓ Done " + nDone + "/" + r.gopDs.length : "") + "</small></td>";
           }
           if (r.gopDs && r.gopDs.length > 1 && g[0] === 16) {   // ghi chú: 1 ô chung cho cả khách (giống nhau thì ghi 1 lần, khác nhau thì ghi theo phòng)
-            if (r.gop === -1) return ""; var gcs = r.gopDs.map(function(x) { return String(x.o[16] || "").trim(); }), coGc = gcs.filter(String), giongGc = coGc.every(function(v) { return v === coGc[0]; });
+            if (r.gop === -1) return ""; var gcs = r.gopDs.map(function(x) { return boMau(x.o[16]); }), coGc = gcs.filter(String), giongGc = coGc.every(function(v) { return v === coGc[0]; });
             return td.replace('class="', 'class="o-chung o-gc-nhom ') + ' rowspan="' + r.gopDs.length + '">' + (giongGc ? oj(r, 16) : r.gopDs.map(function(x, i) { return gcs[i] ? '<div class="gc-p"><small>' + esc(String(x.o[9] || "").trim()) + ":</small> " + oj(x, 16) + "</div>" : ""; }).join("")) + "</td>";
           }
           if (r.gopDs && r.gopDs.length > 1 && (g[0] === 1 || g[0] === 10 || g[0] === 12 || g[0] === 14 || g[0] === 17)) {   // khách cùng tên: nguồn+trạng thái / ngày ở / số đêm giống nhau cả nhóm -> 1 ô chung
@@ -2964,9 +2985,17 @@ function bangDT(b, ds, mo, dt) {
           if (g[0] === 13 && r.gopDs && r.gopDs.length > 1) { if (r.gop === -1) return ""; return td.replace('class="', 'class="o-ten-nhom ') + ' rowspan="' + r.gopDs.length + '">' + g.map(function(j) { return oj(r, j); }).join("") + tagMoi(Math.max.apply(null, r.gopDs.map(function(x) { return x.nhapLuc || 0; }))) + tenNhom(r.gopDs, !NH.thang || NH.thang === "all" ? Q.d.homNay.slice(0, 7) : NH.thang) + "</td>"; }   // khách nhiều phòng: 1 khung tên chung
           if (g[0] === 10) return td.replace('class="', 'class="o-m5 ') + ">" + oIO(r, oj) + "</td>";
           if (g[0] === 9 && g.indexOf(10) >= 0) {
-            var cumP = r.gopDs && r.gopDs.length > 1 && r.gopDs.every(function(y) { return String(y.o[10]) === String(r.gopDs[0].o[10]) && String(y.o[11]) === String(r.gopDs[0].o[11]); });
-            if (cumP && r.gop === -1) return "";   /* 🏠 cụm phòng cùng ngày: 1 khung chung (rowspan) ở dòng đầu */
-            if (cumP) return td.replace('class="', 'class="o-phng o-cum ') + ' rowspan="' + r.gopDs.length + '"><div class="ph-gop"><div class="ph-trai ph-ds">' + r.gopDs.map(function(y) { return '<div class="ph-1">' + g.filter(function(j) { return j !== 10; }).map(function(j) { return oj(y, j); }).join("") + "</div>"; }).join("") + '</div><div class="ph-ngay"><button type="button" class="m5-gh" data-act="nhGioKhach" data-v="' + r.dong + '" aria-label="Sửa ngày · gia hạn · OUT trễ · IN sớm"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></g></svg></button>' + oIO(r, oj) + "</div></div></td>";
+            var cumDs = null;
+            if (r.gopDs && r.gopDs.length > 1) {   /* 🏠 cùng khách: các phòng liền nhau cùng IN/OUT gộp 1 khung (rowspan) */
+              var gk = r.gopDs.map(function(y) { return String(y.o[10]) + "|" + String(y.o[11]); }), vt = r.gopDs.indexOf(r);
+              if (vt < 0) vt = r.gopDs.map(function(y) { return y.dong; }).indexOf(r.dong);
+              if (vt >= 0) {
+                if (vt > 0 && gk[vt] === gk[vt - 1]) return "";
+                var ce = vt; while (ce + 1 < gk.length && gk[ce + 1] === gk[vt]) ce++;
+                if (ce > vt) cumDs = r.gopDs.slice(vt, ce + 1);
+              }
+            }
+            if (cumDs) return td.replace('class="', 'class="o-phng o-cum ') + ' rowspan="' + cumDs.length + '"><div class="ph-gop"><div class="ph-trai ph-ds">' + cumDs.map(function(y) { return '<div class="ph-1">' + g.filter(function(j) { return j !== 10; }).map(function(j) { return oj(y, j); }).join("") + "</div>"; }).join("") + '</div><div class="ph-ngay"><button type="button" class="m5-gh" data-act="nhGioKhach" data-v="' + r.dong + '" aria-label="Sửa ngày · gia hạn · OUT trễ · IN sớm"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></g></svg></button>' + oIO(r, oj) + "</div></div></td>";
             var phT = g.filter(function(j) { return j !== 10; }).map(function(j) { return oj(r, j); }).join("");
             if (r.noi && r.noi.length) { var g0 = (NH.bang.ds || []).filter(function(y) { return y.dong === r.dong; })[0] || r, cBk = [g0].concat(r.noi), ma0 = String(g0.o[5] || "").split(" + ")[0], ttB = cBk.length + " lần book liền nhau · " + cBk.map(function(y) { return String(y.o[5] || "") + ": " + String(y.o[10] || "") + " → " + String(y.o[11] || "") + " · " + String(y.o[12] || "") + " đêm"; }).join(" · ");
               var mT = ">" + esc(r.o[5]) + "<"; if (phT.indexOf(mT) >= 0) phT = phT.replace(mT, '><span class="ph-nb2" title="' + esc(ttB) + '">' + esc(ma0) + "</span><"); }
@@ -4152,7 +4181,7 @@ function donNhap(r) {
   var p = Q.d.phong.filter(function(x) { return x.id === r.phong; })[0] || {}, vao = docNgayNhap(r.vao), ra = docNgayNhap(r.ra, vao);
   var so = function(x) { return Math.round(Number(String(x || "").replace(/[^\d-]/g, "")) || 0); };
   return { ten: hoaDau(r.ten), tenFb: hoaDau(r.tenFb), agent: String(r.agent).trim() || "Facebook", sdt: r.sdt, ngayDat: docNgayNhap(r.ngayDat) || Q.d.homNay,
-    trangThai: r.trangThai, phong: r.phong, vao: vao, ra: ra, nl: (p.khachChuan || 2) + so(r.nlThem), te: so(r.te), giam: so(r.giam), ghiChu: datGioMT(r.ghiChu + (r.giamMo ? (r.ghiChu ? " · " : "") + (so(r.giam) ? "giảm " : "") + r.giamMo : ""), r.gioV == null ? "14:00" : r.gioV, r.gioR == null ? "12:00" : r.gioR),
+    trangThai: r.trangThai, phong: r.phong, vao: vao, ra: ra, nl: (p.khachChuan || 2) + so(r.nlThem), te: so(r.te), giam: so(r.giam), ghiChu: datGioMT(boMau(r.ghiChu + (r.giamMo ? (r.ghiChu ? " · " : "") + (so(r.giam) ? "giảm " : "") + r.giamMo : "")), r.gioV == null ? "14:00" : r.gioV, r.gioR == null ? "12:00" : r.gioR),
     inSom: so(r.inSom), outTre: so(r.outTre), coc: so(r.coc), ghiThue: false };
 }
 function xemNhap(i) {
@@ -4178,6 +4207,8 @@ function nhayToiDong(dong) {
   if (tr) { tr.scrollIntoView({ block: "center", behavior: "smooth" }); tr.classList.add("nhay-trung"); setTimeout(function() { tr.classList.remove("nhay-trung"); }, 2600); }
   setTimeout(function() { var b = document.createElement("button"); b.dataset.act = "sdMo"; b.dataset.v = dong; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); }, tr ? 700 : 0);
 }
+/* bỏ chữ ghi tự động khi dán mẫu (chỉ ẩn trên web, sheet không đổi) */
+function boMau(v) { return String(v == null ? "" : v).split(/\s*·\s*/).filter(function(p) { return !/^(dán mẫu|tổng mẫu\b|mẫu cao hơn\b)/i.test(p.trim()); }).join(" · ").trim(); }
 /** 📋 Dán mẫu tin nhắn đặt phòng -> tự điền dòng nhập (nhiều phòng = nhiều dòng cùng khách) */
 /** mở 1 bảng nhập (Dán mẫu / Dán cọc / Airbnb) -> đóng các bảng khác đang mở */
 function dongBangNhap(giu) { ["nhMau", "dcCoc", "abTien"].forEach(function(id) { if (id !== giu) { var x = document.getElementById(id); if (x) x.remove(); } }); }
@@ -4212,7 +4243,7 @@ function moDanMau(nut) {
       if (i === 0 && du) r.nlThem = String(du); r.nhom = nhomId;
       if (giamTu) r.giamTu = { pt: giamTu.pt, tien: i === 0 ? giamTu.tien : 0 };
       if (k.gia[i] && dem) r.giaMuon = k.gia[i] * dem + (i === 0 && k.phu ? k.phu * dem : 0);
-      r.ghiChu = "dán mẫu" + (k.tong ? " · tổng mẫu " + k.tong.toLocaleString("vi-VN") : ""); NH.dong.push(r); });
+      r.ghiChu = ""; NH.dong.push(r); });
     var moi = NH.dong.slice(-k.phong.length), tongMuon = moi.reduce(function(a2, x) { return a2 + (x.giaMuon || 0); }, 0);   // cọc: 50% giá từng phòng (mặc định) hoặc số tự điền chia theo tỉ lệ giá
     moi.forEach(function(x, i) { var v = kieuCoc === "tu" ? (i === moi.length - 1 ? cocTu - moi.slice(0, -1).reduce(function(a2, y) { return a2 + Number(y.coc || 0); }, 0) : Math.round(cocTu * (tongMuon ? (x.giaMuon || 0) / tongMuon : 1 / moi.length) / 1000) * 1000) : Math.round((x.giaMuon || 0) / 2 / 1000) * 1000; if (v > 0) x.coc = String(v); });
     p.remove(); veNhap(); NH.dong.forEach(function(x, i) { if (!x.kq) xemNhap(i); }); toast("📋 Đã điền " + k.phong.length + " dòng · kiểm lại rồi bấm Lưu");
@@ -6909,6 +6940,36 @@ function thayIcon(goc) {
   var hen = 0, chay = function() { cancelAnimationFrame(hen); hen = requestAnimationFrame(canh); };
   new MutationObserver(function(ms) { if (ms.some(function(m) { return !(m.target.closest && m.target.closest(".ph-cum")); })) chay(); }).observe(document.documentElement, { childList: true, subtree: true });
   addEventListener("resize", chay);
+})();
+</script>
+<script>
+(function() {
+  function k(n) { n = Number(n) || 0; if (n >= 1e6) { var m = Math.floor(n / 1e6), r = Math.round((n % 1e6) / 1000); return m + "m" + (r ? String(r).padStart(3, "0") : ""); } return Math.round(n / 1000) + "k"; }
+  function tatPh() {   /* cụm phòng: không đủ chỗ thì viết tắt tên phòng (Oli · Ind · Bei) */
+    document.querySelectorAll("td.o-cum .ph-ds:not([data-tat])").forEach(function(ds) {
+      var ph = ds.querySelectorAll('.ph-1 [data-j="9"]'); if (!ph.length) return;
+      var ht = ds.closest(".ph-gop"); if (!ht) return;
+      var tran = ph.length >= 3 || [].some.call(ph, function(x) { return x.getBoundingClientRect().right > ht.getBoundingClientRect().right - 4; }) || ds.getBoundingClientRect().height > 30;
+      ds.setAttribute("data-tat", tran ? "1" : "0"); if (!tran) return;
+      [].forEach.call(ph, function(x) { var w = x.lastChild && x.lastChild.nodeType === 3 ? x.lastChild : null, t = (w ? w.nodeValue : x.textContent).trim(); if (t.length > 3) { x.setAttribute("aria-label", t); if (w) w.nodeValue = t.slice(0, 3); else x.textContent = t.slice(0, 3); } });
+    });
+  }
+  function tom() {
+    tatPh();
+    document.querySelectorAll("td.o-thue-nhom:not([data-tom])").forEach(function(td) {
+      td.setAttribute("data-tom", "1");
+      var c1 = td.querySelectorAll('.tn-ck input[data-thue="1"]'), c2 = td.querySelectorAll('.tn-ck input[data-thue="2"]'); if (!c1.length) return;
+      var all = function(l) { return [].every.call(l, function(x) { return x.checked; }); }, some = function(l) { return [].some.call(l, function(x) { return x.checked; }); };
+      var tip = (td.querySelector("[data-tip]") || {}).getAttribute ? td.querySelector("[data-tip]").getAttribute("data-tip") : "", m = /Đã nhập thuế:\s*([^\n]*)/.exec(tip || ""), ls = [];
+      if (m) m[1].split(/\s*·\s*/).forEach(function(p) { var q = /(\d{1,2}\/\d{1,2})\s+([\d.,]+)/.exec(p); if (q) ls.push('<span class="tt-ln"><b>' + q[1] + "</b> " + k(q[2].replace(/[.,]/g, "")) + "</span>"); });
+      var p1 = all(c1) ? "on" : "", p2 = all(c2) ? "on" : "";
+      var h = '<button type="button" class="tn-tom" title="Bấm để xem / tích theo từng phòng"><span class="tt-c"><span class="tt-p ' + p1 + '">' + (p1 ? "✓ " : "") + "L1" + (!p1 && some(c1) ? " ½" : "") + "</span>" + ls.join("") + '</span><span class="tt-c"><span class="tt-p ' + p2 + '">' + (p2 ? "✓ " : "") + "L2" + (!p2 && some(c2) ? " ½" : "") + "</span></span></button>";
+      var ph = td.querySelector(".tn-ph"); if (!ph) return;
+      ph.insertAdjacentHTML("beforebegin", h); td.classList.add("co-tom");
+    });
+  }
+  document.addEventListener("click", function(e) { var b = e.target.closest && e.target.closest(".tn-tom"); if (b) { e.preventDefault(); e.stopPropagation(); b.closest("td").classList.add("mo-ct"); } }, true);
+  var hen; new MutationObserver(function() { clearTimeout(hen); hen = setTimeout(tom, 40); }).observe(document.documentElement, { childList: true, subtree: true }); tom();
 })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
