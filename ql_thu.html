@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="c739776492">
+<meta name="olia-ban" content="f1f2ad9bd1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3580,7 +3580,7 @@ function moAirbnbTien(nut, tien0, ngay0) {
   var cu = $("#abTien"); if (cu) { cu.remove(); if (!tien0) return; }
   var f2 = function(n) { return Math.round(n).toLocaleString("en-US"); }, kq = null, chon = {};
   var p = document.createElement("div"); p.id = "abTien"; p.className = "tx-xn nh-mau ab-nhap"; p.setAttribute("role", "dialog");
-  p.innerHTML = '<div class="tx-xn-n">' + IC_AG.ab.replace(/width="20" height="20"/, 'width="18" height="18"') + '<b>Airbnb chi trả</b> <small class="muted">tổng tiền Airbnb gửi · ngày nhận tiền</small></div>' +
+  p.innerHTML = '<div class="tx-xn-n"><b>Airbnb chi trả</b> <small class="muted">tổng tiền Airbnb gửi · ngày nhận tiền</small></div>' +
     '<div class="ab-o"><input id="abSo" inputmode="numeric" placeholder="Số tiền, vd 2201901"><input id="abNg" type="date" value="' + Q.d.homNay + '"><button type="button" class="btn pri" data-ab="do">Dò đơn</button></div>' +
     '<div id="abBang" class="ab-bang"></div><div class="tx-xn-b ab-chan"><span id="abGhiCho"></span><button type="button" class="btn" data-ab="dong">Đóng</button></div>';
   document.body.appendChild(p);
@@ -7652,6 +7652,7 @@ function thayIcon(goc) {
       if (b.parentElement !== g) { g.appendChild(b); b.classList.add("mo-info"); b.removeAttribute("style"); }
       if (!b.dataset.ic) { b.innerHTML = SVG; b.dataset.ic = "1"; b.title = "Chi tiết"; }
     });
+    var dc = document.querySelector('.nh-bar [data-act="nhDanCoc"] svg'); if (dc && !dc.dataset.coc) { dc.dataset.coc = "1"; dc.innerHTML = '<circle cx="12" cy="15.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 13.2v4.6M10.4 14.6c0-.8.7-1.3 1.6-1.3s1.6.4 1.7 1.1M13.6 16.4c0 .8-.7 1.3-1.6 1.3s-1.6-.4-1.7-1.1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M12 2.5v5.5M9.5 5.6 12 8.1l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'; dc.setAttribute("viewBox", "0 0 24 24"); }
     document.querySelectorAll("table.nh-dt .ph-ds").forEach(function(d) { var k = [].filter.call(d.children, function(x) { return x.offsetWidth; }); if (k.length < 2) { d.classList.remove("ph-gay"); return; } d.classList.remove("ph-gay"); var t0 = k[0].offsetTop; if (k.some(function(x) { return Math.abs(x.offsetTop - t0) > 4; })) d.classList.add("ph-gay"); });
   }
   var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(info, 120); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
