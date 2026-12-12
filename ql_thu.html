@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="03497ddcc7">
+<meta name="olia-ban" content="b6c6f07476">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1837,6 +1837,7 @@ html body #app table.nh-dt.nh-dt tbody tr td.o-tien .k5-tong:has(>.st-phu.co)>.k
 html body #app table.nh-dt.nh-dt tbody tr td.o-phng .ph-ngay{position:relative!important}html body #app table.nh-dt.nh-dt tbody tr td.o-phng .ph-ngay>.m5-gio{position:absolute!important;left:50%;top:-12px;transform:translateX(-50%);margin:0!important;line-height:1;z-index:1;white-space:nowrap}
 @media(max-width:520px){html body #app .kpis{grid-template-columns:1fr 1fr!important}html body #app .kpis .kpi span{white-space:normal!important;overflow:visible!important}}@media(max-width:400px){html body #app .bar:has(.tl-nay){gap:3px!important}html body #app .bar:has(.tl-nay) .btn{min-width:28px!important;padding-left:3px!important;padding-right:3px!important}html body #app .bar:has(.tl-nay) .bar2,html body #app .bar:has(.tl-nay)>*{gap:2px!important}}
 @media(max-width:699px){html body #app .bar:not(:has(.tl-nay)){flex-wrap:wrap!important;row-gap:5px!important}}
+html body #app [data-act="coThat"]{display:none!important}
 </style>
 </head>
 <body>
@@ -2653,7 +2654,7 @@ function taiLich(cb) {
 }
 /* 📐 bảng vừa khung: cột rộng theo nội dung; tổng rộng hơn màn hình thì thu nhỏ cả bảng để luôn thấy đủ các cột (nút 🔎 Cỡ thật để xem chữ to + cuộn ngang) */
 var VK = { _that: (function() { try { return localStorage.getItem("olia_co_that") === "1"; } catch (e) { return false; } })(),
-  get that() { return this._that && window.innerWidth >= 700 && !matchMedia("(orientation:landscape) and (max-height:500px)").matches; },   // điện thoại (dọc lẫn xoay ngang): luôn vừa màn hình, không kéo ngang
+  get that() { return false; },   // điện thoại (dọc lẫn xoay ngang): luôn vừa màn hình, không kéo ngang
   set that(v) { this._that = !!v; } };   // điện thoại: luôn mở ở chế độ vừa màn hình
 function nutCoThat() { return '<button class="btn" data-act="coThat" title="' + (VK.that ? "Thu bảng vừa màn hình để thấy đủ các cột" : "Xem bảng cỡ chữ thật (cuộn ngang)") + '">' + (VK.that ? "⤢ Vừa màn hình" : "🔎 Cỡ thật") + "</button>"; }
 function vuaKhung() {
@@ -2696,6 +2697,7 @@ var DT_BAT = (function() { try { return JSON.parse(localStorage.getItem("olia_dt
 if (DT_BAT.giam == null) DT_BAT.giam = window.innerWidth >= 700;
 try { if (window.innerWidth < 700 && !localStorage.getItem("olia_dt_v2")) { DT_BAT.giam = false; localStorage.setItem("olia_dt_v2", "1"); localStorage.setItem("olia_dt_bat", JSON.stringify(DT_BAT)); } } catch (e) {}   // điện thoại: mặc định ẩn cột sửa/xoá + giảm giá (có trong nút xổ chi tiết) để bảng vừa màn hình   // cột sửa · highlight · ẩn · xoá mặc định hiện
 try { if (!localStorage.getItem("olia_dt_v4")) { DT_BAT.giam = false; localStorage.setItem("olia_dt_v4", "1"); localStorage.setItem("olia_dt_bat", JSON.stringify(DT_BAT)); } } catch (e) {}   /* giảm giá chuyển thành tag trong ô Tiền: tắt cột giảm (1 lần) */
+DT_BAT.giam = true;
 var NH_SHEET = (function() { try { return localStorage.getItem("olia_nh_sheet") === "1"; } catch (e) { return false; } })();
 var NH_GOP = (function() { try { var v = localStorage.getItem("olia_gop"); return v == null ? 60 : Number(v); } catch (e) { return 60; } })();
 var NH = { anNgay: (function() { try { var v = localStorage.getItem("olia_an_ngay"); return !v || v === "1" ? "3p" : v; } catch (e) { return "3p"; } })(), dong: [], hen: {}, gop: NH_GOP, bangCu: NH_SHEET, mo: false, che: "nhap", xep: "in", thang: "all", theo: "vao", bang: null };   // mặc định xem "Tất cả" như sheet   // che: "nhap" | "ds"   // mo: đang xổ cột Tên FB + Phone (mặc định ẩn)
