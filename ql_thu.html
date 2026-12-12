@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="a7b02ce246">
+<meta name="olia-ban" content="fed3129714">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1675,6 +1675,9 @@ html body #app .bk.Done::after{content:"DONE";position:absolute;right:8px;bottom
 html:not(.toi) body #app .bk.Done::after{border-color:rgba(0,0,0,.3);color:rgba(0,0,0,.35)}
 html body #app .bk.Done::after{right:6px!important;bottom:auto!important;top:50%!important;transform-origin:100% 50%;transform:translateY(-50%) rotate(-6deg) scale(var(--ds,1))!important;opacity:var(--do,1)}
 html body #app .bk.Done::after{font-size:8.5px!important;letter-spacing:1px!important;padding:2px 4px!important;border-width:1px!important;border-radius:3px!important}
+/* Lịch: Done không đủ chỗ cho dấu -> khối xám */
+html body #app .bk.Done.dn-xam{background:#5f6166!important;border-color:#77797e!important;filter:saturate(.2)}
+html:not(.toi) body #app .bk.Done.dn-xam{background:#c9cacd!important;border-color:#b4b5b8!important}
 </style>
 </head>
 <body>
@@ -7333,11 +7336,11 @@ function thayIcon(goc) {
       var br = b.getBoundingClientRect(); if (!br.width) return; var phai = br.left, wk = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), x;
       while ((x = wk.nextNode())) { if (!x.nodeValue.trim()) continue; var rg = document.createRange(); rg.selectNodeContents(x); [].forEach.call(rg.getClientRects(), function(q) { if (q.width && q.bottom > br.top + 1 && q.top < br.bottom - 1) phai = Math.max(phai, q.right); }); }
       var trong = br.right - 6 - phai - 8, k = Math.min(1, trong / 40); if (br.height < 24) k = 0;
-      b.style.setProperty("--ds", k > 0.45 ? k.toFixed(2) : "0"); b.style.setProperty("--do", k > 0.45 ? "1" : "0");
+      b.style.setProperty("--ds", k > 0.45 ? k.toFixed(2) : "0"); b.style.setProperty("--do", k > 0.45 ? "1" : "0"); b.classList.toggle("dn-xam", !(k > 0.45));
     });
   }
   var hen; new MutationObserver(function() { clearTimeout(hen); hen = setTimeout(doDau, 60); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
-  addEventListener("resize", function() { clearTimeout(hen); hen = setTimeout(doDau, 80); }); setTimeout(doDau, 300);
+  addEventListener("resize", function() { clearTimeout(hen); hen = setTimeout(doDau, 80); }); addEventListener("scroll", function() { clearTimeout(hen); hen = setTimeout(doDau, 80); }, true); setTimeout(doDau, 300); window.doDauLich = doDau;
 })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
