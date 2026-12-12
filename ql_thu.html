@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="205473dbcc">
+<meta name="olia-ban" content="68a72a6264">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1272,6 +1272,7 @@ html body .nh-dt .o-tien .hdg [data-j="20"]{background:rgba(201,151,63,.18)!impo
 html body .nh-dt .o-tien .hdg [data-j="21"]{background:rgba(140,140,150,.18)!important}
 html body .nh-dt .o-tien .hdg .coc-50 b{font-weight:900}
 html body .nh-dt .o-tien .hdg [data-j="20"].moc-du{background:none!important;justify-content:center!important}
+html body .nh-dt .o-tien [data-j]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -3302,7 +3303,13 @@ function veBangSheet0() {
     t.addEventListener("click", function(e) { if (xong && e.target.closest(".o-ph, .o-mota")) { e.stopImmediatePropagation(); xong = false; } }, true);
     t.addEventListener("contextmenu", function(e) { if (e.target.closest(".o-ph, .o-mota")) e.preventDefault(); });
   })($(".nh-s"));
-  $(".nh-s").addEventListener("click", function(e) { var td = e.target.closest("td.sua, .nh-dt div.sua"); if (td && !td.querySelector("input,select")) suaO(td); });
+  var laTien = function(td) { return /^(19|20|21)$/.test(td.dataset.j || ""); };   /* 💰 ô tiền: nhấp đúp (máy tính) / nhấn giữ (điện thoại) mới sửa — tránh chạm nhầm */
+  $(".nh-s").addEventListener("click", function(e) { var td = e.target.closest("td.sua, .nh-dt div.sua"); if (td && !td.querySelector("input,select") && !laTien(td)) suaO(td); });
+  $(".nh-s").addEventListener("dblclick", function(e) { var td = e.target.closest("td.sua, .nh-dt div.sua"); if (td && laTien(td) && !td.querySelector("input,select")) { e.preventDefault(); suaO(td); } });
+  (function() { var hen = null, x0 = 0, y0 = 0; var bo = function() { clearTimeout(hen); hen = null; };
+    $(".nh-s").addEventListener("touchstart", function(e) { var td = e.target.closest("td.sua, .nh-dt div.sua"); if (!td || !laTien(td) || td.querySelector("input,select")) return; var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; bo(); hen = setTimeout(function() { hen = null; if (navigator.vibrate) navigator.vibrate(15); suaO(td); }, 500); }, { passive: true });
+    $(".nh-s").addEventListener("touchmove", function(e) { var t = e.touches[0]; if (hen && (Math.abs(t.clientX - x0) > 8 || Math.abs(t.clientY - y0) > 8)) bo(); }, { passive: true });
+    $(".nh-s").addEventListener("touchend", bo); $(".nh-s").addEventListener("touchcancel", bo); })();
 }
 /* 💡 Hướng dẫn khi rê chuột vào nút: tự gắn cho mọi nút có data-act mà chưa có title */
 var GOI_Y = {
