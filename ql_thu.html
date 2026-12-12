@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="e055a83097">
+<meta name="olia-ban" content="90b0b0178d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -7517,13 +7517,14 @@ function thayIcon(goc) {
     document.querySelectorAll(".nh-dt tbody td.nh-tac .tac-g").forEach(function(g) {
       var td = g.closest("td"), f = td && td.parentElement.querySelector(".ph-gop"), bs = [].filter.call(g.children, function(b) { return b.offsetWidth; }); if (!bs.length) return;
       var cu = g.style.transform; g.style.transform = ""; var L = Infinity, R = -Infinity; bs.forEach(function(b) { var q = b.getBoundingClientRect(); L = Math.min(L, q.left); R = Math.max(R, q.right); });
-      var t = td.getBoundingClientRect(), dich = ((t.left + (f ? f.getBoundingClientRect().left : t.right)) / 2) - (L + R) / 2;
+      var z = parseFloat(getComputedStyle(td.closest("table")).zoom) || 1, t = td.getBoundingClientRect(), dich = (((t.left + (f ? f.getBoundingClientRect().left : t.right)) / 2) - (L + R) / 2) / z;
       var moi = Math.abs(dich) > 0.5 ? "translateX(" + dich.toFixed(1) + "px)" : ""; g.style.transform = moi; if (moi !== cu) doi = 1;
     });
     if (doi) dispatchEvent(new Event("resize"));
   }
   var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(giua, 160); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
   addEventListener("resize", function() { clearTimeout(h); h = setTimeout(giua, 160); }); setTimeout(giua, 600);
+  new MutationObserver(function() { clearTimeout(h); h = setTimeout(giua, 160); }).observe(document.getElementById("app") || document.body, { attributes: true, attributeFilter: ["style"], subtree: true });
 })();
 </script>
 <script>
