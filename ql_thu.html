@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="d7b0a80f85">
+<meta name="olia-ban" content="8a36baa9f3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -7386,6 +7386,7 @@ function thayIcon(goc) {
     document.body.appendChild(p);
     var rc = b.getBoundingClientRect(), w = p.offsetWidth, x = Math.min(Math.max(8, rc.left - w / 2 + rc.width / 2), innerWidth - w - 8), y = rc.bottom + 6; if (y + p.offsetHeight > innerHeight - 8) y = rc.top - p.offsetHeight - 6;
     p.style.left = x + "px"; p.style.top = y + "px";
+    var nt = p.querySelector(".pg-them"); if (nt) nt.click();
   }, true);
   document.addEventListener("click", function(e) {
     var p = document.getElementById("popGiam"); if (!p || !p.contains(e.target)) return;
