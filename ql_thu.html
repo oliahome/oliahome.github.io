@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="b0f6712d8d">
+<meta name="olia-ban" content="82c1f9b113">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1208,6 +1208,11 @@ html body .ht-rieng .ht-rp input{width:100%;box-sizing:border-box}
 html body .pop-thue label.ht-1d{display:grid!important;grid-template-columns:78px 1fr;align-items:center;gap:8px}
 html body .pop-thue label.ht-1d[hidden]{display:none!important}
 html body .pop-thue label.ht-1d input{width:100%;box-sizing:border-box;margin:0}
+html body .ht-nhom2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+html body .ht-nhom2 .hn-dau{flex:1;white-space:nowrap}
+html body .ht-nhom2 .ht-rieng-mo{margin-left:0!important;white-space:nowrap}
+html body .ht-nhom2 .hn-ma{flex-basis:100%;font-size:12px;opacity:.85}
+html body .ht-nhom2 .hn-ma i{font-style:normal;white-space:nowrap;font-weight:600}
 </style>
 </head>
 <body>
@@ -3994,7 +3999,7 @@ function hoiNgayThue(r, lan, neo, bu) {   // bu: đã tích lần này rồi, kh
     '<label class="ht-1d">Ngày nhận<input id="htNgay" type="date" value="' + Q.d.homNay + '"></label><div class="lui-ngay" title="Dời ngày về trước 1–7 ngày"><i>' + icn("hoan", 13) + '</i>' + [0, 1, 2, 3, 4, 5, 6, 7].map(function(k) { return '<button type="button" data-lui="' + k + '"' + (k ? "" : ' class="on"') + ' title="' + (k ? k + " ngày trước (" + ngan(cong(Q.d.homNay, -k)) + ")" : "Hôm nay") + '">' + (k || "nay") + "</button>"; }).join("") + '</div><label class="ht-1d">Số tiền<input id="htTien" type="number" step="1000" value="' + tien + '"></label>' +
     '<label class="ht-1d" title="Sổ thuế xếp theo ngày nhận tiền + giờ này">Giờ nhập<input id="htTg" type="time" value="' + new Date().toTimeString().slice(0, 5) + '"></label>' +
     (bu ? '<div class="ht-nhom">Đã ghi L' + lan + "a" + (daL ? " " + daL.toLocaleString("en-US") : "") + ' · khoản này ghi dòng riêng, cộng chung vào L' + lan + "</div>" : "") + (!ab1 && !bu ? '<button type="button" class="btn ht-them" id="htThem">＋ Thêm 1 lần chuyển <small>(L' + lan + 'a + L' + lan + 'b · 2 dòng sổ thuế, tính chung L' + lan + ')</small></button><div id="htL2" class="ht-l2" hidden><div class="ht-l2-dau">L' + lan + 'b · lần chuyển thêm<button type="button" class="pt-x" id="htBoThem" aria-label="Bỏ lần chuyển thêm">×</button></div><label>Ngày chuyển L' + lan + 'b<input id="htNgay2" type="date" value="' + Q.d.homNay + '"></label><label>Số tiền L' + lan + 'b<input id="htTien2" type="number" step="1000" value="0"></label><div class="ht-tong" id="htTong"></div></div>' : "") +
-    '<div id="htSo" class="ht-so"></div>' + (khac.length ? '<div class="ht-nhom">' + icn("ten", 12) + " Tích chung <b>" + (khac.length + 1) + " phòng</b>: " + esc(maNhom.join(" + ")) + '<button type="button" class="btn ht-rieng-mo" id="htRiengMo">Riêng từng phòng</button></div><div id="htRieng" class="ht-rieng" hidden><div class="muted sm">Mỗi phòng 1 dòng sổ thuế riêng:</div>' + [r].concat(khac).map(function(x, i) { return '<label class="ht-rp"><b>' + esc(String(x.o[9] || "")) + "</b> <small>" + esc(x.code || x.o[5] || "") + '</small><input data-rp="' + i + '" type="number" step="1000" value="' + canL(x) + '"></label>'; }).join("") + "</div>" : "") + '<label class="ht-1d">Ghi chú<input id="htGhi" placeholder="không bắt buộc"></label><div id="htLoi"></div><button class="btn pri" id="htLuu">Ghi sổ thuế</button><small class="muted">Enter ghi · Esc đóng</small>';
+    '<div id="htSo" class="ht-so"></div>' + (khac.length ? '<div class="ht-nhom ht-nhom2"><span class="hn-dau">' + icn("ten", 12) + " Tích chung <b>" + (khac.length + 1) + ' phòng</b></span><button type="button" class="btn ht-rieng-mo" id="htRiengMo">Riêng từng phòng</button><span class="hn-ma">' + maNhom.map(function(m) { return "<i>" + esc(m) + "</i>"; }).join(" + ") + '</span></div><div id="htRieng" class="ht-rieng" hidden><div class="muted sm">Mỗi phòng 1 dòng sổ thuế riêng:</div>' + [r].concat(khac).map(function(x, i) { return '<label class="ht-rp"><b>' + esc(String(x.o[9] || "")) + "</b> <small>" + esc(x.code || x.o[5] || "") + '</small><input data-rp="' + i + '" type="number" step="1000" value="' + canL(x) + '"></label>'; }).join("") + "</div>" : "") + '<label class="ht-1d">Ghi chú<input id="htGhi" placeholder="không bắt buộc"></label><div id="htLoi"></div><button class="btn pri" id="htLuu">Ghi sổ thuế</button><small class="muted">Enter ghi · Esc đóng</small>';
   document.body.appendChild(p);
   var b = (neo || document.body).getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
   var x = b.left - w - 10; if (x < 8) x = Math.min(vw - w - 8, b.right + 10); if (x < 8) x = 8;   // ưu tiên mở bên trái ô tích (cột ở mép phải bảng)
