@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="1761079af7">
+<meta name="olia-ban" content="c3a2f79cbb">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2402,6 +2402,7 @@ function ve() {
 var DT_BAT = (function() { try { return JSON.parse(localStorage.getItem("olia_dt_bat") || "{}"); } catch (e) { return {}; } })();   // điện thoại: bật/tắt cột giảm giá, cột sửa
 if (DT_BAT.giam == null) DT_BAT.giam = window.innerWidth >= 700;
 try { if (window.innerWidth < 700 && !localStorage.getItem("olia_dt_v2")) { DT_BAT.giam = false; localStorage.setItem("olia_dt_v2", "1"); localStorage.setItem("olia_dt_bat", JSON.stringify(DT_BAT)); } } catch (e) {}   // điện thoại: mặc định ẩn cột sửa/xoá + giảm giá (có trong nút xổ chi tiết) để bảng vừa màn hình   // cột sửa · highlight · ẩn · xoá mặc định hiện
+try { if (!localStorage.getItem("olia_dt_v3")) { DT_BAT.giam = true; localStorage.setItem("olia_dt_v3", "1"); localStorage.setItem("olia_dt_bat", JSON.stringify(DT_BAT)); } } catch (e) {}   /* mặc định hiện cột giảm giá (1 lần, sau đó theo nút bật/tắt) */
 var NH_SHEET = (function() { try { return localStorage.getItem("olia_nh_sheet") === "1"; } catch (e) { return false; } })();
 var NH_GOP = (function() { try { var v = localStorage.getItem("olia_gop"); return v == null ? 60 : Number(v); } catch (e) { return 60; } })();
 var NH = { anNgay: (function() { try { var v = localStorage.getItem("olia_an_ngay"); return !v || v === "1" ? "3p" : v; } catch (e) { return "3p"; } })(), dong: [], hen: {}, gop: NH_GOP, bangCu: NH_SHEET, mo: false, che: "nhap", xep: "in", thang: "all", theo: "vao", bang: null };   // mặc định xem "Tất cả" như sheet   // che: "nhap" | "ds"   // mo: đang xổ cột Tên FB + Phone (mặc định ẩn)
