@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="5211813208">
+<meta name="olia-ban" content="094c030342">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1851,6 +1851,7 @@ html body #app table.nh-dt.nh-dt tbody tr td.nh-tac.nh-tac.nh-tac{position:relat
 @media(max-width:700px){html body #app table.nh-dt tbody td.o-thue:has(label.t-ck.on input[data-thue="1"]):has(label.t-ck.on input[data-thue="2"]) label.t-ck:has(input[data-thue="1"]){display:none!important}html body #app table.nh-dt tbody td.o-thue:has(label.t-ck.on input[data-thue="1"]):has(label.t-ck.on input[data-thue="2"]) label.t-ck:has(input[data-thue="2"]) small{display:none!important}html body #app table.nh-dt tbody td.o-thue:has(label.t-ck.on input[data-thue="1"]):has(label.t-ck.on input[data-thue="2"]) label.t-ck:has(input[data-thue="2"])>span{font-size:0!important}html body #app table.nh-dt tbody td.o-thue:has(label.t-ck.on input[data-thue="1"]):has(label.t-ck.on input[data-thue="2"]) label.t-ck:has(input[data-thue="2"])>span::before{content:"✓ L1·L2";font-size:12px}html body #app table.nh-dt tbody td.o-thue .tn-tom:not(:has(.tt-p:not(.on))) .tt-c:first-child{display:none!important}html body #app table.nh-dt tbody td.o-thue .tn-tom:not(:has(.tt-p:not(.on))) .tt-ln{display:none!important}html body #app table.nh-dt tbody td.o-thue .tn-tom:not(:has(.tt-p:not(.on))) .tt-c:last-child .tt-p{font-size:0!important}html body #app table.nh-dt tbody td.o-thue .tn-tom:not(:has(.tt-p:not(.on))) .tt-c:last-child .tt-p::before{content:"✓ L1·L2";font-size:12px}}
 @media(max-width:700px){html body #app table.nh-dt tbody td.o-thue .tt-c .tt-ln:has(~.tt-ln){display:none!important}html body #app table.nh-dt tbody td.o-thue .tt-c .tt-ln~.tt-ln>b::before{content:"…";opacity:.6;margin-right:1px}html body #app table.nh-dt tbody td.o-thue label.t-ck small.t-ln:has(~small.t-ln){display:none!important}html body #app table.nh-dt tbody td.o-thue label.t-ck small.t-ln~small.t-ln>b:first-child::before{content:"…";opacity:.6}}
 @media(max-width:1100px){html body button.nut-rail.nut-rail,html body button.nut-xoay.nut-xoay,html body button.nut-gon.nut-gon{width:45px!important;height:45px!important;right:auto!important;border-radius:50%!important}html body button.nut-rail.nut-rail svg,html body button.nut-xoay.nut-xoay svg,html body button.nut-gon.nut-gon svg{width:21px!important;height:21px!important}html body button.nut-rail.nut-rail{left:calc(50% - 79px)!important}html body button.nut-xoay.nut-xoay{left:calc(50% - 22.5px)!important}html body button.nut-gon.nut-gon{left:calc(50% + 34px)!important}}
+@media(max-width:700px){html body #app table.nh-dt.ten-gop .ten-goc{display:none!important}html body #app table.nh-dt.ten-gop td.o-phng>.ten-tren{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;text-align:left;font-weight:700;font-size:15px;line-height:1.2;padding:4px 4px 3px 6px;white-space:normal}html body #app table.nh-dt.ten-gop td.o-phng>.ten-tren>*{margin:0!important}}
 </style>
 </head>
 <body>
@@ -7817,6 +7818,21 @@ document.addEventListener("click", function(e) { var v = e.target.closest && e.t
       tr.classList.toggle("ab-xong-an", an); var nx = tr.nextElementSibling; if (nx && nx.classList.contains("dt-ct")) nx.classList.toggle("ab-xong-an", an); }); }
   var h; new MutationObserver(function() { if (h) return; h = setTimeout(function() { h = 0; chay(); }, 300); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
   setTimeout(chay, 800); setInterval(chay, 60000);
+})();
+</script>
+<script>
+(function() {
+  function chay() { var bat = innerWidth <= 700;
+    document.querySelectorAll("table.nh-dt").forEach(function(tb) { tb.classList.toggle("ten-gop", bat);
+      tb.querySelectorAll("tbody tr").forEach(function(tr) { var ph = tr.querySelector(":scope>td.o-phng"); if (!ph) return; var tn = ph.nextElementSibling, cu = ph.querySelector(":scope>.ten-tren");
+        if (!bat || !tn) { if (cu) cu.remove(); if (tn) tn.classList.remove("ten-goc"); return; }
+        tn.classList.add("ten-goc"); var h = tn.innerHTML; if (cu && cu.dataset.h === String(h.length) + h.slice(0, 60)) return;
+        if (!cu) { cu = document.createElement("div"); cu.className = "ten-tren"; ph.insertBefore(cu, ph.firstChild); }
+        cu.innerHTML = h; cu.dataset.h = String(h.length) + h.slice(0, 60); });
+      var th = tb.querySelector("thead th.o-phng") || [].slice.call(tb.querySelectorAll("thead th")).filter(function(x) { return /Phòng/i.test(x.textContent); })[0];
+      if (th && th.nextElementSibling) th.nextElementSibling.classList.toggle("ten-goc", bat); }); }
+  var h; new MutationObserver(function() { if (h) return; h = setTimeout(function() { h = 0; chay(); }, 250); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+  addEventListener("resize", function() { setTimeout(chay, 100); }); setTimeout(chay, 600);
 })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
