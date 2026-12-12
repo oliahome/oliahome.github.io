@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="580cebf8ba">
+<meta name="olia-ban" content="9acea64aa4">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -8085,6 +8085,18 @@ document.addEventListener("click", function(e) { var v = e.target.closest && e.t
 })();
 </script>
 <script>(function(){function d(){if(innerWidth<1200){document.documentElement.style.removeProperty("--zt");return;}var k=Math.round(Math.max(1,Math.min(1.35,innerWidth/1350))*100)/100;document.documentElement.style.setProperty("--zt",String(k));}addEventListener("resize",d);d();})();</script>
+<script>
+(function(){ var h = 0;
+  function zt() { h = 0; var t = document.querySelector("#thSheetO table.tx-s"); if (!t) return; var c = t.parentElement.clientWidth;
+    if (innerWidth < 1200) { if (t.dataset.zk) { t.style.removeProperty("zoom"); delete t.dataset.zk; } return; }
+    var k = innerWidth + "|" + t.rows.length; if (t.dataset.zk === k) return;
+    t.style.removeProperty("zoom"); t.style.setProperty("min-width", "0", "important"); t.style.setProperty("width", "auto", "important");
+    var w = t.offsetWidth; t.style.removeProperty("min-width"); t.style.removeProperty("width");
+    var z = Math.max(1, Math.min(1.4, c / (w * 1.35))); t.style.setProperty("zoom", z.toFixed(3), "important"); t.dataset.zk = k; }
+  function hen() { if (h) return; h = setTimeout(zt, 150); }
+  new MutationObserver(hen).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+  addEventListener("resize", hen); hen(); })();
+</script>
 <script>/* tự tải lại khi có bản mới */(function(){
 var m=document.querySelector('meta[name="olia-ban"]'),ban=m&&m.content,dang=0,luc=0;
 function dangSuaGi(){return document.querySelector("input:focus,textarea:focus,select:focus,[contenteditable]:focus")||document.querySelector(".tx-xn,.pop-thue,#nhCoc,.ab-nhap,#drawer.open")}
