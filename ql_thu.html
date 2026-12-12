@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="f97a7e532c">
+<meta name="olia-ban" content="9446cda2c6">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1625,7 +1625,9 @@ html body #app tr.dt-luoi .le-o .dt-nut .btn.le-ic{flex:none;width:28px;height:2
 html body #app .nh-dt .co-tag{display:flex!important;align-items:center;width:100%;box-sizing:border-box}
 html body #app .nh-dt .co-tag>.k5-tag{margin-left:auto!important;flex:none}
 /* sửa ngày trong viên: ô nhập nổi lên, đủ rộng, không bị che */
-html body #app .nh-dt .m5{overflow:visible!important}
+html body #app .nh-dt .m5{overflow:hidden!important}
+html body #app .nh-dt .m5:has(input,select){overflow:visible!important}
+html body #app .nh-dt .m5>.m5-o{border-radius:0 999px 999px 0!important}
 html body #app .nh-dt .m5 .io-d:has(input,select){position:relative!important;z-index:40}
 html body #app .nh-dt .m5 .io-d>input,html body #app .nh-dt .m5 .io-d>select{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:92px!important;min-width:92px!important;max-width:none!important;height:30px!important;font-size:15px!important;text-align:center;border-radius:8px!important;z-index:41;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 /* có tháng IN/OUT: bỏ dấu –, viên tự nới */
