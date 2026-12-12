@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="1e08caee58">
+<meta name="olia-ban" content="654f99c60a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1377,6 +1377,10 @@ html body #app .nh-dt .tn-ph{display:flex;flex-direction:column;align-items:cent
 html body #app .nh-dt .tn-ph .tn-p{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:6px}
 html body #app .nh-dt .tn-ph label.tn-ck{width:auto!important;min-width:40px!important;flex:none!important;flex-direction:column!important;align-items:center!important;white-space:nowrap}
 html body #app .nh-dt .tn-ph .tn-p>i:empty{display:none}
+html body .nh-dt td.o-thue .t-sua{display:none!important}
+html body .nh-dt td.nh-tac.co-ag{white-space:nowrap}html body .nh-dt td.nh-tac.co-ag>.tac-g{display:inline-grid!important;vertical-align:middle}
+html body .nh-dt td.nh-tac.co-ag>.tac-ag{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;vertical-align:middle;margin-left:6px;min-width:30px}
+html body .nh-dt td.nh-tac.co-ag>.tac-ag>*{position:static!important}
 </style>
 </head>
 <body>
@@ -4267,7 +4271,7 @@ function chonDaTich(r, lan, neo, boTich) {   // ô L1/L2 đã tích: bấm -> ch
   var cu = document.querySelector(".pop-thue"); if (cu) cu.remove();
   var p = document.createElement("div"); p.className = "pop-thue pop-chon"; p.setAttribute("role", "dialog");
   p.innerHTML = '<div class="pt-dau"><b>' + icn("thue2", 15) + " Thuế lần " + lan + ' · đã tích</b><span>' + esc(r.code || r.o[5] || "") + " · " + esc(tenGon(r.o[13] || "", 18)) + '</span><button class="pt-x" aria-label="Đóng">×</button></div>' +
-    '<button class="btn pri" data-c="bu">＋ Thêm L' + lan + 'b <small>(khách chuyển bù · gộp chung L' + lan + ')</small></button><button class="btn" data-c="bo">Bỏ tích L' + lan + "</button>";
+    '<button class="btn pri" data-c="bu">＋ Thêm L' + lan + 'b <small>(khách chuyển bù · gộp chung L' + lan + ')</small></button><button class="btn" data-c="bo">Bỏ tích L' + lan + "</button>" + ((r.code || r.o[5]) ? '<button class="btn" data-c="sua">✎ Sửa ngày / số tiền đã ghi</button>' : "");
   document.body.appendChild(p);
   var b = (neo || document.body).getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
   var x = b.left - w - 10; if (x < 8) x = Math.min(vw - w - 8, b.right + 10); if (x < 8) x = 8;
@@ -4275,7 +4279,7 @@ function chonDaTich(r, lan, neo, boTich) {   // ô L1/L2 đã tích: bấm -> ch
   p.style.left = (x + window.scrollX) + "px"; p.style.top = (y + window.scrollY) + "px";
   var dong = function() { p.remove(); document.removeEventListener("mousedown", ngoai, true); }, ngoai = function(e) { if (!p.contains(e.target)) dong(); };
   setTimeout(function() { document.addEventListener("mousedown", ngoai, true); }, 0);
-  p.addEventListener("click", function(e) { if (e.target.closest(".pt-x")) return dong(); var c = e.target.closest("[data-c]"); if (!c) return; dong(); if (c.dataset.c === "bu") hoiNgayThue(r, lan, neo, true); else boTich(); });
+  p.addEventListener("click", function(e) { if (e.target.closest(".pt-x")) return dong(); var c = e.target.closest("[data-c]"); if (!c) return; dong(); if (c.dataset.c === "bu") hoiNgayThue(r, lan, neo, true); else if (c.dataset.c === "sua") { var nS = document.createElement("button"); nS.dataset.suathue = String(r.code || r.o[5] || ""); nS.style.cssText = "position:fixed;opacity:0;width:1px;height:1px;left:" + b.left + "px;top:" + b.top + "px"; document.body.appendChild(nS); moSuaThue(nS); nS.remove(); } else boTich(); });
 }
 /* L1 đã nhận đủ tổng tiền (cọc = tổng) -> không còn lần 2; phụ thu làm tổng cao hơn tiền đã nhận thì L2 hiện lại */
 function l1DuTong(r) { var so = function(v) { return Number(String(v == null ? "" : v).replace(/[^\d-]/g, "")) || 0; }, inv = so(r.o ? r.o[19] : r.invoice) || r.invoice || 0, da = (r.tienThue || [])[0] || 0; return !(r.gopThue > 1) && inv > 0 && da > 0 && da >= inv - 1000; }   // khách nhiều phòng chuyển chung: tiền dòng là của cả nhóm -> không ẩn
@@ -6798,7 +6802,11 @@ function thayIcon(goc) {
 <script>
 /* 💊 viên ngày nằm giữa cụm phòng cùng ngày (các phòng sau chỉ giữ chỗ trống) */
 (function() {
-  var canh = function() { document.querySelectorAll(".ph-ngay.ph-cum").forEach(function(el) {
+  var gopKenh = function() {   /* 🎨 ô kênh dời vào ô thao tác: vạch màu | 2×2 icon | icon kênh (bỏ cột Kênh riêng) */
+    document.querySelectorAll(".nh-dt tbody td.nh-tac").forEach(function(tac) { var ag = tac.nextElementSibling; if (!ag || !ag.classList.contains("agc")) return;
+      var d = document.createElement("div"); d.className = "tac-ag"; while (ag.firstChild) d.appendChild(ag.firstChild); tac.appendChild(d); tac.classList.add("co-ag"); ag.remove(); });
+    document.querySelectorAll(".nh-dt thead th.th-h1").forEach(function(th) { var h = th.querySelector('.h1-c[aria-label^="Agent"]'); if (h) th.remove(); }); };
+  var canh = function() { gopKenh(); document.querySelectorAll(".ph-ngay.ph-cum").forEach(function(el) {
     var dau = el.dataset.dau, sau = document.querySelectorAll('.ph-trung[data-dau="' + dau + '"]'); if (!sau.length) return;
     el.style.transform = ""; var a = el.closest("td").getBoundingClientRect(), b = sau[sau.length - 1].closest("td").getBoundingClientRect(), c = el.getBoundingClientRect();
     el.style.transform = "translateY(" + Math.round((a.top + b.bottom) / 2 - (c.top + c.bottom) / 2) + "px)"; }); };
