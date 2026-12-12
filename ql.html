@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="8c35f74ff4">
+<meta name="olia-ban" content="d9cad0c3c1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1680,6 +1680,64 @@ html body #app .bk.Done.dn-xam{background:#5f6166!important;border-color:#77797e
 html:not(.toi) body #app .bk.Done.dn-xam{background:#c9cacd!important;border-color:#b4b5b8!important}
 html body #app .bk.Done.dn-cu::after{display:none!important}
 html body #app .bk.Done::after{top:var(--dt,50%)!important;transform-origin:100% 0!important;transform:scale(var(--ds,1)) rotate(-5deg)!important;margin-top:1px}
+/* Cuộn: thanh trên tự ẩn khi cuộn xuống, tiêu đề bảng dính ngay dưới thanh */
+html body header.top{transition:transform .22s ease}
+html.an-dau body header.top{transform:translateY(-100%)}
+html body #app .nh-cuon:not(.cuon-ngang) .nh-b th{top:var(--dauH,var(--thTop,0px))!important;transition:top .22s ease}
+html.kh-can body header.top .top-in{padding-left:var(--khL)!important;padding-right:var(--khR)!important;box-sizing:border-box}
+/* Đếm ngày: mũi tên xoay vòng, số ở giữa */
+html body #app .tag-con.vong{position:relative;display:inline-grid!important;place-items:center;width:24px!important;height:24px!important;min-width:24px;padding:0!important;border-radius:50%!important;background:none!important;box-shadow:none!important;border:0!important;line-height:1;vertical-align:middle}
+html body #app .tag-con.vong b{position:relative;z-index:1;font-size:10.5px;font-weight:800;letter-spacing:-.3px}
+html body #app .tag-con.vong .vg-mt{position:absolute;inset:0;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 12a8.5 8.5 0 1 1-2.5-6'/%3E%3Cpath d='M18.6 1.8v4.6H14'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 12a8.5 8.5 0 1 1-2.5-6'/%3E%3Cpath d='M18.6 1.8v4.6H14'/%3E%3C/svg%3E") center/contain no-repeat;animation:vgXoay 4s linear infinite}
+@keyframes vgXoay{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){html body #app .tag-con.vong .vg-mt{animation:none}}
+html body #app .nh-dt thead .h1-c.h1-tach{flex-direction:row!important;flex-wrap:nowrap!important;justify-content:center;align-items:flex-end!important;gap:18px!important;white-space:nowrap!important}
+html body #app .nh-dt thead .h1-tach .h1-dot{display:none!important}
+html body #app .nh-dt thead .h1-tach .h1-o{flex:0 0 auto!important;white-space:nowrap!important}
+html body #app .nh-dt .tn-ng .tn-th{font-size:.78em;vertical-align:-.35em;opacity:.75;margin-left:1px}
+/* Khách mới đặt: viên thuốc số + ngày giờ */
+html body #app .tag-moi{flex-direction:row!important;align-items:center!important;gap:5px!important;padding:2px 8px 2px 2px!important;border-radius:999px!important;background:rgba(47,125,79,.18)!important;border:1px solid rgba(47,125,79,.45)!important}
+html body #app .tag-moi .tm-so{flex:0 0 auto;margin:0!important}
+html body #app .tag-moi .tm-g{display:flex!important;flex-direction:column;align-items:flex-start;line-height:1.05}
+html body #app .tag-con.vong{width:20px!important;height:20px!important;min-width:20px!important;bottom:3px!important;right:4px!important}
+html body #app .tag-con.vong b{font-size:9.5px!important}
+html body #app .nh-dt tbody td:has(.tag-con.vong){padding-bottom:26px!important}
+html body #app .tag-con.vong .vg-mt{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.5 12A8.5 8.5 0 1 1 16.25 4.64' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M14.2 7.9L18.1 1.2L22.2 7.9Z' fill='black' stroke='black' stroke-width='.8' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.5 12A8.5 8.5 0 1 1 16.25 4.64' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M14.2 7.9L18.1 1.2L22.2 7.9Z' fill='black' stroke='black' stroke-width='.8' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat!important}
+/* Vòng đếm ngày thay icon đồng hồ */
+html body #app .m5-gh.co-vong>svg,html body #app .m5-gh.co-vong>.icw{display:none!important}
+html body #app .m5-gh.co-vong{display:inline-grid!important;place-items:center;width:22px!important;height:22px!important;padding:0!important}
+html body #app .vg-dh{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;line-height:1}
+html body #app .vg-dh b{position:relative;z-index:1;font-size:9.5px;font-weight:800;letter-spacing:-.3px}
+html body #app .vg-dh .vg-mt{position:absolute;inset:0;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.5 12A8.5 8.5 0 1 1 16.25 4.64' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M14.2 7.9L18.1 1.2L22.2 7.9Z' fill='black' stroke='black' stroke-width='.8' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.5 12A8.5 8.5 0 1 1 16.25 4.64' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M14.2 7.9L18.1 1.2L22.2 7.9Z' fill='black' stroke='black' stroke-width='.8' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;animation:vgXoay 4s linear infinite}
+html body #app .vg-dh.stt-gap{color:#e5484d}html body #app .vg-dh.stt-sap{color:#e0a23a}
+@media(prefers-reduced-motion:reduce){html body #app .vg-dh .vg-mt{animation:none}}
+/* Số tiền canh lề phải */
+html body #app .nh-dt .k5-tong>.hd-v{margin-left:auto!important;text-align:right}
+html body #app .nh-dt .k5-tong>.k5-tag{margin-left:4px!important}
+html body #app .tag-con.vong .vg-mt,html body #app .vg-dh .vg-mt{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 12a8.5 8.5 0 1 1-2.5-6' stroke-width='1.4'/%3E%3Cpath d='M18.7 0.9v5.8H12.9' stroke-width='2.3'/%3E%3C/svg%3E") center/contain no-repeat!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 12a8.5 8.5 0 1 1-2.5-6' stroke-width='1.4'/%3E%3Cpath d='M18.7 0.9v5.8H12.9' stroke-width='2.3'/%3E%3C/svg%3E") center/contain no-repeat!important}
+html body #app .tag-con.vong .vg-mt,html body #app .vg-dh .vg-mt{opacity:.5}
+html body #app .vg-now{font-size:7.5px!important;font-weight:900!important;letter-spacing:.2px!important;color:#3ecf8e;animation:nowNhay 3.2s ease-in-out infinite;display:inline-block}
+@keyframes nowNhay{0%,100%{opacity:.4;transform:scale(.92)}50%{opacity:1;transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){html body #app .vg-now{animation:none}}
+html body #app .nh-dt thead .h1-c.h1-tach{justify-content:flex-start!important}
+/* Sao + xoá (+ DONE) nằm giữa lề trái dòng và khung agent */
+html body #app .nh-dt td.nh-tac{text-align:center!important}
+html body #app .nh-dt td.nh-tac .tac-g{margin-left:auto!important;margin-right:auto!important;left:0!important}
+/* Cột Người: ô có số thì chìm bớt */
+html body #app .nh-dt td.o2>.sua:not(.te-rong):has(span:not(:empty)){opacity:.8}
+html body #app .vg-dh,html body #app .vg-dh.stt-gap,html body #app .vg-dh.stt-sap,html body #app .vg-dh.stt-xa{color:#e8e8e8!important;opacity:var(--vgA,1)}
+html:not(.toi) body #app .vg-dh{color:#2b2b2b!important}
+html body #app .m5-gh.dang-o{color:#3ecf8e!important;opacity:1!important}
+html body #app .vg-dh:has(.vg-now){opacity:1!important}html body #app .vg-dh .vg-now{color:#3ecf8e!important}
+/* Vòng đếm: xám trầm hoà nền màu nước của dòng */
+html body #app .vg-dh:not(:has(.vg-now)){color:#c9c4bb!important;mix-blend-mode:luminosity}
+html:not(.toi) body #app .vg-dh:not(:has(.vg-now)){color:#5a554e!important}
+/* Khách mới nhập: xám đất trầm đậm */
+html body #app .tag-moi{background:#4a433a!important;border-color:#5f574c!important;color:#e9e2d6!important}
+html body #app .tag-moi .tm-so{background:#6e6457!important;color:#f4eee5!important}
+html body #app .tag-moi .tm-g,html body #app .tag-moi .tm-g b,html body #app .tag-moi .tm-g small{color:#e9e2d6!important}
+html body #app .tag-moi{opacity:var(--tmA,1)}
+html body #app .nh-dt td.nh-tac.co-ag{position:relative}html body #app .nh-dt td.nh-tac.co-ag>.tac-ag{position:absolute!important;left:0;top:0;width:0!important;overflow:visible!important}
 </style>
 </head>
 <body>
@@ -2934,7 +2992,7 @@ function ngayTach(x) { var v = String(x || "").trim(), m = v.match(/^([A-Za-z]{3
 /** 🆕 Tag "mới nhập": 2 dòng ngày / giờ (vd 03/12 · 14h05), hiện 7 ngày kể từ lúc web thấy đơn lần đầu */
 /* ⏳ Còn bao nhiêu ngày tới ngày nhận phòng — nhãn chữ rõ ràng trong ô tên (như nhãn mới nhập) */
 function tagCon(r) { if (!r || r.stt === "" || r.stt == null) return ""; var n = Number(r.stt);
-  return '<span class="tag-con ' + (n <= 3 ? "stt-gap" : n <= 7 ? "stt-sap" : "stt-xa") + '" title="' + (n ? "Còn " + n + " ngày tới ngày nhận phòng" : "Nhận phòng hôm nay") + '">' + (n ? '<i class="dh-cat" aria-hidden="true"></i>còn <b>' + n + "</b> ngày" : "<b>IN hôm nay</b>") + "</span>"; }
+  return '<span class="tag-con vong ' + (n ? "" : "nay ") + (n <= 3 ? "stt-gap" : n <= 7 ? "stt-sap" : "stt-xa") + '" title="' + (n ? "Còn " + n + " ngày tới ngày nhận phòng" : "Nhận phòng hôm nay") + '">' + (n ? '<i class="vg-mt" aria-hidden="true"></i><b>' + n + "</b>" : '<b class="vg-now">NOW</b>') + "</span>"; }
 function tagMoi(ms) {
   if (!(ms > 0) || Date.now() - ms > 7 * 864e5) return "";
   var d = new Date(ms), z = function(n) { return ("0" + n).slice(-2); };
@@ -3151,7 +3209,7 @@ function bangDT(b, ds, mo, dt) {
             if (laABr(r) && r.gop !== -1 && !(r.gop > 1) && !r.huy) {   /* 💳 K5c Airbnb: tổng Airbnb gửi · 4 khúc đầy khi đã chi trả (đã nhập thuế) · chờ chi trả / trễ */
               var tAB = (r.tienThue || []).reduce(function(a2, b2) { return a2 + b2; }, 0), paAB = !!(r.thue2 || (r.thue1 && (r.ngThue || []).length)), treAB = !paAB && quaOut(r), zA = paAB ? "g" : treAB ? "r" : "y";
               var khA = ""; for (var kA = 0; kA < 4; kA++) khA += '<i class="' + (paAB ? "" : "k5-0") + '"><b style="width:' + (paAB ? 100 : 0) + '%"></b></i>';
-              var noteA = paAB ? "Airbnb đã chi trả" + (tAB && Math.abs(tAB - invT) > 1000 ? " · lệch " + tienM(Math.abs(tAB - invT).toLocaleString("en-US")) : "") : (treAB ? "trễ · " : "") + "chờ Airbnb chi trả";
+              var noteA = paAB ? "Airbnb đã trả" + (tAB && Math.abs(tAB - invT) > 1000 ? " · lệch " + tienM(Math.abs(tAB - invT).toLocaleString("en-US")) : "") : (treAB ? "trễ · " : "") + "chờ Airbnb trả";
               return td.replace('class="', 'class="o-tien o-k5 ') + '><div class="k5 k5-' + zA + ' k5-ab"><div class="k5-d"><span class="k5-tong">' + stPhu(r) + '<i class="k5-vi">' + IC_VI + "</i>" + hd + '</span></div><div class="k5-s" title="' + (paAB ? "Đã nhập thuế Airbnb" + (tAB ? ": " + tAB.toLocaleString("en-US") : "") : "Chưa có khoản chi trả khớp") + '">' + khA + '</div><div class="k5-n" title="Tổng Airbnb gửi: ' + invT.toLocaleString("en-US") + '">' + noteA + "</div></div></td>";
             }
             return td.replace('class="', 'class="o-tien ') + '><div class="hdg' + (khongCoc ? " hdg-ab" : "") + (duTT ? " hdg-du" : "") + '">' + hd + "<div>" + (duTT ? '<div class="sua moc-du" data-dong="' + r.dong + '" data-j="20" title="' + (r.thue1 && r.thue2 ? "Đã tích L1 + L2" : "Cọc đủ tổng tiền") + " · cọc " + cocT.toLocaleString("en-US") + ' · bấm để sửa cọc"><svg viewBox="0 0 52 52" width="42" height="42" aria-label="Done"><defs><filter id="mocMuc" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.4 1.25" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></defs><g filter="url(#mocMuc)" fill="none" stroke="currentColor"><circle cx="26" cy="26" r="23" stroke-width="2.6"/><circle cx="26" cy="26" r="19.5" stroke-width="1"/><text x="26" y="29.6" text-anchor="middle" font-size="10" font-weight="900" letter-spacing="1" fill="currentColor" stroke="none" font-family="Georgia,serif">DONE</text></g></svg></div>' : (khongCoc ? "" : coc50T ? '<div class="sua coc-50" data-dong="' + r.dong + '" data-j="20" title="Đã cọc 50%: ' + cocT.toLocaleString("en-US") + ' · bấm để sửa cọc"><i class="oi">' + icn("coc", 13) + '</i><span><b>50%</b></span></div>' : oj(r, 20)) + oj(r, 21)) + "</div></div>" + stPhu(r) + "</td>";
@@ -3243,7 +3301,7 @@ function demThuc(ds, th) {
 function tenNhom(ds, th) {
   var dd = function(k) { return k ? k.slice(8, 10) + "/" + k.slice(5, 7) : "?"; }, dem = demThuc(ds, th);
   var dot = {}; ds.forEach(function(r) { var k = (ngayIN(r, th) || "") + "→" + (ngayOUT(r, th) || ""); (dot[k] = dot[k] || []).push(String(r.o[9] || "").trim() || "?"); });
-  return '<div class="tn-nhom"><span class="tn-so">' + icn("gop", 12) + " " + ds.length + " phòng · " + dem + " đêm</span>" + (Object.keys(dot).length < 2 ? "" : Object.keys(dot).sort().map(function(k, i, ks) { var p = k.split("→"); return '<span class="tn-dot"><b>' + dot[k].map(function(x) { return '<span class="tn-pn">' + esc(x) + "</span>"; }).join(" · ") + "</b>" + (ks.length > 1 ? '<i class="tn-ng">' + dd(p[0]) + "–" + dd(p[1]) + "</i>" : "") + "</span>"; }).join("")) + "</div>";   /* cùng IN/OUT: không lặp tên phòng · tên phòng trước, ngày sau dấu ":" — các ngày thẳng cột */
+  return '<div class="tn-nhom"><span class="tn-so">' + icn("gop", 12) + " " + ds.length + " phòng · " + dem + " đêm</span>" + (Object.keys(dot).length < 2 ? "" : Object.keys(dot).sort().map(function(k, i, ks) { var p = k.split("→"); return '<span class="tn-dot"><b>' + dot[k].map(function(x) { return '<span class="tn-pn">' + esc(x) + "</span>"; }).join(" · ") + "</b>" + (ks.length > 1 ? '<i class="tn-ng">' + (String(p[0]).slice(0, 7) === String(p[1]).slice(0, 7) ? dd(p[0]).split("/")[0] + " – " + dd(p[1]).split("/")[0] + '<sub class="tn-th">/' + dd(p[1]).split("/")[1] + "</sub>" : dd(p[0]) + "–" + dd(p[1])) + "</i>" : "") + "</span>"; }).join("")) + "</div>";   /* cùng IN/OUT: không lặp tên phòng · tên phòng trước, ngày sau dấu ":" — các ngày thẳng cột */
 }
 /** 💰 Khung tiền chung cho khách nhiều phòng: tổng · cọc · còn lại của cả nhóm, ghi chú (cộng từ phòng nào) để hiểu vì sao ra tổng */
 /* ⏰ đã quá giờ trả phòng (12h ngày OUT) -> mới tính "trễ" khi còn nợ */
@@ -7350,6 +7408,72 @@ function thayIcon(goc) {
   }
   var hen; new MutationObserver(function() { clearTimeout(hen); hen = setTimeout(doDau, 60); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
   addEventListener("resize", function() { clearTimeout(hen); hen = setTimeout(doDau, 80); }); addEventListener("scroll", function() { clearTimeout(hen); hen = setTimeout(doDau, 80); }, true); setTimeout(doDau, 300); window.doDauLich = doDau;
+})();
+</script>
+<script>
+(function() {
+  var truoc = scrollY, H = document.documentElement;
+  function canh() { var c = [].filter.call(document.querySelectorAll(".nh-cuon"), function(x) { return x.offsetWidth > 0; })[0], q = c && c.getBoundingClientRect(), ok = q && q.width > 480 && innerWidth > 760; H.classList.toggle("kh-can", !!ok); if (ok) { H.style.setProperty("--khL", Math.max(0, q.left) + "px"); H.style.setProperty("--khR", Math.max(0, innerWidth - q.right) + "px"); } }
+  var hc; new MutationObserver(function() { clearTimeout(hc); hc = setTimeout(canh, 120); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+  function dat() { canh(); var h = document.querySelector("header.top"); if (!h) return; var st = getComputedStyle(h).position === "sticky" || getComputedStyle(h).position === "fixed"; var hb = st && !H.classList.contains("an-dau") ? h.offsetHeight : 0; H.style.setProperty("--dauH", hb + "px"); }
+  var rq = 0; addEventListener("scroll", function() { if (!rq) rq = requestAnimationFrame(function() { rq = 0; dat(); }); }, { passive: true, capture: true });
+  addEventListener("scroll", function() { var y = scrollY, d = y - truoc; if (Math.abs(d) < 6) return; var an = d > 0 && y > 160 && !document.querySelector("header.top .menu:not([hidden]), #menu.mo, #menu:not([hidden]).on"); if (y < 80) an = false; if (H.classList.contains("an-dau") !== an) { H.classList.toggle("an-dau", an); dat(); } truoc = y; }, { passive: true });
+  addEventListener("resize", dat); setTimeout(dat, 300); setTimeout(dat, 3000);
+})();
+</script>
+<script>
+(function() {
+  function chuyen() {
+    document.querySelectorAll(".nh-dt tbody .tag-con.vong").forEach(function(t) {
+      var tr = t.closest("tr"), ck = tr && tr.querySelector(".m5-gh:not(.co-vong)"); if (!ck) return;
+      var v = document.createElement("span"); v.className = "vg-dh " + [].filter.call(t.classList, function(c) { return /^stt-/.test(c); }).join(" "); v.title = t.title; v.innerHTML = t.innerHTML;
+      ck.classList.add("co-vong"); ck.appendChild(v); t.remove();
+    });
+    var ds = (window.NH && NH.bang && NH.bang.ds) || [];
+    document.querySelectorAll(".nh-dt tbody .m5-gh:not(.co-vong)[data-v]").forEach(function(ck) {
+      var r = ds.filter(function(x) { return String(x.dong) === ck.dataset.v; })[0], h = r && typeof tagCon === "function" ? tagCon(r) : ""; if (!h) return;
+      var tm = document.createElement("div"); tm.innerHTML = h; var t = tm.firstChild; if (!t || !t.classList || !t.classList.contains("vong")) return;
+      var v = document.createElement("span"); v.className = "vg-dh " + [].filter.call(t.classList, function(c) { return /^stt-/.test(c); }).join(" "); v.title = t.title; v.innerHTML = t.innerHTML;
+      ck.classList.add("co-vong"); ck.appendChild(v);
+    });
+  }
+  function mau() { document.querySelectorAll(".vg-dh").forEach(function(v) { var b = v.querySelector("b:not(.vg-now)"), n = b ? parseInt(b.textContent, 10) : NaN; v.style.setProperty("--vgA", isNaN(n) ? "1" : (1 - Math.min(Math.max(n, 1) - 1, 29) / 29 * 0.7).toFixed(2)); }); }
+  function dangO() { var hn = window.Q && Q.d && Q.d.homNay, ds = (window.NH && NH.bang && NH.bang.ds) || []; if (!hn) return;
+    document.querySelectorAll(".nh-dt tbody .m5-gh[data-v]:not(.co-vong)").forEach(function(ck) { var r = ds.filter(function(x) { return String(x.dong) === ck.dataset.v; })[0], o = false;
+      if (r && r.moc && !r.huy) { var d = new Date(r.moc + "T00:00:00"); d.setDate(d.getDate() + (Number(r.o[12]) || 1)); var ra = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); o = r.moc < hn && hn < ra && !/done/i.test(r.tt || ""); }
+      ck.classList.toggle("dang-o", o); }); }
+  function moi() { var bay = new Date(); document.querySelectorAll(".tag-moi").forEach(function(t) { var m = /(\d{1,2}):(\d{2}) ngày (\d{1,2})\/(\d{1,2})/.exec(t.title || ""); if (!m) return; var d = new Date(bay.getFullYear(), Number(m[4]) - 1, Number(m[3]), Number(m[1]), Number(m[2])); if (d - bay > 864e5) d.setFullYear(d.getFullYear() - 1); var gio = Math.max(0, (bay - d) / 36e5); t.style.setProperty("--tmA", (1 - Math.min(gio, 72) / 72 * 0.65).toFixed(2)); }); }
+  var chuyen0 = chuyen; chuyen = function() { chuyen0(); mau(); dangO(); moi(); };
+  var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(chuyen, 40); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true }); setTimeout(chuyen, 300);
+})();
+</script>
+<script>
+(function() {
+  function canhNgay() {
+    document.querySelectorAll("table.nh-dt thead .h1-tach").forEach(function(c) {
+      var o = c.querySelectorAll(".h1-o"), ng = o[o.length - 1]; if (!ng) return; var tb = c.closest("table");
+      var m = [].filter.call(tb.querySelectorAll("tbody .ph-ngay .m5"), function(x) { return x.offsetWidth; })[0]; if (!m) { ng.style.marginLeft = ""; return; }
+      ng.style.marginLeft = "0px"; var q = m.getBoundingClientRect(), r = ng.getBoundingClientRect(), lech = (q.left + q.width / 2) - (r.left + r.width / 2);
+      ng.style.marginLeft = Math.round(lech) + "px";
+    });
+  }
+  var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(canhNgay, 150); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+  addEventListener("resize", function() { clearTimeout(h); h = setTimeout(canhNgay, 150); }); setTimeout(canhNgay, 500);
+})();
+</script>
+<script>
+(function() {
+  function giua() { var doi = 0;
+    document.querySelectorAll(".nh-dt tbody td.nh-tac .tac-g").forEach(function(g) {
+      var td = g.closest("td"), f = td && td.parentElement.querySelector(".ph-gop"), bs = [].filter.call(g.children, function(b) { return b.offsetWidth; }); if (!bs.length) return;
+      var cu = g.style.transform; g.style.transform = ""; var L = Infinity, R = -Infinity; bs.forEach(function(b) { var q = b.getBoundingClientRect(); L = Math.min(L, q.left); R = Math.max(R, q.right); });
+      var t = td.getBoundingClientRect(), dich = ((t.left + (f ? f.getBoundingClientRect().left : t.right)) / 2) - (L + R) / 2;
+      var moi = Math.abs(dich) > 0.5 ? "translateX(" + dich.toFixed(1) + "px)" : ""; g.style.transform = moi; if (moi !== cu) doi = 1;
+    });
+    if (doi) dispatchEvent(new Event("resize"));
+  }
+  var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(giua, 160); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+  addEventListener("resize", function() { clearTimeout(h); h = setTimeout(giua, 160); }); setTimeout(giua, 600);
 })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
