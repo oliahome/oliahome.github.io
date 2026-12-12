@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="d1c9042b2e">
+<meta name="olia-ban" content="5a0e772f7d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1716,6 +1716,9 @@ html body #app .nh-dt .k5-tong>.hd-v{margin-left:auto!important;text-align:right
 html body #app .nh-dt .k5-tong>.k5-tag{margin-left:4px!important}
 html body #app .tag-con.vong .vg-mt,html body #app .vg-dh .vg-mt{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 12a8.5 8.5 0 1 1-2.5-6' stroke-width='1.4'/%3E%3Cpath d='M18.7 0.9v5.8H12.9' stroke-width='2.3'/%3E%3C/svg%3E") center/contain no-repeat!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 12a8.5 8.5 0 1 1-2.5-6' stroke-width='1.4'/%3E%3Cpath d='M18.7 0.9v5.8H12.9' stroke-width='2.3'/%3E%3C/svg%3E") center/contain no-repeat!important}
 html body #app .tag-con.vong .vg-mt,html body #app .vg-dh .vg-mt{opacity:.5}
+html body #app .vg-now{font-size:7.5px!important;font-weight:900!important;letter-spacing:.2px!important;color:#3ecf8e;animation:nowNhay 3.2s ease-in-out infinite;display:inline-block}
+@keyframes nowNhay{0%,100%{opacity:.4;transform:scale(.92)}50%{opacity:1;transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){html body #app .vg-now{animation:none}}
 </style>
 </head>
 <body>
@@ -2970,7 +2973,7 @@ function ngayTach(x) { var v = String(x || "").trim(), m = v.match(/^([A-Za-z]{3
 /** 🆕 Tag "mới nhập": 2 dòng ngày / giờ (vd 03/12 · 14h05), hiện 7 ngày kể từ lúc web thấy đơn lần đầu */
 /* ⏳ Còn bao nhiêu ngày tới ngày nhận phòng — nhãn chữ rõ ràng trong ô tên (như nhãn mới nhập) */
 function tagCon(r) { if (!r || r.stt === "" || r.stt == null) return ""; var n = Number(r.stt);
-  return '<span class="tag-con' + (n ? " vong " : " ") + (n <= 3 ? "stt-gap" : n <= 7 ? "stt-sap" : "stt-xa") + '" title="' + (n ? "Còn " + n + " ngày tới ngày nhận phòng" : "Nhận phòng hôm nay") + '">' + (n ? '<i class="vg-mt" aria-hidden="true"></i><b>' + n + "</b>" : "<b>IN hôm nay</b>") + "</span>"; }
+  return '<span class="tag-con vong ' + (n ? "" : "nay ") + (n <= 3 ? "stt-gap" : n <= 7 ? "stt-sap" : "stt-xa") + '" title="' + (n ? "Còn " + n + " ngày tới ngày nhận phòng" : "Nhận phòng hôm nay") + '">' + (n ? '<i class="vg-mt" aria-hidden="true"></i><b>' + n + "</b>" : '<b class="vg-now">NOW</b>') + "</span>"; }
 function tagMoi(ms) {
   if (!(ms > 0) || Date.now() - ms > 7 * 864e5) return "";
   var d = new Date(ms), z = function(n) { return ("0" + n).slice(-2); };
