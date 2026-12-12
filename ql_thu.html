@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="b48a54d3e7">
+<meta name="olia-ban" content="4fda408748">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -7959,7 +7959,7 @@ document.addEventListener("click", function(e) { var v = e.target.closest && e.t
     document.querySelectorAll("table.nh-dt tbody tr").forEach(function(tr){
       var g=tr.querySelector("td.nh-tac>.tac-g");
       if(!g)return;
-      var p=tr.querySelector("td.o-phng .ph-trai");
+      var p=tr.querySelector("td.o-phng>.ph-gop")||tr.querySelector("td.o-phng .ph-trai");
       if(!lon||!p||!tr.offsetHeight){ if(g.dataset.dy){ g.style.removeProperty("transform"); g.dataset.dy=""; } return; }
       var cu=parseFloat(g.dataset.dy||"0");
       var a=g.getBoundingClientRect(), b=p.getBoundingClientRect();
