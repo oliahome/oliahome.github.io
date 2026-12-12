@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="cf363a0c98">
+<meta name="olia-ban" content="a70470db9d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2155,7 +2155,11 @@ function tbIcon(t) {
   var lg = document.getElementById("logoImg");   // không nhắc phòng -> logo Olia tròn
   return '<div class="tbIc tb-logo">' + (lg && lg.src ? '<img src="' + lg.src + '" alt="Olia">' : "O") + "</div>";
 }
-function tbThuocMuc(t, m) { return !m || (m === "tin" ? /^(chat|don|thu)$/.test(t.loai) : t.loai === m); }
+function tbDaThue(t) { if (!t || t.loai !== "airbnb" || !/Thanh toán/.test(t.tieu || "")) return false; var mm = String(t.ct || "").match(/₫\s*([\d.,]+)/); if (!mm) return false; var X = Number(mm[1].replace(/[.,]/g, "")); if (!X) return false;
+  var ds = (window.NH && NH.bang && NH.bang.ds) || [], theoNg = {}, ok = false;
+  ds.forEach(function(r) { var tt = r.tienThue || [], ng = r.ngThue || []; for (var i = 0; i < tt.length; i++) { var v = Number(tt[i]) || 0; if (!v) continue; if (Math.abs(v - X) < 1000) ok = true; var k = ng[i] || ""; theoNg[k] = (theoNg[k] || 0) + v; } });
+  if (!ok) Object.keys(theoNg).forEach(function(k) { if (Math.abs(theoNg[k] - X) < 1000) ok = true; }); return ok; }
+function tbThuocMuc(t, m) { return !tbDaThue(t) && (!m || (m === "tin" ? /^(chat|don|thu)$/.test(t.loai) : t.loai === m)); }
 var TB = { ds: [], daCo: {} };
 try { TB.ds = JSON.parse(localStorage.getItem("olia_tb") || "[]"); TB.daCo = JSON.parse(localStorage.getItem("olia_tb_co") || "{}"); } catch (e) {}
 /** thông báo hết hạn: có het (giờ nhận phòng…) đã qua, hoặc "ngày mai có khách" khi đã tới ngày đó -> tự xoá */
@@ -2171,7 +2175,7 @@ function tbDonHet() { document.querySelectorAll("#tbMac .tbThe").forEach(functio
 setInterval(tbDonHet, 60000);
 document.addEventListener("change", function(e) { if (e.target && e.target.matches && e.target.matches("input[data-thue]")) [800, 3000, 8000].forEach(function(ms) { setTimeout(tbDonHet, ms); }); });   /* tích thuế -> ẩn "Khách mới nhập" tương ứng */
 function luuTB() { try { localStorage.setItem("olia_tb", JSON.stringify(TB.ds.slice(0, 50))); localStorage.setItem("olia_tb_co", JSON.stringify(TB.daCo)); } catch (e) {} demTB(); }
-function demTB() { var n = TB.ds.filter(function(t) { return !t.doc; }).length, b = $("#tbSo"); if (b) { b.hidden = !n; b.textContent = n > 9 ? "9+" : n; }
+function demTB() { var n = TB.ds.filter(function(t) { return !t.doc && !tbDaThue(t); }).length, b = $("#tbSo"); if (b) { b.hidden = !n; b.textContent = n > 9 ? "9+" : n; }
   var d0 = new Date(); d0.setHours(0, 0, 0, 0); var c = $("#chuong"); if (c) c.classList.toggle("rung", TB.ds.some(function(t) { return !t.doc && t.luc >= d0.getTime(); }));   // 🔔 có thông báo chưa đọc trong ngày -> chuông rung nhẹ
 }
 function tbMoi(t) {
