@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="a3c2e4c177">
+<meta name="olia-ban" content="898ea19e6b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2857,7 +2857,7 @@ function bangDT(b, ds, mo, dt) {
           if (g[0] === 9 && g.indexOf(10) >= 0) var phT = g.filter(function(j) { return j !== 10; }).map(function(j) { return oj(r, j); }).join("");
             if (r.noi && r.noi.length) { var g0 = (NH.bang.ds || []).filter(function(y) { return y.dong === r.dong; })[0] || r, cBk = [g0].concat(r.noi), ma0 = String(g0.o[5] || "").split(" + ")[0], ttB = cBk.length + " lần book liền nhau · " + cBk.map(function(y) { return String(y.o[5] || "") + ": " + String(y.o[10] || "") + " → " + String(y.o[11] || "") + " · " + String(y.o[12] || "") + " đêm"; }).join(" · ");
               if (phT.indexOf(esc(r.o[5])) >= 0) phT = phT.replace(esc(r.o[5]), esc(ma0) + '<i class="ph-nb" title="' + esc(ttB) + '">' + cBk.length + " book</i>"); }
-            return td.replace('class="', 'class="o-phng ') + '><div class="ph-gop"><div class="ph-trai">' + phT + '</div><div class="ph-ngay"><button type="button" class="m5-gh" data-act="nhGioKhach" data-v="' + r.dong + '" aria-label="Sửa ngày · gia hạn · OUT trễ · IN sớm">' + icn("dongho", 15) + "</button>" + oIO(r, oj) + "</div></div></td>";   /* 🏠+📅 phòng và ngày ở chung 1 ô */
+            return td.replace('class="', 'class="o-phng ') + '><div class="ph-gop"><div class="ph-trai">' + phT + '</div>' + (r.gop === -1 && r.gopDs && r.gopDs[0] && String(r.gopDs[0].o[10]) === String(r.o[10]) && String(r.gopDs[0].o[11]) === String(r.o[11]) ? '<div class="ph-ngay ph-trung" aria-label="cùng ngày ở với phòng trên"></div></div></td>' : '<div class="ph-ngay"><button type="button" class="m5-gh" data-act="nhGioKhach" data-v="' + r.dong + '" aria-label="Sửa ngày · gia hạn · OUT trễ · IN sớm">' + icn("dongho", 15) + "</button>" + oIO(r, oj) + "</div></div></td>");   /* 🏠+📅 phòng và ngày ở chung 1 ô */
           return td + ">" + g.map(function(j) { return oj(r, j); }).join("") + (g[0] === 13 ? tagCon(r) + tagMoi(r.nhapLuc) : "") + "</td>";
         }).join("") + "</tr>";
     }).join("") : '<tr><td colspan="24" class="muted" style="padding:16px;text-align:center">Chưa có đơn nào trong tháng này.</td></tr>') +
