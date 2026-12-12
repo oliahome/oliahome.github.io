@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="1beb57685f">
+<meta name="olia-ban" content="580cebf8ba">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3210,7 +3210,7 @@ function chiTietNhom(dsR, b, ncot) {
     return '<div class="dtn-r"><div class="dtn-ten"><b>' + esc(String(r.o[9] || "").trim()) + '</b><small>' + esc(String(r.o[5] || "")) + '</small></div><span class="dtn-ng" title="' + esc(String(r.o[10] || "")) + " → " + esc(String(r.o[11] || "")) + '">' + ngGonNhom(r.o[10], r.o[11]) + '</span><span>' + so(r.o[12]) + ' đêm</span><span class="dtn-gm">' + (function() { var gt = so(r.o[7]), pt = String(r.o[8] == null ? "" : r.o[8]).trim(); if (pt === "0" || pt === "0%") pt = ""; return gt || pt ? '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9zM8 8h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> −' + (gt ? f(Math.abs(gt)) : "") + (pt ? (gt ? " · " : "") + esc(pt) : "") : ""; })() + '</span><span class="num">' + f(so(r.o[19])) + '</span><button type="button" class="btn dtn-p" data-dong="' + r.dong + '" title="Xem / sửa riêng phòng này (hoàn cọc, ẩn, xoá…)" aria-label="Chi tiết phòng"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v6M12 7.5h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>';
   }).join("");
   return '<tr class="dt-ct dt-nhom"><td colspan="' + ncot + '"><div class="dt-h">' + icn("ten", 14) + " <b>" + esc(String(r0.o[13] || "").trim()) + "</b> <small>" + dsR.length + " phòng · " + demThuc(dsR, !NH.thang || NH.thang === "all" ? Q.d.homNay.slice(0, 7) : NH.thang) + " đêm</small></div>" +
-    '<div class="dt-g">' + kv(icn("agent", 15) + " Agent", esc(String(r0.o[1] || "").trim())) + kv(icn("status", 15) + " Status", esc(Object.keys(tt).join(" · ") || "—")) + kv(icn("hd", 15) + " Tổng INVOICE", f(tInv)) + kv(icn("coc", 15) + " Cọc / " + icn("con", 15) + " Còn lại", (tCoc ? '<s class="coc-gach">' + f(tCoc) + "</s>" : f(tCoc)) + " / " + f(tCon)) + "</div>" +
+    '<div class="dt-g">' + kv(icn("agent", 15) + " Agent", esc(String(r0.o[1] || "").trim())) + kv(icn("status", 15) + " Status", esc(Object.keys(tt).join(" · ") || "—")) + kv(icn("hd", 15) + " Tổng INVOICE", f(tInv)) + kv(icn("coc", 15) + " Cọc / " + icn("con", 15) + " Còn lại", (tCoc ? '<s class="coc-gach">' + f(tCoc) + "</s>" : f(tCoc)) + " / " + f(tCon)) + gioNhapCT(Math.min.apply(null, dsR.map(function(x) { return x.nhapLuc > 0 ? x.nhapLuc : Infinity; }))) + "</div>" +
     '<div class="dtn-ds">' + phong + "</div>" +
     nutKichBan(dsR) + "</td></tr>";
 }
@@ -3228,6 +3228,8 @@ function nutKichBan(ds, mot) {
   var nut = { an: [anB, hd], hoan: [hd, mot ? anB : ""], done: [mot ? anB : "", hd], chua: [nc, hd], coc: [hd, hc] }[kb[0]];
   return '<div class="dt-nut"><span class="kb-tt kb-' + kb[0] + '">' + kb[1] + "</span>" + nut.join("") + sua + (mot ? "" : '<button class="btn dtn-tach" type="button" title="Tách lẻ: xổ chi tiết riêng từng phòng"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Tách lẻ từng phòng</button>') + xoa + "</div>";
 }
+function gioNhapCT(ms) { if (!(ms > 0) || !isFinite(ms)) return ""; var d = new Date(ms), z = function(n) { return ("0" + n).slice(-2); };
+  return '<div class="dt-nhap"><span>' + '<svg class="icn" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></svg>' + " Thời gian nhập</span><b>" + z(d.getHours()) + ":" + z(d.getMinutes()) + " · " + z(d.getDate()) + "/" + z(d.getMonth() + 1) + "/" + d.getFullYear() + "</b></div>"; }
 function chiTietDT(r, b, ncot) {
   var an = r.an;
   return '<tr class="dt-ct"><td colspan="' + ncot + '"><div class="dt-g">' + b.tieuDe.map(function(t, j) {
@@ -3236,7 +3238,7 @@ function chiTietDT(r, b, ncot) {
     if (j === 20) return '<div><span>' + icn("coc", 15) + " Cọc / " + icn("con", 15) + " Còn lại</span><b>" + esc(x) + " / " + esc(String(r.o[21] || "").trim()) + "</b></div>";
     if (j === 10) return '<div><span>' + icn("vao", 15) + " IN → " + icn("ra", 15) + " OUT</span><b title=\"" + esc(x) + " → " + esc(String(r.o[11] || "").trim()) + "\">" + (function() { var ng = function(v) { var m = String(v || "").match(/(\d{1,2})(?!.*\d)/); return m ? m[1] : esc(String(v || "")); }, dm = String(r.o[12] || "").trim(); return ng(x) + "–" + ng(r.o[11]) + (dm ? '<sub class="io-dem">/' + esc(dm) + "</sub>" : ""); })() + "</b></div>";
     return '<div><span>' + thBK(t, 1).replace('class="th-i"', 'class="th-i dt-l"') + " " + esc(t) + "</span><b>" + esc(x) + "</b></div>";
-  }).join("") + '</div>' + nutKichBan([r], 1) + "</td></tr>";
+  }).join("") + gioNhapCT(r.nhapLuc) + '</div>' + nutKichBan([r], 1) + "</td></tr>";
 }
 /* gộp khách cùng tên: xếp sát nhau nếu ngày IN cách nhau ≤ NH.gop ngày, ô Invoice gộp 1 (tổng) */
 /** Xếp dòng Sổ booking: "dat" = theo thời gian đặt (thứ tự nhập trên sheet, mặc định) · "in" = theo ngày nhận phòng */
