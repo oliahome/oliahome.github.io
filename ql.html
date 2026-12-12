@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="a5d6a0a435">
+<meta name="olia-ban" content="ae9492102f">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1621,6 +1621,9 @@ html body #app tr.dt-luoi .le-g:has(.le-o:only-child){grid-template-columns:minm
 html body #app tr.dt-luoi .le-o .dt-nut{flex-wrap:nowrap!important}
 html body #app tr.dt-luoi .le-o .dt-nut .kb-tt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body #app tr.dt-luoi .le-o .dt-nut .btn.le-ic{flex:none;width:28px;height:28px}
+/* tag giảm giá thẳng hàng lề phải */
+html body #app .nh-dt .co-tag{display:flex!important;align-items:center;width:100%;box-sizing:border-box}
+html body #app .nh-dt .co-tag>.k5-tag{margin-left:auto!important;flex:none}
 </style>
 </head>
 <body>
@@ -7136,7 +7139,7 @@ function thayIcon(goc) {
       var pk = Object.keys(pc), co = tong || pk.length;
       var nut = document.createElement("button"); nut.type = "button"; nut.className = "k5-tag" + (co ? "" : " rong"); nut.setAttribute("aria-label", "Giảm giá"); nut.title = co ? "Giảm giá" : "Chưa có giảm giá";
       nut.innerHTML = TAG; nut._ds = ds;
-      var dich = td.querySelector(".k5-tong") || td.querySelector(".hd-v") || td.firstElementChild || td; dich.appendChild(nut);
+      var dich = td.querySelector(".k5-tong") || td.querySelector(".hd-v") || td.firstElementChild || td; dich.appendChild(nut); dich.classList.add("co-tag");
     });
   }
   function dong() { var p = document.getElementById("popGiam"); if (p) p.remove(); }
