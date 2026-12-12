@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="1362fd7d6c">
+<meta name="olia-ban" content="6b8e21babf">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1816,6 +1816,7 @@ html body #app .nh-dt .tag-moi.tm-an{display:none!important}html body #app .nh-d
 html body #app .nh-dt tr.huy td.o-tien.hn .hd-v[data-j="19"],html body #app .nh-dt tr.huy td.o-tien.hn .k5-s,html body #app .nh-dt tr.huy td.o-tien.hn .k5-n{display:none!important}html body #app .nh-dt tr.huy td.o-tien.hn .k5-d{display:none!important}html body #app .nh-dt tr.huy td.o-tien.hn .hn-v{display:inline-flex;flex-direction:column;gap:1px;width:100%;text-decoration:none!important;color:#e9dcc0;font-size:12px}html body #app .nh-dt tr.huy td.o-tien.hn .hn-v span{display:flex;justify-content:space-between;opacity:.75}html body #app .nh-dt tr.huy td.o-tien.hn .hn-v i{font-style:normal;opacity:.7;margin-right:8px}html body #app .nh-dt tr.huy td.o-tien.hn .hn-v .hn-n{opacity:1;font-size:13.5px}html body #app .nh-dt tr.huy td.o-tien.hn .hn-v *{text-decoration:none!important}
 html body #app .nh-dt tr.huy td.o-tien.hn-phu .k5{opacity:.0!important}
 html body #app table.nh-dt tbody tr.huy td.o-tien.o-tien.hn{text-decoration:none!important}html body #app table.nh-dt tbody tr td.o-tien .k5-tong>.hd-v{margin-left:0!important;text-align:left!important;justify-content:flex-start!important}
+html body #app .nh-dt td.o-thue.thue-phu>*{visibility:hidden!important}
 </style>
 </head>
 <body>
@@ -7728,9 +7729,9 @@ function thayIcon(goc) {
       var dd = {}; [].forEach.call(td.closest("tr").querySelectorAll("[data-dong]"), function(x) { if (m[x.dataset.dong]) dd[x.dataset.dong] = m[x.dataset.dong]; });
       var rs = Object.keys(dd).map(function(k) { return dd[k]; }); if (!rs.length || rs.some(function(x) { return !x.huy; })) rs = [r];
       var kg = String(r.o[13] || "").trim().toLowerCase() + "|" + r.moc, cung = ds.filter(function(x) { return String(x.o[13] || "").trim().toLowerCase() + "|" + x.moc === kg; });
-      td.classList.remove("hn-phu");
+      td.classList.remove("hn-phu"); var tt = td.closest("tr").querySelector("td.o-thue"); if (tt) tt.classList.remove("thue-phu");
       if (cung.length > 1 && cung.every(function(x) { return x.huy; })) { var dau = cung.map(function(x) { return x.dong; }).filter(function(k) { return document.querySelector('table.nh-dt tbody tr.huy td.o-tien .hd-v[data-j="19"][data-dong="' + k + '"]'); })[0];
-        if (String(dau) !== String(r.dong)) { td.classList.add("hn", "hn-phu"); var bp = td.querySelector(".hn-v"); if (bp) bp.remove(); return; } rs = cung; }
+        if (String(dau) !== String(r.dong)) { td.classList.add("hn", "hn-phu"); if (tt) tt.classList.add("thue-phu"); var bp = td.querySelector(".hn-v"); if (bp) bp.remove(); return; } rs = cung; }
       var nhan = 0, hoanT = 0; rs.forEach(function(x) { nhan += x.coc != null ? Number(x.coc) || 0 : so(x.o[20]); var re = /hoàn cọc\s+\d{1,2}\/\d{1,2}\s+([\d.,]+)/gi, mm; while ((mm = re.exec(String(x.o[16] || "")))) hoanT += so(mm[1]); });
       var b = td.querySelector(".hn-v"); if (!b) { b = document.createElement("div"); b.className = "hn-v"; td.querySelector(".k5").appendChild(b); }
       var coc = nhan; nhan = Math.max(0, coc - hoanT); var h = '<span><i>Đã cọc</i>' + gon(coc) + '</span><span class="hn-h"><i>Hoàn</i>' + (hoanT ? "−" + gon(hoanT) : "0") + '</span><span class="hn-n"><i>Thực nhận</i><b>' + (nhan ? gon(nhan) : "0") + "</b></span>";
