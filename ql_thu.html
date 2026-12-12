@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="4992eb9383">
+<meta name="olia-ban" content="b308d69a36">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1725,6 +1725,8 @@ html body #app .nh-dt td.nh-tac{text-align:center!important}
 html body #app .nh-dt td.nh-tac .tac-g{margin-left:auto!important;margin-right:auto!important;left:0!important}
 /* Cột Người: ô có số thì chìm bớt */
 html body #app .nh-dt td.o2>.sua:not(.te-rong):has(span:not(:empty)){opacity:.8}
+html body #app .vg-dh,html body #app .vg-dh.stt-gap,html body #app .vg-dh.stt-sap,html body #app .vg-dh.stt-xa{color:#e8e8e8!important;opacity:var(--vgA,1)}
+html:not(.toi) body #app .vg-dh{color:#2b2b2b!important}
 </style>
 </head>
 <body>
@@ -7427,6 +7429,8 @@ function thayIcon(goc) {
       ck.classList.add("co-vong"); ck.appendChild(v);
     });
   }
+  function mau() { document.querySelectorAll(".vg-dh").forEach(function(v) { var b = v.querySelector("b:not(.vg-now)"), n = b ? parseInt(b.textContent, 10) : NaN; v.style.setProperty("--vgA", isNaN(n) ? "1" : (1 - Math.min(Math.max(n, 1) - 1, 29) / 29 * 0.7).toFixed(2)); }); }
+  var chuyen0 = chuyen; chuyen = function() { chuyen0(); mau(); };
   var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(chuyen, 40); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true }); setTimeout(chuyen, 300);
 })();
 </script>
