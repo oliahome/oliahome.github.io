@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="a4bc8cd938">
+<meta name="olia-ban" content="9f8204ff07">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1776,6 +1776,7 @@ html body #app .nh-dt .tn-so .tn-ic{display:inline-flex;align-items:center;gap:3
 #lkXem small{color:#f2a3a3;font-size:11px;max-width:160px}#lkXem small:empty{display:none}
 #lkXem button{all:unset;cursor:pointer;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12)}
 .lk-mo{display:flex!important;gap:6px;align-items:center;margin:8px 0}.lk-em input{width:100%}
+html body #app .m5-gh.vg-ra .vg-dh{color:#3ecf8e!important}html body #app .m5-gh.vg-ra .vg-dh .vg-mt{opacity:.55!important}html body #app .m5-gh.vg-ra .vg-dh b{opacity:1!important}
 </style>
 </head>
 <body>
@@ -7475,8 +7476,9 @@ function thayIcon(goc) {
     });
     var ds = (window.NH && NH.bang && NH.bang.ds) || [];
     document.querySelectorAll(".nh-dt tbody .m5-gh:not(.co-vong)[data-v]").forEach(function(ck) {
-      var r = ds.filter(function(x) { return String(x.dong) === ck.dataset.v; })[0], hn = window.Q && Q.d && Q.d.homNay, n = r && r.moc && hn && !r.huy && !/done/i.test(r.tt || "") ? Math.round((new Date(r.moc + "T00:00:00") - new Date(hn + "T00:00:00")) / 864e5) : -1;
-      var h = n >= 0 && typeof tagCon === "function" ? tagCon({ stt: n }) : ""; if (!h) return;
+      var r = ds.filter(function(x) { return String(x.dong) === ck.dataset.v; })[0], hn = window.Q && Q.d && Q.d.homNay, n = r && r.moc && hn && !r.huy ? Math.round((new Date(r.moc + "T00:00:00") - new Date(hn + "T00:00:00")) / 864e5) : -1, dem = r ? parseInt(r.o[12], 10) || 0 : 0, conO = n < 0 && n + dem > 0 ? n + dem : 0;
+      if (n >= 0 && /done/i.test(r.tt || "")) n = -1;
+      var h = typeof tagCon !== "function" ? "" : n >= 0 ? tagCon({ stt: n }) : conO ? tagCon({ stt: conO }) : ""; if (!h) return; if (conO) ck.classList.add("vg-ra");
       var tm = document.createElement("div"); tm.innerHTML = h; var t = tm.firstChild; if (!t || !t.classList || !t.classList.contains("vong")) return;
       var v = document.createElement("span"); v.className = "vg-dh " + [].filter.call(t.classList, function(c) { return /^stt-/.test(c); }).join(" "); v.title = t.title; v.innerHTML = t.innerHTML;
       ck.classList.add("co-vong"); ck.appendChild(v);
