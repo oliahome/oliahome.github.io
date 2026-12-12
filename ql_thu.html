@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="b6a1fc9141">
+<meta name="olia-ban" content="67639cfa69">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1335,6 +1335,9 @@ html body .nh-dt td.o-phng{vertical-align:middle}
 html body .nh-dt .ph-gop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 html body .nh-dt .ph-trai{min-width:0;flex:1 1 auto;display:flex;flex-direction:column}
 html body .nh-dt .ph-ngay{flex:none;display:flex;flex-direction:column;align-items:flex-end}
+html body .nh-dt thead .h1-c>svg{width:21px!important;height:21px!important}
+html body .nh-dt thead .h1-c>small{font-size:13.5px!important;font-weight:700!important;opacity:1!important}
+html body .nh-dt thead .h1-c{opacity:.95;gap:3px}
 </style>
 </head>
 <body>
@@ -2396,7 +2399,7 @@ function bkDT() { return DT_BAT.kieu2 !== "pc"; }   // 📱 luôn ưu tiên ki�
 function dtSua() { return DT_BAT.sua2 != null ? !!DT_BAT.sua2 : window.innerWidth >= 740; }   /* đủ chỗ (xoay ngang iPhone trở lên): hiện cột sửa mặc định */   // điện thoại dọc + xoay ngang: kiểu bảng gọn   // nút 📱/iPad chọn kiểu bảng, mặc định theo màn hình
 var ICN_PC = { agent: 1, ngay: 1, status: 1, code: 1, room: 1, pub: 1, giam: 1, vao: 1, ra: 1, dem: 1, ten: 1, nl: 1, te: 1, mota: 1, som: 1, tre: 1, hd: 1, coc: 1, con: 1 };   // máy tính: các cột này đổi tiêu đề thành icon
 /* 🏷 Thanh tiêu đề H1: icon + chữ ngắn bên dưới, cỡ đều, rõ nghĩa */
-var TH_H1 = { 1: ["agent", "Kênh"], 9: ["room", "Phòng · Ngày ở"], 7: ["giam", "Giảm"], 10: ["lich", "Ngày ở"], 12: ["dem", "Đêm"], 13: ["khach", "Khách"], 14: ["nl", "Người"], 16: ["mota", "Ghi chú"], 17: ["tien", "Phụ thu"], 19: ["hd", "Tiền"], thue: ["thue2", "Thuế"] };
+var TH_H1 = { 1: ["agent", "Kênh"], 9: ["room", "Phòng · Ngày ở"], 7: ["giam", "Giảm"], 10: ["lich", "Ngày ở"], 12: ["dem", "Đêm"], 13: ["ten", "Khách"], 14: ["nl", "Người"], 16: ["mota", "Ghi chú"], 17: ["tien", "Phụ thu"], 19: ["hd", "Tiền"], thue: ["thue2", "Thuế"] };
 function thH1(g, b) { var m = TH_H1[g[0]]; if (!m) return ""; var tt = g.map(function(j) { return j === "thue" ? "Thuế lần 1 / lần 2" : b.tieuDe[j]; }).join(" · ");
   return '<th class="th-h1' + (g[0] === 16 ? " o-mota" : "") + '"><div class="h1-c" title="' + esc(tt) + '">' + icn(m[0], 17) + "<small>" + m[1] + "</small>" + (g[0] === 9 ? '<button class="th-gia' + (DT_BAT.gia ? " on" : "") + '" data-act="dtBat" data-v="gia" title="' + (DT_BAT.gia ? "Ẩn" : "Hiện") + ' giá niêm yết (Published room)">' + icn("tien", 12) + "</button>" : "") + "</div></th>"; }
 function thBK(t, ep) { var k = COT_ICN[String(t).trim().toLowerCase()]; return k && (ep || bkDT() || ICN_PC[k]) ? '<span class="th-i" title="' + esc(t) + '">' + (k === "ten" ? '<b class="th-id">ID</b>' : "") + icn(k, 15) + "</span>" : esc(t); }
