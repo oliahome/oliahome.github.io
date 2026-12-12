@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="460c6295a5">
+<meta name="olia-ban" content="d511d0862b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1389,6 +1389,8 @@ html body #app .nh-dt tbody td.nh-tac.co-ag{white-space:nowrap!important;text-al
 html body #app .nh-dt tbody td.nh-tac.co-ag>.tac-ag{margin-left:10px!important;gap:2px;min-width:28px}
 html body #app .nh-dt td.nh-tac.co-ag .tac-ag .ag-i svg{width:20px!important;height:20px!important}
 html body #app .nh-dt td.nh-tac.co-ag .tac-ag [class*="chev"],html body #app .nh-dt td.nh-tac.co-ag .tac-ag .st-mo{opacity:.5}
+html body #app .nh-dt tbody td.nh-tac:not(.mo) .tac-g>*:not([data-act="sdMo"]):not([data-loai="sdMo"]):not(.dang){display:none!important}
+html body #app .nh-dt tbody td.nh-tac:not(.mo) .tac-g{grid-template-columns:28px!important}
 </style>
 </head>
 <body>
@@ -6817,6 +6819,9 @@ function thayIcon(goc) {
     document.querySelectorAll(".nh-dt tbody td.nh-tac").forEach(function(tac) { var ag = tac.nextElementSibling; if (!ag || !ag.classList.contains("agc")) return;
       var d = document.createElement("div"); d.className = "tac-ag"; while (ag.firstChild) d.appendChild(ag.firstChild); tac.appendChild(d); tac.classList.add("co-ag"); ag.remove(); });
     document.querySelectorAll(".nh-dt thead th.th-h1").forEach(function(th) { var h = th.querySelector('.h1-c[aria-label^="Agent"]'); if (h) th.remove(); }); };
+  /* ✏️ ô thao tác: mặc định chỉ bút chì; bấm bút chì -> mở sửa dòng + hiện 3 nút còn lại của dòng đó */
+  document.addEventListener("click", function(e) { var b = e.target.closest && e.target.closest('.nh-dt td.nh-tac [data-act="sdMo"],.nh-dt td.nh-tac [data-loai="sdMo"]'); if (!b) return; var td = b.closest("td");
+    document.querySelectorAll(".nh-dt td.nh-tac.mo").forEach(function(x) { if (x !== td) x.classList.remove("mo"); }); td.classList.add("mo"); }, true);
   var canh = function() { gopKenh(); document.querySelectorAll(".ph-ngay.ph-cum").forEach(function(el) {
     var dau = el.dataset.dau, sau = document.querySelectorAll('.ph-trung[data-dau="' + dau + '"]'); if (!sau.length) return;
     el.style.transform = ""; var a = el.closest("td").getBoundingClientRect(), b = sau[sau.length - 1].closest("td").getBoundingClientRect(), c = el.getBoundingClientRect();
