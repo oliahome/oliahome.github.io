@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="c3a2f79cbb">
+<meta name="olia-ban" content="f00a159c16">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1545,6 +1545,17 @@ html body #app .nh-dt td.o-cum .ph-ngay{flex:1 1 100%!important}
 /* giảm nét phân tách dòng: 1px mờ */
 html body #app .nh-dt tbody tr>td{border-top-width:1px!important;border-top-color:rgba(127,127,127,.18)!important;border-bottom-width:0!important}
 html body #app .nh-dt tbody tr.gop:not(.gop-dau)>td{border-top:0!important}
+/* tag giảm giá nhỏ trong ô Tiền + popup */
+html body #app .nh-dt .k5-tag{all:unset;cursor:pointer;display:inline-grid;place-items:center;width:22px;height:22px;margin-left:6px;border-radius:6px;color:#9a9ca1;vertical-align:middle}
+html body #app .nh-dt .k5-tag.rong{opacity:.25}
+html body #app .nh-dt .k5-tag:hover{background:rgba(255,255,255,.08)}
+html body #app .nh-dt .k5-tag b{font-size:10px;font-weight:700;margin-left:2px;color:#c9cbd0}
+#popGiam{position:fixed;z-index:9999;min-width:180px;max-width:280px;padding:10px 12px;border-radius:12px;background:#2f3034;color:#eee;box-shadow:0 8px 28px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);font-size:13px;line-height:1.5}
+html:not(.toi) #popGiam{background:#fff;color:#222;border-color:rgba(0,0,0,.12)}
+#popGiam .pg-t{font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+#popGiam .pg-r{display:flex;justify-content:space-between;gap:12px}
+#popGiam .pg-r span:first-child{opacity:.7}
+#popGiam .pg-n{opacity:.55;font-size:11px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -2402,7 +2413,7 @@ function ve() {
 var DT_BAT = (function() { try { return JSON.parse(localStorage.getItem("olia_dt_bat") || "{}"); } catch (e) { return {}; } })();   // điện thoại: bật/tắt cột giảm giá, cột sửa
 if (DT_BAT.giam == null) DT_BAT.giam = window.innerWidth >= 700;
 try { if (window.innerWidth < 700 && !localStorage.getItem("olia_dt_v2")) { DT_BAT.giam = false; localStorage.setItem("olia_dt_v2", "1"); localStorage.setItem("olia_dt_bat", JSON.stringify(DT_BAT)); } } catch (e) {}   // điện thoại: mặc định ẩn cột sửa/xoá + giảm giá (có trong nút xổ chi tiết) để bảng vừa màn hình   // cột sửa · highlight · ẩn · xoá mặc định hiện
-try { if (!localStorage.getItem("olia_dt_v3")) { DT_BAT.giam = true; localStorage.setItem("olia_dt_v3", "1"); localStorage.setItem("olia_dt_bat", JSON.stringify(DT_BAT)); } } catch (e) {}   /* mặc định hiện cột giảm giá (1 lần, sau đó theo nút bật/tắt) */
+try { if (!localStorage.getItem("olia_dt_v4")) { DT_BAT.giam = false; localStorage.setItem("olia_dt_v4", "1"); localStorage.setItem("olia_dt_bat", JSON.stringify(DT_BAT)); } } catch (e) {}   /* giảm giá chuyển thành tag trong ô Tiền: tắt cột giảm (1 lần) */
 var NH_SHEET = (function() { try { return localStorage.getItem("olia_nh_sheet") === "1"; } catch (e) { return false; } })();
 var NH_GOP = (function() { try { var v = localStorage.getItem("olia_gop"); return v == null ? 60 : Number(v); } catch (e) { return 60; } })();
 var NH = { anNgay: (function() { try { var v = localStorage.getItem("olia_an_ngay"); return !v || v === "1" ? "3p" : v; } catch (e) { return "3p"; } })(), dong: [], hen: {}, gop: NH_GOP, bangCu: NH_SHEET, mo: false, che: "nhap", xep: "in", thang: "all", theo: "vao", bang: null };   // mặc định xem "Tất cả" như sheet   // che: "nhap" | "ds"   // mo: đang xổ cột Tên FB + Phone (mặc định ẩn)
@@ -7035,6 +7046,42 @@ function thayIcon(goc) {
   }
   document.addEventListener("click", function(e) { var b = e.target.closest && e.target.closest(".tn-tom"); if (b) { e.preventDefault(); e.stopPropagation(); b.closest("td").classList.add("mo-ct"); } }, true);
   var hen; new MutationObserver(function() { clearTimeout(hen); hen = setTimeout(tom, 40); }).observe(document.documentElement, { childList: true, subtree: true }); tom();
+})();
+</script>
+<script>
+(function() {
+  var TAG = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9zM8 8h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function so(v) { return Number(String(v == null ? "" : v).replace(/[^\d-]/g, "")) || 0; }
+  function k(n) { var a = Math.abs(n), s = n < 0 ? "-" : ""; if (a >= 1e6) { var m = Math.floor(a / 1e6), r = Math.round((a % 1e6) / 1000); return s + m + "m" + (r ? String(r).padStart(3, "0") : ""); } return s + Math.round(a / 1000) + "k"; }
+  function hang(dong) { var ds = (window.NH && NH.bang && NH.bang.ds) || []; for (var i = 0; i < ds.length; i++) if (String(ds[i].dong) === String(dong)) return ds[i]; return null; }
+  function gan() {
+    document.querySelectorAll("table.nh-dt td.o-tien:not([data-tg]), table.nh-dt td.o-tien-nhom:not([data-tg])").forEach(function(td) {
+      td.setAttribute("data-tg", "1");
+      var tr = td.closest("tr"), d = tr && tr.querySelector("[data-dong]"); if (!d) return;
+      var r = hang(d.getAttribute("data-dong")); if (!r) return;
+      var ds = r.gopDs && r.gopDs.length > 1 && td.rowSpan > 1 ? r.gopDs : [r], tong = 0, pc = {};
+      ds.forEach(function(y) { tong += so(y.o[7]); var p = String(y.o[8] == null ? "" : y.o[8]).trim(); if (p && p !== "0" && p !== "0%") pc[p] = 1; });
+      var pk = Object.keys(pc), co = tong || pk.length;
+      var nut = document.createElement("button"); nut.type = "button"; nut.className = "k5-tag" + (co ? "" : " rong"); nut.setAttribute("aria-label", "Giảm giá"); nut.title = co ? "Giảm giá" : "Chưa có giảm giá";
+      nut.innerHTML = TAG; nut._ds = ds;
+      var dich = td.querySelector(".k5-tong") || td.querySelector(".hd-v") || td.firstElementChild || td; dich.appendChild(nut);
+    });
+  }
+  function dong() { var p = document.getElementById("popGiam"); if (p) p.remove(); }
+  document.addEventListener("click", function(e) {
+    var b = e.target.closest && e.target.closest(".k5-tag");
+    if (!b) { if (!(e.target.closest && e.target.closest("#popGiam"))) dong(); return; }
+    e.preventDefault(); e.stopPropagation(); dong();
+    var ds = b._ds || [], tong = 0, h = "";
+    ds.forEach(function(y) { var t = so(y.o[7]), p = String(y.o[8] == null ? "" : y.o[8]).trim(); tong += t; h += '<div class="pg-r"><span>' + (ds.length > 1 ? String(y.o[9] || "").trim() : "Giảm") + "</span><b>" + (t ? k(t) : "—") + (p && p !== "0" ? " · " + p : "") + "</b></div>"; });
+    if (ds.length > 1) h += '<div class="pg-r" style="border-top:1px solid rgba(127,127,127,.3);margin-top:4px;padding-top:4px"><span>Tổng</span><b>' + (tong ? k(tong) : "—") + "</b></div>";
+    var p = document.createElement("div"); p.id = "popGiam"; p.innerHTML = '<div class="pg-t">' + TAG + " Giảm giá</div>" + h + '<div class="pg-n">Sửa trong chi tiết dòng (bấm ⌄)</div>';
+    document.body.appendChild(p);
+    var rc = b.getBoundingClientRect(), w = p.offsetWidth, x = Math.min(Math.max(8, rc.left - w / 2 + rc.width / 2), innerWidth - w - 8), y = rc.bottom + 6; if (y + p.offsetHeight > innerHeight - 8) y = rc.top - p.offsetHeight - 6;
+    p.style.left = x + "px"; p.style.top = y + "px";
+  }, true);
+  addEventListener("scroll", dong, true);
+  var hen; new MutationObserver(function() { clearTimeout(hen); hen = setTimeout(gan, 50); }).observe(document.documentElement, { childList: true, subtree: true }); gan();
 })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
