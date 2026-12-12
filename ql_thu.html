@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="5a0e772f7d">
+<meta name="olia-ban" content="0c0a625d2a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1719,6 +1719,7 @@ html body #app .tag-con.vong .vg-mt,html body #app .vg-dh .vg-mt{opacity:.5}
 html body #app .vg-now{font-size:7.5px!important;font-weight:900!important;letter-spacing:.2px!important;color:#3ecf8e;animation:nowNhay 3.2s ease-in-out infinite;display:inline-block}
 @keyframes nowNhay{0%,100%{opacity:.4;transform:scale(.92)}50%{opacity:1;transform:scale(1.1)}}
 @media(prefers-reduced-motion:reduce){html body #app .vg-now{animation:none}}
+html body #app .nh-dt thead .h1-c.h1-tach{justify-content:flex-start!important}
 </style>
 </head>
 <body>
@@ -7411,6 +7412,20 @@ function thayIcon(goc) {
     });
   }
   var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(chuyen, 40); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true }); setTimeout(chuyen, 300);
+})();
+</script>
+<script>
+(function() {
+  function canhNgay() {
+    document.querySelectorAll("table.nh-dt thead .h1-tach").forEach(function(c) {
+      var o = c.querySelectorAll(".h1-o"), ng = o[o.length - 1]; if (!ng) return; var tb = c.closest("table");
+      var m = [].filter.call(tb.querySelectorAll("tbody .ph-ngay .m5"), function(x) { return x.offsetWidth; })[0]; if (!m) { ng.style.marginLeft = ""; return; }
+      ng.style.marginLeft = "0px"; var q = m.getBoundingClientRect(), r = ng.getBoundingClientRect(), lech = (q.left + q.width / 2) - (r.left + r.width / 2);
+      ng.style.marginLeft = Math.round(lech) + "px";
+    });
+  }
+  var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(canhNgay, 150); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+  addEventListener("resize", function() { clearTimeout(h); h = setTimeout(canhNgay, 150); }); setTimeout(canhNgay, 500);
 })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
