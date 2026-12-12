@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="4cc4146f56">
+<meta name="olia-ban" content="b5fedb5879">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1429,6 +1429,30 @@ html body #app .nh-dt td.o-phng .ph-trai *::before,html body #app .nh-dt td.o-ph
 html body #app .nh-dt td.o-cum .ph-ds{gap:6px!important;align-items:flex-end}
 html body #app .nh-dt tbody td.nh-tac.co-ag{width:104px!important;min-width:104px!important;max-width:104px!important;padding:2px 4px!important;overflow:visible!important}
 html body #app .nh-dt tbody td.nh-tac.co-ag>.tac-ag{margin-left:6px!important}
+/* thử: ô phòng 1 cột, bỏ mã */
+html body #app .nh-dt td.o-phng .ph-trai [data-j="5"]{display:none!important}
+html body #app .nh-dt td.o-phng .ph-gop{flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:4px!important}
+html body #app .nh-dt td.o-phng .ph-trai{align-items:flex-start!important;text-align:left!important;flex:none!important}
+html body #app .nh-dt td.o-phng .ph-trai [data-j="9"]{text-align:left!important;justify-content:flex-start!important;padding-left:0!important}
+html body #app .nh-dt td.o-cum .ph-ds{flex-direction:row!important;flex-wrap:wrap;gap:0 6px!important;align-items:baseline!important}
+html body #app .nh-dt td.o-cum .ph-1+.ph-1::before{content:"·";display:inline!important;margin-right:6px;opacity:.5}html body #app .nh-dt td.o-cum .ph-1{flex-direction:row!important}
+html body #app .nh-dt td.o-phng .ph-ngay{align-self:flex-start!important;transform:none!important}
+html body #app .nh-dt td.o-cum .ph-trai.ph-ds>.ph-1+.ph-1::before{content:"·"!important;display:inline-block!important;margin-right:6px;opacity:.5;font-weight:700}
+/* thử: tên phòng + viên ngày chung 1 khung */
+html body #app .nh-dt td.o-phng .ph-gop{flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:14px;padding:5px 6px 5px 12px;background:rgba(255,255,255,.04);box-shadow:0 1px 3px rgba(0,0,0,.18);width:max-content;max-width:100%}
+html body #app .nh-dt td.o-phng .ph-gop+.ph-gop,html body #app .nh-dt td.o-phng>*+.ph-gop{margin-top:6px}
+html body #app .nh-dt td.o-phng .ph-trai{flex-direction:row!important;align-items:center!important}
+html body #app .nh-dt td.o-phng .ph-trai [data-j="9"]{font-size:16px}
+html body #app .nh-dt td.o-phng .ph-ngay{align-self:center!important}
+html body #app .nh-dt td.o-phng .m5{border-color:transparent!important;box-shadow:none!important}
+/* Done: dấu đóng nổi mờ giữa ô, nằm dưới các icon */
+html body #app .nh-dt tbody td.nh-tac.co-ag{position:relative}
+html body #app .nh-dt tbody td.nh-tac.co-ag .tac-ag>[data-j="4"]:has(.tt-Done){position:absolute!important;left:-22px!important;top:50%!important;right:auto!important;transform:translate(-50%,-50%) rotate(-14deg)!important;opacity:1!important;z-index:0!important;pointer-events:none;background:none!important;width:auto;height:auto}
+html body #app .nh-dt tbody td.nh-tac.co-ag .tac-ag>[data-j="4"]:has(.tt-Done)>*{display:none!important}
+html body #app .nh-dt tbody td.nh-tac.co-ag .tac-ag>[data-j="4"]:has(.tt-Done)::after{content:"DONE";display:block;font-size:17px;font-weight:900;letter-spacing:3px;padding:1px 9px;border-radius:7px;color:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.07);text-shadow:1px 1px 0 rgba(255,255,255,.07),-1px -1px 0 rgba(0,0,0,.3);box-shadow:inset 1px 1px 0 rgba(0,0,0,.25),1px 1px 0 rgba(255,255,255,.05)}
+html body #app .nh-dt td.o-phng .ph-gop:has(.ph-trung){border-color:transparent!important;background:none!important;box-shadow:none!important}
+html body #app .nh-dt td.o-phng .ph-gop{flex-wrap:wrap!important;width:auto!important;max-width:100%!important;box-sizing:border-box;row-gap:4px!important}
+html body #app .nh-dt td.o-phng{overflow:hidden}html body #app .nh-dt td.o-phng:has(.ph-cum){overflow:visible!important}
 </style>
 </head>
 <body>
