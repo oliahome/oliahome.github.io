@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="c23a776d7f">
+<meta name="olia-ban" content="7306450a97">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -7605,13 +7605,13 @@ function thayIcon(goc) {
     var lech = [].some.call(document.querySelectorAll(".vk"), function(bc) { var t = bc.querySelector("table.nh-dt"); if (!t || !bc.offsetWidth) return false; var w = t.getBoundingClientRect().width; return w > bc.clientWidth + 2 || w < bc.clientWidth - 16; });
     if (lech) { luc = Date.now(); vuaKhung(); }
     document.querySelectorAll(".vk").forEach(function(bc) { var t = bc.querySelector("table.nh-dt"); if (!t || !bc.offsetWidth || bc.classList.contains("cuon-ngang")) return; var W = bc.clientWidth - 2;
-      for (var i = 0; i < 3; i++) { var r = t.getBoundingClientRect().width, z = parseFloat(t.style.zoom) || 1; if (!r || Math.abs(r - W) <= 1.5) break; z = Math.min(1.2, z * W / r); t.style.zoom = z.toFixed(4); t.style.setProperty("--vkW", (W / z).toFixed(0) + "px"); } });
+      for (var i = 0; i < 3; i++) { var r = t.getBoundingClientRect().width, z = parseFloat(t.style.zoom) || 1; if (!r || Math.abs(r - W) <= 1.5) break; z = Math.min(1.6, z * W / r); t.style.zoom = z.toFixed(4); t.style.setProperty("--vkW", (W / z).toFixed(0) + "px"); } });
   }
   var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(vua, 350); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
   addEventListener("resize", function() { clearTimeout(h); h = setTimeout(vua, 400); [700, 1300].forEach(function(ms) { setTimeout(khit, ms); }); }); setTimeout(vua, 900);
   function khit() { if (window.VK && VK.that) return; document.querySelectorAll(".vk").forEach(function(bc) { var t = bc.querySelector("table.nh-dt"); if (!t || !bc.offsetWidth || bc.classList.contains("cuon-ngang")) return; var W = bc.clientWidth - 2;
-    for (var i = 0; i < 3; i++) { var r = t.getBoundingClientRect().width, z = parseFloat(t.style.zoom) || 1; if (!r || Math.abs(r - W) <= 1.5) break; z = Math.min(1.2, z * W / r); t.style.zoom = z.toFixed(4); t.style.setProperty("--vkW", (W / z).toFixed(0) + "px"); } }); }
-  var h2; new MutationObserver(function() { clearTimeout(h2); h2 = setTimeout(khit, 900); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+    for (var i = 0; i < 3; i++) { var r = t.getBoundingClientRect().width, z = parseFloat(t.style.zoom) || 1; if (!r || Math.abs(r - W) <= 1.5) break; z = Math.min(1.6, z * W / r); t.style.zoom = z.toFixed(4); t.style.setProperty("--vkW", (W / z).toFixed(0) + "px"); } }); }
+  var h2; new MutationObserver(function() { if (h2) return; h2 = setTimeout(function() { h2 = 0; khit(); }, 600); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
 })();
 (function() {
   var mo = function() { var h = document.getElementById("tbMac"); return h && h.classList.contains("tbMo"); };
@@ -7692,8 +7692,8 @@ function thayIcon(goc) {
     var dc = document.querySelector('.nh-bar [data-act="nhDanCoc"] svg'); if (dc && !dc.dataset.coc) { dc.dataset.coc = "1"; dc.innerHTML = '<circle cx="12" cy="15.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 13.2v4.6M10.4 14.6c0-.8.7-1.3 1.6-1.3s1.6.4 1.7 1.1M13.6 16.4c0 .8-.7 1.3-1.6 1.3s-1.6-.4-1.7-1.1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M12 2.5v5.5M9.5 5.6 12 8.1l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'; dc.setAttribute("viewBox", "0 0 24 24"); }
     document.querySelectorAll("table.nh-dt .ph-ds").forEach(function(d) { var k = [].filter.call(d.children, function(x) { return x.offsetWidth; }); if (k.length < 2) { d.classList.remove("ph-gay"); return; } d.classList.remove("ph-gay"); var t0 = k[0].offsetTop; if (k.some(function(x) { return Math.abs(x.offsetTop - t0) > 4; })) d.classList.add("ph-gay"); });
   }
-  var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(info, 120); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
-  setTimeout(info, 500);
+  var h; new MutationObserver(function() { if (h) return; h = setTimeout(function() { h = 0; info(); }, 150); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+  setTimeout(info, 500); setInterval(function() { if (document.querySelector("table.nh-dt .dt-mo:not(.mo-info)")) info(); }, 2000);
 })();
 </script>
 <script>
