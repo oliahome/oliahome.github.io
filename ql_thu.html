@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="ac651eed32">
+<meta name="olia-ban" content="2c65491d76">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -7518,7 +7518,7 @@ function thayIcon(goc) {
       var cu = g.style.transform; g.style.transform = ""; var L = Infinity, R = -Infinity; bs.forEach(function(b) { var q = b.getBoundingClientRect(); L = Math.min(L, q.left); R = Math.max(R, q.right); });
       var z = parseFloat(getComputedStyle(td.closest("table")).zoom) || 1, t = td.getBoundingClientRect(), dich = (((t.left + (f ? f.getBoundingClientRect().left : t.right)) / 2) - (L + R) / 2) / z;
       var moi = Math.abs(dich) > 0.5 ? "translateX(" + dich.toFixed(1) + "px)" : ""; g.style.transform = moi; if (moi !== cu) doi = 1;
-      var dn = td.querySelector('[data-j="4"]'); if (dn && dn.offsetWidth && /DONE/.test(getComputedStyle(dn, "::after").content)) { dn.style.transform = ""; var p = dn.getBoundingClientRect(), gq = g.getBoundingClientRect(), d2 = ((gq.left + gq.width / 2) - (p.left + p.width / 2)) / z; dn.style.transform = Math.abs(d2) > 0.5 ? "translateX(" + d2.toFixed(1) + "px)" : ""; }
+      var dn = td.querySelector('[data-j="4"]'); if (dn && dn.offsetWidth && /DONE/.test(getComputedStyle(dn, "::after").content)) { dn.style.translate = ""; var p = dn.getBoundingClientRect(), gq = g.getBoundingClientRect(), d2 = ((gq.left + gq.width / 2) - (p.left + p.width / 2)) / z; dn.style.translate = Math.abs(d2) > 0.5 ? d2.toFixed(1) + "px 0" : ""; }
     });
     if (doi) dispatchEvent(new Event("resize"));
   }
