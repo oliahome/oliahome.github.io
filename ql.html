@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="da03db4829">
+<meta name="olia-ban" content="5d210b5a7d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1632,6 +1632,10 @@ html body #app .nh-dt .m5 .io-d>input,html body #app .nh-dt .m5 .io-d>select{pos
 html body #app .nh-dt .ph-ngay .m5:has(sub){width:auto!important;min-width:104px!important;max-width:none!important}
 html body #app .nh-dt .m5:has(sub)>.m5-g{display:none!important}
 html body #app .nh-dt .m5:has(sub)>.io-d+.m5-g+.io-d,html body #app .nh-dt .m5:has(sub)>.io-d~.io-d{margin-left:8px!important}
+/* ⏳ đồng hồ cát lật vòng trước "còn N ngày" */
+html body #app .tag-con .dh-cat{display:inline-block;width:11px;height:11px;margin-right:3px;vertical-align:-1px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2h12M6 22h12M7 2c0 5 10 6 10 10S7 17 7 22M17 2c0 5-10 6-10 10s10 5 10 10'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2h12M6 22h12M7 2c0 5 10 6 10 10S7 17 7 22M17 2c0 5-10 6-10 10s10 5 10 10'/%3E%3C/svg%3E") center/contain no-repeat;animation:dhCat 2.4s ease-in-out infinite}
+@keyframes dhCat{0%,40%{transform:rotate(0)}50%,90%{transform:rotate(180deg)}100%{transform:rotate(180deg)}}
+@media(prefers-reduced-motion:reduce){html body #app .tag-con .dh-cat{animation:none}}
 </style>
 </head>
 <body>
@@ -2885,8 +2889,8 @@ function ngayDM(x) {   // ngày đặt hiển thị dạng 09/11
 function ngayTach(x) { var v = String(x || "").trim(), m = v.match(/^([A-Za-z]{3})\w*\s+(\d{1,2})$/), t = m && THANG_EN[m[1].toLowerCase()]; if (t) return { t: t, d: Number(m[2]) }; var q = v.match(/^\d{4}-(\d{1,2})-(\d{1,2})/); return q ? { t: Number(q[1]), d: Number(q[2]) } : null; }   // nhận cả ngày dạng chữ 2026-12-14
 /** 🆕 Tag "mới nhập": 2 dòng ngày / giờ (vd 03/12 · 14h05), hiện 7 ngày kể từ lúc web thấy đơn lần đầu */
 /* ⏳ Còn bao nhiêu ngày tới ngày nhận phòng — nhãn chữ rõ ràng trong ô tên (như nhãn mới nhập) */
-function tagCon(r) { if (!r.stt) return ""; var n = Number(r.stt);
-  return '<span class="tag-con ' + (n <= 3 ? "stt-gap" : n <= 7 ? "stt-sap" : "stt-xa") + '" title="' + (n ? "Còn " + n + " ngày tới ngày nhận phòng" : "Nhận phòng hôm nay") + '">' + (n ? "còn <b>" + n + "</b> ngày" : "<b>IN hôm nay</b>") + "</span>"; }
+function tagCon(r) { if (!r || r.stt === "" || r.stt == null) return ""; var n = Number(r.stt);
+  return '<span class="tag-con ' + (n <= 3 ? "stt-gap" : n <= 7 ? "stt-sap" : "stt-xa") + '" title="' + (n ? "Còn " + n + " ngày tới ngày nhận phòng" : "Nhận phòng hôm nay") + '">' + (n ? '<i class="dh-cat" aria-hidden="true"></i>còn <b>' + n + "</b> ngày" : "<b>IN hôm nay</b>") + "</span>"; }
 function tagMoi(ms) {
   if (!(ms > 0) || Date.now() - ms > 7 * 864e5) return "";
   var d = new Date(ms), z = function(n) { return ("0" + n).slice(-2); };
@@ -3128,7 +3132,7 @@ function bangDT(b, ds, mo, dt) {
             var dai = 1; while (vi >= 0 && cung(gd[vi + dai], r)) dai++;   // cụm liền nhau cùng giá trị (vd 2 phòng cùng 19–21/12)
             if (dai > 1) { var td2 = td.replace('class="', 'class="o-chung ') + ' rowspan="' + dai + '"'; return td2 + ">" + (g[0] === 10 ? oIO(r, oj) : g.map(function(j) { return oj(r, j); }).join("")) + "</td>"; }
           }
-          if (g[0] === 13 && r.gopDs && r.gopDs.length > 1) { if (r.gop === -1) return ""; return td.replace('class="', 'class="o-ten-nhom ') + ' rowspan="' + r.gopDs.length + '">' + g.map(function(j) { return oj(r, j); }).join("") + tagMoi(Math.max.apply(null, r.gopDs.map(function(x) { return x.nhapLuc || 0; }))) + tenNhom(r.gopDs, !NH.thang || NH.thang === "all" ? Q.d.homNay.slice(0, 7) : NH.thang) + "</td>"; }   // khách nhiều phòng: 1 khung tên chung
+          if (g[0] === 13 && r.gopDs && r.gopDs.length > 1) { if (r.gop === -1) return ""; return td.replace('class="', 'class="o-ten-nhom ') + ' rowspan="' + r.gopDs.length + '">' + g.map(function(j) { return oj(r, j); }).join("") + tagCon(r.gopDs.filter(function(x) { return x.stt !== "" && x.stt != null && !isNaN(Number(x.stt)); }).sort(function(a, b) { return Number(a.stt) - Number(b.stt); })[0] || {}) + tagMoi(Math.max.apply(null, r.gopDs.map(function(x) { return x.nhapLuc || 0; }))) + tenNhom(r.gopDs, !NH.thang || NH.thang === "all" ? Q.d.homNay.slice(0, 7) : NH.thang) + "</td>"; }   // khách nhiều phòng: 1 khung tên chung
           if (g[0] === 7 && r.gopDs && r.gopDs.length > 1) {   /* 🏷 khách nhiều phòng: 1 ô giảm giá chung (tổng tiền giảm, % nếu giống nhau) */
             if (r.gop === -1) return "";
             var gT = 0, gP = {}; r.gopDs.forEach(function(y) { gT += Number(String(y.o[7] == null ? "" : y.o[7]).replace(/[^\d-]/g, "")) || 0; var pp = String(y.o[8] == null ? "" : y.o[8]).trim(); if (pp) gP[pp] = 1; });
@@ -3195,7 +3199,7 @@ function demThuc(ds, th) {
 function tenNhom(ds, th) {
   var dd = function(k) { return k ? Number(k.slice(8)) + "/" + Number(k.slice(5, 7)) : "?"; }, dem = demThuc(ds, th);
   var dot = {}; ds.forEach(function(r) { var k = (ngayIN(r, th) || "") + "→" + (ngayOUT(r, th) || ""); (dot[k] = dot[k] || []).push(String(r.o[9] || "").trim() || "?"); });
-  return '<div class="tn-nhom"><span class="tn-so">' + icn("gop", 12) + " " + ds.length + " phòng · " + dem + " đêm</span>" + Object.keys(dot).sort().map(function(k, i, ks) { var p = k.split("→"); return '<span class="tn-dot"><b>' + dot[k].map(function(x) { return '<span class="tn-pn">' + esc(x) + "</span>"; }).join(" · ") + "</b>" + (ks.length > 1 ? '<i class="tn-ng">' + dd(p[0]) + "–" + dd(p[1]) + "</i>" : "") + "</span>"; }).join("") + "</div>";   /* tên phòng trước, ngày sau dấu ":" — các ngày thẳng cột */
+  return '<div class="tn-nhom"><span class="tn-so">' + icn("gop", 12) + " " + ds.length + " phòng · " + dem + " đêm</span>" + (Object.keys(dot).length < 2 ? "" : Object.keys(dot).sort().map(function(k, i, ks) { var p = k.split("→"); return '<span class="tn-dot"><b>' + dot[k].map(function(x) { return '<span class="tn-pn">' + esc(x) + "</span>"; }).join(" · ") + "</b>" + (ks.length > 1 ? '<i class="tn-ng">' + dd(p[0]) + "–" + dd(p[1]) + "</i>" : "") + "</span>"; }).join("")) + "</div>";   /* cùng IN/OUT: không lặp tên phòng · tên phòng trước, ngày sau dấu ":" — các ngày thẳng cột */
 }
 /** 💰 Khung tiền chung cho khách nhiều phòng: tổng · cọc · còn lại của cả nhóm, ghi chú (cộng từ phòng nào) để hiểu vì sao ra tổng */
 /* ⏰ đã quá giờ trả phòng (12h ngày OUT) -> mới tính "trễ" khi còn nợ */
@@ -7224,6 +7228,22 @@ function thayIcon(goc) {
     document.querySelectorAll("tr.dt-luoi").forEach(function(g) { if (!g.querySelector(".le-o")) g.remove(); });
   }
   var hen; new MutationObserver(function() { clearTimeout(hen); hen = setTimeout(luoi, 20); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+<script>
+(function() {
+  function canh() {
+    var bang = document.querySelector("table.nh-dt"); if (!bang) return; var z = parseFloat(getComputedStyle(bang).zoom) || 1;
+    bang.querySelectorAll('[data-j="4"]:has(.tt-Done)').forEach(function(d) {
+      var tr = d.closest("tr"), td = d.closest("td"), op = d.offsetParent; if (!tr || !td || !op) return;
+      var ic = td.querySelector('[data-j="1"] svg, [data-j="1"] img') || td.querySelector("svg"); if (!ic) return;
+      var trL = tr.getBoundingClientRect().left, icL = ic.getBoundingClientRect().left, opL = op.getBoundingClientRect().left;
+      var v = Math.round(((trL + icL) / 2 - opL) / z - d.offsetWidth / 2);
+      if (d.style.left !== v + "px") d.style.setProperty("left", v + "px", "important");
+    });
+  }
+  var hen; new MutationObserver(function() { clearTimeout(hen); hen = setTimeout(canh, 80); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+  addEventListener("resize", function() { clearTimeout(hen); hen = setTimeout(canh, 80); }); setTimeout(canh, 300);
 })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
