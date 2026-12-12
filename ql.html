@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="5d210b5a7d">
+<meta name="olia-ban" content="9323d4e23c">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3197,7 +3197,7 @@ function demThuc(ds, th) {
 }
 /** 👥 Khung tên chung: số phòng, từng phòng ở ngày nào, tổng đêm — nhìn 1 chỗ hiểu cả nhóm */
 function tenNhom(ds, th) {
-  var dd = function(k) { return k ? Number(k.slice(8)) + "/" + Number(k.slice(5, 7)) : "?"; }, dem = demThuc(ds, th);
+  var dd = function(k) { return k ? k.slice(8, 10) + "/" + k.slice(5, 7) : "?"; }, dem = demThuc(ds, th);
   var dot = {}; ds.forEach(function(r) { var k = (ngayIN(r, th) || "") + "→" + (ngayOUT(r, th) || ""); (dot[k] = dot[k] || []).push(String(r.o[9] || "").trim() || "?"); });
   return '<div class="tn-nhom"><span class="tn-so">' + icn("gop", 12) + " " + ds.length + " phòng · " + dem + " đêm</span>" + (Object.keys(dot).length < 2 ? "" : Object.keys(dot).sort().map(function(k, i, ks) { var p = k.split("→"); return '<span class="tn-dot"><b>' + dot[k].map(function(x) { return '<span class="tn-pn">' + esc(x) + "</span>"; }).join(" · ") + "</b>" + (ks.length > 1 ? '<i class="tn-ng">' + dd(p[0]) + "–" + dd(p[1]) + "</i>" : "") + "</span>"; }).join("")) + "</div>";   /* cùng IN/OUT: không lặp tên phòng · tên phòng trước, ngày sau dấu ":" — các ngày thẳng cột */
 }
