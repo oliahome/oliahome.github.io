@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="d9cad0c3c1">
+<meta name="olia-ban" content="fd6922946b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1738,6 +1738,9 @@ html body #app .tag-moi .tm-so{background:#6e6457!important;color:#f4eee5!import
 html body #app .tag-moi .tm-g,html body #app .tag-moi .tm-g b,html body #app .tag-moi .tm-g small{color:#e9e2d6!important}
 html body #app .tag-moi{opacity:var(--tmA,1)}
 html body #app .nh-dt td.nh-tac.co-ag{position:relative}html body #app .nh-dt td.nh-tac.co-ag>.tac-ag{position:absolute!important;left:0;top:0;width:0!important;overflow:visible!important}
+html body #tbMac .tb-x{font-size:15px;font-weight:700}
+@media(max-width:700px){html body #tbMac.tbMo{width:100%!important;left:0!important;padding-top:calc(12px + env(safe-area-inset-top))!important}html body #tbMac .tbDauMac{position:sticky;top:0;z-index:2}html body #tbMac .tb-x{min-width:36px;min-height:36px}}
+html body #app table.nh-dt th.th-agc{width:46px!important;min-width:0!important;padding:0!important}
 </style>
 </head>
 <body>
@@ -7452,9 +7455,9 @@ function thayIcon(goc) {
   function canhNgay() {
     document.querySelectorAll("table.nh-dt thead .h1-tach").forEach(function(c) {
       var o = c.querySelectorAll(".h1-o"), ng = o[o.length - 1]; if (!ng) return; var tb = c.closest("table");
-      var m = [].filter.call(tb.querySelectorAll("tbody .ph-ngay .m5"), function(x) { return x.offsetWidth; })[0]; if (!m) { ng.style.marginLeft = ""; return; }
-      ng.style.marginLeft = "0px"; var q = m.getBoundingClientRect(), r = ng.getBoundingClientRect(), lech = (q.left + q.width / 2) - (r.left + r.width / 2);
-      ng.style.marginLeft = Math.round(lech) + "px";
+      var m = [].filter.call(tb.querySelectorAll("tbody .ph-ngay .m5"), function(x) { return x.offsetWidth; })[0]; if (!m) { ng.style.transform = ""; return; }
+      ng.style.marginLeft = ""; ng.style.transform = ""; var q = m.getBoundingClientRect(), r = ng.getBoundingClientRect(), lech = (q.left + q.width / 2) - (r.left + r.width / 2);
+      ng.style.transform = "translateX(" + Math.round(lech) + "px)";
     });
   }
   var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(canhNgay, 150); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
@@ -7474,6 +7477,44 @@ function thayIcon(goc) {
   }
   var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(giua, 160); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
   addEventListener("resize", function() { clearTimeout(h); h = setTimeout(giua, 160); }); setTimeout(giua, 600);
+})();
+</script>
+<script>
+(function() {
+  var luc = 0;
+  function vua() {
+    if (typeof vuaKhung !== "function" || (window.VK && VK.that) || Date.now() - luc < 600) return;
+    var lech = [].some.call(document.querySelectorAll(".vk"), function(bc) { var t = bc.querySelector("table.nh-dt"); if (!t || !bc.offsetWidth) return false; var w = t.getBoundingClientRect().width; return w > bc.clientWidth + 2 || w < bc.clientWidth - 16; });
+    if (lech) { luc = Date.now(); vuaKhung(); }
+  }
+  var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(vua, 350); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+  addEventListener("resize", function() { clearTimeout(h); h = setTimeout(vua, 400); }); setTimeout(vua, 900);
+})();
+(function() {
+  var mo = function() { var h = document.getElementById("tbMac"); return h && h.classList.contains("tbMo"); };
+  var goc = tbHienTatCa, gocDong = tbDongHet, coLS = false;
+  tbHienTatCa = function() { var dangMo = mo(); goc.apply(this, arguments); var d = document.querySelector("#tbMac .tbDauMac span"); if (d && !d.querySelector(".tb-x")) { var x = document.createElement("button"); x.className = "tb-ic tb-x"; x.setAttribute("aria-label", "Đóng thông báo"); x.title = "Đóng"; x.textContent = "✕"; x.onclick = function() { tbDongHet(); }; d.appendChild(x); }
+    if (!dangMo && !coLS) { try { history.pushState({ tbMo: 1 }, ""); coLS = true; } catch (e) {} } };
+  tbDongHet = function() { gocDong.apply(this, arguments); if (coLS) { coLS = false; if (history.state && history.state.tbMo) try { history.back(); } catch (e) {} } };
+  addEventListener("popstate", function() { if (coLS) { coLS = false; if (mo()) gocDong(); } });
+  document.addEventListener("touchstart", function(e) { if (!mo()) return; var h = document.getElementById("tbMac"); if (h.contains(e.target) || e.target.closest("#chuong")) return; tbDongHet(); }, { capture: true, passive: true });
+  document.addEventListener("click", function(e) { if (mo() && e.target.closest("#chuong")) { e.stopPropagation(); e.preventDefault(); tbDongHet(); } }, true);
+  var x0, y0; document.addEventListener("touchstart", function(e) { var h = document.getElementById("tbMac"); if (!mo() || !h.contains(e.target)) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener("touchend", function(e) { if (x0 == null || !mo()) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (dx > 70 && Math.abs(dy) < 60) tbDongHet(); }, { passive: true });
+})();
+</script>
+<script>
+(function() {
+  function boO() {
+    document.querySelectorAll("table.nh-dt").forEach(function(t) {
+      var hr = t.tHead && t.tHead.rows[0], br = [].filter.call(t.tBodies[0] ? t.tBodies[0].rows : [], function(r) { return r.querySelector("td.agc") && r.querySelector("td.o-phng"); })[0]; if (!hr || !br) return;
+      var thPh = [].filter.call(hr.cells, function(c) { return c.querySelector(".h1-tach, [aria-label^='ROOM']"); })[0], ag = br.querySelector("td.agc");
+      var coTruoc = thPh && thPh.previousElementSibling && thPh.previousElementSibling.classList.contains("th-agc");
+      var can = ag && getComputedStyle(ag).display !== "none" && thPh && !coTruoc && [].filter.call(hr.cells, function(c) { return getComputedStyle(c).display !== "none"; }).length < [].filter.call(br.cells, function(c) { return getComputedStyle(c).display !== "none"; }).length;
+      if (can) { var th = document.createElement("th"); th.className = "th-agc"; thPh.parentNode.insertBefore(th, thPh); }
+    });
+  }
+  var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(boO, 30); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true }); setTimeout(boO, 200);
 })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
