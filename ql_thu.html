@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="03867b48a5">
+<meta name="olia-ban" content="08facd516b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1588,6 +1588,7 @@ html body #app .nh-dt .m5 .m5-g{margin:0 4px!important;position:relative;z-index
 #popGiam .pg-luu{all:unset;cursor:pointer;text-align:center;padding:6px;border-radius:8px;background:#5b8f3a;color:#fff;font-weight:700}
 #popGiam .pg-luu:disabled{opacity:.6}
 #popGiam .pg-n{display:none}
+html body #app button.dtn-tach{display:inline-flex;align-items:center;gap:6px}
 </style>
 </head>
 <body>
@@ -7140,6 +7141,20 @@ function thayIcon(goc) {
   ["pointerdown", "mousedown", "touchstart", "dblclick"].forEach(function(ev) { document.addEventListener(ev, function(e) { if (e.target.closest && e.target.closest(".k5-tag")) { e.stopPropagation(); if (ev === "dblclick") e.preventDefault(); } }, true); });
   addEventListener("scroll", function(e) { if (!(e.target.closest && e.target.closest("#popGiam"))) dong(); }, true);
   var hen; new MutationObserver(function() { clearTimeout(hen); hen = setTimeout(gan, 50); }).observe(document.documentElement, { childList: true, subtree: true }); gan();
+})();
+</script>
+<script>
+(function() {
+  var MO = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>', DONG = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function nhan() {
+    document.querySelectorAll("button.dtn-tach").forEach(function(b) {
+      var tr = b.closest("tr"); if (!tr) return; var ps = tr.querySelectorAll(".dtn-p"), het = ps.length && [].every.call(ps, function(x) { return x.classList.contains("on"); });
+      var h = (het ? DONG + " Ẩn tất cả" : MO + " Hiện tất cả");
+      if (b.getAttribute("data-nh") !== h) { b.setAttribute("data-nh", h); b.innerHTML = h; b.title = het ? "Thu gọn chi tiết mọi phòng" : "Xổ chi tiết mọi phòng"; }
+    });
+  }
+  document.addEventListener("click", function(e) { if (e.target.closest && e.target.closest(".dtn-p, .dtn-tach")) setTimeout(nhan, 30); });
+  var hen; new MutationObserver(function() { clearTimeout(hen); hen = setTimeout(nhan, 60); }).observe(document.documentElement, { childList: true, subtree: true }); nhan();
 })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
