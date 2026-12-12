@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="6514207040">
+<meta name="olia-ban" content="344cbc1e9c">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1759,6 +1759,13 @@ html body #app .nh .nh-bar.nh-bar:not(.bar-mo){overflow:hidden!important}
 }
 html body #app table.nh-dt td.o-thue{overflow:hidden!important}
 html body #app table.nh-dt td.o-thue .tn-dot2,html body #app table.nh-dt td.o-thue .tn-dots{flex-wrap:wrap!important;white-space:normal!important;max-width:100%}
+/* Nút nổi: nhỏ, gọn, mờ sau 2s */
+html body .nut-gon,html body .nut-xoay{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;padding:0!important}
+html body .nut-gon svg,html body .nut-xoay svg,html body .nut-rail svg{width:14px!important;height:14px!important}
+html body .nut-rail{min-height:24px!important;width:36px!important;padding:2px 0!important}
+html body .nut-gon,html body .nut-xoay,html body .nut-rail{transition:opacity .45s ease!important}
+html.nut-mo body .nut-gon,html.nut-mo body .nut-xoay,html.nut-mo body .nut-rail{opacity:.28!important}
+html.nut-mo body .nut-gon:hover,html.nut-mo body .nut-xoay:hover,html.nut-mo body .nut-rail:hover{opacity:1!important}
 </style>
 </head>
 <body>
@@ -7548,6 +7555,14 @@ function thayIcon(goc) {
     });
   }
   var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(gan, 30); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true }); setTimeout(gan, 200);
+})();
+</script>
+<script>
+(function() {
+  var H = document.documentElement, hen;
+  function thuc() { H.classList.remove("nut-mo"); clearTimeout(hen); hen = setTimeout(function() { H.classList.add("nut-mo"); }, 2000); }
+  ["touchstart", "pointerdown", "scroll", "keydown"].forEach(function(ev) { addEventListener(ev, thuc, { passive: true, capture: true }); });
+  thuc();
 })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
