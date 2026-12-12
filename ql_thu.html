@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="48658c755d">
+<meta name="olia-ban" content="cb4a42bec9">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1742,6 +1742,15 @@ html body #tbMac .tb-x{font-size:15px;font-weight:700}
 @media(max-width:700px){html body #tbMac.tbMo{width:100%!important;left:0!important;padding-top:calc(12px + env(safe-area-inset-top))!important}html body #tbMac .tbDauMac{position:sticky;top:0;z-index:2}html body #tbMac .tb-x{min-width:36px;min-height:36px}}
 html body #app table.nh-dt th.th-agc{width:46px!important;min-width:0!important;padding:0!important}
 html body .nut-rail{left:calc(10px + env(safe-area-inset-left))!important;right:auto!important;transform:none!important;margin:0!important}
+/* Điện thoại: thanh công cụ thành nút xổ */
+html body .nh-bar>.bar-xo{display:none}
+@media(max-width:700px){
+html body .nh-bar>.bar-xo{display:inline-grid;place-items:center;flex:0 0 auto;align-self:stretch;width:40px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:inherit;order:99;margin-left:auto}
+html body .nh-bar:not(.bar-mo){overflow:hidden!important}
+html body .nh-bar:not(.bar-mo)>.cum:not(:nth-of-type(1)),html body .nh-bar:not(.bar-mo)>:not(.cum):not(.bar-xo){display:none!important}
+html body .nh-bar.bar-mo{flex-wrap:wrap!important;overflow:visible!important;row-gap:6px}
+html body .nh-bar.bar-mo>.bar-xo{order:-1;margin-left:0}
+}
 </style>
 </head>
 <body>
@@ -7516,6 +7525,19 @@ function thayIcon(goc) {
     });
   }
   var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(boO, 30); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true }); setTimeout(boO, 200);
+})();
+</script>
+<script>
+(function() {
+  var mo = localStorage.getItem("olia_bar_mo") === "1";
+  function gan() {
+    document.querySelectorAll(".nh-bar").forEach(function(b) {
+      b.classList.toggle("bar-mo", mo);
+      var n = b.querySelector(":scope > .bar-xo"); if (!n) { n = document.createElement("button"); n.type = "button"; n.className = "bar-xo"; n.onclick = function() { mo = !mo; localStorage.setItem("olia_bar_mo", mo ? "1" : "0"); gan(); }; b.insertBefore(n, b.firstChild); }
+      n.setAttribute("aria-expanded", mo); n.title = mo ? "Thu gọn công cụ" : "Hiện đủ công cụ"; n.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (mo ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6") + '"/></svg>';
+    });
+  }
+  var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(gan, 30); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true }); setTimeout(gan, 200);
 })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
