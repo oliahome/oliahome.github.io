@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="9c65927f42">
+<meta name="olia-ban" content="c9d47b4c6b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1818,6 +1818,7 @@ html body #app .nh-dt tr.huy td.o-tien.hn-phu .k5{opacity:.0!important}
 html body #app table.nh-dt tbody tr.huy td.o-tien.o-tien.hn{text-decoration:none!important}html body #app table.nh-dt tbody tr td.o-tien .k5-tong>.hd-v{margin-left:0!important;text-align:left!important;justify-content:flex-start!important}
 html body #app .nh-dt td.o-thue.thue-phu>*{visibility:hidden!important}
 html body #app .nh-dt tbody tr.tr-gop-an{display:none!important}html body #app .nh-dt .hn-ph{font-weight:600;white-space:nowrap}
+html body #app .nh-dt td.o-tien .k5-n{margin-left:0!important;margin-right:auto!important;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -7660,6 +7661,7 @@ function thayIcon(goc) {
       if (b.parentElement !== g) { g.appendChild(b); b.classList.add("mo-info"); b.removeAttribute("style"); }
       if (!b.dataset.ic) { b.innerHTML = SVG; b.dataset.ic = "1"; b.title = "Chi tiết"; }
     });
+    document.querySelectorAll("table.nh-dt td.o-tien .k5").forEach(function(k) { var b = k.querySelector(".k5-s"), n = k.querySelector(".k5-n"); if (!b || !n || !b.offsetWidth) return; var z = parseFloat(getComputedStyle(k.closest("table")).zoom) || 1, w = Math.round(b.getBoundingClientRect().right - k.getBoundingClientRect().left) / z; if (Math.abs((parseFloat(n.style.width) || 0) - w) > 1) { n.style.width = w + "px"; n.style.flex = "none"; } });
     var dc = document.querySelector('.nh-bar [data-act="nhDanCoc"] svg'); if (dc && !dc.dataset.coc) { dc.dataset.coc = "1"; dc.innerHTML = '<circle cx="12" cy="15.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 13.2v4.6M10.4 14.6c0-.8.7-1.3 1.6-1.3s1.6.4 1.7 1.1M13.6 16.4c0 .8-.7 1.3-1.6 1.3s-1.6-.4-1.7-1.1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M12 2.5v5.5M9.5 5.6 12 8.1l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'; dc.setAttribute("viewBox", "0 0 24 24"); }
     document.querySelectorAll("table.nh-dt .ph-ds").forEach(function(d) { var k = [].filter.call(d.children, function(x) { return x.offsetWidth; }); if (k.length < 2) { d.classList.remove("ph-gay"); return; } d.classList.remove("ph-gay"); var t0 = k[0].offsetTop; if (k.some(function(x) { return Math.abs(x.offsetTop - t0) > 4; })) d.classList.add("ph-gay"); });
   }
