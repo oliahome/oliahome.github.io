@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="d2776849b0">
+<meta name="olia-ban" content="cf43fabfd3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1905,6 +1905,7 @@ html body #app tr.dt-ct .dt-g [data-j],html body #app tr.dt-ct .dt-g .sua{pointe
 @media(min-width:701px){html body #app tr.dt-nhom td>.dt-g,html body #app tr.dt-nhom td>.dtn-ds,html body #app tr.dt-nhom td>.dt-nut,html body #app tr.dt-nhom td>.dt-h{max-width:720px!important;width:auto!important}html body #app tr.dt-nhom .dtn-r{grid-template-columns:96px max-content max-content 1fr max-content max-content!important;column-gap:16px!important;max-width:720px}html body #app tr.dt-nhom .dt-g{grid-template-columns:repeat(2,minmax(0,1fr))!important;display:grid!important;column-gap:20px!important}}
 @media(min-width:701px){html body #app tr.dt-nhom td>.dt-g,html body #app tr.dt-nhom td>.dtn-ds,html body #app tr.dt-nhom td>.dt-nut,html body #app tr.dt-nhom td>.dt-h{max-width:560px!important}html body #app tr.dt-nhom .dtn-r{grid-template-columns:80px max-content max-content 1fr max-content max-content!important;column-gap:12px!important;max-width:560px}html body #app tr.dt-nhom .dt-nut{flex-wrap:wrap!important}html body #app tr.dt-nhom .dt-nut>.xoa{margin-left:0!important}}
 @media(min-width:1200px){html body #app .nh .nh-cuon.nh-cuon>table.nh-dt.nh-dt.nh-dt{width:auto!important;min-width:0!important;max-width:1180px!important}html body #app .nh-cuon>table.nh-dt td.o-phng+td{min-width:220px}}
+@media(min-width:1200px){html body .top,html body #app .nh>.nh-bar,html body #app .nh .nh-bar,html body #tabs{zoom:var(--zk,1)}}
 </style>
 </head>
 <body>
@@ -8052,13 +8053,13 @@ document.addEventListener("click", function(e) { var v = e.target.closest && e.t
   var h=0;
   function co(){
     var t=document.querySelector("#app .nh .nh-cuon>table.nh-dt"); if(!t)return;
-    if(innerWidth<1200){ if(t.dataset.zco){ t.style.removeProperty("zoom"); delete t.dataset.zco; } return; }
+    if(innerWidth<1200){ if(t.dataset.zco){ t.style.removeProperty("zoom"); delete t.dataset.zco; } document.documentElement.style.removeProperty("--zk"); return; }
     var c=t.parentElement.clientWidth; if(!c||!t.offsetWidth)return;
     var z=parseFloat(getComputedStyle(t).zoom)||1;
     var w=t.getBoundingClientRect().width/z;
     var moi=Math.max(1,Math.min(1.6,(c-8)/w));
     moi=Math.round(moi*100)/100;
-    if(Math.abs(moi-z)>0.015){ t.style.setProperty("zoom",String(moi),"important"); t.dataset.zco=moi; }
+    if(Math.abs(moi-z)>0.015){ t.style.setProperty("zoom",String(moi),"important"); t.dataset.zco=moi; } document.documentElement.style.setProperty("--zk",String(Math.round(Math.min(1.35,moi/1.14)*100)/100));
   }
   function hen(){ if(h)return; h=setTimeout(function(){h=0;co();},300); }
   new MutationObserver(hen).observe(document.getElementById("app")||document.body,{childList:true,subtree:true});
