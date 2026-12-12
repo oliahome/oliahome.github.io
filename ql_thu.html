@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="b87305cfa2">
+<meta name="olia-ban" content="eb52385fcc">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1293,6 +1293,15 @@ html body #app td.k5t-ig{--agc:#D4537E}html body #app td.k5t-fb{--agc:#378ADD}ht
 html body .giu-pop{position:fixed;z-index:9999;max-width:min(320px,calc(100vw - 16px));padding:9px 11px;border-radius:12px;background:rgba(30,30,34,.96);color:#f2f2f2;font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px}
 html body .giu-pop .giu-nd{white-space:pre-line;word-break:break-word}html body .giu-pop .giu-sua{align-self:flex-end;padding:4px 14px}
 html body .nh-dt tbody [data-tt],html body .nh-dt tbody [title]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html body .nh-dt td.o-thue .t-ck{display:inline-flex!important;flex-direction:column;align-items:center;gap:2px;vertical-align:top;margin:1px 3px 1px 0;position:relative;cursor:pointer;grid-template-columns:none!important;background:none!important;border:0!important;padding:0!important;min-width:0}
+html body .nh-dt td.o-thue .t-ck>input{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;pointer-events:none;margin:0}
+html body .nh-dt td.o-thue .t-ck>span{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:16px;color:rgba(160,160,170,.95);box-shadow:inset 0 0 0 1.5px rgba(150,150,160,.55);background:transparent;white-space:nowrap}
+html body .nh-dt td.o-thue .t-ck:not(.on)>span{background:repeating-linear-gradient(90deg,transparent 0 0)}html body .nh-dt td.o-thue .t-ck:not(.on)>span{outline:1.5px dashed rgba(150,150,160,.6);outline-offset:-1.5px;box-shadow:none}
+html body .nh-dt td.o-thue .t-ck.on>span{background:#4f9a3a;color:#fff;box-shadow:none;outline:0}html body .nh-dt td.o-thue .t-ck.on>span::before{content:"✓"}
+html body .nh-dt td.o-thue:not(:has(.t-ck.on)) .t-ck:first-of-type:not(.t-ab)>span,html body .nh-dt td.o-thue-ab .t-ck:not(.on)>span{outline-color:#e0605a;color:#e0605a}
+html body .nh-dt td.o-thue .t-ck .t-ng,html body .nh-dt td.o-thue .t-ck .t-tien{display:block;font-size:11px;line-height:1.15;opacity:.8;text-align:center!important;justify-self:auto!important}
+html body .nh-dt td.o-thue .t-ck .t-ng{opacity:.95;font-weight:600}
+html body .nh-dt td.o-thue>.t-chung{display:block;font-size:11px;line-height:1.15;opacity:.85;text-align:left}
 </style>
 </head>
 <body>
@@ -2690,7 +2699,7 @@ function bangDT(b, ds, mo, dt) {
               var ngI = ngayIN(r, Q.d.homNay), treT = !duTT && !r.huy && cocT < invT && ngI && ngI < Q.d.homNay, zT = duTT ? "g" : (cocT <= 0 || treT) ? "r" : "y";
               var khT = ""; for (var kI = 0; kI < 4; kI++) { var fT = duTT ? 1 : Math.max(0, Math.min(1, pT / 25 - kI)); khT += '<i class="' + (cocT <= 0 && !duTT ? "k5-0" : treT && fT < 1 ? "k5-tre" : "") + '"><b style="width:' + Math.round(fT * 100) + '%"></b></i>'; }
               var noteT = duTT ? "Done" : cocT <= 0 ? "chưa cọc" : (treT ? "trễ · " : "") + "còn " + tienM(Math.max(0, invT - cocT).toLocaleString("en-US"));
-              return td.replace('class="', 'class="o-tien o-k5 ') + '><div class="k5 k5-' + zT + '"><div class="k5-d">' + hd + '<div class="sua k5-p" data-dong="' + r.dong + '" data-j="20" title="Cọc: ' + cocT.toLocaleString("en-US") + ' · nhấp đúp (giữ trên điện thoại) để sửa">' + (duTT ? "✓" : pT + "%") + '</div></div><div class="k5-s">' + khT + '</div><div class="sua k5-n" data-dong="' + r.dong + '" data-j="21" title="Còn lại: ' + esc(String(r.o[21] || "")) + (treT ? " · đã qua ngày nhận phòng" : "") + '">' + noteT + "</div></div>" + stPhu(r) + "</td>";
+              return td.replace('class="', 'class="o-tien o-k5 ') + '><div class="k5 k5-' + zT + '"><div class="k5-d">' + hd + '<div class="sua k5-p" data-dong="' + r.dong + '" data-j="20" title="Cọc: ' + cocT.toLocaleString("en-US") + ' · nhấp đúp để sửa">' + (duTT ? "✓" : pT + "%") + '</div></div><div class="k5-s">' + khT + '</div><div class="sua k5-n" data-dong="' + r.dong + '" data-j="21" title="Còn lại: ' + esc(String(r.o[21] || "")) + (treT ? " · đã qua ngày nhận phòng" : "") + '">' + noteT + "</div></div>" + stPhu(r) + "</td>";
             }
             return td.replace('class="', 'class="o-tien ') + '><div class="hdg' + (khongCoc ? " hdg-ab" : "") + (duTT ? " hdg-du" : "") + '">' + hd + "<div>" + (duTT ? '<div class="sua moc-du" data-dong="' + r.dong + '" data-j="20" title="' + (r.thue1 && r.thue2 ? "Đã tích L1 + L2" : "Cọc đủ tổng tiền") + " · cọc " + cocT.toLocaleString("en-US") + ' · bấm để sửa cọc"><svg viewBox="0 0 52 52" width="42" height="42" aria-label="Done"><defs><filter id="mocMuc" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.4 1.25" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></defs><g filter="url(#mocMuc)" fill="none" stroke="currentColor"><circle cx="26" cy="26" r="23" stroke-width="2.6"/><circle cx="26" cy="26" r="19.5" stroke-width="1"/><text x="26" y="29.6" text-anchor="middle" font-size="10" font-weight="900" letter-spacing="1" fill="currentColor" stroke="none" font-family="Georgia,serif">DONE</text></g></svg></div>' : (khongCoc ? "" : coc50T ? '<div class="sua coc-50" data-dong="' + r.dong + '" data-j="20" title="Đã cọc 50%: ' + cocT.toLocaleString("en-US") + ' · bấm để sửa cọc"><i class="oi">' + icn("coc", 13) + '</i><span><b>50%</b></span></div>' : oj(r, 20)) + oj(r, 21)) + "</div></div>" + stPhu(r) + "</td>";
           }
@@ -2893,7 +2902,7 @@ var QH_BO = { id: "", t: 0 };   /* nhấp ngoài khung -> đóng popup danh sác
 function vuaBoQH(id) { return QH_BO.id === id && Date.now() - QH_BO.t < 500; }
 document.addEventListener("pointerdown", function(e) { document.querySelectorAll(".tx-xn.qh-ds").forEach(function(p) { if (!p.contains(e.target)) { QH_BO = { id: p.id, t: Date.now() }; p.remove(); } }); }, true);
 /* 🎨 K5c ô thao tác: vạch màu trái theo kênh khách */
-function kenhK5(r) { var a = String(r.o[1] || "").toLowerCase(); return /insta|ig\b/.test(a) ? "ig" : /face|fb|mess/.test(a) ? "fb" : /airbnb|abnb/.test(a) ? "ab" : /zalo/.test(a) ? "zl" : /booking|bkg/.test(a) ? "bk" : /agoda/.test(a) ? "ag" : "kh"; }
+function kenhK5(r) { var a = String(r.o[1] || "").toLowerCase(); return /insta|ig\b/.test(a) ? "ig" : /face|fb|mess/.test(a) ? "fb" : /air\s*b\s*n\s*b|abnb/.test(a) ? "ab" : /zalo/.test(a) ? "zl" : /booking|bkg/.test(a) ? "bk" : /agoda/.test(a) ? "ag" : "kh"; }
 function moChuaKhai(nut) {
   var cu = $("#ckDs"); if (cu) return cu.remove(); if (vuaBoQH("ckDs")) return;
   var ds = NH.chuaKhai || [], f2 = function(n) { return Math.round(n).toLocaleString("en-US"); }, so = function(v) { return Number(String(v || "").replace(/[^\d-]/g, "")) || 0; };
