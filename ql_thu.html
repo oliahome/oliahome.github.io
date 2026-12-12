@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="1da2ac5d40">
+<meta name="olia-ban" content="7839a0fa1f">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -3382,7 +3382,10 @@ function lamMoiBang() {
   var th = NH.thang || Q.d.homNay.slice(0, 7), k = "olia_c_bangSheet_" + JSON.stringify([th, NH.theo]); NH.lamMoi = 1;
   api("bangSheet", [th, NH.theo], function(b) { NH.lamMoi = 0; NH.bang = b; NH.bangLuc = Date.now(); luuBan(k, b); if (Q.tab === "nhap" && NH.che === "ds" && !dangSua()) veBangSheet(); }, function() { NH.lamMoi = 0; });
 }
-function veBangSheet() { var kq = veBangSheet0.apply(this, arguments); try { dongMuiTen(); apDungTim(); } catch (e) {} return kq; }
+/* 🙈 dòng Done đã trả phòng quá 1 ngày: tự ẩn TRÊN WEB (không ẩn trong sheet) — vẫn xem được bằng nút "Ẩn dòng" */
+function tuAnDone() { var now = Date.now(); ((NH.bang && NH.bang.ds) || []).forEach(function(r) { if (r.an || r.anTu === false || TRANG_THAI_OK(r.tt) !== "Done") return; var o = ngayOUT(r); if (!o) return;
+  if (now >= new Date(o + "T12:00:00").getTime() + 864e5) { r.an = true; r.anTu = true; } }); }
+function veBangSheet() { try { tuAnDone(); } catch (e) {} var kq = veBangSheet0.apply(this, arguments); try { dongMuiTen(); apDungTim(); } catch (e) {} return kq; }
 function veBangSheet0() {
   var th = NH.thang || Q.d.homNay.slice(0, 7);
   if (!NH.bang || NH.bang.thang !== th || NH.bang.theo !== NH.theo) {
@@ -6502,7 +6505,7 @@ document.addEventListener("click", function(e) {
     HT.push({ loai: "hl", dong: Number(v), bat: !bat, ten: r1.o[13] }); toast(bat ? "⭐ Đã highlight " + (r1.o[13] || "") : "Đã bỏ highlight " + (r1.o[13] || ""), 1);
     api("toMau", [Number(v), bat], function() {}, function(er) { r1.nen = cu1.nen; r1.chu = cu1.chu; HT.pop(); veBangSheet(); loiChung(er); });
   }
-  else if (a === "nhAn") { var r0 = NH.bang.ds.filter(function(x) { return x.dong === Number(v); })[0]; var an0 = !r0.an; r0.an = an0; if (an0) r0.anLuc = Date.now(); veBangSheet();   // ẩn / hiện ngay trên web, ghi sheet ngầm (không tải lại cả bảng)
+  else if (a === "nhAn") { var r0 = NH.bang.ds.filter(function(x) { return x.dong === Number(v); })[0]; if (r0 && r0.anTu) { r0.an = false; r0.anTu = false; veBangSheet(); toast("👁 Hiện lại dòng (tự ẩn trên web, sheet không đổi)"); return; } var an0 = !r0.an; r0.an = an0; if (an0) r0.anLuc = Date.now(); veBangSheet();   // ẩn / hiện ngay trên web, ghi sheet ngầm (không tải lại cả bảng)
     HT.push({ loai: "an", dong: Number(v), an: !an0, ten: r0.o[13] }); toast(an0 ? "🙈 Đã ẩn " + (r0.o[13] || "dòng " + v) : "👁 Đã hiện lại " + (r0.o[13] || "dòng " + v), 1);
     api("anDong", [Number(v), an0], function() {}, function(er) { r0.an = !an0; HT.pop(); veBangSheet(); loiChung(er); }); }
   else if (a === "nhXoaDong") { var r1 = NH.bang.ds.filter(function(x) { return x.dong === Number(v); })[0]; if (confirm("Xoá đơn ở dòng " + v + " (" + r1.o[13] + ", " + r1.o[9] + " " + r1.o[10] + "→" + r1.o[11] + ")?\nNội dung nhập tay của dòng này trong sheet sẽ bị xoá (công thức giữ lại). Có thể khôi phục bằng Lịch sử phiên bản của Google Sheet.")) api("xoaDong", [Number(v)], function() { toast("🗑 Đã xoá đơn dòng " + v); NH.bang = null; taiLich(); veNhap(); }); }
