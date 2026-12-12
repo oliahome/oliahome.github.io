@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="edcc2080e1">
+<meta name="olia-ban" content="9b46883d7b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1393,7 +1393,9 @@ html body #app .nh-dt tbody td.nh-tac .tac-g>.nh-hc,html body #app .nh-dt tbody 
 html body #app .nh-dt tbody td.nh-tac .tac-g>[data-act="sdMo"],html body #app .nh-dt tbody td.nh-tac .tac-g>[data-loai="sdMo"]{display:none!important}
 html body #app .nh-dt tbody td.nh-tac{cursor:pointer}
 html body #app .nh-dt tbody td.nh-tac .tac-g>[data-act="nhAn"]:not(.dang),html body #app .nh-dt tbody td.nh-tac .tac-g>[data-loai="nhAn"]:not(.dang){display:none!important}
-html body #app .nh-dt tbody td.nh-tac .tac-g{grid-template-columns:28px!important;row-gap:6px}
+html body #app .nh-dt tbody td.nh-tac .tac-g{grid-template-columns:repeat(2,28px)!important;grid-auto-flow:column!important;grid-template-rows:auto!important;column-gap:2px}
+html body #app .nh-dt tbody td.nh-tac.co-ag>.tac-ag{flex-direction:row!important;align-items:center!important;gap:4px}
+html body #app .nh-dt tbody td.nh-tac.co-ag .tac-ag *{margin-top:0!important;margin-bottom:0!important}
 html body #app .nh-dt tbody td.o-phng:has(.ph-cum),html body #app .nh-dt tbody td.o-phng:has(.ph-trung){border-bottom-color:transparent!important;border-top-color:transparent!important;box-shadow:none!important;background-image:none!important}
 html body #app .nh-dt tbody td.o-phng:has(.ph-cum)::after,html body #app .nh-dt tbody td.o-phng:has(.ph-trung)::after,html body #app .nh-dt tbody td.o-phng:has(.ph-cum)::before,html body #app .nh-dt tbody td.o-phng:has(.ph-trung)::before{display:none!important}
 html body #app .nh-dt td.o-cum .ph-ds{display:flex;flex-direction:column;gap:10px}html body #app .nh-dt td.o-cum .ph-1{display:flex;flex-direction:column}
