@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="1d618deda2">
+<meta name="olia-ban" content="0000d5e2af">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1658,6 +1658,7 @@ html body #app .nh-dt thead .h1-tach .h1-o small{display:block}
 html body #app .nh-dt thead .h1-tach .h1-dot{opacity:.6;padding-bottom:1px}
 html body #app .nh-dt .ph-gop>.ag-trong{transform:none!important}
 html body #app .nh-dt td.o-tien-nhom .co-tag>.st-phu.st-dau{position:static!important;transform:none!important;margin:0 8px 0 0!important}
+html body #app .nh-dt .ph-gop>.mui-trong{position:absolute!important;left:8px!important;width:26px!important;height:18px!important;margin:0!important;padding:0!important;display:grid!important;place-items:center;z-index:2;background:none!important;border:0!important}
 </style>
 </head>
 <body>
@@ -7258,7 +7259,7 @@ function thayIcon(goc) {
     var bang = document.querySelector("table.nh-dt"); if (!bang) return; var z = parseFloat(getComputedStyle(bang).zoom) || 1;
     bang.querySelectorAll('[data-j="4"]:has(.tt-Done)').forEach(function(d) {
       var tr = d.closest("tr"), td = d.closest("td"), op = d.offsetParent; if (!tr || !td || !op) return;
-      var ic = td.querySelector('[data-j="1"] svg, [data-j="1"] img') || td.querySelector("svg"); if (!ic) return;
+      var ic = tr.querySelector(".ag-trong svg, .ag-trong img, .ag-trong") || td.querySelector('[data-j="1"] svg, [data-j="1"] img'); if (!ic) return;
       var trL = tr.getBoundingClientRect().left, icL = ic.getBoundingClientRect().left, opL = op.getBoundingClientRect().left;
       var v = Math.round(((trL + icL) / 2 - opL) / z - d.offsetWidth / 2);
       if (d.style.left !== v + "px") d.style.setProperty("left", v + "px", "important");
@@ -7274,6 +7275,7 @@ function thayIcon(goc) {
     document.querySelectorAll("table.nh-dt td.o-phng .ph-gop:not(.co-ag)").forEach(function(g) {
       var tr = g.closest("tr"); if (!tr) return; var ag = tr.querySelector('td:not(.o-phng) [data-j="1"]'); if (!ag) return;
       ag.classList.add("ag-trong"); g.classList.add("co-ag"); g.insertBefore(ag, g.firstChild);
+      var mo = tr.querySelector('td:not(.o-phng) .dt-mo, td:not(.o-phng) [aria-label="Xem chi tiết dòng"]'); if (mo) { mo.classList.add("mui-trong"); g.insertBefore(mo, ag.nextSibling); }
     });
     var bang = document.querySelector("table.nh-dt"), z = bang ? parseFloat(getComputedStyle(bang).zoom) || 1 : 1;
     document.querySelectorAll("table.nh-dt .ph-gop.co-ag").forEach(function(g) {
@@ -7281,6 +7283,7 @@ function thayIcon(goc) {
       var gb = g.getBoundingClientRect(), nb = n.getBoundingClientRect(); if (!nb.height) return;
       var giua = (Math.min(nb.bottom, nb.top + 34 * z) + nb.top) / 2; var v = Math.round((giua - gb.top) / z - ag.offsetHeight / 2);
       if (ag.style.top !== v + "px") ag.style.top = v + "px";
+      var mo = g.querySelector(":scope>.mui-trong"); if (mo && mo.style.top !== (v + ag.offsetHeight + 2) + "px") mo.style.top = (v + ag.offsetHeight + 2) + "px";
     });
     document.querySelectorAll("table.nh-dt td.o-tien-nhom .sp-nhom>.st-phu.st-n").forEach(function(st) {
       var line = st.closest("td").querySelector(".co-tag"); if (!line) return; var cu = st.parentElement; line.insertBefore(st, line.firstChild); st.classList.add("st-dau"); if (cu && !cu.children.length) cu.remove();
