@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="b3657de7f7">
+<meta name="olia-ban" content="e22a6cbf7d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1783,6 +1783,13 @@ html body #app .nh-dt thead th .th-gia{position:absolute!important;right:6px;top
 html body #app .nh-dt tbody tr:last-child>td{padding-bottom:22px!important}html body #app table.nh-dt{margin-bottom:40px!important}
 html body #app .nh-dt .tac-g>.dt-mo.mo-info{position:static!important;transform:none!important;margin:0!important;width:auto!important;height:auto!important;padding:2px!important;display:inline-grid!important;place-items:center;opacity:.6!important;top:auto!important;left:auto!important;order:9!important}html body #app .nh-dt .tac-g>.dt-mo.mo-info[aria-expanded="true"]{opacity:1!important;color:#3ecf8e!important}
 @media (max-width:699px){html body #app .nh-dt td.o-thue .tn-tom{flex-direction:column!important;align-items:center!important;gap:3px!important;max-width:100%}}
+@media (max-width:699px){
+html body #app .nh-dt td.o-thue .tn-ph .tn-p{flex-direction:column!important;align-items:center!important;gap:2px!important}
+html body #app .nh .nh-bar.nh-bar.bar-mo{gap:6px!important;align-items:stretch!important}
+html body #app .nh .nh-bar.nh-bar.bar-mo>.cum{flex:1 1 auto!important;margin:0!important}
+html body #app .nh .nh-bar.nh-bar.bar-mo>.cum>*:not(small):not(b){flex:1 1 0!important}
+html body #app .nh .nh-bar.nh-bar.bar-mo>.nh-them{position:static!important;margin:0!important;align-self:stretch!important;height:auto!important;width:32px!important;transform:none!important}
+}
 </style>
 </head>
 <body>
@@ -7544,7 +7551,10 @@ function thayIcon(goc) {
       for (var i = 0; i < 3; i++) { var r = t.getBoundingClientRect().width, z = parseFloat(t.style.zoom) || 1; if (!r || Math.abs(r - W) <= 1.5) break; z = Math.min(1.2, z * W / r); t.style.zoom = z.toFixed(4); t.style.setProperty("--vkW", (W / z).toFixed(0) + "px"); } });
   }
   var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(vua, 350); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
-  addEventListener("resize", function() { clearTimeout(h); h = setTimeout(vua, 400); }); setTimeout(vua, 900);
+  addEventListener("resize", function() { clearTimeout(h); h = setTimeout(vua, 400); [700, 1300].forEach(function(ms) { setTimeout(khit, ms); }); }); setTimeout(vua, 900);
+  function khit() { if (window.VK && VK.that) return; document.querySelectorAll(".vk").forEach(function(bc) { var t = bc.querySelector("table.nh-dt"); if (!t || !bc.offsetWidth || bc.classList.contains("cuon-ngang")) return; var W = bc.clientWidth - 2;
+    for (var i = 0; i < 3; i++) { var r = t.getBoundingClientRect().width, z = parseFloat(t.style.zoom) || 1; if (!r || Math.abs(r - W) <= 1.5) break; z = Math.min(1.2, z * W / r); t.style.zoom = z.toFixed(4); t.style.setProperty("--vkW", (W / z).toFixed(0) + "px"); } }); }
+  var h2; new MutationObserver(function() { clearTimeout(h2); h2 = setTimeout(khit, 900); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
 })();
 (function() {
   var mo = function() { var h = document.getElementById("tbMac"); return h && h.classList.contains("tbMo"); };
