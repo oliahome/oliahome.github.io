@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="dcfeab5b5d">
+<meta name="olia-ban" content="2ccac73571">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -7694,10 +7694,24 @@ function thayIcon(goc) {
   var hen = null, nut = null;
   document.addEventListener("pointerdown", function(e) { var t = e.target.closest && e.target.closest(".nh-dt .tag-moi"); if (!t) return; nut = t; t.classList.add("tm-de");
     hen = setTimeout(function() { var b = t.closest("tr").querySelector("[data-dong]"); if (!b) return; var a = ds(); a[b.dataset.dong] = Date.now(); try { localStorage.setItem("olia_tm_an", JSON.stringify(a)); } catch (x) {} t.classList.remove("tm-de"); ap(); if (navigator.vibrate) navigator.vibrate(15); if (typeof toast === "function") toast("Đã ẩn nhãn khách mới"); }, 550); }, true);
-  ["pointerup", "pointercancel", "pointerleave", "scroll"].forEach(function(ev) { document.addEventListener(ev, function() { clearTimeout(hen); if (nut) nut.classList.remove("tm-de"); nut = null; }, true); });
+  var x0 = 0, y0 = 0; document.addEventListener("pointerdown", function(e) { x0 = e.clientX; y0 = e.clientY; }, true);
+  function huy() { clearTimeout(hen); if (nut) nut.classList.remove("tm-de"); nut = null; }
+  ["pointerup", "pointercancel"].forEach(function(ev) { document.addEventListener(ev, huy, true); });
+  document.addEventListener("pointermove", function(e) { if (nut && Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 12) huy(); }, true);
   document.addEventListener("contextmenu", function(e) { if (e.target.closest && e.target.closest(".nh-dt .tag-moi")) e.preventDefault(); }, true);
   document.body.classList.remove("an-moi"); try { localStorage.removeItem("olia_an_moi"); } catch (e) {}
   var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(ap, 150); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+})();
+</script>
+<script>
+(function() {
+  function gom() {
+    var bar = document.querySelector(".nh-bar"); if (!bar) return; var xem = bar.querySelector('.cum[data-ten="Xem"]'); if (!xem) return;
+    ['[data-act="nhXep"]', '[data-act="nhAnTat"]'].forEach(function(q) { var b = bar.querySelector(q); if (b && b.parentElement !== xem) xem.appendChild(b); });
+    [].forEach.call(bar.querySelectorAll(".cum"), function(c) { var co = [].some.call(c.querySelectorAll("button"), function(b) { return getComputedStyle(b).display !== "none"; }); c.style.display = co ? "" : "none"; });
+  }
+  var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(gom, 60); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+  setTimeout(gom, 300);
 })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
