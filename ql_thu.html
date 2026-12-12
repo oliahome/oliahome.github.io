@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="70bd6ea51b">
+<meta name="olia-ban" content="a05d533ff6">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1591,6 +1591,12 @@ html body #app .nh-dt .m5 .m5-g{margin:0 4px!important;position:relative;z-index
 html body #app button.dtn-tach{display:inline-flex;align-items:center;gap:6px}
 html body #app .dtn-gm{color:#9a9ca1;font-size:.92em;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;justify-self:end}
 html body #app .dtn-r{grid-template-columns:minmax(70px,auto) minmax(64px,auto) 1fr auto minmax(0,auto) auto auto!important}
+/* chi tiết từng phòng: lưới 3 cột PC / 2 iPad / 1 điện thoại */
+html body #app tr.dt-le[data-lo]{display:none!important}
+html body #app tr.dt-luoi .le-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:10px}
+@media(max-width:899px){html body #app tr.dt-luoi .le-g{grid-template-columns:1fr}}
+html body #app tr.dt-luoi .le-o{min-width:0;border:1px solid rgba(127,127,127,.28);border-radius:12px;padding:8px 10px;overflow:hidden}
+html body #app tr.dt-luoi .le-o>*{width:auto!important;max-width:100%}
 </style>
 </head>
 <body>
@@ -7157,6 +7163,28 @@ function thayIcon(goc) {
   }
   document.addEventListener("click", function(e) { if (e.target.closest && e.target.closest(".dtn-p, .dtn-tach")) setTimeout(nhan, 30); });
   var hen; new MutationObserver(function() { clearTimeout(hen); hen = setTimeout(nhan, 60); }).observe(document.documentElement, { childList: true, subtree: true }); nhan();
+})();
+</script>
+<script>
+(function() {
+  function luoi() {
+    document.querySelectorAll("tr.dt-le:not([data-lo])").forEach(function(tr) {
+      var td = tr.firstElementChild; if (!td) return;
+      var neo = tr; while (neo.previousElementSibling && (neo.previousElementSibling.classList.contains("dt-le") || neo.previousElementSibling.classList.contains("dt-luoi"))) neo = neo.previousElementSibling; neo = neo.previousElementSibling; if (!neo) return;
+      var g = neo.nextElementSibling; while (g && !g.classList.contains("dt-luoi") && g.classList.contains("dt-le")) g = g.nextElementSibling;
+      if (!g || !g.classList.contains("dt-luoi")) { var cuoi = neo; while (cuoi.nextElementSibling && cuoi.nextElementSibling.classList.contains("dt-le")) cuoi = cuoi.nextElementSibling; g = document.createElement("tr"); g.className = "dt-ct dt-luoi"; g.innerHTML = '<td colspan="' + (td.colSpan || 1) + '"><div class="le-g"></div></td>'; g.firstElementChild.style.fontSize = td.style.fontSize; cuoi.after(g); }
+      var w = document.createElement("div"); w.className = "le-o"; w.setAttribute("data-le", tr.getAttribute("data-le"));
+      while (td.firstChild) w.appendChild(td.firstChild);
+      w.querySelectorAll("[style]").forEach(function(x) { if (x.style.width) x.style.width = ""; });
+      tr.setAttribute("data-lo", "1");
+      var lg = g.querySelector(".le-g"); lg.appendChild(w);
+      var thuTu = []; var x = neo.nextElementSibling; while (x && (x.classList.contains("dt-le") || x.classList.contains("dt-luoi"))) { if (x.classList.contains("dt-le")) thuTu.push(x.getAttribute("data-le")); x = x.nextElementSibling; }
+      thuTu.forEach(function(d) { var o = lg.querySelector('.le-o[data-le="' + d + '"]'); if (o) lg.appendChild(o); });
+    });
+    document.querySelectorAll("tr.dt-luoi .le-o").forEach(function(o) { if (!document.querySelector('tr.dt-le[data-le="' + o.getAttribute("data-le") + '"]')) o.remove(); });
+    document.querySelectorAll("tr.dt-luoi").forEach(function(g) { if (!g.querySelector(".le-o")) g.remove(); });
+  }
+  var hen; new MutationObserver(function() { clearTimeout(hen); hen = setTimeout(luoi, 20); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
