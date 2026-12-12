@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="e51fa55ba0">
+<meta name="olia-ban" content="f988571c50">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2678,14 +2678,14 @@ function gopCungTen(ds, th) {
   return kq;
 }
 /* ô IN/OUT: số tháng đậm trong ô vuông trước ngày; cùng tháng thì 1 ô tháng chung */
-function oIO(r) {
+function oIO(r, ojF) {
   var a = ngayTach(r.o[10]), c = ngayTach(r.o[11]);
   var d = function(j, v) { return '<div class="' + (r.noi && j === 11 ? "ct" : "sua") + ' io-d" data-dong="' + r.dong + '" data-j="' + j + '" title="' + esc((j === 10 ? "IN: " : "OUT: ") + (r.o[j] || "") + (r.noi && j === 11 ? " · nối " + (r.noi.length + 1) + " đơn liền ngày" : "")) + '">' + v + "</div>"; };
   if (!a || !c) return d(10, a ? a.d : esc(r.o[10] || "")) + d(11, c ? c.d : esc(r.o[11] || ""));
   {   /* 💊 M5: viên "7–10" + vòng số đêm; qua tháng ghi /tháng nhỏ; màu theo trạng thái (sắp đến · hôm nay nhận · đang ở · đã trả) */
     var vI = ngayIN(r, Q.d.homNay), nD = Math.round(Number(String(r.o[12] || "").replace(/[^\d.]/g, "")) || 0), hn = Q.d.homNay, zM = "b";
     if (vI) { var oD = new Date(vI + "T00:00:00"); oD.setDate(oD.getDate() + (nD || 1)); var vO = oD.getFullYear() + "-" + ("0" + (oD.getMonth() + 1)).slice(-2) + "-" + ("0" + oD.getDate()).slice(-2); zM = hn < vI ? "b" : hn === vI ? "y" : hn < vO ? "g" : "x"; }
-    var qua = a.t !== c.t, dm = oj(r, 12), gioM = (dm.match(/<i class="dem-gio[\s\S]*?<\/i>/g) || []).join(""), tM = { b: "sắp đến", y: "hôm nay nhận", g: "đang ở", x: "đã trả phòng" }[zM];
+    var qua = a.t !== c.t, dm = ojF ? ojF(r, 12) : "", gioM = (dm.match(/<i class="dem-gio[\s\S]*?<\/i>/g) || []).join(""), tM = { b: "sắp đến", y: "hôm nay nhận", g: "đang ở", x: "đã trả phòng" }[zM];
     return '<div class="m5 m5-' + zM + '" title="' + tM + '">' + d(10, a.d + (qua ? "<sub>/" + a.t + "</sub>" : "")) + '<span class="m5-g">–</span>' + d(11, c.d + (qua ? "<sub>/" + c.t + "</sub>" : "")) + '<div class="sua m5-o" data-dong="' + r.dong + '" data-j="12" title="Số đêm: ' + esc(String(r.o[12] || "")) + '">' + (nD || esc(String(r.o[12] || ""))) + "</div></div>" + (gioM ? '<div class="m5-gio">' + gioM + "</div>" : "");
   }
   if (a.t === c.t) return '<div class="io"><span class="io-t">' + a.t + "</span><div>" + d(10, a.d) + d(11, c.d) + "</div></div>";
@@ -2755,10 +2755,10 @@ function bangDT(b, ds, mo, dt) {
             var cotG = g[0] === 10 ? [10, 11] : g, gd = r.gopDs, vi = gd.indexOf(r), cung = function(x, y) { return x && y && cotG.every(function(j) { return String(x.o[j] || "").trim() === String(y.o[j] || "").trim(); }); };
             if (vi > 0 && cung(gd[vi - 1], r)) return "";   // cùng cụm với dòng trên: ô đã gộp ở dòng trên
             var dai = 1; while (vi >= 0 && cung(gd[vi + dai], r)) dai++;   // cụm liền nhau cùng giá trị (vd 2 phòng cùng 19–21/12)
-            if (dai > 1) { var td2 = td.replace('class="', 'class="o-chung ') + ' rowspan="' + dai + '"'; return td2 + ">" + (g[0] === 10 ? oIO(r) : g.map(function(j) { return oj(r, j); }).join("")) + "</td>"; }
+            if (dai > 1) { var td2 = td.replace('class="', 'class="o-chung ') + ' rowspan="' + dai + '"'; return td2 + ">" + (g[0] === 10 ? oIO(r, oj) : g.map(function(j) { return oj(r, j); }).join("")) + "</td>"; }
           }
           if (g[0] === 13 && r.gopDs && r.gopDs.length > 1) { if (r.gop === -1) return ""; return td.replace('class="', 'class="o-ten-nhom ') + ' rowspan="' + r.gopDs.length + '">' + g.map(function(j) { return oj(r, j); }).join("") + tagMoi(Math.max.apply(null, r.gopDs.map(function(x) { return x.nhapLuc || 0; }))) + tenNhom(r.gopDs, !NH.thang || NH.thang === "all" ? Q.d.homNay.slice(0, 7) : NH.thang) + "</td>"; }   // khách nhiều phòng: 1 khung tên chung
-          if (g[0] === 10) return td.replace('class="', 'class="o-m5 ') + ">" + oIO(r) + "</td>";
+          if (g[0] === 10) return td.replace('class="', 'class="o-m5 ') + ">" + oIO(r, oj) + "</td>";
           return td + ">" + g.map(function(j) { return oj(r, j); }).join("") + (g[0] === 13 ? tagCon(r) + tagMoi(r.nhapLuc) : "") + "</td>";
         }).join("") + "</tr>";
     }).join("") : '<tr><td colspan="24" class="muted" style="padding:16px;text-align:center">Chưa có đơn nào trong tháng này.</td></tr>') +
