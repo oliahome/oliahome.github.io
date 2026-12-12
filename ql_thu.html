@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="36c153d210">
+<meta name="olia-ban" content="a4bc8cd938">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1829,7 +1829,7 @@ function OLIA_PHIEN() {   // ưu tiên link 1 thiết bị (?lk=...), không th�
     var nv = /[?&]v=nv(&|$)/.test(location.search) && location.search.match(/[?&]key=([^&#]+)/);   // trang dọn phòng nhân viên: mã nhân viên trên link
     if (nv) return decodeURIComponent(nv[1]);
     var m = location.search.match(/[?&]lk=([\w-]{8,})/);
-    if (m) { if (localStorage.getItem("olia_lk") !== m[1]) localStorage.removeItem("olia_lk_ph"); localStorage.setItem("olia_lk", m[1]); history.replaceState(null, "", location.pathname); }
+    if (m) { if (localStorage.getItem("olia_lk") !== m[1]) { localStorage.removeItem("olia_lk_ph"); Object.keys(localStorage).forEach(function(k) { if (/^olia_c_/.test(k)) localStorage.removeItem(k); }); } localStorage.setItem("olia_lk", m[1]); history.replaceState(null, "", location.pathname); }
     var lk = localStorage.getItem("olia_lk"), may = localStorage.getItem("olia_may");
     if (lk) { if (!may) { may = ""; var a = new Uint8Array(16); crypto.getRandomValues(a); a.forEach(function(b) { may += ("0" + b.toString(16)).slice(-2); }); localStorage.setItem("olia_may", may); } var ph = localStorage.getItem("olia_lk_ph") || ""; return "lk:" + lk + ":" + may + (ph ? ":" + ph : ""); }
     k = localStorage.getItem("olia_phien") || "";
@@ -2476,7 +2476,7 @@ function batDau() {
         if (dx && Date.now() - dx.luc < 7 * 864e5 && ["tl", "cho", "thue", "ds", "chat", "nhap", "so", "thuchi", "chart", "don"].indexOf(dx.tab) >= 0) { Q.tab = dx.tab; if (/^\d{4}-\d{2}$/.test(dx.th)) TH.thang = dx.th; if (/^\d{4}-\d{2}$/.test(dx.tc)) TC.thang = dx.tc; } } catch (e) {}
       if (TB_PUSH) { var tp = TB_PUSH; TB_PUSH = null; setTimeout(function() { tbTuPush(tp); }, 600); }
       var tH = TAB_DAU || (location.hash.match(/^#tab=(\w+)/) || [])[1];   /* mở từ chuột giữa: ql#tab=chart -> vào thẳng trang đó */
-      if (d.vai === "chu" && tH && ["tl", "cho", "thue", "ds", "chat", "nhap", "so", "thuchi", "chart", "don", "tien"].indexOf(tH) >= 0) { Q.tab = tH; }
+      if (d.vai === "chu" && tH && ["tl", "cho", "thue", "ds", "chat", "nhap", "so", "thuchi", "chart", "don", "tien"].indexOf(tH) >= 0 && (!d.lk || d.lk.quyen.indexOf(tH === "nhap" ? "so" : tH) >= 0)) { Q.tab = tH; }
       veTabs(); ganTimKiem(); kepTuNay(); }
     else { veTabs(); if (dangXem) TL.den = dangXem; }
     if (lich && d.lichSo === "all") { Q.lich = lich; if (!daVe || ["tl", "don", "cho"].indexOf(Q.tab) >= 0) ve(); }
