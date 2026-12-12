@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="c5ec46378d">
+<meta name="olia-ban" content="0af702fbf4">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1865,6 +1865,7 @@ html body #app table.nh-dt td.o-phng>.ten-tren>.tag-moi.tm-gon .tm-g{display:non
 html body #app table.nh-dt.nh-dt tbody tr td.nh-tac .tac-g>[data-act="nhoMenu"].xoa{display:none!important}@media(max-width:700px){html body #app table.nh-dt.ten-gop td.o-phng>.ten-tren>.sua{font-size:16px!important;font-weight:800!important}html body #app table.nh-dt.ten-gop td.o-phng>.ten-tren>.tag-moi{margin-left:auto!important}html body #app table.nh-dt tbody .dt-nut{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;overflow-x:auto!important;align-items:center!important;scrollbar-width:none}html body #app table.nh-dt tbody .dt-nut>*{flex:0 0 auto!important;white-space:nowrap!important;margin:0!important}html body #app table.nh-dt tbody .dt-nut>.btn{padding:5px 8px!important;font-size:12px!important;min-height:0!important;height:30px!important}html body #app table.nh-dt tbody .dt-nut>.kb-tt{font-size:10px!important;padding:3px 6px!important}}
 html body #app .dt-g sub.io-dem{font-size:.62em;opacity:.7;margin-left:1px;vertical-align:-.15em}
 @media(max-width:700px){html body #app table.nh-dt.nh-dt tbody tr td.nh-tac>.ag-cot>*{zoom:2.6!important}}
+@media(max-width:1100px){html body #app .nh .nh-bar.nh-bar.bar-mo [data-act="nhMo"]{display:none!important}html body #app .nh .nh-bar.nh-bar.bar-mo>.nh-phu.nh-phu{display:contents!important}html body #app .nh .nh-bar.nh-bar.bar-mo>.nh-phu.nh-phu>*{order:60!important;flex:1 1 auto!important;height:34px!important;min-width:32px!important;margin:0!important}html body #app .nh .nh-bar.nh-bar.bar-mo>.nh-phu.nh-phu>label.nh-sel{flex:1 1 70px!important;min-width:0!important}html body #app .nh .nh-bar.nh-bar.bar-mo>.nh-them{display:none!important}}@media(max-width:700px){html body #app table.nh-dt.nh-dt tbody tr td.nh-tac.nh-tac.nh-tac>.tac-g.tac-g{gap:0!important}html body #app table.nh-dt.nh-dt tbody tr td.nh-tac>.ag-cot{margin:0 auto 1px!important}}
 </style>
 </head>
 <body>
@@ -7879,6 +7880,9 @@ document.addEventListener("click", function(e) { var v = e.target.closest && e.t
   var h; new MutationObserver(function() { if (h) return; h = setTimeout(function() { h = 0; chay(); }, 350); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
   addEventListener("resize", function() { setTimeout(chay, 150); }); setTimeout(chay, 800);
 })();
+</script>
+<script>
+(function() { if (innerWidth > 1100) return; try { if (window.NH && NH.mo) { NH.mo = false; localStorage.setItem("olia_nh_mo", "0"); if (typeof veNhap === "function") veNhap(); } } catch (e) {} })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
 var m=document.querySelector('meta[name="olia-ban"]'),ban=m&&m.content,dang=0,luc=0;
