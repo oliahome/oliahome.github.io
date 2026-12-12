@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="77a8d876da">
+<meta name="olia-ban" content="6f74cc386c">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1805,6 +1805,16 @@ html body #app .nh-dt tbody tr.dx-g>td{box-shadow:inset 0 0 0 999px rgba(20,20,2
 html body #app .nh-dt td.o-thue label.t-ck>span{align-self:flex-start!important}
 html body #app .nh-dt tbody tr.dx-xanh>td{box-shadow:inset 0 0 0 999px rgba(62,207,142,.13)!important}
 html body #app .nh-dt tbody tr.dx-nau>td{box-shadow:inset 0 0 0 999px rgba(150,105,60,var(--nauA,.22))!important}
+html body #app table.nh-dt tbody tr td.nh-tac div.tac-g,html body #app table.nh-dt tbody tr td.nh-tac .tac-g.tac-g{gap:9px!important;justify-content:center!important;width:auto!important;flex:none!important}
+html body #app .nh-dt .ph-ds.ph-gay{flex-direction:column!important;align-items:flex-end!important;text-align:right!important}
+html body #app .nh-dt td [data-j="14"]:has(>span:empty)>.oi,html body #app .nh-dt td [data-j="15"]:has(>span:empty)>.oi{opacity:.5!important;filter:grayscale(1)}html body #app .nh-dt td [data-j="14"]:not(:has(>span:empty))>.oi,html body #app .nh-dt td [data-j="15"]:not(:has(>span:empty))>.oi{opacity:1!important}
+html body #app .nh-dt td .tn-so,html body #app .nh-dt td .tn-nhom{opacity:.75!important}html body #app .nh-dt td .tn-so .tn-ic{opacity:1!important}
+html body #app .nh-dt td.nh-tac .tac-g>button:not(.on):not([aria-pressed="true"]){color:#9b9a98!important;opacity:.85!important;filter:none!important}html body #app .nh-dt td.nh-tac .tac-g>button:not(.on):not([aria-pressed="true"]) svg *{stroke:currentColor!important}html body #app .nh-dt td.nh-tac .tac-g>button:not(.on):not([aria-pressed="true"]) svg [fill]:not([fill="none"]){fill:currentColor!important}
+html body #app .nh-dt td.o-tien .k5-n{text-align:right!important;justify-content:flex-end!important}
+html body #app .nh-bar .nh-thang,html body #app .nh-bar [data-act="nhTatCa"],html body #app .nh-bar [data-act="dtKieu"],html body #app .nh-bar [data-act="dtBat"][data-v="sua"],html body #app .nh-bar [data-act="nhLocCK"],html body #app .nh-bar [data-act="nhAnMoi"],html body #app .nh-bar [data-act="moMauDong"]{display:none!important}
+html body #app .nh-dt .tag-moi.tm-an{display:none!important}html body #app .nh-dt .tag-moi{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .5s}html body #app .nh-dt .tag-moi.tm-de{transform:scale(.88)}
+html body #app .nh-dt tr.huy td.o-tien.hn .hd-v[data-j="19"],html body #app .nh-dt tr.huy td.o-tien.hn .k5-s,html body #app .nh-dt tr.huy td.o-tien.hn .k5-n{display:none!important}html body #app .nh-dt tr.huy td.o-tien.hn .k5-d{display:none!important}html body #app .nh-dt tr.huy td.o-tien.hn .hn-v{display:inline-flex;flex-direction:column;gap:1px;width:100%;text-decoration:none!important;color:#e9dcc0;font-size:12px}html body #app .nh-dt tr.huy td.o-tien.hn .hn-v span{display:flex;justify-content:space-between;opacity:.75}html body #app .nh-dt tr.huy td.o-tien.hn .hn-v i{font-style:normal;opacity:.7;margin-right:8px}html body #app .nh-dt tr.huy td.o-tien.hn .hn-v .hn-n{opacity:1;font-size:13.5px}html body #app .nh-dt tr.huy td.o-tien.hn .hn-v *{text-decoration:none!important}
+html body #app .nh-dt tr.huy td.o-tien.hn-phu .k5{opacity:.0!important}
 </style>
 </head>
 <body>
@@ -2746,7 +2756,7 @@ function docNgayNhap(v, moc) {
 function hienNgayNhap(k) { if (!k) return ""; var d = new Date(k + "T00:00:00"); return ["CN", "T2", "T3", "T4", "T5", "T6", "T7"][d.getDay()] + " " + k.slice(8, 10) + "/" + k.slice(5, 7) + (k.slice(0, 4) !== Q.d.homNay.slice(0, 4) ? "/" + k.slice(2, 4) : ""); }
 function cotNhap() { return NH_COT.filter(function(c) { return (NH.mo || !c[4]) && c[0] !== "te"; }); }   // Trẻ em nằm chung ô với NL + (hàng dưới)
 /** 🔍 Tìm tên / ngày in ở ô tìm trên cùng -> khách đã ẩn khớp được hiện tạm trong sổ booking (giữ tới khi tải lại trang) */
-function mdTim(q) { q = boDau(q).trim(); var m = q.match(/^(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?:\s*[\/.\-]\s*\d{2,4})?$/); if (m) return ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2);
+function mdTim(q) { q = boDau(q).trim(); var mt = q.match(/^(?:t|th|thang)\s*(\d{1,2})(?:\s*[\/.\-]\s*\d{2,4})?$/) || q.match(/^(\d{1,2})\s*[\/.\-]\s*(?:20)?\d{2}\d{0,0}$/) && q.match(/^(\d{1,2})\s*[\/.\-]\s*\d{4}$/); if (mt && +mt[1] >= 1 && +mt[1] <= 12) return ("0" + mt[1]).slice(-2) + "-"; var me = q.match(/^([a-z]{3,9})$/); if (me && THANG_EN[me[1].slice(0, 3)] && (me[1].length === 3 || me[1].length > 3)) { var tn = THANG_EN[me[1].slice(0, 3)]; if (tn && /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/.test(me[1])) return ("0" + tn).slice(-2) + "-"; } var m = q.match(/^(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?:\s*[\/.\-]\s*\d{2,4})?$/); if (m) return ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2);
   m = q.match(/^([a-z]{3})[a-z]*\.?\s+(\d{1,2})$/) || q.match(/^(\d{1,2})\s+([a-z]{3})[a-z]*$/); if (!m) return ""; var th = /^\d/.test(m[1]) ? m[2] : m[1], d = /^\d/.test(m[1]) ? m[1] : m[2], t = THANG_EN[th]; return t ? ("0" + t).slice(-2) + "-" + ("0" + d).slice(-2) : ""; }
 function mdIN(r) { var v = String(r.o[10] || "").trim(), m = v.match(/^\d{4}-(\d\d-\d\d)$/); if (m) return m[1]; m = v.match(/^([A-Za-z]{3})\w*\s+(\d{1,2})$/); var t = m && THANG_EN[m[1].toLowerCase()]; return t ? ("0" + t).slice(-2) + "-" + ("0" + m[2]).slice(-2) : ""; }
 /* 🔍 Đang tìm: dòng khớp nổi, dòng khác chìm (độ mờ chỉnh được, nhớ theo máy) */
@@ -2767,7 +2777,7 @@ function dongMuiTen() {   // mũi tên xổ chi tiết nằm trong ô icon agent
 }
 function timHienAn(q) {
   var ds = (NH.bang && NH.bang.ds) || [], md = mdTim(q), qb = boDau(q).trim(); if (!ds.length || qb.length < 2) return [];
-  var so = qb.replace(/\D/g, ""), khop = ds.filter(function(r) { return md ? mdIN(r) === md : [r.o[13], r.o[0], r.o[5]].some(function(x) { return boDau(x || "").indexOf(qb) >= 0; }) || (so.length >= 4 && String(r.o[2] || "").replace(/\D/g, "").indexOf(so) >= 0); });
+  var so = qb.replace(/\D/g, ""), khop = ds.filter(function(r) { return md ? (md.length === 3 ? mdIN(r).indexOf(md) === 0 : mdIN(r) === md) : [r.o[13], r.o[0], r.o[5]].some(function(x) { return boDau(x || "").indexOf(qb) >= 0; }) || (so.length >= 4 && String(r.o[2] || "").replace(/\D/g, "").indexOf(so) >= 0); });
   NH.timKhop = {}; khop.forEach(function(r) { NH.timKhop[r.dong] = 1; }); apDungTim();
   var moi = khop.filter(function(r) { return r.an && !(NH.timHien && NH.timHien[r.dong]); }); NH.timHien = NH.timHien || {};
   moi.forEach(function(r) { NH.timHien[r.dong] = Date.now(); });
@@ -2865,7 +2875,8 @@ var COT_TIEN = { 6: 1, 7: 1, 17: 1, 18: 1, 19: 1, 20: 1, 21: 1 };
 function iconCheck(h) { return h.replace(/check\s*-?\s*in/gi, '<i class="ck" title="Check-in">' + icn("vao", 14) + "</i>").replace(/check\s*-?\s*out/gi, '<i class="ck" title="Check-out">' + icn("ra", 14) + "</i>"); }
 function bkDT() { return DT_BAT.kieu2 !== "pc"; }   // 📱 luôn ưu tiên kiểu điện thoại (gọn); bấm nút iPad để đổi
 /** cột sửa · highlight · ẩn · xoá: chưa chọn thì tự bật khi màn hình còn chỗ (≥ 900px) */
-function dtSua() { return DT_BAT.sua2 != null ? !!DT_BAT.sua2 : window.innerWidth >= 740; }   /* đủ chỗ (xoay ngang iPhone trở lên): hiện cột sửa mặc định */   // điện thoại dọc + xoay ngang: kiểu bảng gọn   // nút 📱/iPad chọn kiểu bảng, mặc định theo màn hình
+function dtSua() { return true; }
+function dtSuaCu() { return DT_BAT.sua2 != null ? !!DT_BAT.sua2 : window.innerWidth >= 740; }   /* đủ chỗ (xoay ngang iPhone trở lên): hiện cột sửa mặc định */   // điện thoại dọc + xoay ngang: kiểu bảng gọn   // nút 📱/iPad chọn kiểu bảng, mặc định theo màn hình
 var ICN_PC = { agent: 1, ngay: 1, status: 1, code: 1, room: 1, pub: 1, giam: 1, vao: 1, ra: 1, dem: 1, ten: 1, nl: 1, te: 1, mota: 1, som: 1, tre: 1, hd: 1, coc: 1, con: 1 };   // máy tính: các cột này đổi tiêu đề thành icon
 /* 🏷 Thanh tiêu đề H1: icon + chữ ngắn bên dưới, cỡ đều, rõ nghĩa */
 var TH_H1 = { 1: ["agent", "Kênh"], 9: ["room", "Phòng · Ngày ở"], 7: ["giam", "Giảm"], 10: ["lich", "Ngày ở"], 12: ["dem", "Đêm"], 13: ["ten", "Khách"], 14: ["nl", "Người"], 16: ["mota", "Ghi chú"], 17: ["tien", "Phụ thu"], 19: ["hd", "Tiền"], thue: ["thue2", "Thuế"] };
@@ -3574,7 +3585,7 @@ function moAirbnbTien(nut, tien0, ngay0) {
   var cu = $("#abTien"); if (cu) { cu.remove(); if (!tien0) return; }
   var f2 = function(n) { return Math.round(n).toLocaleString("en-US"); }, kq = null, chon = {};
   var p = document.createElement("div"); p.id = "abTien"; p.className = "tx-xn nh-mau ab-nhap"; p.setAttribute("role", "dialog");
-  p.innerHTML = '<div class="tx-xn-n">' + IC_AG.ab.replace(/width="20" height="20"/, 'width="18" height="18"') + '<b>Airbnb chi trả</b> <small class="muted">tổng tiền Airbnb gửi · ngày nhận tiền</small></div>' +
+  p.innerHTML = '<div class="tx-xn-n"><b>Airbnb chi trả</b> <small class="muted">tổng tiền Airbnb gửi · ngày nhận tiền</small></div>' +
     '<div class="ab-o"><input id="abSo" inputmode="numeric" placeholder="Số tiền, vd 2201901"><input id="abNg" type="date" value="' + Q.d.homNay + '"><button type="button" class="btn pri" data-ab="do">Dò đơn</button></div>' +
     '<div id="abBang" class="ab-bang"></div><div class="tx-xn-b ab-chan"><span id="abGhiCho"></span><button type="button" class="btn" data-ab="dong">Đóng</button></div>';
   document.body.appendChild(p);
@@ -5825,7 +5836,7 @@ function veMenu() {
       nhom("💰", "Giá & khuyến mãi", nut("moGia", "💰", "Giá phòng & ngày lễ") + nut("moMaGiam", "🏷️", "Mã giảm giá")) +
       nhom("📅", "Airbnb", nut("moICal", "📅", "Đồng bộ lịch") + nut("moHDAB", "📖", "Hướng dẫn khoá")) +
       nhom("🔔", "Thông báo", nut("khachMai", "🛎️", "Khách đến ngày mai") + nut("moDay", "📲", "Thông báo điện thoại") + nut("moFB", "💬", "Kết nối Messenger") + nut("hdApp", "📱", "Cài app trên iPhone")) +
-      nhom("👤", "Quản trị", nut("moQuyen", "👤", "Phân quyền") + nut("moLink", "🔗", "Link truy cập · chia sẻ") + nut("moNhatKy", "📝", "Nhật ký thao tác") + nut("moFile", "🗂️", "File dữ liệu")) : "") +
+      nhom("👤", "Quản trị", nut("moQuyen", "👤", "Phân quyền") + nut("moMauDong", "🎨", "Màu dòng") + nut("moLink", "🔗", "Link truy cập · chia sẻ") + nut("moNhatKy", "📝", "Nhật ký thao tác") + nut("moFile", "🗂️", "File dữ liệu")) : "") +
     nhom("↗", "Mở nhanh", dong("🏡", "Trang đặt phòng", L.web) + dong("🔎", "Tra cứu đơn", L.traCuu) + dong("🧹", "Trang dọn phòng", L.nhanVien) +
       dong("📗", "Google Sheet", L.sheet) + dong("💬", "Meta Business Suite", L.meta) + (laChu() ? dong("⚙️", "Apps Script", L.script) : ""));
 }
@@ -7646,6 +7657,8 @@ function thayIcon(goc) {
       if (b.parentElement !== g) { g.appendChild(b); b.classList.add("mo-info"); b.removeAttribute("style"); }
       if (!b.dataset.ic) { b.innerHTML = SVG; b.dataset.ic = "1"; b.title = "Chi tiết"; }
     });
+    var dc = document.querySelector('.nh-bar [data-act="nhDanCoc"] svg'); if (dc && !dc.dataset.coc) { dc.dataset.coc = "1"; dc.innerHTML = '<circle cx="12" cy="15.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 13.2v4.6M10.4 14.6c0-.8.7-1.3 1.6-1.3s1.6.4 1.7 1.1M13.6 16.4c0 .8-.7 1.3-1.6 1.3s-1.6-.4-1.7-1.1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M12 2.5v5.5M9.5 5.6 12 8.1l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'; dc.setAttribute("viewBox", "0 0 24 24"); }
+    document.querySelectorAll("table.nh-dt .ph-ds").forEach(function(d) { var k = [].filter.call(d.children, function(x) { return x.offsetWidth; }); if (k.length < 2) { d.classList.remove("ph-gay"); return; } d.classList.remove("ph-gay"); var t0 = k[0].offsetTop; if (k.some(function(x) { return Math.abs(x.offsetTop - t0) > 4; })) d.classList.add("ph-gay"); });
   }
   var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(info, 120); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
   setTimeout(info, 500);
@@ -7668,6 +7681,63 @@ function thayIcon(goc) {
   }
   var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(to, 300); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
   setTimeout(to, 800);
+})();
+</script>
+<script>
+(function() { try { localStorage.setItem("olia_nh_xem", "all"); localStorage.removeItem("olia_locCK"); } catch (e) {} if (window.NH) { NH.thang = "all"; NH.locCK = false; }
+  var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(function() { if (window.NH && NH.locCK) { NH.locCK = false; if (typeof veBangSheet === "function") veBangSheet(); } if (window.NH && NH.thang !== "all" && window.Q && Q.tab === "nhap" && typeof veNhap === "function") { NH.thang = "all"; veNhap(); } }, 200); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+  var o = document.getElementById("timO"); if (o && !/tháng/.test(o.placeholder)) o.placeholder = "🔍 Tìm khách: tên, SĐT, mã đơn, tháng (t12)…";
+})();
+</script>
+<script>
+(function() {
+  function ds() { try { return JSON.parse(localStorage.getItem("olia_tm_an") || "{}"); } catch (e) { return {}; } }
+  function ap() { var a = ds(); document.querySelectorAll(".nh-dt .tag-moi").forEach(function(t) { var b = t.closest("tr") && t.closest("tr").querySelector("[data-dong]"), k = b && b.dataset.dong; t.classList.toggle("tm-an", !!(k && a[k])); }); }
+  var hen = null, nut = null;
+  document.addEventListener("pointerdown", function(e) { var t = e.target.closest && e.target.closest(".nh-dt .tag-moi"); if (!t) return; nut = t; t.classList.add("tm-de");
+    hen = setTimeout(function() { var b = t.closest("tr").querySelector("[data-dong]"); if (!b) return; var a = ds(); a[b.dataset.dong] = Date.now(); try { localStorage.setItem("olia_tm_an", JSON.stringify(a)); } catch (x) {} t.classList.remove("tm-de"); ap(); if (navigator.vibrate) navigator.vibrate(15); if (typeof toast === "function") toast("Đã ẩn nhãn khách mới"); }, 550); }, true);
+  var x0 = 0, y0 = 0; document.addEventListener("pointerdown", function(e) { x0 = e.clientX; y0 = e.clientY; }, true);
+  function huy() { clearTimeout(hen); if (nut) nut.classList.remove("tm-de"); nut = null; }
+  ["pointerup", "pointercancel"].forEach(function(ev) { document.addEventListener(ev, huy, true); });
+  document.addEventListener("pointermove", function(e) { if (nut && Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 12) huy(); }, true);
+  document.addEventListener("contextmenu", function(e) { if (e.target.closest && e.target.closest(".nh-dt .tag-moi")) e.preventDefault(); }, true);
+  document.body.classList.remove("an-moi"); try { localStorage.removeItem("olia_an_moi"); } catch (e) {}
+  var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(ap, 150); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+})();
+</script>
+<script>
+(function() {
+  function gom() {
+    var bar = document.querySelector(".nh-bar"); if (!bar) return; var xem = bar.querySelector('.cum[data-ten="Xem"]'); if (!xem) return;
+    ['[data-act="nhXep"]', '[data-act="nhAnTat"]'].forEach(function(q) { var b = bar.querySelector(q); if (b && b.parentElement !== xem) xem.appendChild(b); });
+    [].forEach.call(bar.querySelectorAll(".cum"), function(c) { var co = [].some.call(c.querySelectorAll("button"), function(b) { return getComputedStyle(b).display !== "none"; }); c.style.display = co ? "" : "none"; });
+  }
+  var h; new MutationObserver(function() { clearTimeout(h); h = setTimeout(gom, 60); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+  setTimeout(gom, 300);
+})();
+</script>
+<script>
+(function() {
+  function so(v) { return Number(String(v == null ? "" : v).replace(/[^\d.-]/g, "")) || 0; }
+  function gon(n) { n = Math.round(n / 1000) * 1000; if (n >= 1e6) { var m = Math.floor(n / 1e6), k = Math.round((n % 1e6) / 1000); return m + "m" + (k ? ("00" + k).slice(-3) : ""); } return Math.round(n / 1000) + "k"; }
+  function hoan() {
+    var ds = window.NH && NH.bang && NH.bang.ds || [], m = {}; ds.forEach(function(r) { m[r.dong] = r; });
+    document.querySelectorAll("table.nh-dt tbody tr.huy td.o-tien").forEach(function(td) {
+      var v = td.querySelector('.hd-v[data-j="19"]'), r = v && m[v.dataset.dong]; if (!r) return;
+      var dd = {}; [].forEach.call(td.closest("tr").querySelectorAll("[data-dong]"), function(x) { if (m[x.dataset.dong]) dd[x.dataset.dong] = m[x.dataset.dong]; });
+      var rs = Object.keys(dd).map(function(k) { return dd[k]; }); if (!rs.length || rs.some(function(x) { return !x.huy; })) rs = [r];
+      var kg = String(r.o[13] || "").trim().toLowerCase() + "|" + r.moc, cung = ds.filter(function(x) { return String(x.o[13] || "").trim().toLowerCase() + "|" + x.moc === kg; });
+      td.classList.remove("hn-phu");
+      if (cung.length > 1 && cung.every(function(x) { return x.huy; })) { var dau = cung.map(function(x) { return x.dong; }).filter(function(k) { return document.querySelector('table.nh-dt tbody tr.huy td.o-tien .hd-v[data-j="19"][data-dong="' + k + '"]'); })[0];
+        if (String(dau) !== String(r.dong)) { td.classList.add("hn", "hn-phu"); var bp = td.querySelector(".hn-v"); if (bp) bp.remove(); return; } rs = cung; }
+      var nhan = 0, hoanT = 0; rs.forEach(function(x) { nhan += x.coc != null ? Number(x.coc) || 0 : so(x.o[20]); var re = /hoàn cọc\s+\d{1,2}\/\d{1,2}\s+([\d.,]+)/gi, mm; while ((mm = re.exec(String(x.o[16] || "")))) hoanT += so(mm[1]); });
+      var b = td.querySelector(".hn-v"); if (!b) { b = document.createElement("div"); b.className = "hn-v"; td.querySelector(".k5").appendChild(b); }
+      var coc = nhan; nhan = Math.max(0, coc - hoanT); var h = '<span><i>Đã cọc</i>' + gon(coc) + '</span><span class="hn-h"><i>Hoàn</i>' + (hoanT ? "−" + gon(hoanT) : "0") + '</span><span class="hn-n"><i>Thực nhận</i><b>' + (nhan ? gon(nhan) : "0") + "</b></span>";
+      if (b.innerHTML !== h) b.innerHTML = h; td.classList.add("hn");
+    });
+  }
+  var h = 0; new MutationObserver(function() { if (h) return; h = setTimeout(function() { h = 0; hoan(); }, 250); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+  setTimeout(hoan, 900);
 })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
