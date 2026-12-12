@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="232f83478b">
+<meta name="olia-ban" content="613c54fbc7">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1813,7 +1813,7 @@ html body #app .nh-dt td.nh-tac .tac-g>button:not(.on):not([aria-pressed="true"]
 html body #app .nh-dt td.o-tien .k5-n{text-align:right!important;justify-content:flex-end!important}
 html body #app .nh-bar .nh-thang,html body #app .nh-bar [data-act="nhTatCa"],html body #app .nh-bar [data-act="dtKieu"],html body #app .nh-bar [data-act="dtBat"][data-v="sua"],html body #app .nh-bar [data-act="nhLocCK"],html body #app .nh-bar [data-act="nhAnMoi"],html body #app .nh-bar [data-act="moMauDong"]{display:none!important}
 html body #app .nh-dt .tag-moi.tm-an{display:none!important}html body #app .nh-dt .tag-moi{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .5s}html body #app .nh-dt .tag-moi.tm-de{transform:scale(.88)}
-html body #app .nh-dt tr.huy td.o-tien.hn .hd-v[data-j="19"],html body #app .nh-dt tr.huy td.o-tien.hn .k5-s,html body #app .nh-dt tr.huy td.o-tien.hn .k5-n{display:none!important}html body #app .nh-dt tr.huy td.o-tien.hn .hn-v{text-decoration:none!important;font-weight:700;color:#e9dcc0;margin-left:auto}html body #app .nh-dt tr.huy td.o-tien.hn .hn-v::after{content:"đã nhận";display:block;font-size:.72em;font-weight:500;opacity:.6;text-align:right}
+html body #app .nh-dt tr.huy td.o-tien.hn .hd-v[data-j="19"],html body #app .nh-dt tr.huy td.o-tien.hn .k5-s,html body #app .nh-dt tr.huy td.o-tien.hn .k5-n{display:none!important}html body #app .nh-dt tr.huy td.o-tien.hn .k5-d{display:none!important}html body #app .nh-dt tr.huy td.o-tien.hn .hn-v{display:flex;flex-direction:column;gap:1px;width:100%;text-decoration:none!important;color:#e9dcc0;font-size:12px}html body #app .nh-dt tr.huy td.o-tien.hn .hn-v span{display:flex;justify-content:space-between;opacity:.75}html body #app .nh-dt tr.huy td.o-tien.hn .hn-v i{font-style:normal;opacity:.7;margin-right:8px}html body #app .nh-dt tr.huy td.o-tien.hn .hn-v .hn-n{opacity:1;font-size:13.5px}html body #app .nh-dt tr.huy td.o-tien.hn .hn-v *{text-decoration:none!important}
 </style>
 </head>
 <body>
@@ -7723,9 +7723,10 @@ function thayIcon(goc) {
     var ds = window.NH && NH.bang && NH.bang.ds || [], m = {}; ds.forEach(function(r) { m[r.dong] = r; });
     document.querySelectorAll("table.nh-dt tbody tr.huy td.o-tien").forEach(function(td) {
       var v = td.querySelector('.hd-v[data-j="19"]'), r = v && m[v.dataset.dong]; if (!r) return;
-      var nhan = so(r.o[20]) || Math.max(0, so(r.o[19]) - so(r.o[21]));
-      var b = td.querySelector(".hn-v"); if (!b) { b = document.createElement("b"); b.className = "hn-v"; v.parentElement.appendChild(b); }
-      var t = nhan ? gon(nhan) : "0"; if (b.textContent !== t) b.textContent = t; b.title = "Đã nhận (tiền cọc giữ lại)"; td.classList.add("hn");
+      var nhan = r.coc != null ? Number(r.coc) || 0 : so(r.o[20]), hoanT = 0, re = /hoàn cọc\s+\d{1,2}\/\d{1,2}\s+([\d.,]+)/gi, mm; while ((mm = re.exec(String(r.o[16] || "")))) hoanT += so(mm[1]);
+      var b = td.querySelector(".hn-v"); if (!b) { b = document.createElement("div"); b.className = "hn-v"; td.querySelector(".k5").appendChild(b); }
+      var h = '<span><i>Cọc</i>' + gon(nhan + hoanT) + '</span><span class="hn-h"><i>Hoàn</i>' + (hoanT ? "−" + gon(hoanT) : "0") + '</span><span class="hn-n"><i>Nhận</i><b>' + gon(nhan) + "</b></span>";
+      if (b.innerHTML !== h) b.innerHTML = h; td.classList.add("hn");
     });
   }
   var h = 0; new MutationObserver(function() { if (h) return; h = setTimeout(function() { h = 0; hoan(); }, 250); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
