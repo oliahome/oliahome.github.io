@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="3f20f3ae54">
+<meta name="olia-ban" content="b462141e2a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1363,6 +1363,8 @@ html body .nh-dt .m5-gh{flex:none;width:24px;height:24px;border-radius:50%;borde
 #nhGio{min-width:300px;max-width:calc(100vw - 16px)}#nhGio .gk-t{font-size:11px;font-weight:700;opacity:.6;text-transform:uppercase;margin:10px 0 4px}#nhGio .gk-gh{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}#nhGio .gk-gh b{flex:1;text-align:center;white-space:nowrap}
 #nhGio .gk-d{display:grid;grid-template-columns:auto 1fr auto 1fr auto;gap:6px;align-items:center;margin:4px 0}#nhGio .gk-d input{min-width:0;font-size:14px;padding:4px}#nhGio .gk-ma{font-size:11px;opacity:.7;white-space:nowrap}#nhGio .gk-n{white-space:nowrap;font-size:11px}#nhGio .gk-ket{color:#e0605a;font-size:12px;margin-top:6px}
 @media (max-width:520px){#nhGio .gk-d{grid-template-columns:1fr 1fr auto}#nhGio .gk-ma{grid-column:1/-1}#nhGio .gk-d>span{display:none}}
+html body .nh-dt .ph-ngay.ph-trung{flex:none;width:127px}html body .nh-dt .m5-gh{opacity:.75}
+html body .nh-dt td.o-phng{vertical-align:middle!important}html body .nh-dt .ph-gop{align-items:center!important}html body .nh-dt .ph-ngay{align-self:center!important;position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -2857,7 +2859,7 @@ function bangDT(b, ds, mo, dt) {
           if (g[0] === 9 && g.indexOf(10) >= 0) { var phT = g.filter(function(j) { return j !== 10; }).map(function(j) { return oj(r, j); }).join("");
             if (r.noi && r.noi.length) { var g0 = (NH.bang.ds || []).filter(function(y) { return y.dong === r.dong; })[0] || r, cBk = [g0].concat(r.noi), ma0 = String(g0.o[5] || "").split(" + ")[0], ttB = cBk.length + " lần book liền nhau · " + cBk.map(function(y) { return String(y.o[5] || "") + ": " + String(y.o[10] || "") + " → " + String(y.o[11] || "") + " · " + String(y.o[12] || "") + " đêm"; }).join(" · ");
               var mT = ">" + esc(r.o[5]) + "<"; if (phT.indexOf(mT) >= 0) phT = phT.replace(mT, ">" + esc(ma0) + '<i class="ph-nb" title="' + esc(ttB) + '">' + cBk.length + " book</i><"); }
-            return td.replace('class="', 'class="o-phng ') + '><div class="ph-gop"><div class="ph-trai">' + phT + '</div>' + (r.gop === -1 && r.gopDs && r.gopDs[0] && String(r.gopDs[0].o[10]) === String(r.o[10]) && String(r.gopDs[0].o[11]) === String(r.o[11]) ? '<div class="ph-ngay ph-trung" aria-label="cùng ngày ở với phòng trên"></div></div></td>' : '<div class="ph-ngay"><button type="button" class="m5-gh" data-act="nhGioKhach" data-v="' + r.dong + '" aria-label="Sửa ngày · gia hạn · OUT trễ · IN sớm">' + icn("dongho", 15) + "</button>" + oIO(r, oj) + "</div></div></td>"); }   /* 🏠+📅 phòng và ngày ở chung 1 ô */
+            return td.replace('class="', 'class="o-phng ') + '><div class="ph-gop"><div class="ph-trai">' + phT + '</div>' + (r.gop === -1 && r.gopDs && r.gopDs[0] && String(r.gopDs[0].o[10]) === String(r.o[10]) && String(r.gopDs[0].o[11]) === String(r.o[11]) ? '<div class="ph-ngay ph-trung" data-dau="' + r.gopDs[0].dong + '" aria-label="cùng ngày ở với phòng trên"></div></div></td>' : '<div class="ph-ngay' + (r.gop > 1 && r.gopDs && r.gopDs.every(function(y) { return String(y.o[10]) === String(r.o[10]) && String(y.o[11]) === String(r.o[11]); }) ? ' ph-cum" data-dau="' + r.dong : "") + '"><button type="button" class="m5-gh" data-act="nhGioKhach" data-v="' + r.dong + '" aria-label="Sửa ngày · gia hạn · OUT trễ · IN sớm">' + icn("dongho", 15) + "</button>" + oIO(r, oj) + "</div></div></td>"); }   /* 🏠+📅 phòng và ngày ở chung 1 ô */
           return td + ">" + g.map(function(j) { return oj(r, j); }).join("") + (g[0] === 13 ? tagCon(r) + tagMoi(r.nhapLuc) : "") + "</td>";
         }).join("") + "</tr>";
     }).join("") : '<tr><td colspan="24" class="muted" style="padding:16px;text-align:center">Chưa có đơn nào trong tháng này.</td></tr>') +
@@ -6775,6 +6777,18 @@ function thayIcon(goc) {
 })();
 </script>
 
+<script>
+/* 💊 viên ngày nằm giữa cụm phòng cùng ngày (các phòng sau chỉ giữ chỗ trống) */
+(function() {
+  var canh = function() { document.querySelectorAll(".ph-ngay.ph-cum").forEach(function(el) {
+    var dau = el.dataset.dau, sau = document.querySelectorAll('.ph-trung[data-dau="' + dau + '"]'); if (!sau.length) return;
+    el.style.transform = ""; var a = el.closest("td").getBoundingClientRect(), b = sau[sau.length - 1].closest("td").getBoundingClientRect(), c = el.getBoundingClientRect();
+    el.style.transform = "translateY(" + Math.round((a.top + b.bottom) / 2 - (c.top + c.bottom) / 2) + "px)"; }); };
+  var hen = 0, chay = function() { cancelAnimationFrame(hen); hen = requestAnimationFrame(canh); };
+  new MutationObserver(function(ms) { if (ms.some(function(m) { return !(m.target.closest && m.target.closest(".ph-cum")); })) chay(); }).observe(document.documentElement, { childList: true, subtree: true });
+  addEventListener("resize", chay);
+})();
+</script>
 <script>/* tự tải lại khi có bản mới */(function(){
 var m=document.querySelector('meta[name="olia-ban"]'),ban=m&&m.content,dang=0,luc=0;
 function dangSuaGi(){return document.querySelector("input:focus,textarea:focus,select:focus,[contenteditable]:focus")||document.querySelector(".tx-xn,.pop-thue,#nhCoc,.ab-nhap,#drawer.open")}
