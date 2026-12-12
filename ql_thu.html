@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="c64dcabac4">
+<meta name="olia-ban" content="be34adb3e8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -5316,7 +5316,8 @@ function moChiTiet(dong) {
       '<label class="chk"><input type="checkbox" id="cocThue" checked> Ghi luôn vào sổ thuế (lần ' + (b.thue1 ? "2" : "1") + ")</label>" +
       (b.email ? '<label class="chk"><input type="checkbox" id="cocMail" checked> Gửi email xác nhận cho khách</label>' : "") +
       '<button class="btn pri" data-act="coc">✅ Xác nhận cọc · chuyển Book</button></div>';
-    h += '<div class="sec"><h3>🧾 Nhập thuế</h3><div class="sm">Lần 1: ' + (b.thue1 ? '<span class="ok-t">✓ đã nhập</span>' : "chưa") + " · Lần 2: " + (b.thue2 ? '<span class="ok-t">✓ đã nhập</span>' : "chưa") + "</div>" +
+    var rT = ((window.NH && NH.bang && NH.bang.ds) || []).filter(function(x) { return b.code && String(x.code || x.o[5] || "").trim() === String(b.code).trim(); })[0] || {}, ctT = function(l) { var ct = (rT.ctThue || [])[l - 1]; if (ct && ct.length) return ct.map(function(p) { return esc(p.ng) + " " + tienM(String(p.tien)); }).join(" + "); var n = (rT.ngThue || [])[l - 1], t = (rT.tienThue || [])[l - 1]; return n ? esc(n) + (t ? " " + tienM(t) : "") : ""; };
+    h += '<div class="sec"><h3>🧾 Nhập thuế</h3><div class="sm">Lần 1: ' + (b.thue1 ? '<span class="ok-t">✓ đã nhập</span>' + (ctT(1) ? ' <b class="t-ngay">' + ctT(1) + "</b>" : "") : "chưa") + " · Lần 2: " + (b.thue2 ? '<span class="ok-t">✓ đã nhập</span>' + (ctT(2) ? ' <b class="t-ngay">' + ctT(2) + "</b>" : "") : "chưa") + "</div>" +
       '<div class="row2"><label class="fld">Lần<select id="thueLan"><option value="1"' + (b.thue1 ? "" : " selected") + '>Lần 1 (cọc)</option><option value="2"' + (b.thue1 ? " selected" : "") + '>Lần 2 (còn lại)</option></select></label>' +
       '<label class="fld">Ngày nhận tiền<input id="thueNgay" type="date" value="' + Q.d.homNay + '"></label>' +
       '<label class="fld">Số tiền<input id="thueTien" type="number" step="1000" value="' + Math.max(0, b.thue1 ? b.invoice - b.coc : b.coc) + '"></label>' +
