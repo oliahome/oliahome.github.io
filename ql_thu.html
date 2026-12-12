@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="344cbc1e9c">
+<meta name="olia-ban" content="8647c40fe3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1766,6 +1766,9 @@ html body .nut-rail{min-height:24px!important;width:36px!important;padding:2px 0
 html body .nut-gon,html body .nut-xoay,html body .nut-rail{transition:opacity .45s ease!important}
 html.nut-mo body .nut-gon,html.nut-mo body .nut-xoay,html.nut-mo body .nut-rail{opacity:.28!important}
 html.nut-mo body .nut-gon:hover,html.nut-mo body .nut-xoay:hover,html.nut-mo body .nut-rail:hover{opacity:1!important}
+html body #app .vg-dh,html body #app .vg-dh.stt-gap,html body #app .vg-dh.stt-sap,html body #app .vg-dh.stt-xa{opacity:1!important}
+html body #app .vg-dh .vg-mt{opacity:calc(var(--vgA,1) * .5)!important}
+html body #app .vg-dh b:not(.vg-now){opacity:min(1,calc(var(--vgA,1) * 1.5));font-weight:900!important;font-size:10.5px!important}
 </style>
 </head>
 <body>
@@ -7459,7 +7462,8 @@ function thayIcon(goc) {
     });
     var ds = (window.NH && NH.bang && NH.bang.ds) || [];
     document.querySelectorAll(".nh-dt tbody .m5-gh:not(.co-vong)[data-v]").forEach(function(ck) {
-      var r = ds.filter(function(x) { return String(x.dong) === ck.dataset.v; })[0], h = r && typeof tagCon === "function" ? tagCon(r) : ""; if (!h) return;
+      var r = ds.filter(function(x) { return String(x.dong) === ck.dataset.v; })[0], hn = window.Q && Q.d && Q.d.homNay, n = r && r.moc && hn && !r.huy && !/done/i.test(r.tt || "") ? Math.round((new Date(r.moc + "T00:00:00") - new Date(hn + "T00:00:00")) / 864e5) : -1;
+      var h = n >= 0 && typeof tagCon === "function" ? tagCon({ stt: n }) : ""; if (!h) return;
       var tm = document.createElement("div"); tm.innerHTML = h; var t = tm.firstChild; if (!t || !t.classList || !t.classList.contains("vong")) return;
       var v = document.createElement("span"); v.className = "vg-dh " + [].filter.call(t.classList, function(c) { return /^stt-/.test(c); }).join(" "); v.title = t.title; v.innerHTML = t.innerHTML;
       ck.classList.add("co-vong"); ck.appendChild(v);
