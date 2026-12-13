@@ -587,6 +587,97 @@ html body #calPop .cp-a{aspect-ratio:16/10!important}
 html body #calPop .cp-t,html body #calPop .cp-g{line-height:1.25}
 }
 </style>
+<style>
+html body #calPop .cp-i{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:4px;row-gap:0}
+html body #calPop .cp-a{grid-column:1/-1;margin-bottom:5px}
+html body #calPop .cp-t{padding:0 0 0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #calPop .cp-t i{font-style:normal;margin-right:3px}
+html body #calPop .cp-g{padding:0 7px 0 0;white-space:nowrap;text-align:right}
+html body #calPop .cp-i.het .cp-g{display:none}
+@media (max-width:760px){html body #calPop .cp-t i{display:none}html body #calPop .cp-t,html body #calPop .cp-g{font-size:12.5px}}
+</style>
+<style>
+:root{--m-tot:#d3f0db;--m-vua:#fdeaa7;--m-it:#fcc8b8;--m-kin:#ecebe8}
+.dd.co-so.m-tot small{color:#17733a;opacity:1;font-weight:700}
+.dd.co-so.m-vua small{color:#8a5a00;opacity:1;font-weight:700}
+.dd.co-so.m-it small{color:#b3301a;opacity:1;font-weight:700}
+.dd.co-so.m-kin small{color:#9a958e;opacity:1}
+.dd.m-kin span{color:#a8a39c;text-decoration:line-through}
+.dd.m-kin:disabled span{text-decoration:none}
+.dd.co-so.s small,.dd.co-so.e small{color:inherit!important}
+.legend .lg{width:14px;height:14px}
+.lg.kin{position:relative}.lg.kin:after{content:"";position:absolute;left:2px;right:2px;top:6px;height:1.5px;background:#a8a39c}
+#calPop .legend{flex-wrap:nowrap;gap:12px;white-space:nowrap;margin-top:8px}
+@media (max-width:760px){#calPop:has(>.cp)>.legend{display:flex!important;font-size:12.5px}}
+html body #calPop .cp-i{position:relative}
+html body #calPop .cp-g{position:absolute;top:5px;right:5px;padding:2px 7px!important;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:12.5px;line-height:1.3;color:#222}
+html body #calPop .cp-t{grid-column:1/-1;padding:0 7px!important;text-overflow:ellipsis}
+</style>
+<style>
+.cal-nav .nav-th{display:none}
+@media (max-width:760px){
+#calPop .cal-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap}
+#calPop .cal-top .seg button{padding-left:11px;padding-right:11px;font-size:14px}
+#calPop .cal-nav{display:flex;align-items:center;gap:4px;flex:none}
+#calPop .cal-nav .rbtn{width:34px;height:34px;min-width:34px}
+#calPop .cal-nav .nav-th{display:inline;font-size:15px;font-weight:700;min-width:62px;text-align:center;color:var(--fg)}
+#calPop .cal.thang .mon:only-child h4{display:none}
+}
+</style>
+<style>
+.cp-goi{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#f4efe6;font-size:14px;line-height:1.35;color:var(--fg)}
+.sheet-box:has(#calPop)>.sheet-f{padding-top:6px!important;padding-bottom:8px!important}
+.sheet-box:has(#calPop)>.sheet-f .btn{min-height:0;height:38px;padding:0 20px;font-size:15px;border-radius:10px}
+.sheet-box:has(#calPop)>.sheet-f .u{font-size:14px}
+</style>
+<style>
+html body #calPop .cp-t{font-weight:600;color:#222;display:block}
+#calPop .cp-ma{display:inline-block;color:#fff;font-size:11px;font-weight:700;line-height:1;padding:3px 5px;border-radius:6px;margin-right:5px;vertical-align:1px;letter-spacing:.2px}
+html body #calPop .cp-g b{color:#c0561b}
+#calPop .cp-i.het .cp-ma{background:#9a958e!important}
+</style>
+<style>
+@media (min-width:601px) and (max-width:760px){html body .cal.thang{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
+</style>
+<style>
+@media (max-width:600px){
+html body #calPop .cal-top .seg{flex:none;white-space:nowrap}
+html body #calPop .cal-top .seg button{white-space:nowrap;padding:0 9px;font-size:13.5px}
+html body #calPop .cal-nav{gap:2px}
+html body #calPop .cal-nav .rbtn{width:32px;height:32px;min-width:32px}
+html body #calPop .cal-nav .nav-th{min-width:0;padding:0 4px;font-size:14.5px}
+}
+</style>
+<style>
+html body #calPop .cp-ma{background:#3a3a3a!important}
+html body #calPop .cp-i.het .cp-ma{background:#b5b1ab!important}
+html body #calPop .cp-g b{color:#222}
+html body #calPop .cal-nav{background:var(--soft);border-radius:999px;padding:3px;gap:0}
+html body #calPop .cal-nav .rbtn{border:0;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+html body #calPop .cal-nav .rbtn:disabled{background:transparent;box-shadow:none}
+html body #calPop .cal-nav .sm{padding:0 8px}
+</style>
+<style>
+@media (max-width:600px){
+html body #calPop .cal-top{flex-wrap:wrap;row-gap:8px}
+html body #calPop .cal-top .seg{flex:1 1 100%;display:flex}
+html body #calPop .cal-top .seg button{flex:1;padding:0 6px;font-size:14px}
+html body #calPop .cal-nav{flex:1 1 100%;justify-content:space-between}
+html body #calPop .cal-nav .rbtn{width:36px;height:32px;min-width:36px}
+html body #calPop .cal-nav .nav-th,html body #calPop .cal-nav .sm{font-size:15px}
+}
+</style>
+<style>
+:root{--m-tot:#f2efe9;--m-vua:#f9e1cf;--m-it:#d9733b;--m-kin:transparent}
+html body .dd.co-so.m-tot small{color:#6b665f}
+html body .dd.co-so.m-vua small{color:#b0541f}
+html body .dd.m-it span{color:#fff}
+html body .dd.co-so.m-it small{color:#fff}
+html body .dd.m-kin span{color:#b5b1ab}
+html body .dd.co-so.m-kin small{color:#b5b1ab}
+.lg.kin{background:#fff!important;border:1px solid #d6d2cb}
+html body #calPop .cp-t i{display:none!important}
+</style>
 
 </head>
 <body>
@@ -1243,7 +1334,8 @@ function khungDat(p, side) {
 /* ---------- lịch: xem theo Tháng / Quý / 12 tháng, ngày tô màu theo độ trống ---------- */
 var LICH = { thang: null, che: "thang" };
 var CHE = [["thang", "Tháng"], ["quy", "Quý"], ["nam", "12 tháng"]];
-function soThangHien() { return LICH.che === "nam" ? 12 : LICH.che === "quy" ? 3 : (window.innerWidth > 760 ? 2 : 1); }
+function soThangHien() { return LICH.che === "nam" ? 12 : LICH.che === "quy" ? 3 : (window.innerWidth > 600 ? 2 : 1); }
+(function() { var cu = 0, h; window.addEventListener("resize", function() { clearTimeout(h); h = setTimeout(function() { var n = soThangHien(); if (n !== cu) { cu = n; if ($("#calPop") && !$("#sheet").hidden) veLichPop(); } }, 150); }); setTimeout(function() { cu = soThangHien(); }, 0); })();
 function giaNen(id) {   // giá thấp nhất trong năm = giá thường, để nhận ra ngày cao điểm
   if (!giaNen.c) giaNen.c = {};
   if (giaNen.c[id] == null) { var v = Object.keys((S.d.gia.gia || {})[id] || {}).map(function(k) { return S.d.gia.gia[id][k]; }); giaNen.c[id] = v.length ? Math.min.apply(null, v) : 0; }
@@ -1261,7 +1353,7 @@ function mucNgay(key, phongId) {
 }
 function chuThich(phongId) {
   var ds = phongId ? [["tot", "Còn trống, giá thường"], ["cao", "Còn trống, giá cao điểm"], ["kin", "Đã có khách"]]
-    : [["tot", "Còn nhiều phòng"], ["vua", "Còn 2–3 phòng"], ["it", "Còn 1 phòng"], ["kin", "Hết phòng"]];
+    : [["tot", "Còn 4+ phòng"], ["vua", "Còn 2–3"], ["it", "Còn 1"], ["kin", "Hết"]];
   return '<div class="legend">' + ds.map(function(x) { return '<span><i class="lg ' + x[0] + '"></i>' + x[1] + "</span>"; }).join("") + "</div>";
 }
 function veLich(el, phongId) {
@@ -1279,7 +1371,7 @@ function veLich(el, phongId) {
       return '<button role="tab" data-act="che" data-v="' + c[0] + '" aria-selected="' + (LICH.che === c[0]) + '">' + c[1] + "</button>";
     }).join("") + '</div><div class="cal-nav"><button class="rbtn" data-act="mon" data-v="-1" aria-label="Lùi"' +
     (LICH.thang <= hn.slice(0, 7) ? " disabled" : "") + '>‹</button><span class="sm">' +
-    (soThang > 1 ? (dau.getMonth() + 1) + "/" + dau.getFullYear() + " – " + (cuoiThang.getMonth() + 1) + "/" + cuoiThang.getFullYear() : "") +
+    (soThang > 1 ? (dau.getMonth() + 1) + "/" + dau.getFullYear() + " – " + (cuoiThang.getMonth() + 1) + "/" + cuoiThang.getFullYear() : '<b class="nav-th">' + (dau.getMonth() + 1) + "/" + dau.getFullYear() + "</b>") +
     '</span><button class="rbtn" data-act="mon" data-v="1" aria-label="Tiến"' + (kd(cuoiThang) > max ? " disabled" : "") + ">›</button></div></div>" +
     '<div class="cal ' + LICH.che + '">';
   for (var m = 0; m < soThang; m++) {
@@ -1333,12 +1425,14 @@ function veLichPop() {
   if (!t) return;
   t.textContent = S.vao && S.ra ? soDem(S.vao, S.ra) + " đêm · " + khoangNgay() : S.vao ? "Chọn ngày trả phòng" : "Chọn ngày nhận phòng";
   veLich($("#calPop"), S.view === "room" ? S.phong : null);
+  if (S.view !== "room" && !(S.vao && S.ra)) { var en0 = typeof laEN === "function" && laEN();
+    $("#calPop").insertAdjacentHTML("afterbegin", '<p class="cp-goi">' + (S.vao ? (en0 ? "Now pick your check-out date." : "Chọn tiếp ngày trả phòng.") : (en0 ? "Pick check-in and check-out dates to see which rooms are free." : "Chọn ngày nhận và ngày trả phòng để xem phòng còn trống.")) + "</p>"); }
   if (S.view !== "room" && S.vao && S.ra) {
     var ds = S.d.phong.map(function(p) { var ok = trong(p, S.vao, S.ra), du = vuaKhach(p); return { p: p, ok: ok && du, g: ok ? tinh(p, S.vao, S.ra) : null, ly: !ok ? "Hết phòng" : !du ? "Tối đa " + p.khachToiDa + " khách" : "" }; })
       .sort(function(x, y) { return (y.ok - x.ok) || ((x.g ? x.g.tong : 9e9) - (y.g ? y.g.tong : 9e9)); });
     var soOk = ds.filter(function(x) { return x.ok; }).length;
     $("#calPop").insertAdjacentHTML("afterbegin", '<div class="cp"><div class="cp-h"><b>' + soOk + " phòng còn trống</b> <span class=\"muted\">· bấm để xem & đặt</span></div><div class=\"cp-ds\">" + ds.map(function(x) { var p = x.p;
-      return '<button type="button" class="cp-i' + (x.ok ? "" : " het") + '" data-act="cpPhong" data-v="' + esc(p.id) + '"' + (x.ok ? "" : " disabled") + '><span class="cp-a">' + (p.anh[0] ? imgTag(p.anh[0], 320, p.ten) : "") + (x.ok ? "" : '<i>' + esc(x.ly) + "</i>") + '</span><span class="cp-t">' + esc(p.icon) + " " + esc(p.ten) + '</span><span class="cp-g">' + (x.g ? "<b>" + (x.g.tong >= 1e6 ? String(+(x.g.tong / 1e6).toFixed(2)).replace(".", ",") + "tr" : nganK(x.g.tong)) + "</b>" : '<span class="muted">' + esc(x.ly) + "</span>") + "</span></button>"; }).join("") + "</div></div>");
+      return '<button type="button" class="cp-i' + (x.ok ? "" : " het") + '" data-act="cpPhong" data-v="' + esc(p.id) + '"' + (x.ok ? "" : " disabled") + '><span class="cp-a">' + (p.anh[0] ? imgTag(p.anh[0], 320, p.ten) : "") + (x.ok ? "" : '<i>' + esc(x.ly) + "</i>") + '</span><span class="cp-t"><i>' + esc(p.icon) + "</i>" + (function() { var m = /^(\S+)\s+(.+)$/.exec(p.ten || ""), mau = { blue: "#2f6db5", tan: "#a87a45", purple: "#7a4aa0", beige: "#b39a6b", indigo: "#3b3a8c", olive: "#6b7a2b" }[String(p.id).toLowerCase()] || "#555"; return m ? '<b class="cp-ma" style="background:' + mau + '">' + esc(m[1]) + "</b>" + esc(m[2]) : esc(p.ten); })() + '</span><span class="cp-g">' + (x.g ? "<b>" + (x.g.tong >= 1e6 ? String(+(x.g.tong / 1e6).toFixed(2)).replace(".", ",") + "tr" : nganK(x.g.tong)) + "</b>" : '<span class="muted">' + esc(x.ly) + "</span>") + "</span></button>"; }).join("") + "</div></div>");
   }
 }
 function chuExtra() {
