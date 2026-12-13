@@ -526,7 +526,7 @@ footer.ft .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-
   .co{grid-template-columns:minmax(0,1fr)!important}.co>*,.co-sec{min-width:0}
   .co h1{font-size:clamp(21px,6.2vw,28px)!important;line-height:1.2}
   .chat-noi .chat-b{width:50px!important;height:50px!important}
-  .co>aside.sum{order:-1;position:static!important}
+  .co>.co-sec{display:contents}.co>.co-sec>*{order:2;min-width:0}.co>.co-sec>:first-child{order:0}.co>aside.sum{order:1;position:static!important}
   body:has(.co) .chat-noi{display:none}
   .co label,.co .fl,.co input+span{font-size:13px}
   .co input,.co textarea,.co select{font-size:16px!important}}
