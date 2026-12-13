@@ -1343,20 +1343,20 @@ function veChiTiet() {
     '<div id="calInline"></div><div style="margin-top:10px"><button class="u sm" data-act="clearDate">Xoá ngày</button></div>' +
     '<div class="hr"></div>' + chinhSach() +
     '<div class="hr"></div><h3 class="sec-t">Điều cần biết</h3><div class="amen">' +
-    '<div><span class="ic">🕑</span><span>Nhận phòng từ ' + esc(c.nhanPhong) + "</span></div>" +
-    '<div><span class="ic">🕛</span><span>Trả phòng trước ' + esc(c.traPhong) + "</span></div>" +
-    '<div><span class="ic">💳</span><span>Cọc ' + c.coc + "% để giữ phòng (lễ, Tết cọc " + (c.cocLe || 100) + "%), phần còn lại trả khi nhận phòng</span></div>" +
-    '<div><span class="ic">➕</span><span>' + esc(chuExtra()) + "</span></div>" +
-    '<div><span class="ic">👶</span><span>Em bé dưới 2 tuổi ở miễn phí (tối đa ' + (c.emBeToiDa || 2) + "). Trẻ em cần người lớn trông nom; nhà chưa có đồ dùng cho em bé</span></div>" +
-    '<div><span class="ic">🔥</span><span>' + esc(S.d.cd.luuYChay) + "</span></div>" +
-    '<div><span class="ic">🩴</span><span>' + esc(S.d.cd.luuYGiay) + "</span></div>" +
-    '<div><span class="ic">🍳</span><span>' + esc(S.d.cd.luuYBep) + "</span></div>" +
-    '<div><span class="ic">🧺</span><span>' + esc(S.d.cd.luuYGiat) + "</span></div>" +
-    '<div><span class="ic">🍜</span><span>' + esc(S.d.cd.luuYTienIch) + "</span></div>" +
-    '<div><span class="ic">🛒</span><span>' + esc(S.d.cd.luuYTapHoa) + "</span></div>" +
-    '<div><span class="ic">🚫</span><span>' + esc(S.d.cd.luuYThuCung) + "</span></div>" +
-    '<div><span class="ic">🔇</span><span>' + esc(S.d.cd.luuYOn) + "</span></div>" +
-    '<div><span class="ic">🛎️</span><span>' + esc(c.luuYHoTro) + ' <a href="tel:' + esc(String(c.sdt).replace(/\s/g, "")) + '">📞 ' + esc(c.sdt) + "</a> (" + esc(c.gioHoTro) + ")" +
+    (function() { var E = typeof laEN === "function" && laEN(), pt = c.phuThu || {};
+      var d = function(ic, vi, en) { return '<div><span class="ic">' + ic + "</span><span>" + (E ? en : vi) + "</span></div>"; };
+      return d("🕑", "Nhận phòng từ " + esc(c.nhanPhong) + " · trả trước " + esc(c.traPhong), "Check-in from " + esc(c.nhanPhong) + " · check-out by " + esc(c.traPhong)) +
+        d("💳", "Cọc " + c.coc + "% (lễ, Tết " + (c.cocLe || 100) + "%), còn lại trả khi nhận phòng", "Deposit " + c.coc + "% (holidays " + (c.cocLe || 100) + "%), rest at check-in") +
+        d("➕", "Thêm khách: " + nganK(pt.nlThuong) + "/người lớn, " + nganK(pt.teThuong) + "/trẻ em mỗi đêm (lễ " + nganK(pt.nlLe) + "/" + nganK(pt.teLe) + ")", "Extra guest: " + nganK(pt.nlThuong) + "/adult, " + nganK(pt.teThuong) + "/child per night (holidays " + nganK(pt.nlLe) + "/" + nganK(pt.teLe) + ")") +
+        d("👶", "Bé dưới 2 tuổi miễn phí (tối đa " + (c.emBeToiDa || 2) + "), chưa có đồ cho bé", "Babies under 2 free (max " + (c.emBeToiDa || 2) + "), no baby gear") +
+        d("🔥", "Nhà gỗ: không hút thuốc, nến, nhang", "Wooden house: no smoking, candles or incense") +
+        d("🩴", "Bỏ giày ngoài, có dép trong nhà", "Shoes off, slippers provided") +
+        d("🍳", "Bếp chung: dọn và tắt bếp sau khi nấu", "Shared kitchen: clean up, stove off after use") +
+        d("🧺", "Máy giặt, máy sấy, bàn ủi, mì gói: dùng tự do", "Washer, dryer, iron, instant noodles: free to use") +
+        d("🛒", "Tạp hoá 100 m: ra cổng rẽ trái", "Grocery 100 m: out the gate, turn left") +
+        d("🔇", "Yên lặng trước 9h và sau 21h", "Quiet before 9am and after 9pm") +
+        d("🚫", "Không nhận thú cưng", "No pets"); })() +
+    '<div><span class="ic">🛎️</span><span>' + ((typeof laEN === "function" && laEN()) ? "Need help: " : "Cần hỗ trợ: ") + '<a href="tel:' + esc(String(c.sdt).replace(/\s/g, "")) + '">📞 ' + esc(c.sdt) + "</a> (" + esc(c.gioHoTro) + ")" +
     (c.facebook ? ' · <a href="' + esc(c.facebook) + '" target="_blank" rel="noopener">💬 Page Facebook</a>' : "") + "</span></div>" +
     '<div><span class="ic">📍</span><span><a href="' + esc(c.banDo) + '" target="_blank" rel="noopener">' + esc(c.diaChi) + "</a></span></div></div>" +
     "</div>" + khungDat(p, true) + "</div></div>";
