@@ -621,7 +621,7 @@ html body #calPop .cp-t{grid-column:1/-1;padding:0 7px!important;text-overflow:e
 #calPop .cal-nav{display:flex;align-items:center;gap:4px;flex:none}
 #calPop .cal-nav .rbtn{width:34px;height:34px;min-width:34px}
 #calPop .cal-nav .nav-th{display:inline;font-size:15px;font-weight:700;min-width:62px;text-align:center;color:var(--fg)}
-#calPop .cal.thang .mon h4{display:none}
+#calPop .cal.thang .mon:only-child h4{display:none}
 }
 </style>
 <style>
@@ -635,6 +635,9 @@ html body #calPop .cp-t{font-weight:600;color:#222;display:block}
 #calPop .cp-ma{display:inline-block;color:#fff;font-size:11px;font-weight:700;line-height:1;padding:3px 5px;border-radius:6px;margin-right:5px;vertical-align:1px;letter-spacing:.2px}
 html body #calPop .cp-g b{color:#c0561b}
 #calPop .cp-i.het .cp-ma{background:#9a958e!important}
+</style>
+<style>
+@media (min-width:601px) and (max-width:760px){html body .cal.thang{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
 </style>
 
 </head>
@@ -1292,7 +1295,8 @@ function khungDat(p, side) {
 /* ---------- lịch: xem theo Tháng / Quý / 12 tháng, ngày tô màu theo độ trống ---------- */
 var LICH = { thang: null, che: "thang" };
 var CHE = [["thang", "Tháng"], ["quy", "Quý"], ["nam", "12 tháng"]];
-function soThangHien() { return LICH.che === "nam" ? 12 : LICH.che === "quy" ? 3 : (window.innerWidth > 760 ? 2 : 1); }
+function soThangHien() { return LICH.che === "nam" ? 12 : LICH.che === "quy" ? 3 : (window.innerWidth > 600 ? 2 : 1); }
+(function() { var cu = 0, h; window.addEventListener("resize", function() { clearTimeout(h); h = setTimeout(function() { var n = soThangHien(); if (n !== cu) { cu = n; if ($("#calPop") && !$("#sheet").hidden) veLichPop(); } }, 150); }); setTimeout(function() { cu = soThangHien(); }, 0); })();
 function giaNen(id) {   // giá thấp nhất trong năm = giá thường, để nhận ra ngày cao điểm
   if (!giaNen.c) giaNen.c = {};
   if (giaNen.c[id] == null) { var v = Object.keys((S.d.gia.gia || {})[id] || {}).map(function(k) { return S.d.gia.gia[id][k]; }); giaNen.c[id] = v.length ? Math.min.apply(null, v) : 0; }
