@@ -1088,6 +1088,7 @@ html body #anGi .ag-the:not(.mo) .ag-loai{font-size:8.5px!important;letter-spaci
 #anGi.a9 .a9-gd button b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 #anGi.a9 .a9-gd button small{color:var(--m);font-weight:700;font-size:11px}
 </style>
+<style>#anGi.a9 .a9-kc{font-size:10.5px;padding:2px 8px;background:#fff;border-style:solid;color:#a4511f}</style>
 
 </head>
 <body>
@@ -1982,7 +1983,7 @@ var AG9_IC = { "Check-in": "📸", "Olia": "🏡", "Nghỉ dưỡng": "🏡", "D
 function ag9Ds() {
   var ds = (S.d.quan || []).map(function(q) { var o = {}; for (var k in q) o[k] = q[k]; o.km = q.td && q.td.length > 1 ? Math.round(kmTu(OLIA_TD, q.td) * 10) / 10 : 0; return o; });
   AG9_THEM.forEach(function(t) { if (!ds.some(function(q) { return q.ten === t[0]; })) ds.push({ ten: t[0], loai: t[1], tt: 90, km: 0 }); });
-  ds.unshift({ ten: "Olia Home", loai: "Olia", logo: "https://oliahome.github.io/quan/olia.jpg", tt: 0, km: 0 });
+  ds.unshift({ ten: "Olia Home", loai: "Olia", logo: "https://oliahome.github.io/quan/olia.jpg", tt: 0, km: 0, td: OLIA_TD });
   return ds;
 }
 function ag9Duong(q) { var ps = String(q && q.diaChi || "").split(","); for (var i = 0; i < ps.length; i++) { var d = ps[i].trim().replace(/^(hẻm|kiệt|ngõ|số)\s*/i, "").replace(/^[\d\/\wĐđ]*\d[\d\/\w]*\s+/, "").replace(/^(đường)\s+/i, "").trim(); if (d.length > 2 && !/^(Cổng|KND|Khu nghỉ|P\.|Phường|Đà Lạt|Xuân Hương|Lâm Đồng|Hiệp An|Thôn|Tổ )/i.test(d) && !/\d/.test(d.slice(0, 1))) return d; } return ""; }
@@ -2082,6 +2083,10 @@ function anGi() {
     cum.forEach(function(c) { var a0 = -Math.PI / 2 + k0 * slot; c.ds.forEach(function(x, j) { vt.push(x); ang.push(a0 + j * slot); }); if (cum.length > 1 && !(c.khac && cu.length === 0)) nhan.push({ d: c.d, a: a0 + (c.ds.length - 1) * slot / 2, n: c.ds.length, khac: c.khac }); k0 += c.ds.length + 1; });
   } else vt.forEach(function(x, i) { ang.push(-Math.PI / 2 + i * 2 * Math.PI / vt.length); });
   if (vt.length) h += '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + vt.map(function(x, i) { var a = ang[i]; return '<line x1="50" y1="54" x2="' + (50 + 36 * Math.cos(a)).toFixed(1) + '" y2="' + (54 + 35 * Math.sin(a)).toFixed(1) + '" stroke="#e6d2b8" stroke-width=".35" stroke-dasharray="1 1"/>'; }).join("") + "</svg>";
+  if (!sel) { var P9 = [[50, 27], [26, 68], [74, 68]], Q9 = AG9_HUB.map(tim), cap = [[0, 1], [0, 2], [1, 2]];
+    h += '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + cap.map(function(c) { return '<line x1="' + P9[c[0]][0] + '" y1="' + P9[c[0]][1] + '" x2="' + P9[c[1]][0] + '" y2="' + P9[c[1]][1] + '" stroke="#e6d2b8" stroke-width=".4" stroke-dasharray="1.2 1"/>'; }).join("") + "</svg>";
+    cap.forEach(function(c) { var a1 = Q9[c[0]], b1 = Q9[c[1]]; if (!a1 || !b1 || !a1.td || !b1.td || a1.td.length < 2 || b1.td.length < 2) return; h += '<span class="a9-duong a9-kc" style="left:' + ((P9[c[0]][0] + P9[c[1]][0]) / 2) + "%;top:" + ((P9[c[0]][1] + P9[c[1]][1]) / 2 + (c[0] === 1 ? 0 : 0)) + '%">' + ag9KmTxt(Math.round(kmTu(a1.td, b1.td) * 10) / 10) + "</span>"; });
+  }
   var khac = AG9_HUB.filter(function(x) { return x !== sel; });
   AG9_HUB.forEach(function(x, i) {
     var q = tim(x); if (!q) return; var L, T, W, nho = "";
