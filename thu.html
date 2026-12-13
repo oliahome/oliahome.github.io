@@ -1059,6 +1059,15 @@ html body #anGi .ag-the:not(.mo) .ag-loai{font-size:8.5px!important;letter-spaci
 #anGi.a9 .a9-lg img,#anGi.a9 .a9-ic img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;z-index:1}
 #anGi.a9 .a9-g{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
+<style>
+.a9-goiy{display:block;margin:6px auto 0;border:1.5px dashed #d9bfa0;background:#fffaf3;color:#a4511f;border-radius:999px;padding:9px 16px;font:700 13px/1.2 inherit;cursor:pointer}
+.a9-gy{display:grid;gap:10px}.a9-gy-l{display:grid;gap:5px;font-size:13px;font-weight:600;color:#5a4a3a}
+.a9-gy input,.a9-gy textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #e3d6c4;border-radius:12px;background:#fff;width:100%;box-sizing:border-box}
+.a9-gy-h{font-size:11.5px;color:#8a7a68;margin:-6px 0 0}.a9-gy-h a{color:#a4511f;font-weight:700}
+.a9-gy-c{display:flex;flex-wrap:wrap;gap:5px}.a9-gy-c label{cursor:pointer}.a9-gy-c input{position:absolute;opacity:0;width:0;height:0}
+.a9-gy-c span{display:inline-block;padding:6px 11px;border-radius:999px;border:1px solid #e3d6c4;background:#fff;font-size:12.5px;font-weight:600;color:#6b5a48}
+.a9-gy-c input:checked+span{background:#fde3d1;border-color:#f1c3a2;color:#a4511f}
+</style>
 
 </head>
 <body>
@@ -1967,6 +1976,29 @@ function ag9Dong(q) {
   var mx = (q.fb ? '<a class="a9-mx fb" href="' + esc(q.fb) + '" target="_blank" rel="noopener" aria-label="Facebook">' + AG9_SVG_FB + "</a>" : "") + (q.tt2 ? '<a class="a9-mx tt" href="' + esc(q.tt2) + '" target="_blank" rel="noopener" aria-label="TikTok">' + AG9_SVG_TT + "</a>" : "");
   return '<div class="a9-dong">' + ag9Logo(q, "a9-ic") + "<b>" + esc(q.ten) + '</b><span class="a9-km">' + ag9Km(q) + '</span><span class="a9-sao">' + (q.tt <= 5 ? "⭐" : "") + "</span>" + (mx || '<span class="a9-mx"></span>') + '<a class="a9-gg" href="' + esc(quanMap(q)) + '" target="_blank" rel="noopener" aria-label="Google Maps">' + AG9_SVG_GG + "</a></div>";
 }
+function ag9NutGoiY() { return '<button type="button" class="a9-goiy" data-act="ag9GoiY">＋ ' + (laEN() ? "Suggest a place to Olia" : "Gợi ý quán cho Olia") + "</button>"; }
+function ag9MoGoiY() {
+  var en = laEN(), loai = [["Ăn uống", "🍲"], ["Cafe", "☕"], ["Ăn vặt", "🍢"], ["Ăn đêm", "🌙"], ["Săn mây · Cảnh", "⛰️"]], gan = [["Olia", "Olia"], ["Túi Nướng", "Túi Nướng"], ["Lẩu", "Lẩu gà rau lỗ bình"], ["", en ? "Elsewhere" : "Chỗ khác"]];
+  var chip = function(ten, ds, mac) { return '<div class="a9-gy-c" data-ten="' + ten + '">' + ds.map(function(x) { return '<label><input type="radio" name="' + ten + '" value="' + esc(x[0]) + '"' + (x[0] === mac ? " checked" : "") + "><span>" + (x.length > 1 && /\p{Extended_Pictographic}/u.test(x[1]) ? x[1] + " " + esc(x[0]) : esc(x[1])) + "</span></label>"; }).join("") + "</div>"; };
+  moSheet('<div class="sheet-h"><h3>＋ ' + (en ? "Suggest a place" : "Gợi ý quán cho Olia") + '</h3><button class="x" data-act="close" aria-label="Đóng">×</button></div><form class="a9-gy" id="a9Gy">' +
+    '<label class="a9-gy-l">📍 ' + (en ? "Paste the Google Maps link" : "Dán link Google Maps của quán") + '<input name="link" type="url" inputmode="url" maxlength="300" placeholder="https://maps.app.goo.gl/…"></label>' +
+    '<p class="a9-gy-h">' + (en ? "On Google Maps: open the place → Share → Copy link." : "Trên Google Maps: mở quán → Chia sẻ → Sao chép đường liên kết.") + ' <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent("Đà Lạt") + '" target="_blank" rel="noopener">' + (en ? "Open Google Maps" : "Mở Google Maps") + "</a></p>" +
+    '<label class="a9-gy-l">' + (en ? "Place name (auto from link if empty)" : "Tên quán (để trống sẽ tự lấy từ link)") + '<input name="ten" maxlength="80" autocomplete="off"></label>' +
+    '<div class="a9-gy-l">' + (en ? "Type" : "Loại") + chip("loai", loai, "Ăn uống") + "</div>" +
+    '<div class="a9-gy-l">' + (en ? "Near" : "Gần") + chip("gan", gan, "Olia") + "</div>" +
+    '<label class="a9-gy-l">' + (en ? "Why you like it" : "Vì sao bạn thích") + '<textarea name="ghi" rows="2" maxlength="300"></textarea></label>' +
+    '<p class="a9-g" style="white-space:normal">' + (en ? "Olia checks every suggestion before showing it." : "Olia xem và duyệt trước khi hiện cho khách khác.") + "</p>" +
+    '<button class="btn btn-p" type="submit" style="width:100%">' + (en ? "Send" : "Gửi gợi ý") + "</button></form>");
+  $("#a9Gy").addEventListener("submit", function(e) {
+    e.preventDefault(); var f = e.target, b = f.querySelector("[type=submit]"), g = function(n) { var x = f.querySelector("[name=" + n + "]:checked") || f.querySelector("[name=" + n + "]"); return x ? x.value.trim() : ""; };
+    if (g("ten").length < 2 && !/^https?:\/\//.test(g("link"))) { toast(en ? "Paste a Google Maps link or enter the name" : "Dán link Google Maps hoặc nhập tên quán nhé"); return; }
+    b.disabled = true; b.textContent = "…";
+    google.script.run.withSuccessHandler(function(r) {
+      if (!r || !r.ok) { b.disabled = false; b.textContent = en ? "Send" : "Gửi gợi ý"; toast((r && r.loi) || (en ? "Could not send, try again." : "Chưa gửi được, thử lại nhé.")); return; }
+      dongSheet(); toast(r.data && r.data.trung ? (en ? "Olia already has this place, thanks!" : "Olia đã có quán này rồi, cảm ơn bạn!") : (en ? "Thanks! Olia will check it soon." : "Cảm ơn bạn! Olia sẽ xem và duyệt sớm."));
+    }).withFailureHandler(function() { b.disabled = false; b.textContent = en ? "Send" : "Gửi gợi ý"; toast(en ? "Could not send, try again." : "Chưa gửi được, thử lại nhé."); }).goiYQuan({ ten: g("ten"), loai: g("loai"), gan: g("gan"), link: g("link"), ghi: g("ghi") });
+  });
+}
 function anGi() {
   var ds = ag9Ds(); if (ds.length < 2) return "";
   var tim = function(t) { return ds.filter(function(q) { return q.ten === t; })[0]; };
@@ -1979,7 +2011,7 @@ function anGi() {
     var c = S.ag9dm || "*";
     h += '<div class="a9-dm">' + nh.map(function(n) { return '<button type="button" data-act="ag9" data-k="dm" data-v="' + esc(n[0]) + '" aria-pressed="' + (c === n[0]) + '"><i>' + n[1] + "</i><b>" + n[2] + "</b><small>" + loc(n[0]).length + (en ? " places" : " nơi") + "</small></button>"; }).join("") + "</div>" +
       '<div class="a9-ds">' + loc(c).map(ag9Dong).join("") + "</div>";
-    return h + "</section>";
+    return h + ag9NutGoiY() + "</section>";
   }
   var sel = S.ag9tg || null, lc = S.ag9l || "an", vt = [];
   h += '<p class="a9-g">' + (en ? "Tap Olia, Túi Nướng or Lẩu to see places nearby" : "Bấm Olia, Túi Nướng hoặc Lẩu để xem quán gần") + "</p>";
@@ -1987,7 +2019,9 @@ function anGi() {
     h += '<div class="a9-loc">' + [["an", "🍲 " + (en ? "Eat" : "Ăn")], ["cafe", "☕ Cafe"], ["may", "⛰️ " + (en ? "Clouds" : "Săn mây")], ["het", en ? "All" : "Tất cả"]].map(function(o) { return '<button type="button" data-act="ag9" data-k="l" data-v="' + o[0] + '" aria-pressed="' + (lc === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</div>";
     if (lc === "may") vt = ds.filter(function(q) { return q.loai === "Săn mây · Cảnh"; }).sort(function(a, b) { return a.km - b.km; }).map(function(q) { return q.ten; });
     else {
-      var goc = sel === "Olia Home" ? ds.filter(function(q) { return q.km && q.km <= 2 && AG9_HUB.indexOf(q.ten) < 0; }).map(function(q) { return q.ten; }) : AG9_CUM.slice();
+      var coVe = ds.some(function(q) { return q.ve; }), khoa = sel === "Olia Home" ? "olia" : sel === "Túi Nướng Lavender" ? "túi" : "lẩu";
+      var goc = coVe ? ds.filter(function(q) { return AG9_HUB.indexOf(q.ten) < 0 && String(q.ve || "").toLowerCase().indexOf(khoa) >= 0; }).map(function(q) { return q.ten; })
+        : sel === "Olia Home" ? ds.filter(function(q) { return q.km && q.km <= 2 && AG9_HUB.indexOf(q.ten) < 0; }).map(function(q) { return q.ten; }) : AG9_CUM.slice();
       vt = goc.filter(function(x) { var q = tim(x); if (!q) return false; return lc === "het" || (lc === "cafe" ? q.loai === "Cafe" : /Ăn/.test(q.loai)); });
     }
   }
@@ -2008,7 +2042,7 @@ function anGi() {
   var c9 = S.ag9ct && vt.indexOf(S.ag9ct) >= 0 ? tim(S.ag9ct) : null;
   if (c9) h += '<div class="a9-ct" style="--m:' + ag9Mau(c9) + '">' + ag9Logo(c9, "a9-ic") + '<div class="a9-ct-n"><b>' + esc(c9.ten) + "</b><span>" + ag9Ic(c9) + " " + esc(c9.loai) + (c9.km ? " · " + ag9Km(c9) + (en ? " from Olia" : " từ Olia") : "") + "</span>" + (c9.moTa ? "<small>" + esc(c9.moTa) + "</small>" : "") + '</div><button type="button" class="a9-x" data-act="ag9" data-k="ct" data-v="" aria-label="Đóng">✕</button><div class="a9-ct-b"><a class="a9-b gg" href="' + esc(quanMap(c9)) + '" target="_blank" rel="noopener">📍 ' + (en ? "Directions" : "Chỉ đường") + "</a>" + (c9.fb ? '<a class="a9-b fb" href="' + esc(c9.fb) + '" target="_blank" rel="noopener">Facebook</a>' : "") + (c9.tt2 ? '<a class="a9-b tt" href="' + esc(c9.tt2) + '" target="_blank" rel="noopener">TikTok</a>' : "") + "</div></div>";
   else if (sel) h += '<p class="a9-g">👆 ' + (en ? "Tap a place for directions & Facebook" : "Bấm một quán để xem chỉ đường, Facebook") + "</p>";
-  return h + "</section>";
+  return h + ag9NutGoiY() + "</section>";
 }
 function anGiCu() {
   var ds = (S.d.quan || []); if (!ds.length) return "";
@@ -2531,6 +2565,7 @@ document.addEventListener("click", function(e) {
   else if (a === "ytPhat") { var f = document.createElement("iframe"); f.src = "https://www.youtube-nocookie.com/embed/" + v + "?autoplay=1&rel=0&modestbranding=1&playsinline=1";
     f.title = "Olia Home"; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.className = "yt-f"; el.replaceWith(f); }
   else if (a === "kgXem") moAnh(Number(v) || 0, anhTron(), "Không gian Olia");
+  else if (a === "ag9GoiY") { ag9MoGoiY(); return; }
   else if (a === "ag9") { var k9 = el.dataset.k, v9 = el.dataset.v || ""; if (k9 === "tg") { S.ag9tg = S.ag9tg === v9 ? null : v9; S.ag9ct = null; } else if (k9 === "l") { S.ag9l = v9; S.ag9ct = null; } else if (k9 === "dk") S.ag9dk = v9; else if (k9 === "dm") S.ag9dm = v9; else if (k9 === "ct") S.ag9ct = v9 && S.ag9ct !== v9 ? v9 : null; var o9 = $("#anGi"); if (o9) { var t9 = document.createElement("div"); t9.innerHTML = anGi(); o9.replaceWith(t9.firstChild); } return; }
   else if (a === "quanLoc" || a === "quanMo" || a === "quanBD") { if (a === "quanLoc") { S.quanLoc = v; S.quanMo = null; S.quanBD = null; } else if (a === "quanBD") { var nB = Number(v); S.quanBD = S.quanBD === nB ? null : nB; S.quanMo = nB; } else { S.quanMo = S.quanMo === Number(v) ? null : Number(v); if (S.quanMo !== S.quanBD) S.quanBD = null; } var tuBD = !!(el && el.closest && el.closest(".bd-svg")); var o3 = $("#anGi"); if (o3) { var t3 = document.createElement("div"); t3.innerHTML = anGi(); o3.replaceWith(t3.firstChild); } canCaoQuan(); if (S.quanMo != null) { var c3 = document.getElementById("quan" + S.quanMo), l3 = c3 && c3.parentNode; if (c3) setTimeout(function() { if (l3 && innerWidth > 860 && l3.scrollHeight > l3.clientHeight) l3.scrollTop = c3.offsetTop - l3.offsetTop - 4; else if (tuBD) c3.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 30); } return; }
   else if (a === "kgMo") { S.kgMo = !S.kgMo; var o2 = $("#kg"); if (o2) { var t2 = document.createElement("div"); t2.innerHTML = khongGian(); o2.replaceWith(t2.firstChild); } }
