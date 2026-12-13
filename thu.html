@@ -539,6 +539,21 @@ html body .hero .fact{font-size:13.5px!important}html body .ag-loai,html body .a
 .dd.co-so:disabled small{display:none}
 .cal.quy .dd.co-so small,.cal.nam .dd.co-so small{font-size:10px}
 </style>
+<style>
+.cp{margin:0 0 14px}
+.cp-h{font-size:15px;margin-bottom:8px}
+.cp-ds{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -4px;padding-left:4px;scrollbar-width:none}
+.cp-ds::-webkit-scrollbar{display:none}
+.cp-i{flex:0 0 140px;scroll-snap-align:start;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:0 0 8px;text-align:left;display:flex;flex-direction:column;gap:3px;overflow:hidden;cursor:pointer;color:inherit}
+.cp-i:active{transform:scale(.98)}
+.cp-a{position:relative;display:block;aspect-ratio:4/3;background:var(--paper)}
+.cp-a img{width:100%;height:100%;object-fit:cover;display:block}
+.cp-a i{position:absolute;inset:auto 6px 6px 6px;background:rgba(0,0,0,.65);color:#fff;font-style:normal;font-size:12px;font-weight:600;border-radius:8px;padding:3px 6px;text-align:center}
+.cp-t{font-size:14px;font-weight:700;padding:0 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-g{font-size:13.5px;padding:0 9px}
+.cp-i.het{opacity:.55;cursor:default}.cp-i.het img{filter:grayscale(1)}
+@media (min-width:761px){.cp-i{flex-basis:170px}}
+</style>
 
 </head>
 <body>
@@ -1285,6 +1300,13 @@ function veLichPop() {
   if (!t) return;
   t.textContent = S.vao && S.ra ? soDem(S.vao, S.ra) + " đêm · " + khoangNgay() : S.vao ? "Chọn ngày trả phòng" : "Chọn ngày nhận phòng";
   veLich($("#calPop"), S.view === "room" ? S.phong : null);
+  if (S.view !== "room" && S.vao && S.ra) {
+    var ds = S.d.phong.map(function(p) { var ok = trong(p, S.vao, S.ra), du = vuaKhach(p); return { p: p, ok: ok && du, g: ok ? tinh(p, S.vao, S.ra) : null, ly: !ok ? "Hết phòng" : !du ? "Tối đa " + p.khachToiDa + " khách" : "" }; })
+      .sort(function(x, y) { return (y.ok - x.ok) || ((x.g ? x.g.tong : 9e9) - (y.g ? y.g.tong : 9e9)); });
+    var soOk = ds.filter(function(x) { return x.ok; }).length;
+    $("#calPop").insertAdjacentHTML("afterbegin", '<div class="cp"><div class="cp-h"><b>' + soOk + " phòng còn trống</b> <span class=\"muted\">· bấm để xem & đặt</span></div><div class=\"cp-ds\">" + ds.map(function(x) { var p = x.p;
+      return '<button type="button" class="cp-i' + (x.ok ? "" : " het") + '" data-act="cpPhong" data-v="' + esc(p.id) + '"' + (x.ok ? "" : " disabled") + '><span class="cp-a">' + (p.anh[0] ? imgTag(p.anh[0], 320, p.ten) : "") + (x.ok ? "" : '<i>' + esc(x.ly) + "</i>") + '</span><span class="cp-t">' + esc(p.icon) + " " + esc(p.ten) + '</span><span class="cp-g">' + (x.g ? "<b>" + tien(x.g.tong) + "</b>" : '<span class="muted">' + esc(x.ly) + "</span>") + "</span></button>"; }).join("") + "</div></div>");
+  }
 }
 function chuExtra() {
   var pt = S.d.cd.phuThu || {};
@@ -1867,6 +1889,7 @@ document.addEventListener("click", function(e) {
   if (a === "home") { $("#sheet").hidden = true; document.body.style.overflow = ""; chuyen("list"); }
   else if (a === "loc") { S.loc = v; ve(); }
   else if (a === "room") { LICH.thang = null; chuyen("room", v); }
+  else if (a === "cpPhong") { dongSheet(); LICH.thang = null; chuyen("room", v); }
   else if (a === "backRoom") chuyen("room");
   else if (a === "openSearch" || a === "openCal") moLich();
   else if (a === "openGuest") moKhach();
