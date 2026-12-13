@@ -44,6 +44,17 @@ h2{font-size:18px;margin:6px 0 2px}.mo{font-size:12px;color:#8a7a68;margin:0 0 1
 .ln .dong:last-child{border:0}
 .loc{display:flex;gap:5px;margin-bottom:8px}.loc span{flex:1;text-align:center;padding:6px 0;border-radius:999px;background:#fff;font-size:11.5px;font-weight:600;border:1px solid #efe4d5}.loc span.on{background:#2d241c;color:#fff}
 .ghi{font-size:11.5px;color:#8a6a4a;background:#fff8ef;border-radius:10px;padding:7px 9px;margin:4px 0 8px}
+
+.bb{position:relative;width:100%;aspect-ratio:1/1;margin:4px 0 8px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#fbf4ea 30% 64%,#f6eadb 64% 100%)}
+.bb:before{content:"";position:absolute;inset:16%;border:1.5px dashed #e3cfb6;border-radius:50%}
+.bb button{position:absolute;transform:translate(-50%,-50%);border:0;border-radius:50%;display:grid;place-items:center;align-content:center;gap:1px;text-align:center;font:inherit;cursor:pointer;box-shadow:0 3px 10px #0001;transition:.25s}
+.bb .tam{left:50%;top:50%;width:34%;height:34%;background:#fff;border:3px solid var(--m);z-index:2}
+.bb .tam .ic{width:44px;height:44px;font-size:24px}.bb .tam b{font-size:11.5px;line-height:1.15;padding:0 6px}
+.bb .vt{width:21%;height:21%;background:#fff;border:2px solid var(--m)}
+.bb .vt i{font-style:normal;font-size:19px;line-height:1}.bb .vt b{font-size:9px;line-height:1.1;padding:0 3px;max-height:2.2em;overflow:hidden}
+.bb .vt.uu{width:24%;height:24%;background:#fff7ee;box-shadow:0 0 0 3px #f3c79f}
+.ds-bb{display:flex;flex-wrap:wrap;gap:5px}.ds-bb button{border:1px solid #efe4d5;background:#fff;border-radius:999px;padding:5px 9px;font:600 12px inherit}.ds-bb button.on{background:#fde3d1;color:#a4511f;border-color:#f1c3a2}
+.bb-g{font-size:11.5px;color:#8a7a68;margin:2px 0 6px;text-align:center}
 </style></head><body><div class="w">
 <div class="chon" id="chon"></div><div id="ket"></div></div>
 <script>
@@ -55,7 +66,20 @@ function km(q){return q.km?'<span class="km">'+q.km+' km</span>':''}
 function sao(q){return q.tt<=5?' <span class="sao">⭐</span>':''}
 function nhom(l){var ds=Q.filter(q=>q.loai===l);return ds}
 function dong(q){return '<div class="dong">'+ic(q)+'<b>'+q.ten+'</b>'+sao(q)+km(q)+'</div>'}
+
+var THEM=[["Đợi Một Người · Yersin","Cafe"],["LeeJ Cafe","Cafe"],["Lam Chiều","Cafe"],["In the Forest","Cafe"],["Cây Cam Ngọt","Cafe"],["Cafe Vợt","Cafe"],["KND Minh Tâm","Nghỉ dưỡng"],["Chạm · Kem bơ","Ăn vặt"],["The Wider-Nest · hoa anh đào","Cafe"],["Cinephile Film Lab · thuê máy film","Dịch vụ"]];
+IC["Nghỉ dưỡng"]="🏡";IC["Dịch vụ"]="🎞️";M["Nghỉ dưỡng"]="#6d8a5a";M["Dịch vụ"]="#6b5a8a";
+THEM.forEach(function(t){if(!Q.some(q=>q.ten===t[0]))Q.push({ten:t[0],loai:t[1],logo:"",tt:90,km:0,moi:1})});
+var CUM=[["Lẩu gà rau lỗ bình","Túi Nướng Lavender","Đợi Một Người · Yersin","LeeJ Cafe","Lam Chiều","In the Forest","Cây Cam Ngọt","Cafe Vợt","KND Minh Tâm","Chạm · Kem bơ"],["Hồ Tuyền Lâm","The Wider-Nest · hoa anh đào","Đồi Robin · cáp treo"]];
+var UU=["Lẩu gà rau lỗ bình","Túi Nướng Lavender"];
+function tim(t){return Q.find(q=>q.ten===t)}
+function lanCan(t){var c=CUM.find(c=>c.indexOf(t)>=0);var ds=c?c.filter(x=>x!==t):[];if(ds.length<4){var g=tim(t);Q.filter(q=>q.ten!==t&&ds.indexOf(q.ten)<0&&q.km).sort((a,b)=>Math.abs(a.km-g.km)-Math.abs(b.km-g.km)).slice(0,6-ds.length).forEach(q=>ds.push(q.ten))}ds.sort((a,b)=>(UU.indexOf(b)>=0)-(UU.indexOf(a)>=0));return ds.slice(0,9)}
+function bongBong(){var t=window._bb||"Lẩu gà rau lỗ bình",g=tim(t),ds=lanCan(t),n=ds.length;
+var h='<p class="bb-g">Bấm quán ở giữa: mở bản đồ · bấm quán xung quanh: chuyển sang quán đó</p><div class="bb"><button class="tam" style="--m:'+(M[g.loai]||"#c8743f")+'">'+ic(g)+'<b>'+g.ten+'</b><span class="km">'+(g.km?g.km+" km từ Olia":"gần Olia")+'</span></button>';
+ds.forEach(function(x,i){var q=tim(x),a=-Math.PI/2+i*2*Math.PI/n,r=38;h+='<button class="vt'+(UU.indexOf(x)>=0?" uu":"")+'" style="--m:'+(M[q.loai]||"#7a6a55")+';left:'+(50+r*Math.cos(a))+'%;top:'+(50+r*Math.sin(a))+'%" onclick="_bb=\''+x.replace(/'/g,"\\'")+'\';ve()"><i>'+(IC[q.loai]||"📍")+'</i><b>'+x.split(" · ")[0]+'</b></button>'});
+h+='</div><div class="nh" style="--m:#c8743f">Chọn điểm</div><div class="ds-bb">'+UU.concat(Q.map(q=>q.ten).filter(x=>UU.indexOf(x)<0)).map(x=>'<button class="'+(x===t?"on":"")+'" onclick="_bb=\''+x.replace(/'/g,"\\'")+'\';ve()">'+(IC[tim(x).loai]||"📍")+' '+x+'</button>').join("")+'</div>';return h}
 var KIEU=[
+["7 · Bong bóng vệ tinh",bongBong],
 ["1 · Gợi ý + nhóm",function(){var g=Q.filter(q=>q.tt<=5);return '<div class="nh" style="--m:#d08a2c">⭐ Olia gợi ý</div><div class="goiy">'+g.map(q=>'<div class="gy">'+ic(q)+'<div><b>'+q.ten+'</b><span>'+q.loai+(q.km?' · '+q.km+' km':'')+'</span></div></div>').join('')+'</div>'+NH.map(n=>{var ds=nhom(n[0]).filter(q=>q.tt>5);if(!ds.length)return'';return '<div class="nh" style="--m:'+M[n[0]]+'">'+IC[n[0]]+' '+n[1]+' <small>'+ds.length+'</small></div>'+ds.map(dong).join('')}).join('')}],
 ["2 · Danh mục bấm",function(){var c=window._dm||"Ăn uống";return '<div class="dm">'+[["⭐","Olia gợi ý","*"]].concat(NH.map(n=>[IC[n[0]],n[1],n[0]])).map(n=>{var ds=n[2]=="*"?Q.filter(q=>q.tt<=5):nhom(n[2]);return '<button style="--m:'+(M[n[2]]||"#d08a2c")+'" class="'+(c==n[2]?"on":"")+'" onclick="_dm=\''+n[2]+'\';ve()"><i>'+n[0]+'</i><b>'+n[1]+'</b><small>'+ds.length+' nơi</small></button>'}).join('')+'</div><div class="dmds">'+(c=="*"?Q.filter(q=>q.tt<=5):nhom(c)).map(dong).join('')+'</div>'}],
 ["3 · Theo khoảng cách",function(){var v=[["🚶 Gần Olia","dưới 2 km",q=>q.km<2],["🛵 Trong phố","2 – 5 km",q=>q.km>=2&&q.km<5],["🚗 Đi xa","trên 5 km",q=>q.km>=5]];return v.map(x=>{var ds=Q.filter(x[2]);return '<div class="vung"><h3>'+x[0]+'<small>'+x[1]+' · '+ds.length+' nơi</small></h3><div class="tag">'+ds.map(q=>'<span><i>'+(IC[q.loai]||"📍")+'</i>'+q.ten+(q.tt<=5?' ⭐':'')+'</span>').join('')+'</div></div>'}).join('')+'<p class="ghi">Nơi chưa có toạ độ được tính "Gần Olia".</p>'}],
