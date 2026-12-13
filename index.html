@@ -678,6 +678,74 @@ html body .dd.co-so.m-kin small{color:#b5b1ab}
 .lg.kin{background:#fff!important;border:1px solid #d6d2cb}
 html body #calPop .cp-t i{display:none!important}
 </style>
+<style>
+.chat-noi{transition:transform .25s ease,opacity .25s ease}
+@media (max-width:760px){
+body.chat-an .chat-noi{transform:translateY(110px);opacity:0;pointer-events:none}
+.ft-dot{display:none}
+}
+@media (max-width:600px){
+html body .ag-ds{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+html body .ag-the:not(.mo){min-height:0}
+html body .ag-the:not(.mo) .ag-anh{width:56px;min-width:56px}
+html body .ag-the:not(.mo) .ag-loai{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+html body .ag-the:not(.mo) .ag-ten{font-size:15px!important;-webkit-line-clamp:2}
+}
+</style>
+<style>
+@media (max-width:600px){
+html body .mosaic{margin-left:-12px!important;margin-right:-12px!important;width:auto!important;max-width:none}
+html body .host{flex-wrap:wrap;row-gap:12px}
+html body .host>.mxh{flex:1 1 100%;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:6px;width:auto!important}
+html body .host>.mxh>*{flex:none}
+html body #calInline .cal-top{display:flex;flex-wrap:wrap;row-gap:8px;align-items:center}
+html body #calInline .cal-top .seg{flex:1 1 100%;display:flex}
+html body #calInline .cal-top .seg button{flex:1;padding:0 6px;font-size:14px;white-space:nowrap}
+html body #calInline .cal-nav{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;background:var(--soft);border-radius:999px;padding:3px;gap:0}
+html body #calInline .cal-nav .rbtn{width:36px;height:32px;min-width:36px;border:0;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+html body #calInline .cal-nav .rbtn:disabled{background:transparent;box-shadow:none}
+html body #calInline .cal-nav .nav-th{display:inline;font-size:15px;font-weight:700}
+html body #calInline .cal-nav .sm{font-size:15px;padding:0 8px}
+html body #calInline .cal.thang .mon:only-child h4{display:none}
+}
+</style>
+<style>
+:root{--m-it:#f3bf9e}
+html body .dd.m-it span{color:#7a3410}
+html body .dd.co-so.m-it small{color:#7a3410}
+html body .dd.in-r{background:#fde3d1!important}
+html body .dd.in-r span{background:transparent!important;color:#5a2a0c}
+html body .dd.in-r small{color:#a4511f!important}
+html body .dd.s,html body .dd.e{background:#fde3d1!important}
+html body .dd.s.e{background:transparent!important}
+html body .dd.s span,html body .dd.e span{background:#d9733b!important;color:#fff!important}
+html body .dd.s small,html body .dd.e small{color:#fff!important;opacity:.95}
+.lg.it{background:var(--m-it)!important}
+</style>
+<style>
+@media (max-width:600px){
+html body footer .mxh{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between;gap:4px}
+html body footer .mxh>*{flex:none;width:38px!important;height:38px!important;min-width:0}
+}
+</style>
+<style>
+.co-gon,.co-go ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.co-gon li,.co-go li{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.4}
+.co-gon li i,.co-go li i{font-style:normal;flex:none;width:20px;text-align:center}
+.co-gon{background:var(--soft);border-radius:14px;padding:12px 14px}
+.co-go ul{gap:5px;margin-top:6px}
+</style>
+<style>
+.co-go ul{flex-direction:row!important;flex-wrap:wrap;gap:6px!important}
+.co-go li{background:#fff;border-radius:999px;padding:4px 10px 4px 8px;font-size:13.5px!important;gap:4px!important;align-items:center!important}
+.co-go li i{width:auto!important}
+.co-gon li{font-size:14px}
+@media (max-width:600px){
+html body .amen{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px 12px!important}
+html body .amen>div{font-size:14px;line-height:1.35}
+html body .amen>div:nth-last-child(-n+2){grid-column:1/-1}
+}
+</style>
 
 </head>
 <body>
@@ -1249,7 +1317,7 @@ function nutMXH(cls) {
 function chanTrang() {
   var c = S.d.cd;
   return '<footer class="ft"><div class="wrap"><span>🌿 ' + esc(c.ten) + " · " + esc(c.diaChi) + "<br>📞 " + esc(c.sdt) + " (" + esc(c.gioHoTro) + ")<br>" +
-    '<button class="u" data-act="traCuu">🔎 Tra cứu đơn đặt phòng</button> · <button class="u" data-act="chinhSach">📋 Quy định & chính sách</button></span>' +
+    '<button class="u" data-act="traCuu">🔎 Tra cứu đơn đặt phòng</button><span class="ft-dot"> · </span><button class="u" data-act="chinhSach">📋 Quy định & chính sách</button></span>' +
     '<span class="mxh">' + nutMXH("mxh-i") + '<button class="khoa" data-act="dangNhap" title="Quản lý" aria-label="Đăng nhập quản lý">🔑</button></span></div></footer>';
 }
 
@@ -1286,20 +1354,20 @@ function veChiTiet() {
     '<div id="calInline"></div><div style="margin-top:10px"><button class="u sm" data-act="clearDate">Xoá ngày</button></div>' +
     '<div class="hr"></div>' + chinhSach() +
     '<div class="hr"></div><h3 class="sec-t">Điều cần biết</h3><div class="amen">' +
-    '<div><span class="ic">🕑</span><span>Nhận phòng từ ' + esc(c.nhanPhong) + "</span></div>" +
-    '<div><span class="ic">🕛</span><span>Trả phòng trước ' + esc(c.traPhong) + "</span></div>" +
-    '<div><span class="ic">💳</span><span>Cọc ' + c.coc + "% để giữ phòng (lễ, Tết cọc " + (c.cocLe || 100) + "%), phần còn lại trả khi nhận phòng</span></div>" +
-    '<div><span class="ic">➕</span><span>' + esc(chuExtra()) + "</span></div>" +
-    '<div><span class="ic">👶</span><span>Em bé dưới 2 tuổi ở miễn phí (tối đa ' + (c.emBeToiDa || 2) + "). Trẻ em cần người lớn trông nom; nhà chưa có đồ dùng cho em bé</span></div>" +
-    '<div><span class="ic">🔥</span><span>' + esc(S.d.cd.luuYChay) + "</span></div>" +
-    '<div><span class="ic">🩴</span><span>' + esc(S.d.cd.luuYGiay) + "</span></div>" +
-    '<div><span class="ic">🍳</span><span>' + esc(S.d.cd.luuYBep) + "</span></div>" +
-    '<div><span class="ic">🧺</span><span>' + esc(S.d.cd.luuYGiat) + "</span></div>" +
-    '<div><span class="ic">🍜</span><span>' + esc(S.d.cd.luuYTienIch) + "</span></div>" +
-    '<div><span class="ic">🛒</span><span>' + esc(S.d.cd.luuYTapHoa) + "</span></div>" +
-    '<div><span class="ic">🚫</span><span>' + esc(S.d.cd.luuYThuCung) + "</span></div>" +
-    '<div><span class="ic">🔇</span><span>' + esc(S.d.cd.luuYOn) + "</span></div>" +
-    '<div><span class="ic">🛎️</span><span>' + esc(c.luuYHoTro) + ' <a href="tel:' + esc(String(c.sdt).replace(/\s/g, "")) + '">📞 ' + esc(c.sdt) + "</a> (" + esc(c.gioHoTro) + ")" +
+    (function() { var E = typeof laEN === "function" && laEN(), pt = c.phuThu || {};
+      var d = function(ic, vi, en) { return '<div><span class="ic">' + ic + "</span><span>" + (E ? en : vi) + "</span></div>"; };
+      return d("🕑", "Nhận " + esc(c.nhanPhong) + " · trả " + esc(c.traPhong), "In " + esc(c.nhanPhong) + " · out " + esc(c.traPhong)) +
+        d("💳", "Cọc " + c.coc + "% (lễ " + (c.cocLe || 100) + "%)", "Deposit " + c.coc + "% (holidays " + (c.cocLe || 100) + "%)") +
+        d("➕", "Thêm người " + nganK(pt.nlThuong) + ", trẻ " + nganK(pt.teThuong) + "/đêm", "Extra adult " + nganK(pt.nlThuong) + ", child " + nganK(pt.teThuong) + "/night") +
+        d("👶", "Bé &lt;2 tuổi miễn phí", "Babies under 2 free") +
+        d("🔥", "Không thuốc, nến", "No smoking") +
+        d("🩴", "Bỏ giày", "Shoes off") +
+        d("🍳", "Bếp chung, tự dọn", "Shared kitchen") +
+        d("🧺", "Giặt, sấy, ủi miễn phí", "Free laundry & iron") +
+        d("🛒", "Tạp hoá 100 m", "Grocery 100 m") +
+        d("🔇", "Yên 21h–9h", "Quiet 9pm–9am") +
+        d("🚫", "Không thú cưng", "No pets"); })() +
+    '<div><span class="ic">🛎️</span><span>' + ((typeof laEN === "function" && laEN()) ? "Need help: " : "Cần hỗ trợ: ") + '<a href="tel:' + esc(String(c.sdt).replace(/\s/g, "")) + '">📞 ' + esc(c.sdt) + "</a> (" + esc(c.gioHoTro) + ")" +
     (c.facebook ? ' · <a href="' + esc(c.facebook) + '" target="_blank" rel="noopener">💬 Page Facebook</a>' : "") + "</span></div>" +
     '<div><span class="ic">📍</span><span><a href="' + esc(c.banDo) + '" target="_blank" rel="noopener">' + esc(c.diaChi) + "</a></span></div></div>" +
     "</div>" + khungDat(p, true) + "</div></div>";
@@ -1650,13 +1718,21 @@ function veXacNhan() {
     '<div class="f"><label for="ghiChu">Ghi chú cho Olia (giờ đến, yêu cầu thêm…)</label><textarea id="ghiChu" name="ghiChu" rows="2" maxlength="300">' + esc(FORM.ghiChu) + "</textarea></div>" +
     '<input class="trap" name="web" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">' +
     '<div id="loiGui"></div>' +
-    '<div class="policy"><b>💳 Cọc giữ phòng</b><span>Sau khi gửi, bạn sẽ thấy mã QR chuyển khoản cọc <b>' + tien(t.coc) + "</b> (" + t.ptCoc + "%" + (t.demLe ? ", kỳ ở có ngày lễ/Tết" : "") + "). Phòng được giữ " + c.gioGiu +
-    " giờ chờ cọc. Phần còn lại trả khi nhận phòng.</span></div>" +
-    '<div class="policy"><b>↩️ Huỷ phòng</b><span>Trước 14 ngày: miễn phí · 8–13 ngày: hoàn 50% · trong 7 ngày: không hoàn. Ngày lễ: báo trước 30 ngày. <button class="u" type="button" data-act="chinhSach">Xem đầy đủ quy định</button></span></div>' +
-    '<div class="policy warn"><b>🔁 Phòng đặt trên nhiều kênh</b><span>' + esc(c.luuYTrungKenh) + "</span></div>" +
-    '<div class="policy warn"><b>🪵 Lưu ý nhà gỗ</b><span>🔥 ' + esc(c.luuYChay) + "</span><span>🩴 " + esc(c.luuYGiay) + "</span><span>🍳 " + esc(c.luuYBep) + "</span><span>🔇 " + esc(c.luuYOn) + "</span><span>🚫 " + esc(c.luuYThuCung) + "</span></div>" +
+    (function() { var E = typeof laEN === "function" && laEN();
+      var dong = function(ic, vi, en) { return "<li><i>" + ic + "</i><span>" + (E ? en : vi) + "</span></li>"; };
+      return '<ul class="co-gon">' +
+        dong("💳", "Cọc <b>" + tien(t.coc) + "</b> qua QR · giữ phòng " + c.gioGiu + " giờ", "Deposit <b>" + tien(t.coc) + "</b> by QR · held " + c.gioGiu + "h") +
+        dong("↩️", 'Huỷ ≥14 ngày miễn phí · 8–13 ngày 50% · &lt;7 ngày không hoàn <button class="u" type="button" data-act="chinhSach">Chi tiết</button>', 'Cancel 14+ days free · 8–13 days 50% · &lt;7 days no refund <button class="u" type="button" data-act="chinhSach">Details</button>') +
+        dong("🔁", "Trùng lịch kênh khác: hoàn cọc hoặc đổi phòng", "Double-booked elsewhere: refund or room change") +
+        "</ul>" +
+        '<div class="policy warn co-go"><b>🪵 ' + (E ? "Wooden house" : "Nhà gỗ") + "</b><ul>" +
+        dong("🔥", "Không thuốc, nến", "No smoking") +
+        dong("🩴", "Bỏ giày", "Shoes off") +
+        dong("🍳", "Dọn bếp", "Clean kitchen") +
+        dong("🔇", "Yên 21h–9h", "Quiet 9pm–9am") +
+        dong("🚫", "Không thú cưng", "No pets") + "</ul></div>"; })() +
     '<button class="btn" id="nutGui" type="submit">Gửi yêu cầu đặt phòng</button>' +
-    '<p class="sm muted">Bấm gửi nghĩa là bạn đã đọc và đồng ý với nội quy và lưu ý an toàn của nhà. Cần hỗ trợ gấp: gọi ' + esc(c.sdt) + " (" + esc(c.gioHoTro) + ").</p></form></div>" +
+    '<p class="sm muted">' + ((typeof laEN === "function" && laEN()) ? "By sending you agree to the house rules. Help: " : "Gửi là đồng ý nội quy nhà. Hỗ trợ: ") + esc(c.sdt) + " (" + esc(c.gioHoTro) + ").</p></form></div>" +
     '<aside class="sum"><div class="sum-h"><div class="th">' + (p.anh[0] ? imgTag(p.anh[0], 400, p.ten) : "") + '</div><div><b>' + esc(p.icon) + " " + esc(p.ten) + '</b><div class="sm muted">' + esc(p.nhom) + "</div>" +
     (p.diem ? '<div class="sm"><span class="star">' + sao() + " " + String(p.diem).replace(".", ",") + "</span> (" + p.soDanhGia + ")</div>" : "") + "</div></div>" +
     '<div class="hr" style="margin:0"></div><h2 style="font-size:20px">Chi tiết giá</h2><div class="lines">' +
@@ -1836,6 +1912,11 @@ function veNutChat() {
   d.innerHTML = '<div class="chat-p" id="chatP" hidden role="dialog" aria-label="Chat với Olia"></div>' +
     '<button class="chat-b olia" data-act="chatMo" aria-label="Chat với Olia" title="Chat với Olia"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4.5 18.5l1.2-3.6A7.5 7.5 0 1 1 9 18.1z"/><path stroke="#fff" stroke-width="2" stroke-linecap="round" d="M8.6 11.5h.01M12 11.5h.01M15.4 11.5h.01"/></svg><i class="chat-dot" id="chatDot" hidden></i></button>';
   document.body.appendChild(d);
+  var y0 = window.scrollY, hen;
+  window.addEventListener("scroll", function() { var y = window.scrollY, p = $("#chatP"); if (p && !p.hidden) { y0 = y; return; }
+    if (y > y0 + 8 && y > 160) document.body.classList.add("chat-an"); else if (y < y0 - 8 || y < 160) document.body.classList.remove("chat-an");
+    if (Math.abs(y - y0) > 8) y0 = y;
+    clearTimeout(hen); hen = setTimeout(function() { if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) document.body.classList.remove("chat-an"); }, 250); }, { passive: true });
 }
 function veChat() {
   var c = S.d.cd, p = $("#chatP"); if (!p) return;
