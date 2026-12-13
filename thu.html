@@ -751,6 +751,16 @@ html body .amen>div:nth-last-child(-n+2){grid-column:1/-1}
 .co-gon li>span{text-wrap:pretty}
 .co-canh{margin:-6px 0 0;padding:10px 12px;border-radius:12px;background:#fde3d1;color:#7a3410;font-size:13.5px;line-height:1.45;font-weight:600;text-wrap:pretty}
 </style>
+<style>
+.n3{display:grid;grid-template-columns:1fr auto 1fr auto;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:12px 14px}
+.n3-o{display:flex;flex-direction:column;gap:1px;min-width:0}
+.n3-o small{font-size:12.5px;color:var(--muted)}
+.n3-o b{font-size:20px;line-height:1.15}
+.n3-o span{font-size:13px;color:var(--muted)}
+.n3-d{font-size:13px;font-weight:700;color:#a4511f;background:#fde3d1;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.n3 .u{align-self:start;font-size:14px}
+.n3>.n3-o:nth-of-type(2){text-align:left}
+</style>
 
 </head>
 <body>
@@ -1712,7 +1722,9 @@ function veXacNhan() {
   $("#app").innerHTML = '<div class="wrap co"><div class="co-sec" style="gap:28px">' +
     '<h1><button class="rbtn" data-act="backRoom" aria-label="Quay lại">‹</button>Xác nhận và đặt phòng</h1>' +
     '<div class="co-sec"><h2>Chuyến đi của bạn</h2>' +
-    '<div class="kv"><div><b>Ngày</b>' + ngayDu(S.vao) + " – " + ngayDu(S.ra) + '</div><button class="u" data-act="openCal">Sửa</button></div>' +
+    (function() { var E = typeof laEN === "function" && laEN(), th = E ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["CN", "T2", "T3", "T4", "T5", "T6", "T7"], nam = S.d.homNay.slice(0, 4);
+      var o = function(k, nhan, gio) { var d = dk(k); return '<div class="n3-o"><small>' + nhan + "</small><b>" + d.getDate() + "/" + (d.getMonth() + 1) + (k.slice(0, 4) !== nam ? "/" + k.slice(0, 4) : "") + "</b><span>" + th[d.getDay()] + " · " + esc(gio) + "</span></div>"; };
+      return '<div class="n3">' + o(S.vao, E ? "Check-in" : "Nhận phòng", S.d.cd.nhanPhong) + '<div class="n3-d">' + soDem(S.vao, S.ra) + (E ? " nights" : " đêm") + "</div>" + o(S.ra, E ? "Check-out" : "Trả phòng", S.d.cd.traPhong) + '<button class="u" data-act="openCal">' + (E ? "Edit" : "Sửa") + "</button></div>"; })() +
     '<div class="kv"><div><b>Khách</b>' + chuKhachDu(S.nl, S.te, S.eb) + '</div><button class="u" data-act="openGuest">Sửa</button></div></div>' +
     '<div class="hr" style="margin:0"></div><form class="co-sec" id="frm" novalidate><h2>Thông tin liên hệ</h2>' +
     '<div class="f" id="f-ten"><label for="ten">Họ và tên</label><input id="ten" name="ten" autocomplete="name" maxlength="80" value="' + esc(FORM.ten) + '"></div>' +
