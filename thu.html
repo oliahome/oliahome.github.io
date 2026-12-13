@@ -774,6 +774,14 @@ html body .amen>div:nth-last-child(-n+2){grid-column:1/-1}
 .n3-k{grid-template-columns:1fr auto;margin-top:8px}
 .n3-k .n3-o b{font-size:16px}
 </style>
+<style>
+.co-canh{font-size:13.5px;line-height:1.5}
+.gc-tich{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:4px 0;font-size:14.5px;color:var(--fg);cursor:pointer;align-self:flex-start}
+.gc-tich i{width:20px;height:20px;border:1.5px solid #b5b1ab;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.gc-tich.on i{background:#d9733b;border-color:#d9733b}
+.gc-tich.on i:after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+#f-ghi[hidden]{display:none!important}
+</style>
 
 </head>
 <body>
@@ -1742,10 +1750,11 @@ function veXacNhan() {
     '<div class="hr" style="margin:0"></div><form class="co-sec" id="frm" novalidate><h2>Thông tin liên hệ</h2>' +
     '<div class="f" id="f-ten"><label for="ten">Họ và tên</label><input id="ten" name="ten" autocomplete="name" maxlength="80" value="' + esc(FORM.ten) + '"></div>' +
     '<div class="f" id="f-sdt"><label for="sdt">📱 Số điện thoại</label><input id="sdt" name="sdt" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" value="' + esc(FORM.sdt) + '"></div>' +
-    '<div class="f" id="f-mxh"><label for="mxh">Facebook / Instagram (không bắt buộc)</label><div class="mxh-in"><span class="mxh-nt" role="group" aria-label="Nền tảng">' +
+    '<div class="f" id="f-mxh"><label for="mxh">Facebook / Instagram · để Olia gửi thông tin nhận phòng</label><div class="mxh-in"><span class="mxh-nt" role="group" aria-label="Nền tảng">' +
       ["fb", "ig"].map(function(k) { return '<button type="button" class="mxh-b' + (FORM.mxhNt === k ? " on" : "") + '" data-act="mxhNt" data-v="' + k + '" aria-pressed="' + (FORM.mxhNt === k) + '" title="' + (k === "fb" ? "Facebook" : "Instagram") + '">' + (k === "fb" ? LOGO_FB : LOGO_IG).replace(/width="16" height="16"/, 'width="20" height="20"') + "</button>"; }).join("") +
       '</span><input id="mxh" name="mxh" maxlength="150" autocomplete="off" placeholder="' + (FORM.mxhNt === "fb" ? "Tên Facebook hoặc dán link" : "@tên Instagram hoặc dán link") + '" value="' + esc(FORM.mxh) + '"></div></div>' +
-    '<div class="f"><label for="ghiChu">Ghi chú cho Olia (giờ đến, yêu cầu thêm…)</label><textarea id="ghiChu" name="ghiChu" rows="2" maxlength="300">' + esc(FORM.ghiChu) + "</textarea></div>" +
+    '<button type="button" class="gc-tich' + (FORM.ghiChu || FORM.moGhi ? " on" : "") + '" data-act="ghiMo" aria-expanded="' + !!(FORM.ghiChu || FORM.moGhi) + '"><i></i>Ghi chú thêm cho Olia</button>' +
+    '<div class="f" id="f-ghi"' + (FORM.ghiChu || FORM.moGhi ? "" : " hidden") + '><label for="ghiChu">Giờ đến, yêu cầu thêm…</label><textarea id="ghiChu" name="ghiChu" rows="2" maxlength="300">' + esc(FORM.ghiChu) + "</textarea></div>" +
     '<input class="trap" name="web" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">' +
     '<div id="loiGui"></div>' +
     (function() { var E = typeof laEN === "function" && laEN();
@@ -1756,7 +1765,7 @@ function veXacNhan() {
         dong("↩️", nw("Huỷ ≥14 ngày: miễn phí") + cham + nw("8–13 ngày: hoàn 50%") + cham + nw("&lt;7 ngày: không hoàn") + ' <button class="u" type="button" data-act="chinhSach">Chi tiết</button>', nw("Cancel 14+ days: free") + cham + nw("8–13 days: 50% back") + cham + nw("&lt;7 days: no refund") + ' <button class="u" type="button" data-act="chinhSach">Details</button>') +
         dong("🔁", nw("Trùng lịch kênh khác:") + " " + nw("hoàn cọc hoặc đổi phòng"), nw("Double-booked elsewhere:") + " " + nw("refund or room change")) +
         "</ul>" +
-        '<p class="co-canh">⚠️ ' + (E ? "Please read the policies carefully before booking. Olia cannot make exceptions, thank you for understanding." : "Bạn vui lòng cân nhắc kỹ quy định trước khi đặt. Home không áp dụng ngoại lệ, mong bạn thông cảm.") + "</p>" +
+        '<p class="co-canh">⚠️ ' + (E ? "Please check the policies before booking.<br>No exceptions, thank you for understanding." : "Cân nhắc kỹ quy định trước khi đặt.<br>Home không có ngoại lệ, mong bạn thông cảm.") + "</p>" +
         '<div class="policy warn co-go"><b>🪵 ' + (E ? "Wooden house" : "Nhà gỗ") + "</b><ul>" +
         dong("🔥", "Không thuốc, nến", "No smoking") +
         dong("🩴", "Để giày ở kệ ngoài nhà", "Shoes on the outside rack") +
@@ -1790,9 +1799,10 @@ function guiDon() {
   if (S.dang) return;
   var loi = [];
   var ten = FORM.ten.trim(), sdt = FORM.sdt.replace(/[^\d+]/g, ""), email = FORM.email.trim();
-  ["ten", "sdt"].forEach(function(k) { $("#f-" + k).classList.remove("err"); });
+  ["ten", "sdt", "mxh"].forEach(function(k) { $("#f-" + k).classList.remove("err"); });
   if (ten.length < 2) loi.push(["ten", "Nhập họ tên"]);
   if (!/^(\+?84|0)\d{8,10}$/.test(sdt)) loi.push(["sdt", "Số điện thoại chưa đúng"]);
+  if (FORM.mxh.trim().length < 2) loi.push(["mxh", "Nhập Facebook hoặc Instagram để nhận thông tin nhận phòng"]);
   if (loi.length) {
     loi.forEach(function(x) { $("#f-" + x[0]).classList.add("err"); });
     $("#loiGui").innerHTML = '<div class="err-box">' + loi.map(function(x) { return x[1]; }).join(" · ") + "</div>";
@@ -2111,6 +2121,7 @@ document.addEventListener("click", function(e) {
   var el = e.target.closest("[data-act]");
   if (!el) return;
   var a = el.dataset.act, v = el.dataset.v;
+  if (a === "ghiMo") { FORM.moGhi = !($("#f-ghi") && !$("#f-ghi").hidden); var g = $("#f-ghi"); if (g) g.hidden = !FORM.moGhi; el.classList.toggle("on", FORM.moGhi); el.setAttribute("aria-expanded", FORM.moGhi); if (FORM.moGhi) $("#ghiChu").focus(); return; }
   if (a === "mxhNt") {   // chọn Facebook / Instagram cho ô liên hệ
     FORM.mxhNt = v;
     [].forEach.call(document.querySelectorAll(".mxh-b"), function(b) { b.classList.toggle("on", b.dataset.v === v); b.setAttribute("aria-pressed", b.dataset.v === v); });
