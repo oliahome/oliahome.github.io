@@ -831,6 +831,15 @@ html body .co .gia2{margin-top:0}
 html body .co .ma-g{gap:6px}
 }
 </style>
+<style>
+html body .mxh-nt .mxh-b{padding:0!important;width:38px;height:38px;min-width:38px;display:flex!important;align-items:center;justify-content:center;gap:0;box-sizing:border-box;border:1.5px solid var(--line);background:#fff}
+html body .mxh-nt .mxh-b svg{display:block;margin:0}
+html body .mxh-nt .mxh-b.on{border-color:#d9733b;box-shadow:0 0 0 2px #fde3d1}
+html body .mxh-nt .mxh-b:not(.on) svg{filter:grayscale(1);opacity:.55}
+.co-canh{display:flex;gap:8px;align-items:flex-start}
+.co-canh i{font-style:normal;flex:none;line-height:1.5}
+.co-canh span{flex:1;min-width:0}
+</style>
 
 </head>
 <body>
@@ -1815,7 +1824,7 @@ function veXacNhan() {
         dong("↩️", '<b>Huỷ phòng</b> <button class="u" type="button" data-act="chinhSach">Chi tiết</button><span class="huy3"><span>≥ 14 ngày</span><b>Miễn phí</b><span>8 – 13 ngày</span><b>Hoàn 50%</b><span>&lt; 7 ngày</span><b>Không hoàn</b></span>', '<b>Cancellation</b> <button class="u" type="button" data-act="chinhSach">Details</button><span class="huy3"><span>14+ days</span><b>Free</b><span>8 – 13 days</span><b>50% back</b><span>&lt; 7 days</span><b>No refund</b></span>') +
         dong("🔁", nw("Trùng lịch kênh khác:") + " " + nw("hoàn cọc hoặc đổi phòng"), nw("Double-booked elsewhere:") + " " + nw("refund or room change")) +
         "</ul>" +
-        '<p class="co-canh">⚠️ ' + (E ? "Please read the policies carefully before booking.<br>No exceptions, thank you for understanding." : "Đọc thật kỹ quy định trước khi đặt.<br>Home không có ngoại lệ, mong bạn thông cảm.") + "</p>" +
+        '<p class="co-canh"><i>⚠️</i><span>' + (E ? "Please read the policies carefully before booking.<br>No exceptions, thank you for understanding." : "Đọc thật kỹ quy định trước khi đặt.<br>Home không có ngoại lệ, mong bạn thông cảm.") + "</span></p>" +
         '<div class="policy warn co-go"><b>🪵 ' + (E ? "Wooden house" : "Nhà gỗ") + "</b><ul>" +
         dong("🔥", "Không thuốc, nến", "No smoking") +
         dong("🩴", "Để giày ở kệ ngoài nhà", "Shoes on the outside rack") +
