@@ -1104,6 +1104,7 @@ html body #anGi .ag-the:not(.mo) .ag-loai{font-size:8.5px!important;letter-spaci
 #anGi.a9 .a9-lt-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #anGi.a9 .a9-lt-b .a9-b.nhe{flex:0 0 auto;background:#f6ede2;color:#8a5a32!important;border:0;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer}
 </style>
+<style>#anGi.a9 .a9-ct small.a9-gio{font-weight:700}#anGi.a9 .a9-ct small.a9-gio.mo{color:#3d8b4f}#anGi.a9 .a9-ct small.a9-gio.dong{color:#b2503c}</style>
 
 </head>
 <body>
@@ -2051,6 +2052,13 @@ function ag9LtHop(ds, en) {
     '<ol><li class="a9-lt-o">🏡 Olia Home</li>' + ds2.map(function(q) { return '<li style="--m:' + ag9Mau(q) + '"><i>' + ag9Ic(q) + "</i><span>" + esc(q.ten.split(" · ")[0]) + '</span><button type="button" data-act="ag9" data-k="lt" data-v="' + esc(q.ten) + '" aria-label="Bỏ">✕</button></li>'; }).join("") + "</ol>" +
     '<div class="a9-lt-b">' + (ds2.length > 2 ? '<button type="button" class="a9-b nhe" data-act="ag9" data-k="ltop">✨ ' + (en ? "Best order" : "Sắp tối ưu") + "</button>" : "") + '<a class="a9-b gg" href="' + esc(url) + '" target="_blank" rel="noopener">' + (en ? "Open route in Google Maps" : "Đi theo lịch trình") + '</a><button type="button" class="a9-b nhe" data-act="ag9" data-k="ltx">' + (en ? "Clear" : "Xoá") + "</button></div></div>";
 }
+/* Giờ mở cửa "10:00–22:00" → { t: chữ, mo: đang mở? } theo giờ Việt Nam */
+function ag9Gio(q) {
+  var m = String(q && q.gio || "").match(/(\d{1,2})[:h.](\d{2})?\s*[–\-~]\s*(\d{1,2})[:h.](\d{2})?/); if (!m) return null;
+  var a = +m[1] * 60 + +(m[2] || 0), b = +m[3] * 60 + +(m[4] || 0), d = new Date(Date.now() + 7 * 36e5), n = d.getUTCHours() * 60 + d.getUTCMinutes();
+  if (b <= a) b += 1440; var mo = (n >= a && n < b) || (n + 1440 >= a && n + 1440 < b);
+  return { t: q.gio, mo: mo };
+}
 function ag9NutGoiY() { return '<button type="button" class="a9-goiy" data-act="ag9GoiY">＋ ' + (laEN() ? "Suggest a place to Olia" : "Gợi ý quán cho Olia") + "</button>"; }
 function ag9MoGoiY() {
   var en = laEN(), loai = [["Ăn uống", "🍲"], ["Cafe", "☕"], ["Ăn vặt", "🍢"], ["Ăn đêm", "🌙"], ["Săn mây · Cảnh", "⛰️"], ["Check-in", "📸"]], gan = [["Olia", "Olia"], ["Túi Nướng", "Túi Nướng"], ["Lẩu", "Lẩu gà rau lỗ bình"], ["", en ? "Elsewhere" : "Chỗ khác"]];
@@ -2134,7 +2142,7 @@ function anGi() {
   if (sel && !vt.length) h += '<p class="a9-trong">' + (en ? "No places of this type nearby yet" : "Chưa có quán loại này gần đây") + "</p>";
   h += "</div>";
   var c9 = S.ag9ct && sel ? tim(S.ag9ct) : null;
-  if (c9) h += '<div class="a9-ct" style="--m:' + ag9Mau(c9) + '">' + ag9Logo(c9, "a9-ic") + '<div class="a9-ct-n"><b>' + esc(c9.ten) + "</b><span>" + ag9Ic(c9) + " " + esc(c9.loai) + (function() { var hb = sel && sel !== "Olia Home" ? tim(sel) : null, kh = ag9KmHub(c9, hb), d1 = ag9Duong(c9), d2 = ag9Duong(hb), t = ""; if (kh != null) t += " · " + ag9KmTxt(kh) + (en ? " from " : " từ ") + esc(sel.split(" ")[0] === "Lẩu" ? "Lẩu" : sel.split(" ").slice(0, 2).join(" ")); if (c9.km) t += " · " + ag9Km(c9) + (en ? " from Olia" : " từ Olia"); if (d1 && d2 && d1.toLowerCase() === d2.toLowerCase()) t += " · " + (en ? "same street " : "cùng đường ") + esc(d1); return t; })() + "</span>" + (c9.moTa ? "<small>" + esc(c9.moTa) + "</small>" : "") + '</div><button type="button" class="a9-x" data-act="ag9" data-k="ct" data-v="" aria-label="Đóng">✕</button><div class="a9-ct-b"><a class="a9-b gg" href="' + esc(quanMap(c9)) + '" target="_blank" rel="noopener">📍 ' + (en ? "Directions" : "Chỉ đường") + "</a>" + (c9.fb ? '<a class="a9-b fb" href="' + esc(c9.fb) + '" target="_blank" rel="noopener">Facebook</a>' : "") + (c9.tt2 ? '<a class="a9-b tt" href="' + esc(c9.tt2) + '" target="_blank" rel="noopener">TikTok</a>' : "") + "</div>" + (function() { var co = ag9Lt().indexOf(c9.ten) >= 0; return '<button type="button" class="a9-them' + (co ? " on" : "") + '" data-act="ag9" data-k="lt" data-v="' + esc(c9.ten) + '">' + (co ? "✓ " + (en ? "In your trip" : "Đã có trong lịch trình") : "＋ " + (en ? "Add to my trip" : "Thêm vào lịch trình")) + "</button>"; })() + ag9GanDay(c9, ds, en) + "</div>";
+  if (c9) h += '<div class="a9-ct" style="--m:' + ag9Mau(c9) + '">' + ag9Logo(c9, "a9-ic") + '<div class="a9-ct-n"><b>' + esc(c9.ten) + "</b><span>" + ag9Ic(c9) + " " + esc(c9.loai) + (function() { var hb = sel && sel !== "Olia Home" ? tim(sel) : null, kh = ag9KmHub(c9, hb), d1 = ag9Duong(c9), d2 = ag9Duong(hb), t = ""; if (kh != null) t += " · " + ag9KmTxt(kh) + (en ? " from " : " từ ") + esc(sel.split(" ")[0] === "Lẩu" ? "Lẩu" : sel.split(" ").slice(0, 2).join(" ")); if (c9.km) t += " · " + ag9Km(c9) + (en ? " from Olia" : " từ Olia"); if (d1 && d2 && d1.toLowerCase() === d2.toLowerCase()) t += " · " + (en ? "same street " : "cùng đường ") + esc(d1); return t; })() + "</span>" + (function() { var g = ag9Gio(c9); return g ? '<small class="a9-gio ' + (g.mo ? "mo" : "dong") + '">🕒 ' + esc(g.t) + " · " + (g.mo ? (en ? "Open now" : "Đang mở") : (en ? "Closed now" : "Đang đóng")) + "</small>" : ""; })() + (c9.moTa ? "<small>" + esc(c9.moTa) + "</small>" : "") + '</div><button type="button" class="a9-x" data-act="ag9" data-k="ct" data-v="" aria-label="Đóng">✕</button><div class="a9-ct-b"><a class="a9-b gg" href="' + esc(quanMap(c9)) + '" target="_blank" rel="noopener">📍 ' + (en ? "Directions" : "Chỉ đường") + "</a>" + (c9.fb ? '<a class="a9-b fb" href="' + esc(c9.fb) + '" target="_blank" rel="noopener">Facebook</a>' : "") + (c9.tt2 ? '<a class="a9-b tt" href="' + esc(c9.tt2) + '" target="_blank" rel="noopener">TikTok</a>' : "") + "</div>" + (function() { var co = ag9Lt().indexOf(c9.ten) >= 0; return '<button type="button" class="a9-them' + (co ? " on" : "") + '" data-act="ag9" data-k="lt" data-v="' + esc(c9.ten) + '">' + (co ? "✓ " + (en ? "In your trip" : "Đã có trong lịch trình") : "＋ " + (en ? "Add to my trip" : "Thêm vào lịch trình")) + "</button>"; })() + ag9GanDay(c9, ds, en) + "</div>";
   else if (sel) h += '<p class="a9-g">👆 ' + (en ? "Tap a place for directions & Facebook" : "Bấm một quán để xem chỉ đường, Facebook") + "</p>";
   return h + ag9LtHop(ds, en) + ag9NutGoiY() + "</section>";
 }
