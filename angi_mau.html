@@ -80,7 +80,7 @@ h2{font-size:18px;margin:6px 0 2px}.mo{font-size:12px;color:#8a7a68;margin:0 0 1
 
 .aw{position:relative;height:360px;overflow:auto;border-radius:26px;background:#1d1a17;margin:4px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .aw::-webkit-scrollbar{display:none}
-.aw-m{position:relative;width:640px;height:640px}
+.aw-m{position:relative;width:720px;height:720px}
 .aw-b{position:absolute;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;align-content:center;text-align:center;font:inherit;color:#fff;background:var(--m);box-shadow:0 2px 8px #0005;transition:transform .08s linear;will-change:transform}
 .aw-b i{font-style:normal;font-size:22px;line-height:1}.aw-b img{width:100%;height:100%;border-radius:50%;object-fit:cover;position:absolute;inset:0}
 .aw-b b{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;font-size:9.5px;line-height:1.1;width:84px;color:#f3e7d8;text-shadow:0 1px 2px #000}
@@ -105,7 +105,7 @@ var CUM=[["Lẩu gà rau lỗ bình","Túi Nướng Lavender","Đợi Một Ngư
 var UU=["Lẩu gà rau lỗ bình","Túi Nướng Lavender"];
 function tim(t){return Q.find(q=>q.ten===t)}
 function lanCan(t){var c=CUM.find(c=>c.indexOf(t)>=0);var ds=c?c.filter(x=>x!==t):[];if(ds.length<4){var g=tim(t);Q.filter(q=>q.ten!==t&&ds.indexOf(q.ten)<0&&q.km).sort((a,b)=>Math.abs(a.km-g.km)-Math.abs(b.km-g.km)).slice(0,6-ds.length).forEach(q=>ds.push(q.ten))}ds.sort((a,b)=>(UU.indexOf(b)>=0)-(UU.indexOf(a)>=0));return ds.slice(0,15)}
-function awGan(){var w=document.getElementById("aw");if(!w)return;w.scrollLeft=320-w.clientWidth/2;w.scrollTop=320-w.clientHeight/2;function cap(){var cx=w.scrollLeft+w.clientWidth/2,cy=w.scrollTop+w.clientHeight/2,R=Math.min(w.clientWidth,w.clientHeight)/2;w.querySelectorAll(".aw-b").forEach(function(b){var d=Math.hypot(b.offsetLeft-cx+31,b.offsetTop-cy+31)/R,s=Math.max(.25,Math.min(1.25,1.3-d*.75));b.style.transform="scale("+s+")";b.style.opacity=d>1.35?.25:1;b.querySelector("b").style.opacity=s>.7?1:0})}w.addEventListener("scroll",function(){requestAnimationFrame(cap)},{passive:true});cap()}
+function awGan(){var w=document.getElementById("aw");if(!w)return;w.scrollLeft=360-w.clientWidth/2;w.scrollTop=360-w.clientHeight/2;function cap(){var cx=w.scrollLeft+w.clientWidth/2,cy=w.scrollTop+w.clientHeight/2,R=Math.min(w.clientWidth,w.clientHeight)/2;w.querySelectorAll(".aw-b").forEach(function(b){var d=Math.hypot(b.offsetLeft-cx+31,b.offsetTop-cy+31)/R,s=Math.max(.3,Math.min(1,1.12-d*.62));b.style.transform="scale("+s+")";b.style.opacity=d>1.35?.25:1;b.querySelector("b").style.opacity=s>.78?1:0})}w.addEventListener("scroll",function(){requestAnimationFrame(cap)},{passive:true});cap()}
 function chon(x){return 'onclick="_bb=\''+x.replace(/'/g,"\\'")+'\';ve()"'}
 function dsChon(t){return '<div class="nh" style="--m:#c8743f">Chọn điểm</div><div class="ds-bb">'+UU.concat(Q.map(q=>q.ten).filter(x=>UU.indexOf(x)<0)).map(x=>'<button class="'+(x===t?"on":"")+'" '+chon(x)+'>'+(IC[tim(x).loai]||"📍")+' '+x+'</button>').join("")+'</div>'}
 function tamBtn(g){return '<button class="tam" style="--m:'+(M[g.loai]||"#c8743f")+'">'+ic(g)+'<b>'+g.ten+'</b><span class="km">'+(g.km?g.km+" km từ Olia":"gần Olia")+'</span></button>'}
@@ -121,7 +121,7 @@ h+='<div class="bb v6">'+tamBtn(g)+ds.slice(0,18).map(function(x,i){var c=P[i],s
 if(v===7){var ten=[t].concat(ds),rest=Q.map(q=>q.ten).filter(x=>ten.indexOf(x)<0);ten=ten.concat(rest);
 var C=[[0,0]];for(var r=1;r<=4;r++){var dir=[[1,-1],[1,0],[0,1],[-1,1],[-1,0],[0,-1]];var curq=-r,currr=0;
 for(var d=0;d<6;d++)for(var k=0;k<r;k++){C.push([curq,currr]);curq+=dir[d][0];currr+=dir[d][1]}}
-var S2=74;h='<p class="aw-g">Kéo để lướt như Apple Watch · ở giữa to, ra rìa nhỏ dần · bấm quán để chuyển</p><div class="aw" id="aw"><div class="aw-m">'+ten.map(function(x,i){if(!C[i])return"";var q=tim(x),c=C[i],X=320+S2*(c[0]+c[1]/2),Y=320+S2*c[1]*0.866;return '<button class="aw-b'+(i===0?" tam":"")+(UU.indexOf(x)>=0?" uu":"")+'" style="--m:'+(M[q.loai]||"#7a6a55")+';left:'+X+'px;top:'+Y+'px" '+chon(x)+'>'+(q.logo?'<img src="'+q.logo+'" onerror="this.remove()">':'')+'<i>'+(IC[q.loai]||"📍")+'</i><b>'+x.split(" · ")[0]+'</b></button>'}).join("")+'</div></div>';
+var S2=84;h='<p class="aw-g">Kéo để lướt như Apple Watch · ở giữa to, ra rìa nhỏ dần · bấm quán để chuyển</p><div class="aw" id="aw"><div class="aw-m">'+ten.map(function(x,i){if(!C[i])return"";var q=tim(x),c=C[i],X=360+S2*(c[0]+c[1]/2),Y=360+S2*c[1]*0.866;return '<button class="aw-b'+(i===0?" tam":"")+(UU.indexOf(x)>=0?" uu":"")+'" style="--m:'+(M[q.loai]||"#7a6a55")+';left:'+X+'px;top:'+Y+'px" '+chon(x)+'>'+(q.logo?'<img src="'+q.logo+'" onerror="this.remove()">':'')+'<i>'+(IC[q.loai]||"📍")+'</i><b>'+x.split(" · ")[0]+'</b></button>'}).join("")+'</div></div>';
 setTimeout(awGan,0);return h+dsChon(t)}
 return h+dsChon(t)}
 var KIEU=[
