@@ -91,6 +91,15 @@ h2{font-size:18px;margin:6px 0 2px}.mo{font-size:12px;color:#8a7a68;margin:0 0 1
 .w8 .aw-b{width:70px;height:70px;margin:-35px 0 0 -35px;transition:none}
 .w8 .aw-b b{display:none}.w8 .aw-b i{font-size:26px}
 .w8-ten{text-align:center;margin:-2px 0 8px;font:700 15px/1.2 inherit;min-height:36px}.w8-ten small{display:block;font:500 11.5px inherit;color:#9a8a77}
+
+.tg{position:relative;width:100%;aspect-ratio:1/1.02;border-radius:28px;background:radial-gradient(circle at 50% 50%,#fff 0,#f8efe3 70%);overflow:hidden;margin:4px 0 8px;border:1px solid #efe4d5}
+.tg button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:2px solid var(--m);background:#fff;display:grid;place-items:center;align-content:center;gap:2px;text-align:center;font:inherit;padding:0;transition:left .45s cubic-bezier(.3,1.3,.5,1),top .45s cubic-bezier(.3,1.3,.5,1),width .45s,height .45s,opacity .3s;box-shadow:0 4px 14px #0001}
+.tg .hub{border-width:3px}.tg .hub .ic{width:46%;height:46%;font-size:26px;border-radius:50%}.tg .hub b{font-size:12px;line-height:1.15;padding:0 6px}
+.tg .hub.nho b{font-size:8.5px}.tg .hub.nho .ic{width:52%;height:52%;font-size:16px}
+.tg .vt2{width:18%;height:18%;opacity:0;animation:hien .4s forwards}.tg .vt2 i{font-style:normal;font-size:18px;line-height:1}.tg .vt2 b{font-size:8.5px;line-height:1.1;padding:0 3px;max-height:2.2em;overflow:hidden}
+@keyframes hien{from{opacity:0;transform:translate(-50%,-50%) scale(.3)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.tg svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tg-loc{display:flex;gap:5px;justify-content:center;margin:0 0 6px}.tg-loc button{border:1px solid #efe4d5;background:#fff;border-radius:999px;padding:6px 9px;font:600 12.5px inherit;color:#6b5a48}.tg-loc button.on{background:#fde3d1;color:#a4511f;border-color:#f1c3a2}
 </style></head><body><div class="w">
 <div class="chon" id="chon"></div><div id="ket"></div></div>
 <script>
@@ -133,8 +142,22 @@ setTimeout(awGan,0);return h+dsChon(t)}
 if(v===8){var ten=[t].concat(ds);ten=ten.concat(Q.map(q=>q.ten).filter(x=>ten.indexOf(x)<0));var C=[[0,0]];for(var r=1;r<=4;r++){var dir=[[1,-1],[1,0],[0,1],[-1,1],[-1,0],[0,-1]];var curq=-r,currr=0;for(var d=0;d<6;d++)for(var k=0;k<r;k++){C.push([curq,currr]);curq+=dir[d][0];currr+=dir[d][1]}}
 var S2=78;h='<p class="aw-g">Kéo lướt · giữa to, mép co lại và hút vào trong như watchOS · tên quán ở giữa hiện bên dưới</p><div class="aw w8" id="aw"><div class="aw-m">'+ten.map(function(x,i){if(!C[i])return"";var q=tim(x),c=C[i],X=360+S2*(c[0]+c[1]/2),Y=360+S2*c[1]*0.866;return '<button class="aw-b'+(i===0?" tam":"")+(UU.indexOf(x)>=0?" uu":"")+'" data-t="'+x+'" data-l="'+q.loai+(q.km?" · "+q.km+" km":"")+'" style="--m:'+(M[q.loai]||"#7a6a55")+';left:'+X+'px;top:'+Y+'px" '+chon(x)+'>'+(q.logo?'<img src="'+q.logo+'" onerror="this.remove()">':'')+'<i>'+(IC[q.loai]||"📍")+'</i><b></b></button>'}).join("")+'</div></div><div class="w8-ten" id="w8ten"></div>';setTimeout(awGan8,0);return h+dsChon(t)}
 return h+dsChon(t)}
+
+var HUB=["Olia Home","Túi Nướng Lavender","Lẩu gà rau lỗ bình"];
+function veTinh(h){var ds=h==="Olia Home"?Q.filter(q=>q.km&&q.km<=2&&HUB.indexOf(q.ten)<0).map(q=>q.ten):CUM[0].filter(x=>HUB.indexOf(x)<0);return ds}
+function laCafe(x){return tim(x).loai==="Cafe"}function laAn(x){var l=tim(x).loai;return /Ăn/.test(l)}
+function tamGiac(){var sel=window._tg||null,loc=window._tgl||"an",h='<p class="bb-g">Bấm 1 trong 3 điểm chính · quán gần đó bay ra xung quanh</p>';
+if(sel)h+='<div class="tg-loc">'+[["an","🍲 Ăn"],["cafe","☕ Cafe"],["may","⛰️ Săn mây"],["het","Tất cả"]].map(function(o){return '<button class="'+(loc===o[0]?"on":"")+'" onclick="_tgl=\''+o[0]+'\';ve()">'+o[1]+'</button>'}).join("")+'</div>';
+h+='<div class="tg">';var vt3=[];if(sel){vt3=loc==="may"?Q.filter(q=>q.loai==="Săn mây · Cảnh").sort((a,b)=>a.km-b.km).map(q=>q.ten):veTinh(sel).filter(function(x){return loc==="het"||(loc==="cafe"?laCafe(x):laAn(x))});}
+if(sel&&vt3.length){h+='<svg viewBox="0 0 100 100" preserveAspectRatio="none">'+vt3.map(function(x,i){var a=-Math.PI/2+i*2*Math.PI/vt3.length;return '<line x1="50" y1="54" x2="'+(50+36*Math.cos(a))+'" y2="'+(54+35*Math.sin(a))+'" stroke="#e6d2b8" stroke-width=".35" stroke-dasharray="1 1"/>'}).join("")+'</svg>'}
+var khac=HUB.filter(function(x){return x!==sel});
+HUB.forEach(function(x,i){var q=tim(x),L,T,W,nho="";if(!sel){L=[50,26,74][i];T=[27,68,68][i];W=31}else if(x===sel){L=50;T=54;W=27}else{var j=khac.indexOf(x);L=[11,89][j];T=10;W=17;nho=" nho"}
+h+='<button class="hub'+nho+'" style="--m:'+(M[q.loai]||"#c8743f")+';left:'+L+'%;top:'+T+'%;width:'+W+'%;height:'+W*0.98+'%" onclick="_tg=_tg===\''+x+'\'?null:\''+x+'\';ve()">'+ic(q)+'<b>'+(x==="Olia Home"?"Olia Home":x)+'</b></button>'});
+vt3.forEach(function(x,i){var q=tim(x),a=-Math.PI/2+i*2*Math.PI/vt3.length;h+='<button class="vt2" style="--m:'+(M[q.loai]||"#7a6a55")+';left:'+(50+36*Math.cos(a))+'%;top:'+(54+35*Math.sin(a))+'%;animation-delay:'+(i*35)+'ms"><i>'+(IC[q.loai]||"📍")+'</i><b>'+x.split(" · ")[0]+'</b></button>'});
+if(sel&&!vt3.length)h+='<p style="position:absolute;bottom:8%;width:100%;text-align:center;font-size:12px;color:#9a8a77">Chưa có quán loại này gần đây</p>';
+return h+'</div>'}
 var KIEU=[
-["V1 · Vệ tinh vòng",()=>bongBong(1)],["V2 · Vệ tinh 2 vòng",()=>bongBong(2)],["V3 · Nan hoa",()=>bongBong(3)],["V4 · Cụm bong bóng",()=>bongBong(4)],["V5 · Thẻ + vòng tròn",()=>bongBong(5)],["V6 · Tổ ong",()=>bongBong(6)],["V7 · Apple Watch",()=>bongBong(7)],["V8 · watchOS chuẩn",()=>bongBong(8)],
+["V9 · Tam giác 3 điểm",tamGiac],["V1 · Vệ tinh vòng",()=>bongBong(1)],["V2 · Vệ tinh 2 vòng",()=>bongBong(2)],["V3 · Nan hoa",()=>bongBong(3)],["V4 · Cụm bong bóng",()=>bongBong(4)],["V5 · Thẻ + vòng tròn",()=>bongBong(5)],["V6 · Tổ ong",()=>bongBong(6)],["V7 · Apple Watch",()=>bongBong(7)],["V8 · watchOS chuẩn",()=>bongBong(8)],
 ["1 · Gợi ý + nhóm",function(){var g=Q.filter(q=>q.tt<=5);return '<div class="nh" style="--m:#d08a2c">⭐ Olia gợi ý</div><div class="goiy">'+g.map(q=>'<div class="gy">'+ic(q)+'<div><b>'+q.ten+'</b><span>'+q.loai+(q.km?' · '+q.km+' km':'')+'</span></div></div>').join('')+'</div>'+NH.map(n=>{var ds=nhom(n[0]).filter(q=>q.tt>5);if(!ds.length)return'';return '<div class="nh" style="--m:'+M[n[0]]+'">'+IC[n[0]]+' '+n[1]+' <small>'+ds.length+'</small></div>'+ds.map(dong).join('')}).join('')}],
 ["2 · Danh mục bấm",function(){var c=window._dm||"Ăn uống";return '<div class="dm">'+[["⭐","Olia gợi ý","*"]].concat(NH.map(n=>[IC[n[0]],n[1],n[0]])).map(n=>{var ds=n[2]=="*"?Q.filter(q=>q.tt<=5):nhom(n[2]);return '<button style="--m:'+(M[n[2]]||"#d08a2c")+'" class="'+(c==n[2]?"on":"")+'" onclick="_dm=\''+n[2]+'\';ve()"><i>'+n[0]+'</i><b>'+n[1]+'</b><small>'+ds.length+' nơi</small></button>'}).join('')+'</div><div class="dmds">'+(c=="*"?Q.filter(q=>q.tt<=5):nhom(c)).map(dong).join('')+'</div>'}],
 ["3 · Theo khoảng cách",function(){var v=[["🚶 Gần Olia","dưới 2 km",q=>q.km<2],["🛵 Trong phố","2 – 5 km",q=>q.km>=2&&q.km<5],["🚗 Đi xa","trên 5 km",q=>q.km>=5]];return v.map(x=>{var ds=Q.filter(x[2]);return '<div class="vung"><h3>'+x[0]+'<small>'+x[1]+' · '+ds.length+' nơi</small></h3><div class="tag">'+ds.map(q=>'<span><i>'+(IC[q.loai]||"📍")+'</i>'+q.ten+(q.tt<=5?' ⭐':'')+'</span>').join('')+'</div></div>'}).join('')+'<p class="ghi">Nơi chưa có toạ độ được tính "Gần Olia".</p>'}],
@@ -142,7 +165,7 @@ var KIEU=[
 ["5 · Lưới 4 cột",function(){return '<div class="l4">'+Q.map(q=>'<div class="o4">'+ic(q)+'<b>'+q.ten+'</b></div>').join('')+'</div>'}],
 ["6 · Nhóm 2 cột chữ",function(){return NH.map(n=>{var ds=nhom(n[0]);return '<div class="nh" style="--m:'+M[n[0]]+'">'+IC[n[0]]+' '+n[1]+' <small>'+ds.length+'</small></div><div class="c2">'+ds.map(q=>'<a href="#"><span>'+q.ten+'</span>'+(q.tt<=5?'⭐':'')+'<em>'+(q.km?q.km+'km':'')+'</em></a>').join('')+'</div>'}).join('')}]
 ];
-var cur=+(location.hash.slice(1)||7);
+var cur=+(location.hash.slice(1)||0);
 function ve(){document.getElementById('chon').innerHTML=KIEU.map((k,i)=>'<button class="'+(i==cur?'on':'')+'" onclick="cur='+i+';location.hash='+i+';ve();scrollTo(0,0)">'+k[0]+'</button>').join('');document.getElementById('ket').innerHTML='<h2>🍜 Ăn gì · Cafe · Săn mây</h2><p class="mo">Mẫu '+KIEU[cur][0]+' · bấm tên quán sẽ mở bản đồ</p>'+KIEU[cur][1]()}
 ve();
 </script></body></html>
