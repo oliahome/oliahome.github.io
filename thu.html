@@ -1009,6 +1009,51 @@ html body #anGi .ag-the:not(.mo) .ag-ten{font-size:10.5px!important;line-height:
 html body #anGi .ag-the:not(.mo) .ag-loai{font-size:8.5px!important;letter-spacing:0}
 }
 </style>
+<style>
+/* Ăn gì V9 */
+.a9{max-width:560px;margin-left:auto;margin-right:auto}
+.a9 .sec-t{margin-bottom:8px}
+.a9-kieu{display:flex;background:#efe4d5;border-radius:999px;padding:3px;margin:0 auto 8px;width:max-content}
+.a9-kieu button{border:0;background:none;border-radius:999px;padding:6px 14px;font:600 12.5px/1.2 inherit;color:#6b5a48;cursor:pointer}
+.a9-kieu button[aria-pressed="true"]{background:#fff;color:#2d241c;box-shadow:0 1px 4px #0002}
+.a9-g{font-size:11.5px;color:#8a7a68;text-align:center;margin:0 0 6px}
+.a9-loc{display:flex;gap:5px;justify-content:center;margin:0 0 6px;flex-wrap:wrap}
+.a9-loc button{border:1px solid #efe4d5;background:#fff;border-radius:999px;padding:6px 10px;font:600 12.5px/1.2 inherit;color:#6b5a48;cursor:pointer}
+.a9-loc button[aria-pressed="true"]{background:#fde3d1;color:#a4511f;border-color:#f1c3a2}
+.a9-tg{position:relative;width:100%;aspect-ratio:1/1.02;border-radius:28px;background:radial-gradient(circle at 50% 50%,#fff 0,#f8efe3 70%);overflow:hidden;margin:4px 0 8px;border:1px solid #efe4d5}
+.a9-tg svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.a9-hub,.a9-vt{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:2px solid var(--m);background:#fff;display:grid;place-items:center;align-content:center;gap:2px;text-align:center;font:inherit;color:#2d241c;padding:0;cursor:pointer;box-shadow:0 4px 14px #0001;transition:left .45s cubic-bezier(.3,1.3,.5,1),top .45s cubic-bezier(.3,1.3,.5,1),width .45s,height .45s}
+.a9-hub{border-width:3px;z-index:2}.a9-hub b{font-size:12px;line-height:1.15;padding:0 6px}
+.a9-tg:not(.co) .a9-hub{animation:a9nhip 2.2s ease-in-out infinite}.a9-tg:not(.co) .a9-hub:nth-of-type(2){animation-delay:.4s}.a9-tg:not(.co) .a9-hub:nth-of-type(3){animation-delay:.8s}
+@keyframes a9nhip{50%{box-shadow:0 0 0 8px #f3c79f55,0 4px 14px #0001}}
+.a9-lg{width:58%;height:58%;border-radius:50%;overflow:hidden;display:grid;place-items:center;position:relative;background:color-mix(in srgb,var(--m) 14%,#fff)}
+.a9-lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.a9-lg i{font-style:normal;font-size:22px;line-height:1}
+.a9-hub.nho b{font-size:8.5px}.a9-hub.nho .a9-lg{width:52%;height:52%}.a9-hub.nho .a9-lg i{font-size:15px}
+.a9-vt{width:18%;height:18%;opacity:0;animation:a9hien .4s forwards}.a9-vt .a9-lg{width:52%;height:52%}.a9-vt .a9-lg i{font-size:16px}
+.a9-vt b{font-size:8.5px;line-height:1.1;padding:0 3px;max-height:2.2em;overflow:hidden}.a9-vt small{font-size:8px;color:#9a8a77;line-height:1}
+.a9-vt.on{box-shadow:0 0 0 4px #f3c79f,0 4px 14px #0002;z-index:3}
+@keyframes a9hien{from{opacity:0;transform:translate(-50%,-50%) scale(.3)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.a9-trong{position:absolute;bottom:8%;width:100%;text-align:center;font-size:12px;color:#9a8a77;margin:0}
+.a9-ct{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;background:#fff;border:2px solid var(--m);border-radius:18px;padding:10px;margin:0 0 10px;animation:a9len .3s}
+@keyframes a9len{from{transform:translateY(10px);opacity:0}}
+.a9-ic{width:46px;height:46px;border-radius:12px;overflow:hidden;display:grid;place-items:center;position:relative;flex:none;background:color-mix(in srgb,var(--m) 14%,#fff)}
+.a9-ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.a9-ic i{font-style:normal;font-size:22px}
+.a9-ct-n b{display:block;font-size:15px}.a9-ct-n span{font-size:12px;color:#8a7a68}.a9-ct-n small{display:block;font-size:11.5px;color:#6b5a48;margin-top:2px}
+.a9-x{border:0;background:#f4ece1;border-radius:50%;width:28px;height:28px;font-size:13px;color:#8a7a68;cursor:pointer}
+.a9-ct-b{grid-column:1/-1;display:flex;gap:6px}.a9-b{flex:1;text-align:center;padding:10px 6px;border-radius:12px;font-weight:700;font-size:13px;text-decoration:none;color:#fff!important}
+.a9-b.gg{background:#c8743f}.a9-b.fb{background:#1877f2}.a9-b.tt{background:#111}
+.a9-dm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.a9-dm button{border:1px solid #efe4d5;background:#fff;border-radius:14px;padding:9px 4px;font:inherit;display:grid;justify-items:center;gap:2px;cursor:pointer;color:#2d241c}
+.a9-dm button i{font-style:normal;font-size:22px}.a9-dm button b{font-size:12px}.a9-dm button small{font-size:10.5px;color:#9a8a77}
+.a9-dm button[aria-pressed="true"]{border-color:#c8743f;box-shadow:0 0 0 2px #c8743f inset}
+.a9-ds{margin-top:8px}
+.a9-dong{display:flex;align-items:center;gap:7px;background:#fff;border-radius:12px;padding:5px 6px 5px 8px;margin-bottom:4px;border:1px solid #f0e6d8}
+.a9-dong .a9-ic{width:28px;height:28px;border-radius:8px}.a9-dong .a9-ic i{font-size:15px}
+.a9-dong b{flex:1;font-size:13px;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a9-km{width:44px;flex:none;text-align:right;font-size:11px;color:#9a8a77;white-space:nowrap}.a9-sao{width:16px;flex:none;text-align:center;font-size:11px}
+.a9-mx{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center}.a9-mx.fb{background:#1877f2}.a9-mx.tt{background:#111}
+.a9-gg{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;background:#f8f1e7}
+</style>
 
 </head>
 <body>
@@ -1895,7 +1940,72 @@ function nhomQuan(q) {
   if (!k.length) k.push("Món khác");
   return k;
 }
+/* Ăn gì V9: tam giác Olia · Túi Nướng · Lẩu, bấm điểm → quán lân cận bay ra (vệ tinh) hoặc dạng danh sách */
+var AG9_THEM = [["Đợi Một Người · Yersin", "Cafe"], ["LeeJ Cafe", "Cafe"], ["Lam Chiều", "Cafe"], ["In the Forest", "Cafe"], ["Cây Cam Ngọt", "Cafe"], ["Cafe Vợt", "Cafe"], ["KND Minh Tâm", "Nghỉ dưỡng"], ["Chạm · Kem bơ", "Ăn vặt"], ["Bánh canh Lệ", "Ăn uống"], ["The Wider-Nest · hoa anh đào", "Cafe"], ["Cinephile Film Lab · thuê máy film", "Dịch vụ"]];
+var AG9_HUB = ["Olia Home", "Túi Nướng Lavender", "Lẩu gà rau lỗ bình"];
+var AG9_CUM = ["Đợi Một Người · Yersin", "LeeJ Cafe", "Lam Chiều", "In the Forest", "Cây Cam Ngọt", "Cafe Vợt", "KND Minh Tâm", "Chạm · Kem bơ", "Bánh canh Lệ", "Quyền Cafe · Phan Đình Phùng", "Nhà có 2 người", "Kem bơ Thanh Thảo", "Tiệm cà phê Túi Mơ To"];
+var AG9_IC = { "Olia": "🏡", "Nghỉ dưỡng": "🏡", "Dịch vụ": "🎞️" }, AG9_MAU = { "Olia": "#c8743f", "Nghỉ dưỡng": "#6d8a5a", "Dịch vụ": "#6b5a8a" };
+function ag9Ds() {
+  var ds = (S.d.quan || []).map(function(q) { var o = {}; for (var k in q) o[k] = q[k]; o.km = q.td && q.td.length > 1 ? Math.round(kmTu(OLIA_TD, q.td) * 10) / 10 : 0; return o; });
+  AG9_THEM.forEach(function(t) { if (!ds.some(function(q) { return q.ten === t[0]; })) ds.push({ ten: t[0], loai: t[1], tt: 90, km: 0 }); });
+  ds.unshift({ ten: "Olia Home", loai: "Olia", logo: "https://oliahome.github.io/quan/olia.jpg", tt: 0, km: 0 });
+  return ds;
+}
+function ag9Ic(q) { return AG9_IC[q.loai] || QUAN_IC[q.loai] || "📍"; }
+function ag9Mau(q) { return AG9_MAU[q.loai] || QUAN_MAU[q.loai] || "#7a6a55"; }
+function ag9Logo(q, cls) { return '<span class="' + cls + '" style="--m:' + ag9Mau(q) + '">' + (q.logo ? '<img src="' + esc(q.logo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "<i>" + ag9Ic(q) + "</i></span>"; }
+function ag9Km(q) { return q.km ? (q.km < 1 ? Math.round(q.km * 1000) + " m" : String(q.km).replace(".0", "") + " km") : ""; }
+var AG9_SVG_FB = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="#fff" d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.4 1.5-1.4h1.5V4.5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.3H8v3h2.6V21z"/></svg>';
+var AG9_SVG_TT = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#fff" d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.8a5.7 5.7 0 1 0 4.9 5.6V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg>';
+var AG9_SVG_GG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#ea4335" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>';
+function ag9Dong(q) {
+  var mx = (q.fb ? '<a class="a9-mx fb" href="' + esc(q.fb) + '" target="_blank" rel="noopener" aria-label="Facebook">' + AG9_SVG_FB + "</a>" : "") + (q.tt2 ? '<a class="a9-mx tt" href="' + esc(q.tt2) + '" target="_blank" rel="noopener" aria-label="TikTok">' + AG9_SVG_TT + "</a>" : "");
+  return '<div class="a9-dong">' + ag9Logo(q, "a9-ic") + "<b>" + esc(q.ten) + '</b><span class="a9-km">' + ag9Km(q) + '</span><span class="a9-sao">' + (q.tt <= 5 ? "⭐" : "") + "</span>" + (mx || '<span class="a9-mx"></span>') + '<a class="a9-gg" href="' + esc(quanMap(q)) + '" target="_blank" rel="noopener" aria-label="Google Maps">' + AG9_SVG_GG + "</a></div>";
+}
 function anGi() {
+  var ds = ag9Ds(); if (ds.length < 2) return "";
+  var tim = function(t) { return ds.filter(function(q) { return q.ten === t; })[0]; };
+  var dk = S.ag9dk || "vt", en = laEN();
+  var h = '<section class="wrap ag a9" id="anGi"><h2 class="sec-t">🍜 ' + (en ? "Eat, coffee & cloud hunting near Olia" : "Ăn gì · Cafe · Săn mây") + "</h2>" +
+    '<div class="a9-kieu"><button type="button" data-act="ag9" data-k="dk" data-v="vt" aria-pressed="' + (dk === "vt") + '">◉ ' + (en ? "Nearby" : "Vệ tinh") + '</button><button type="button" data-act="ag9" data-k="dk" data-v="ds" aria-pressed="' + (dk === "ds") + '">☰ ' + (en ? "List" : "Danh sách") + "</button></div>";
+  if (dk === "ds") {
+    var nh = [["*", "⭐", en ? "Olia picks" : "Olia gợi ý"], ["Ăn uống", "🍲", en ? "Meals" : "Ăn uống"], ["Cafe", "☕", "Cafe"], ["Ăn vặt", "🍢", en ? "Snacks" : "Ăn vặt"], ["Ăn đêm", "🌙", en ? "Late night" : "Ăn đêm"], ["Săn mây · Cảnh", "⛰️", en ? "Clouds · Views" : "Săn mây · Cảnh"]];
+    var loc = function(k) { return ds.filter(function(q) { return q.loai !== "Olia" && (k === "*" ? q.tt <= 5 : q.loai === k); }); };
+    var c = S.ag9dm || "*";
+    h += '<div class="a9-dm">' + nh.map(function(n) { return '<button type="button" data-act="ag9" data-k="dm" data-v="' + esc(n[0]) + '" aria-pressed="' + (c === n[0]) + '"><i>' + n[1] + "</i><b>" + n[2] + "</b><small>" + loc(n[0]).length + (en ? " places" : " nơi") + "</small></button>"; }).join("") + "</div>" +
+      '<div class="a9-ds">' + loc(c).map(ag9Dong).join("") + "</div>";
+    return h + "</section>";
+  }
+  var sel = S.ag9tg || null, lc = S.ag9l || "an", vt = [];
+  h += '<p class="a9-g">' + (en ? "① Tap Olia, Túi Nướng or Lẩu ② Pick Eat · Cafe · Clouds ③ Tap a place" : "① Bấm Olia / Túi Nướng / Lẩu ② Chọn Ăn · Cafe · Săn mây ③ Bấm quán") + "</p>";
+  if (sel) {
+    h += '<div class="a9-loc">' + [["an", "🍲 " + (en ? "Eat" : "Ăn")], ["cafe", "☕ Cafe"], ["may", "⛰️ " + (en ? "Clouds" : "Săn mây")], ["het", en ? "All" : "Tất cả"]].map(function(o) { return '<button type="button" data-act="ag9" data-k="l" data-v="' + o[0] + '" aria-pressed="' + (lc === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</div>";
+    if (lc === "may") vt = ds.filter(function(q) { return q.loai === "Săn mây · Cảnh"; }).sort(function(a, b) { return a.km - b.km; }).map(function(q) { return q.ten; });
+    else {
+      var goc = sel === "Olia Home" ? ds.filter(function(q) { return q.km && q.km <= 2 && AG9_HUB.indexOf(q.ten) < 0; }).map(function(q) { return q.ten; }) : AG9_CUM.slice();
+      vt = goc.filter(function(x) { var q = tim(x); if (!q) return false; return lc === "het" || (lc === "cafe" ? q.loai === "Cafe" : /Ăn/.test(q.loai)); });
+    }
+  }
+  h += '<div class="a9-tg' + (sel ? " co" : "") + '">';
+  if (vt.length) h += '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + vt.map(function(x, i) { var a = -Math.PI / 2 + i * 2 * Math.PI / vt.length; return '<line x1="50" y1="54" x2="' + (50 + 36 * Math.cos(a)).toFixed(1) + '" y2="' + (54 + 35 * Math.sin(a)).toFixed(1) + '" stroke="#e6d2b8" stroke-width=".35" stroke-dasharray="1 1"/>'; }).join("") + "</svg>";
+  var khac = AG9_HUB.filter(function(x) { return x !== sel; });
+  AG9_HUB.forEach(function(x, i) {
+    var q = tim(x); if (!q) return; var L, T, W, nho = "";
+    if (!sel) { L = [50, 26, 74][i]; T = [27, 68, 68][i]; W = 31; } else if (x === sel) { L = 50; T = 54; W = 27; } else { L = [11, 89][khac.indexOf(x)]; T = 10; W = 17; nho = " nho"; }
+    h += '<button type="button" class="a9-hub' + nho + '" data-act="ag9" data-k="tg" data-v="' + esc(x) + '" style="--m:' + ag9Mau(q) + ";left:" + L + "%;top:" + T + "%;width:" + W + "%;height:" + (W * 0.98).toFixed(1) + '%">' + ag9Logo(q, "a9-lg") + "<b>" + esc(x) + "</b></button>";
+  });
+  vt.forEach(function(x, i) {
+    var q = tim(x), a = -Math.PI / 2 + i * 2 * Math.PI / vt.length;
+    h += '<button type="button" class="a9-vt' + (S.ag9ct === x ? " on" : "") + '" data-act="ag9" data-k="ct" data-v="' + esc(x) + '" style="--m:' + ag9Mau(q) + ";left:" + (50 + 36 * Math.cos(a)).toFixed(1) + "%;top:" + (54 + 35 * Math.sin(a)).toFixed(1) + "%;animation-delay:" + i * 35 + 'ms">' + ag9Logo(q, "a9-lg") + "<b>" + esc(x.split(" · ")[0]) + "</b>" + (q.km ? "<small>" + ag9Km(q) + "</small>" : "") + "</button>";
+  });
+  if (sel && !vt.length) h += '<p class="a9-trong">' + (en ? "No places of this type nearby yet" : "Chưa có quán loại này gần đây") + "</p>";
+  h += "</div>";
+  var c9 = S.ag9ct && vt.indexOf(S.ag9ct) >= 0 ? tim(S.ag9ct) : null;
+  if (c9) h += '<div class="a9-ct" style="--m:' + ag9Mau(c9) + '">' + ag9Logo(c9, "a9-ic") + '<div class="a9-ct-n"><b>' + esc(c9.ten) + "</b><span>" + ag9Ic(c9) + " " + esc(c9.loai) + (c9.km ? " · " + ag9Km(c9) + (en ? " from Olia" : " từ Olia") : "") + "</span>" + (c9.moTa ? "<small>" + esc(c9.moTa) + "</small>" : "") + '</div><button type="button" class="a9-x" data-act="ag9" data-k="ct" data-v="" aria-label="Đóng">✕</button><div class="a9-ct-b"><a class="a9-b gg" href="' + esc(quanMap(c9)) + '" target="_blank" rel="noopener">📍 ' + (en ? "Directions" : "Chỉ đường") + "</a>" + (c9.fb ? '<a class="a9-b fb" href="' + esc(c9.fb) + '" target="_blank" rel="noopener">Facebook</a>' : "") + (c9.tt2 ? '<a class="a9-b tt" href="' + esc(c9.tt2) + '" target="_blank" rel="noopener">TikTok</a>' : "") + "</div></div>";
+  else if (sel) h += '<p class="a9-g">👆 ' + (en ? "Tap a place for directions & Facebook" : "Bấm một quán để xem chỉ đường, Facebook") + "</p>";
+  return h + "</section>";
+}
+function anGiCu() {
   var ds = (S.d.quan || []); if (!ds.length) return "";
   var loai = ["Tất cả", "Cafe", "Nướng", "Lẩu", "Check-in", "Món khác"].filter(function(x) { return x === "Tất cả" || ds.some(function(q) { return nhomQuan(q).indexOf(x) >= 0; }); });
   var chon = loai.indexOf(S.quanLoc) >= 0 ? S.quanLoc : "Tất cả", xem = ds.filter(function(q) { return chon === "Tất cả" || nhomQuan(q).indexOf(chon) >= 0; });
@@ -2416,6 +2526,7 @@ document.addEventListener("click", function(e) {
   else if (a === "ytPhat") { var f = document.createElement("iframe"); f.src = "https://www.youtube-nocookie.com/embed/" + v + "?autoplay=1&rel=0&modestbranding=1&playsinline=1";
     f.title = "Olia Home"; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.className = "yt-f"; el.replaceWith(f); }
   else if (a === "kgXem") moAnh(Number(v) || 0, anhTron(), "Không gian Olia");
+  else if (a === "ag9") { var k9 = el.dataset.k, v9 = el.dataset.v || ""; if (k9 === "tg") { S.ag9tg = S.ag9tg === v9 ? null : v9; S.ag9ct = null; } else if (k9 === "l") { S.ag9l = v9; S.ag9ct = null; } else if (k9 === "dk") S.ag9dk = v9; else if (k9 === "dm") S.ag9dm = v9; else if (k9 === "ct") S.ag9ct = v9 && S.ag9ct !== v9 ? v9 : null; var o9 = $("#anGi"); if (o9) { var t9 = document.createElement("div"); t9.innerHTML = anGi(); o9.replaceWith(t9.firstChild); } return; }
   else if (a === "quanLoc" || a === "quanMo" || a === "quanBD") { if (a === "quanLoc") { S.quanLoc = v; S.quanMo = null; S.quanBD = null; } else if (a === "quanBD") { var nB = Number(v); S.quanBD = S.quanBD === nB ? null : nB; S.quanMo = nB; } else { S.quanMo = S.quanMo === Number(v) ? null : Number(v); if (S.quanMo !== S.quanBD) S.quanBD = null; } var tuBD = !!(el && el.closest && el.closest(".bd-svg")); var o3 = $("#anGi"); if (o3) { var t3 = document.createElement("div"); t3.innerHTML = anGi(); o3.replaceWith(t3.firstChild); } canCaoQuan(); if (S.quanMo != null) { var c3 = document.getElementById("quan" + S.quanMo), l3 = c3 && c3.parentNode; if (c3) setTimeout(function() { if (l3 && innerWidth > 860 && l3.scrollHeight > l3.clientHeight) l3.scrollTop = c3.offsetTop - l3.offsetTop - 4; else if (tuBD) c3.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 30); } return; }
   else if (a === "kgMo") { S.kgMo = !S.kgMo; var o2 = $("#kg"); if (o2) { var t2 = document.createElement("div"); t2.innerHTML = khongGian(); o2.replaceWith(t2.firstChild); } }
   else if (a === "chatMo") { if ($("#chatP").hidden) moChat(); else dongChat(); }
