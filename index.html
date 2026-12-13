@@ -1076,6 +1076,10 @@ html body #anGi .ag-the:not(.mo) .ag-loai{font-size:8.5px!important;letter-spaci
 #anGi.a9 .a9-vt small{font-size:clamp(7px,11cqw,8.5px)}
 #anGi.a9 .a9-hub .a9-lg{width:56%}#anGi.a9 .a9-vt .a9-lg{width:48%}
 </style>
+<style>
+#anGi.a9 .a9-vt small.a9-kmv{display:inline-block;margin-top:1px;padding:1px 5px;border-radius:999px;background:var(--m);color:#fff;font-weight:700;font-size:clamp(7px,11cqw,8.5px);line-height:1.25}
+#anGi.a9 .a9-duong{position:absolute;transform:translate(-50%,-50%);z-index:1;padding:2px 7px;border-radius:999px;background:#fffaf3;border:1px dashed #d9bfa0;color:#8a5a32;font-size:9px;font-weight:700;white-space:nowrap;pointer-events:none;animation:a9hien .4s forwards}
+</style>
 
 </head>
 <body>
@@ -2046,7 +2050,18 @@ function anGi() {
     }
   }
   h += '<div class="a9-tg' + (sel ? " co" : "") + '">';
-  if (vt.length) h += '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + vt.map(function(x, i) { var a = -Math.PI / 2 + i * 2 * Math.PI / vt.length; return '<line x1="50" y1="54" x2="' + (50 + 36 * Math.cos(a)).toFixed(1) + '" y2="' + (54 + 35 * Math.sin(a)).toFixed(1) + '" stroke="#e6d2b8" stroke-width=".35" stroke-dasharray="1 1"/>'; }).join("") + "</svg>";
+  var hb9 = sel && sel !== "Olia Home" ? tim(sel) : null, kmOf = function(x) { var q = tim(x), k = hb9 ? ag9KmHub(q, hb9) : null; return k != null ? k : (q && q.km) || 99; };
+  var cum = [], ang = [], nhan = [];
+  if (sel && vt.length > 1) {
+    var mc = {}; vt.forEach(function(x) { var d = ag9Duong(tim(x)) || (en ? "Other" : "Khác"); (mc[d] = mc[d] || []).push(x); });
+    cum = Object.keys(mc).map(function(d) { return { d: d, ds: mc[d].sort(function(a1, b1) { return kmOf(a1) - kmOf(b1); }) }; });
+    var le = cum.filter(function(c) { return c.ds.length === 1; }), cu = cum.filter(function(c) { return c.ds.length > 1; });
+    cu.sort(function(a1, b1) { return kmOf(a1.ds[0]) - kmOf(b1.ds[0]); });
+    cum = cu.concat(le.length ? [{ d: en ? "Other" : "Khác", ds: [].concat.apply([], le.map(function(c) { return c.ds; })).sort(function(a1, b1) { return kmOf(a1) - kmOf(b1); }), khac: 1 }] : []);
+    var hop = cum.length > 1 ? cum.length : 0, slot = 2 * Math.PI / (vt.length + hop), k0 = 0; vt = [];
+    cum.forEach(function(c) { var a0 = -Math.PI / 2 + k0 * slot; c.ds.forEach(function(x, j) { vt.push(x); ang.push(a0 + j * slot); }); if (cum.length > 1 && !(c.khac && cu.length === 0)) nhan.push({ d: c.d, a: a0 + (c.ds.length - 1) * slot / 2, n: c.ds.length, khac: c.khac }); k0 += c.ds.length + 1; });
+  } else vt.forEach(function(x, i) { ang.push(-Math.PI / 2 + i * 2 * Math.PI / vt.length); });
+  if (vt.length) h += '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + vt.map(function(x, i) { var a = ang[i]; return '<line x1="50" y1="54" x2="' + (50 + 36 * Math.cos(a)).toFixed(1) + '" y2="' + (54 + 35 * Math.sin(a)).toFixed(1) + '" stroke="#e6d2b8" stroke-width=".35" stroke-dasharray="1 1"/>'; }).join("") + "</svg>";
   var khac = AG9_HUB.filter(function(x) { return x !== sel; });
   AG9_HUB.forEach(function(x, i) {
     var q = tim(x); if (!q) return; var L, T, W, nho = "";
@@ -2054,9 +2069,10 @@ function anGi() {
     h += '<button type="button" class="a9-hub' + nho + '" data-act="ag9" data-k="tg" data-v="' + esc(x) + '" style="--m:' + ag9Mau(q) + ";left:" + L + "%;top:" + T + "%;width:" + W + "%;height:" + (W * 0.98).toFixed(1) + '%">' + ag9Logo(q, "a9-lg") + "<b>" + esc(x) + "</b></button>";
   });
   vt.forEach(function(x, i) {
-    var q = tim(x), a = -Math.PI / 2 + i * 2 * Math.PI / vt.length;
-    h += '<button type="button" class="a9-vt' + (S.ag9ct === x ? " on" : "") + '" data-act="ag9" data-k="ct" data-v="' + esc(x) + '" style="--m:' + ag9Mau(q) + ";left:" + (50 + 36 * Math.cos(a)).toFixed(1) + "%;top:" + (54 + 35 * Math.sin(a)).toFixed(1) + "%;animation-delay:" + i * 35 + 'ms">' + ag9Logo(q, "a9-lg") + "<b>" + esc(x.split(" · ")[0]) + "</b>" + (function() { var kh = sel !== "Olia Home" ? ag9KmHub(q, tim(sel)) : null; return kh != null ? "<small>" + ag9KmTxt(kh) + "</small>" : q.km ? "<small>" + ag9Km(q) + "</small>" : ""; })() + "</button>";
+    var q = tim(x), a = ang[i];
+    h += '<button type="button" class="a9-vt' + (S.ag9ct === x ? " on" : "") + '" data-act="ag9" data-k="ct" data-v="' + esc(x) + '" style="--m:' + ag9Mau(q) + ";left:" + (50 + 36 * Math.cos(a)).toFixed(1) + "%;top:" + (54 + 35 * Math.sin(a)).toFixed(1) + "%;animation-delay:" + i * 35 + 'ms">' + ag9Logo(q, "a9-lg") + "<b>" + esc(x.split(" · ")[0]) + "</b>" + (function() { var kh = sel !== "Olia Home" ? ag9KmHub(q, tim(sel)) : null; return kh != null ? '<small class="a9-kmv">' + ag9KmTxt(kh) + "</small>" : q.km ? '<small class="a9-kmv">' + ag9Km(q) + "</small>" : ""; })() + "</button>";
   });
+  nhan.forEach(function(c) { if (c.khac) return; h += '<span class="a9-duong" style="left:' + (50 + 21 * Math.cos(c.a)).toFixed(1) + "%;top:" + (54 + 21 * Math.sin(c.a)).toFixed(1) + '%">' + esc(c.d) + "</span>"; });
   if (sel && !vt.length) h += '<p class="a9-trong">' + (en ? "No places of this type nearby yet" : "Chưa có quán loại này gần đây") + "</p>";
   h += "</div>";
   var c9 = S.ag9ct && vt.indexOf(S.ag9ct) >= 0 ? tim(S.ag9ct) : null;
