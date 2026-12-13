@@ -55,6 +55,24 @@ h2{font-size:18px;margin:6px 0 2px}.mo{font-size:12px;color:#8a7a68;margin:0 0 1
 .bb .vt.uu{width:19.5%;height:19.5%;background:#fff7ee;box-shadow:0 0 0 3px #f3c79f}
 .ds-bb{display:flex;flex-wrap:wrap;gap:5px}.ds-bb button{border:1px solid #efe4d5;background:#fff;border-radius:999px;padding:5px 9px;font:600 12px inherit}.ds-bb button.on{background:#fde3d1;color:#a4511f;border-color:#f1c3a2}
 .bb-g{font-size:11.5px;color:#8a7a68;margin:2px 0 6px;text-align:center}
+
+.bb svg.nan{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bb.v3{background:#fbf4ea}.bb.v3:before{display:none}
+.bb.v3 .vt{width:auto;height:auto;border-radius:999px;padding:4px 8px 4px 5px;display:flex;gap:3px;align-items:center;white-space:nowrap}
+.bb.v3 .vt b{font-size:10px;max-height:none}
+.bb.v2:before{inset:27%}.bb.v2:after{content:"";position:absolute;inset:6%;border:1.5px dashed #e8d8c2;border-radius:50%;pointer-events:none}
+.to{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;padding:6px 0 10px}
+.to button{border:2px solid var(--m);background:#fff;border-radius:50%;display:grid;place-items:center;align-content:center;text-align:center;font:inherit;padding:2px;box-shadow:0 2px 8px #0001}
+.to button i{font-style:normal;line-height:1}.to button b{line-height:1.1;overflow:hidden}
+.to .t0{width:116px;height:116px;border-width:3px}.to .t0 .ic{width:40px;height:40px;font-size:22px}.to .t0 b{font-size:11.5px}
+.to .t1{width:78px;height:78px;background:#fff7ee}.to .t1 i{font-size:20px}.to .t1 b{font-size:9.5px}
+.to .t2{width:64px;height:64px}.to .t2 i{font-size:16px}.to .t2 b{font-size:8.5px}
+.the-tam{display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:10px;border:2px solid var(--m);margin:4px 0 8px}
+.the-tam .ic{width:52px;height:52px;font-size:28px}.the-tam b{font-size:15px;display:block}.the-tam span{font-size:11.5px;color:#8a7a68}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 4px;text-align:center}
+.g4 button{border:0;background:none;font:inherit;display:grid;justify-items:center;gap:3px;padding:0}
+.g4 button i{font-style:normal;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#fff;border:2px solid var(--m);box-shadow:0 2px 6px #0001}
+.g4 button.uu i{box-shadow:0 0 0 3px #f3c79f}.g4 button b{font-size:10px;line-height:1.15}
 </style></head><body><div class="w">
 <div class="chon" id="chon"></div><div id="ket"></div></div>
 <script>
@@ -74,12 +92,19 @@ var CUM=[["Lẩu gà rau lỗ bình","Túi Nướng Lavender","Đợi Một Ngư
 var UU=["Lẩu gà rau lỗ bình","Túi Nướng Lavender"];
 function tim(t){return Q.find(q=>q.ten===t)}
 function lanCan(t){var c=CUM.find(c=>c.indexOf(t)>=0);var ds=c?c.filter(x=>x!==t):[];if(ds.length<4){var g=tim(t);Q.filter(q=>q.ten!==t&&ds.indexOf(q.ten)<0&&q.km).sort((a,b)=>Math.abs(a.km-g.km)-Math.abs(b.km-g.km)).slice(0,6-ds.length).forEach(q=>ds.push(q.ten))}ds.sort((a,b)=>(UU.indexOf(b)>=0)-(UU.indexOf(a)>=0));return ds.slice(0,15)}
-function bongBong(){var t=window._bb||"Lẩu gà rau lỗ bình",g=tim(t),ds=lanCan(t),n=ds.length;
-var h='<p class="bb-g">Bấm quán ở giữa: mở bản đồ · bấm quán xung quanh: chuyển sang quán đó</p><div class="bb"><button class="tam" style="--m:'+(M[g.loai]||"#c8743f")+'">'+ic(g)+'<b>'+g.ten+'</b><span class="km">'+(g.km?g.km+" km từ Olia":"gần Olia")+'</span></button>';
-ds.forEach(function(x,i){var q=tim(x),a=-Math.PI/2+i*2*Math.PI/n,r=40;h+='<button class="vt'+(UU.indexOf(x)>=0?" uu":"")+'" style="--m:'+(M[q.loai]||"#7a6a55")+';left:'+(50+r*Math.cos(a))+'%;top:'+(50+r*Math.sin(a))+'%" onclick="_bb=\''+x.replace(/'/g,"\\'")+'\';ve()"><i>'+(IC[q.loai]||"📍")+'</i><b>'+x.split(" · ")[0]+'</b></button>'});
-h+='</div><div class="nh" style="--m:#c8743f">Chọn điểm</div><div class="ds-bb">'+UU.concat(Q.map(q=>q.ten).filter(x=>UU.indexOf(x)<0)).map(x=>'<button class="'+(x===t?"on":"")+'" onclick="_bb=\''+x.replace(/'/g,"\\'")+'\';ve()">'+(IC[tim(x).loai]||"📍")+' '+x+'</button>').join("")+'</div>';return h}
+function chon(x){return 'onclick="_bb=\''+x.replace(/'/g,"\\'")+'\';ve()"'}
+function dsChon(t){return '<div class="nh" style="--m:#c8743f">Chọn điểm</div><div class="ds-bb">'+UU.concat(Q.map(q=>q.ten).filter(x=>UU.indexOf(x)<0)).map(x=>'<button class="'+(x===t?"on":"")+'" '+chon(x)+'>'+(IC[tim(x).loai]||"📍")+' '+x+'</button>').join("")+'</div>'}
+function tamBtn(g){return '<button class="tam" style="--m:'+(M[g.loai]||"#c8743f")+'">'+ic(g)+'<b>'+g.ten+'</b><span class="km">'+(g.km?g.km+" km từ Olia":"gần Olia")+'</span></button>'}
+function vt(x,l,tp,cls){var q=tim(x);return '<button class="vt'+(UU.indexOf(x)>=0?" uu":"")+(cls||"")+'" style="--m:'+(M[q.loai]||"#7a6a55")+';left:'+l+'%;top:'+tp+'%" '+chon(x)+'><i>'+(IC[q.loai]||"📍")+'</i><b>'+x.split(" · ")[0]+'</b></button>'}
+function bongBong(v){var t=window._bb||"Lẩu gà rau lỗ bình",g=tim(t),ds=lanCan(t),n=ds.length,h='<p class="bb-g">Bấm quán xung quanh để chuyển sang quán đó</p>';
+if(v===1){h+='<div class="bb">'+tamBtn(g);ds.forEach(function(x,i){var a=-Math.PI/2+i*2*Math.PI/n;h+=vt(x,50+40*Math.cos(a),50+40*Math.sin(a))});h+='</div>'}
+if(v===2){var tr=ds.slice(0,5),ng=ds.slice(5);h+='<div class="bb v2">'+tamBtn(g);tr.forEach(function(x,i){var a=-Math.PI/2+i*2*Math.PI/tr.length;h+=vt(x,50+27*Math.cos(a),50+27*Math.sin(a))});ng.forEach(function(x,i){var a=-Math.PI/2+(i+.5)*2*Math.PI/ng.length;h+=vt(x,50+43*Math.cos(a),50+43*Math.sin(a))});h+='</div><p class="bb-g">Vòng trong: Olia ưu tiên · vòng ngoài: quán khác gần đó</p>'}
+if(v===3){var p=ds.map(function(x,i){var a=-Math.PI/2+i*2*Math.PI/n,r=i%2?42:31;return [x,50+r*Math.cos(a)*.86,50+r*Math.sin(a)]});h+='<div class="bb v3"><svg class="nan" viewBox="0 0 100 100" preserveAspectRatio="none">'+p.map(function(o){return '<line x1="50" y1="50" x2="'+o[1]+'" y2="'+o[2]+'" stroke="#e0c9ab" stroke-width=".4" stroke-dasharray="1 1"/>'}).join("")+'</svg>'+tamBtn(g)+p.map(function(o){return vt(o[0],o[1],o[2])}).join("")+'</div>'}
+if(v===4){h+='<div class="to"><button class="t0" style="--m:'+(M[g.loai]||"#c8743f")+'">'+ic(g)+'<b>'+g.ten+'</b></button>'+ds.map(function(x){var q=tim(x),c=UU.indexOf(x)>=0?"t1":"t2";return '<button class="'+c+'" style="--m:'+(M[q.loai]||"#7a6a55")+'" '+chon(x)+'><i>'+(IC[q.loai]||"📍")+'</i><b>'+x.split(" · ")[0]+'</b></button>'}).join("")+'</div>'}
+if(v===5){h+='<div class="the-tam" style="--m:'+(M[g.loai]||"#c8743f")+'">'+ic(g)+'<div><b>'+g.ten+'</b><span>'+g.loai+(g.km?' · '+g.km+' km từ Olia':'')+' · bấm mở bản đồ</span></div></div><div class="nh" style="--m:#c8743f">Gần đây · '+n+' nơi</div><div class="g4">'+ds.map(function(x){var q=tim(x);return '<button class="'+(UU.indexOf(x)>=0?"uu":"")+'" style="--m:'+(M[q.loai]||"#7a6a55")+'" '+chon(x)+'><i>'+(IC[q.loai]||"📍")+'</i><b>'+x.split(" · ")[0]+'</b></button>'}).join("")+'</div>'}
+return h+dsChon(t)}
 var KIEU=[
-["7 · Bong bóng vệ tinh",bongBong],
+["V1 · Vệ tinh vòng",()=>bongBong(1)],["V2 · Vệ tinh 2 vòng",()=>bongBong(2)],["V3 · Nan hoa",()=>bongBong(3)],["V4 · Cụm bong bóng",()=>bongBong(4)],["V5 · Thẻ + vòng tròn",()=>bongBong(5)],
 ["1 · Gợi ý + nhóm",function(){var g=Q.filter(q=>q.tt<=5);return '<div class="nh" style="--m:#d08a2c">⭐ Olia gợi ý</div><div class="goiy">'+g.map(q=>'<div class="gy">'+ic(q)+'<div><b>'+q.ten+'</b><span>'+q.loai+(q.km?' · '+q.km+' km':'')+'</span></div></div>').join('')+'</div>'+NH.map(n=>{var ds=nhom(n[0]).filter(q=>q.tt>5);if(!ds.length)return'';return '<div class="nh" style="--m:'+M[n[0]]+'">'+IC[n[0]]+' '+n[1]+' <small>'+ds.length+'</small></div>'+ds.map(dong).join('')}).join('')}],
 ["2 · Danh mục bấm",function(){var c=window._dm||"Ăn uống";return '<div class="dm">'+[["⭐","Olia gợi ý","*"]].concat(NH.map(n=>[IC[n[0]],n[1],n[0]])).map(n=>{var ds=n[2]=="*"?Q.filter(q=>q.tt<=5):nhom(n[2]);return '<button style="--m:'+(M[n[2]]||"#d08a2c")+'" class="'+(c==n[2]?"on":"")+'" onclick="_dm=\''+n[2]+'\';ve()"><i>'+n[0]+'</i><b>'+n[1]+'</b><small>'+ds.length+' nơi</small></button>'}).join('')+'</div><div class="dmds">'+(c=="*"?Q.filter(q=>q.tt<=5):nhom(c)).map(dong).join('')+'</div>'}],
 ["3 · Theo khoảng cách",function(){var v=[["🚶 Gần Olia","dưới 2 km",q=>q.km<2],["🛵 Trong phố","2 – 5 km",q=>q.km>=2&&q.km<5],["🚗 Đi xa","trên 5 km",q=>q.km>=5]];return v.map(x=>{var ds=Q.filter(x[2]);return '<div class="vung"><h3>'+x[0]+'<small>'+x[1]+' · '+ds.length+' nơi</small></h3><div class="tag">'+ds.map(q=>'<span><i>'+(IC[q.loai]||"📍")+'</i>'+q.ten+(q.tt<=5?' ⭐':'')+'</span>').join('')+'</div></div>'}).join('')+'<p class="ghi">Nơi chưa có toạ độ được tính "Gần Olia".</p>'}],
