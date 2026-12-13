@@ -1117,6 +1117,7 @@ html body #anGi .ag-the:not(.mo) .ag-loai{font-size:8.5px!important;letter-spaci
 #anGi.a9 .a9-kbl li.hub b{color:#a4511f;font-weight:800}
 #anGi.a9 .a9-kbl a{text-decoration:none;font-size:16px;padding:4px}
 </style>
+<style>#anGi.a9 .a9-kbl li{border-left:0;margin-left:0;padding-left:0}#anGi.a9 .a9-kbl li::before{content:none!important;display:none!important}</style>
 
 </head>
 <body>
@@ -2093,7 +2094,7 @@ function ag9KichBan(ds, n) {
       var q = null;
       var hubNgay = n === 1 ? { "1Ăn trưa": "Lẩu gà rau lỗ bình", "1Ăn tối": "Túi Nướng Lavender" } : { "1Ăn tối": "Túi Nướng Lavender", "2Ăn trưa": "Lẩu gà rau lỗ bình" };
       if (hubNgay[d + k[2]]) q = tim(hubNgay[d + k[2]]);
-      if (!q) { var u = cot.filter(function(x) { return !dung[x.ten] && AG9_HUB.indexOf(x.ten) < 0 && k[4](x); }).sort(function(a, b) { return kmTu(cur, a.td) - kmTu(cur, b.td); }); q = u[0] || null; }
+      if (!q) { var u = cot.filter(function(x) { return !dung[x.ten] && AG9_HUB.indexOf(x.ten) < 0 && !/lẩu gà/i.test(x.ten) && k[4](x); }).sort(function(a, b) { return kmTu(cur, a.td) - kmTu(cur, b.td); }); q = u[0] || null; }
       if (!q) return;
       dung[q.ten] = 1; ngay.push({ k: k, q: q, km: kmTu(cur, q.td) }); cur = q.td;
     });
