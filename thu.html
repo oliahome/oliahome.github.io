@@ -728,6 +728,13 @@ html body footer .mxh{display:flex!important;flex-wrap:nowrap!important;justify-
 html body footer .mxh>*{flex:none;width:38px!important;height:38px!important;min-width:0}
 }
 </style>
+<style>
+.co-gon,.co-go ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.co-gon li,.co-go li{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.4}
+.co-gon li i,.co-go li i{font-style:normal;flex:none;width:20px;text-align:center}
+.co-gon{background:var(--soft);border-radius:14px;padding:12px 14px}
+.co-go ul{gap:5px;margin-top:6px}
+</style>
 
 </head>
 <body>
@@ -1700,13 +1707,21 @@ function veXacNhan() {
     '<div class="f"><label for="ghiChu">Ghi chú cho Olia (giờ đến, yêu cầu thêm…)</label><textarea id="ghiChu" name="ghiChu" rows="2" maxlength="300">' + esc(FORM.ghiChu) + "</textarea></div>" +
     '<input class="trap" name="web" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">' +
     '<div id="loiGui"></div>' +
-    '<div class="policy"><b>💳 Cọc giữ phòng</b><span>Sau khi gửi, bạn sẽ thấy mã QR chuyển khoản cọc <b>' + tien(t.coc) + "</b> (" + t.ptCoc + "%" + (t.demLe ? ", kỳ ở có ngày lễ/Tết" : "") + "). Phòng được giữ " + c.gioGiu +
-    " giờ chờ cọc. Phần còn lại trả khi nhận phòng.</span></div>" +
-    '<div class="policy"><b>↩️ Huỷ phòng</b><span>Trước 14 ngày: miễn phí · 8–13 ngày: hoàn 50% · trong 7 ngày: không hoàn. Ngày lễ: báo trước 30 ngày. <button class="u" type="button" data-act="chinhSach">Xem đầy đủ quy định</button></span></div>' +
-    '<div class="policy warn"><b>🔁 Phòng đặt trên nhiều kênh</b><span>' + esc(c.luuYTrungKenh) + "</span></div>" +
-    '<div class="policy warn"><b>🪵 Lưu ý nhà gỗ</b><span>🔥 ' + esc(c.luuYChay) + "</span><span>🩴 " + esc(c.luuYGiay) + "</span><span>🍳 " + esc(c.luuYBep) + "</span><span>🔇 " + esc(c.luuYOn) + "</span><span>🚫 " + esc(c.luuYThuCung) + "</span></div>" +
+    (function() { var E = typeof laEN === "function" && laEN();
+      var dong = function(ic, vi, en) { return "<li><i>" + ic + "</i><span>" + (E ? en : vi) + "</span></li>"; };
+      return '<ul class="co-gon">' +
+        dong("💳", "Cọc <b>" + tien(t.coc) + "</b> (" + t.ptCoc + "%) bằng QR ngay sau khi gửi · giữ phòng " + c.gioGiu + " giờ · còn lại trả khi nhận phòng.", "Deposit <b>" + tien(t.coc) + "</b> (" + t.ptCoc + "%) by QR right after sending · room held " + c.gioGiu + "h · rest paid at check-in.") +
+        dong("↩️", 'Huỷ trước 14 ngày: miễn phí · 8–13 ngày: hoàn 50% · dưới 7 ngày: không hoàn. <button class="u" type="button" data-act="chinhSach">Chi tiết</button>', 'Cancel 14+ days ahead: free · 8–13 days: 50% back · under 7 days: no refund. <button class="u" type="button" data-act="chinhSach">Details</button>') +
+        dong("🔁", "Nếu phòng vừa được đặt ở kênh khác, Olia hoàn cọc hoặc đổi ngày/phòng cho bạn.", "If the room was just booked elsewhere, Olia refunds or moves your dates/room.") +
+        "</ul>" +
+        '<div class="policy warn co-go"><b>🪵 ' + (E ? "Wooden house" : "Nhà gỗ") + "</b><ul>" +
+        dong("🔥", "Không hút thuốc, nến, nhang", "No smoking, candles or incense") +
+        dong("🩴", "Bỏ giày ngoài, có dép trong nhà", "Shoes off, slippers provided") +
+        dong("🍳", "Dọn bếp và tắt bếp sau khi nấu", "Clean up and turn off the stove") +
+        dong("🔇", "Yên lặng trước 9h và sau 21h", "Quiet before 9am and after 9pm") +
+        dong("🚫", "Không nhận thú cưng", "No pets") + "</ul></div>"; })() +
     '<button class="btn" id="nutGui" type="submit">Gửi yêu cầu đặt phòng</button>' +
-    '<p class="sm muted">Bấm gửi nghĩa là bạn đã đọc và đồng ý với nội quy và lưu ý an toàn của nhà. Cần hỗ trợ gấp: gọi ' + esc(c.sdt) + " (" + esc(c.gioHoTro) + ").</p></form></div>" +
+    '<p class="sm muted">' + ((typeof laEN === "function" && laEN()) ? "By sending you agree to the house rules. Help: " : "Gửi là đồng ý nội quy nhà. Hỗ trợ: ") + esc(c.sdt) + " (" + esc(c.gioHoTro) + ").</p></form></div>" +
     '<aside class="sum"><div class="sum-h"><div class="th">' + (p.anh[0] ? imgTag(p.anh[0], 400, p.ten) : "") + '</div><div><b>' + esc(p.icon) + " " + esc(p.ten) + '</b><div class="sm muted">' + esc(p.nhom) + "</div>" +
     (p.diem ? '<div class="sm"><span class="star">' + sao() + " " + String(p.diem).replace(".", ",") + "</span> (" + p.soDanhGia + ")</div>" : "") + "</div></div>" +
     '<div class="hr" style="margin:0"></div><h2 style="font-size:20px">Chi tiết giá</h2><div class="lines">' +
