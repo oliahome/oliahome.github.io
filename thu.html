@@ -624,6 +624,12 @@ html body #calPop .cp-t{grid-column:1/-1;padding:0 7px!important;text-overflow:e
 #calPop .cal.thang .mon h4{display:none}
 }
 </style>
+<style>
+.cp-goi{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#f4efe6;font-size:14px;line-height:1.35;color:var(--fg)}
+.sheet-box:has(#calPop)>.sheet-f{padding-top:6px!important;padding-bottom:8px!important}
+.sheet-box:has(#calPop)>.sheet-f .btn{min-height:0;height:38px;padding:0 20px;font-size:15px;border-radius:10px}
+.sheet-box:has(#calPop)>.sheet-f .u{font-size:14px}
+</style>
 
 </head>
 <body>
@@ -1370,6 +1376,8 @@ function veLichPop() {
   if (!t) return;
   t.textContent = S.vao && S.ra ? soDem(S.vao, S.ra) + " đêm · " + khoangNgay() : S.vao ? "Chọn ngày trả phòng" : "Chọn ngày nhận phòng";
   veLich($("#calPop"), S.view === "room" ? S.phong : null);
+  if (S.view !== "room" && !(S.vao && S.ra)) { var en0 = typeof laEN === "function" && laEN();
+    $("#calPop").insertAdjacentHTML("afterbegin", '<p class="cp-goi">' + (S.vao ? (en0 ? "Now pick your check-out date." : "Chọn tiếp ngày trả phòng.") : (en0 ? "Pick check-in and check-out dates to see which rooms are free." : "Chọn ngày nhận và ngày trả phòng để xem phòng còn trống.")) + "</p>"); }
   if (S.view !== "room" && S.vao && S.ra) {
     var ds = S.d.phong.map(function(p) { var ok = trong(p, S.vao, S.ra), du = vuaKhach(p); return { p: p, ok: ok && du, g: ok ? tinh(p, S.vao, S.ra) : null, ly: !ok ? "Hết phòng" : !du ? "Tối đa " + p.khachToiDa + " khách" : "" }; })
       .sort(function(x, y) { return (y.ok - x.ok) || ((x.g ? x.g.tong : 9e9) - (y.g ? y.g.tong : 9e9)); });
