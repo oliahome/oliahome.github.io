@@ -1,0 +1,69 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Ăn gì · mẫu bố cục</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"SF Pro Text",Inter,Segoe UI,sans-serif;background:#f6f0e7;color:#2d241c;overflow-x:hidden}
+.w{max-width:420px;margin:0 auto;padding:10px 12px 40px}
+.chon{position:sticky;top:0;z-index:5;background:#f6f0e7;padding:8px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.chon button{border:1px solid #e3d6c4;background:#fff;border-radius:10px;padding:7px 2px;font:600 12px/1.2 inherit;color:#6b5a48}
+.chon button.on{background:#fde3d1;color:#a4511f;border-color:#f1c3a2}
+h2{font-size:18px;margin:6px 0 2px}.mo{font-size:12px;color:#8a7a68;margin:0 0 10px}
+.ic{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;font-size:16px;overflow:hidden;background:var(--m,#7a6a55)22}
+.ic img{width:100%;height:100%;object-fit:cover}
+.km{font-size:11px;color:#9a8a77;white-space:nowrap}.sao{color:#d08a2c;font-size:11px}
+.nh{display:flex;align-items:center;gap:6px;margin:12px 0 5px;font:700 13px/1 inherit;color:#5a4a3a}.nh small{font-weight:500;color:#a09080}
+.nh:before{content:"";width:4px;height:14px;border-radius:2px;background:var(--m)}
+/* 1 */
+.goiy{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gy{background:#fff;border-radius:14px;padding:9px;display:flex;gap:8px;align-items:center;border:1px solid #efe4d5}
+.gy .ic{width:38px;height:38px}.gy b{font-size:12.5px;line-height:1.25;display:block}.gy span{font-size:10.5px;color:#9a8a77}
+.dong{display:flex;align-items:center;gap:8px;background:#fff;border-radius:11px;padding:5px 8px;margin-bottom:4px;border:1px solid #f0e6d8}
+.dong b{flex:1;font-size:13px;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dong .ic{width:26px;height:26px;font-size:14px;border-radius:7px}
+/* 2 */
+.dm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dm button{border:1px solid #efe4d5;background:#fff;border-radius:14px;padding:10px 4px;font:inherit;display:grid;justify-items:center;gap:3px}
+.dm button i{font-style:normal;font-size:24px}.dm button b{font-size:12px}.dm button small{font-size:10.5px;color:#9a8a77}
+.dm button.on{border-color:var(--m);box-shadow:0 0 0 2px var(--m) inset}
+.dmds{margin-top:8px}
+/* 3 */
+.vung{background:#fff;border-radius:14px;padding:8px 10px 10px;margin-bottom:8px;border:1px solid #efe4d5}
+.vung h3{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between}.vung h3 small{font-weight:500;color:#9a8a77}
+.tag{display:flex;flex-wrap:wrap;gap:5px}
+.tag span{display:inline-flex;align-items:center;gap:4px;padding:4px 8px 4px 5px;border-radius:999px;background:#f8f1e7;font-size:12px;font-weight:600}
+.tag span i{font-style:normal}
+/* 5 */
+.l4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.o4{background:#fff;border-radius:12px;padding:6px 2px;display:grid;justify-items:center;gap:3px;text-align:center;border:1px solid #efe4d5}
+.o4 .ic{width:34px;height:34px}.o4 b{font-size:10.5px;line-height:1.2}
+/* 6 */
+.c2{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;background:#fff;border-radius:12px;padding:7px 10px;border:1px solid #efe4d5}
+.c2 a{display:flex;gap:5px;align-items:baseline;font-size:12.5px;font-weight:600;color:inherit;text-decoration:none;min-width:0}
+.c2 a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c2 a em{font-style:normal;font-size:10px;color:#a09080;margin-left:auto}
+/* 4 */
+.ln{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #efe4d5}
+.ln .dong{border:0;border-bottom:1px solid #f3ebdf;border-radius:0;margin:0;padding:7px 10px}
+.ln .dong:last-child{border:0}
+.loc{display:flex;gap:5px;margin-bottom:8px}.loc span{flex:1;text-align:center;padding:6px 0;border-radius:999px;background:#fff;font-size:11.5px;font-weight:600;border:1px solid #efe4d5}.loc span.on{background:#2d241c;color:#fff}
+.ghi{font-size:11.5px;color:#8a6a4a;background:#fff8ef;border-radius:10px;padding:7px 9px;margin:4px 0 8px}
+</style></head><body><div class="w">
+<div class="chon" id="chon"></div><div id="ket"></div></div>
+<script>
+var D={"ds":[{"ten":"Túi Nướng Lavender","loai":"Ăn uống","logo":"https://hmk-vn.github.io/Datban/app_icon/logo_khach_192.png","tt":1,"km":3.4},{"ten":"Lẩu gà rau lỗ bình","loai":"Ăn uống","logo":"https://oliahome.github.io/quan/laugalb.jpg","tt":2,"km":0},{"ten":"Quyền Cafe · Phan Đình Phùng","loai":"Cafe","logo":"https://oliahome.github.io/quan/quyen.jpg","tt":3,"km":1.5},{"ten":"Quyền Cafe · Cô Giang","loai":"Cafe","logo":"https://oliahome.github.io/quan/quyen.jpg","tt":4,"km":3.8},{"ten":"Nhà có 2 người","loai":"Cafe","logo":"","tt":5,"km":0},{"ten":"Lẩu gà lá é Ò Ó O","loai":"Ăn uống","logo":"https://oliahome.github.io/quan/ooo.jpg","tt":10,"km":0.7},{"ten":"Lẩu gà lá é Tao Ngộ","loai":"Ăn uống","logo":"https://oliahome.github.io/quan/taongo.jpg","tt":11,"km":2.9},{"ten":"Lẩu gà lá é Tư Béo","loai":"Ăn uống","logo":"","tt":12,"km":1.2},{"ten":"Nem nướng Bà Hùng","loai":"Ăn uống","logo":"https://oliahome.github.io/quan/bahung.jpg","tt":13,"km":1.2},{"ten":"Bánh căn Lệ","loai":"Ăn vặt","logo":"","tt":14,"km":3.1},{"ten":"Bánh tráng nướng Dì Đinh","loai":"Ăn vặt","logo":"","tt":15,"km":1.5},{"ten":"Kem bơ Thanh Thảo","loai":"Ăn vặt","logo":"","tt":16,"km":1.6},{"ten":"Sữa đậu nành Hoa Sữa","loai":"Ăn đêm","logo":"","tt":17,"km":1.6},{"ten":"Sữa đậu nành Dung Béo","loai":"Ăn đêm","logo":"","tt":18,"km":2.1},{"ten":"Chợ đêm Đà Lạt","loai":"Ăn đêm","logo":"","tt":19,"km":1.8},{"ten":"Tiệm cà phê Túi Mơ To","loai":"Cafe","logo":"https://oliahome.github.io/quan/tuimoto.jpg","tt":20,"km":8.5},{"ten":"Still Cafe","loai":"Cafe","logo":"https://oliahome.github.io/quan/still.jpg","tt":21,"km":3.4},{"ten":"Mê Linh Coffee Garden","loai":"Cafe","logo":"https://oliahome.github.io/quan/melinh.jpg","tt":22,"km":9.2},{"ten":"Đồi chè Cầu Đất","loai":"Săn mây · Cảnh","logo":"","tt":30,"km":17.9},{"ten":"Đồi Đa Phú","loai":"Săn mây · Cảnh","logo":"","tt":31,"km":3.6},{"ten":"Đỉnh Langbiang","loai":"Săn mây · Cảnh","logo":"","tt":32,"km":10.6},{"ten":"Hồ Tuyền Lâm","loai":"Săn mây · Cảnh","logo":"","tt":33,"km":6.4},{"ten":"Đồi Robin · cáp treo","loai":"Săn mây · Cảnh","logo":"","tt":34,"km":3.7},{"ten":"Hồ Xuân Hương","loai":"Săn mây · Cảnh","logo":"","tt":35,"km":2.9},{"ten":"Quảng trường Lâm Viên","loai":"Săn mây · Cảnh","logo":"","tt":36,"km":2.7}],"ic":{"Ăn uống":"🍲","Ăn vặt":"🍢","Ăn sáng":"🥖","Ăn đêm":"🌙","Cafe":"☕","Săn mây · Cảnh":"⛰️"},"mau":{"Ăn uống":"#a9654a","Ăn vặt":"#b98f45","Ăn sáng":"#9c7a52","Ăn đêm":"#5d6a86","Cafe":"#7a5b45","Săn mây · Cảnh":"#5f8579"}};
+var IC=D.ic,M=D.mau,Q=D.ds;
+var NH=[["Ăn uống","Ăn uống"],["Cafe","Cafe"],["Ăn vặt","Ăn vặt"],["Ăn đêm","Ăn đêm"],["Săn mây · Cảnh","Săn mây · Cảnh"]];
+function ic(q){var m=M[q.loai]||"#7a6a55";return '<span class="ic" style="--m:'+m+';background:'+m+'22">'+(q.logo?'<img src="'+q.logo+'" loading="lazy" onerror="this.replaceWith(\''+(IC[q.loai]||"📍")+'\')">':(IC[q.loai]||"📍"))+'</span>'}
+function km(q){return q.km?'<span class="km">'+q.km+' km</span>':''}
+function sao(q){return q.tt<=5?' <span class="sao">⭐</span>':''}
+function nhom(l){var ds=Q.filter(q=>q.loai===l);return ds}
+function dong(q){return '<div class="dong">'+ic(q)+'<b>'+q.ten+'</b>'+sao(q)+km(q)+'</div>'}
+var KIEU=[
+["1 · Gợi ý + nhóm",function(){var g=Q.filter(q=>q.tt<=5);return '<div class="nh" style="--m:#d08a2c">⭐ Olia gợi ý</div><div class="goiy">'+g.map(q=>'<div class="gy">'+ic(q)+'<div><b>'+q.ten+'</b><span>'+q.loai+(q.km?' · '+q.km+' km':'')+'</span></div></div>').join('')+'</div>'+NH.map(n=>{var ds=nhom(n[0]).filter(q=>q.tt>5);if(!ds.length)return'';return '<div class="nh" style="--m:'+M[n[0]]+'">'+IC[n[0]]+' '+n[1]+' <small>'+ds.length+'</small></div>'+ds.map(dong).join('')}).join('')}],
+["2 · Danh mục bấm",function(){var c=window._dm||"Ăn uống";return '<div class="dm">'+[["⭐","Olia gợi ý","*"]].concat(NH.map(n=>[IC[n[0]],n[1],n[0]])).map(n=>{var ds=n[2]=="*"?Q.filter(q=>q.tt<=5):nhom(n[2]);return '<button style="--m:'+(M[n[2]]||"#d08a2c")+'" class="'+(c==n[2]?"on":"")+'" onclick="_dm=\''+n[2]+'\';ve()"><i>'+n[0]+'</i><b>'+n[1]+'</b><small>'+ds.length+' nơi</small></button>'}).join('')+'</div><div class="dmds">'+(c=="*"?Q.filter(q=>q.tt<=5):nhom(c)).map(dong).join('')+'</div>'}],
+["3 · Theo khoảng cách",function(){var v=[["🚶 Gần Olia","dưới 2 km",q=>q.km<2],["🛵 Trong phố","2 – 5 km",q=>q.km>=2&&q.km<5],["🚗 Đi xa","trên 5 km",q=>q.km>=5]];return v.map(x=>{var ds=Q.filter(x[2]);return '<div class="vung"><h3>'+x[0]+'<small>'+x[1]+' · '+ds.length+' nơi</small></h3><div class="tag">'+ds.map(q=>'<span><i>'+(IC[q.loai]||"📍")+'</i>'+q.ten+(q.tt<=5?' ⭐':'')+'</span>').join('')+'</div></div>'}).join('')+'<p class="ghi">Nơi chưa có toạ độ được tính "Gần Olia".</p>'}],
+["4 · Danh sách + lọc",function(){return '<div class="loc"><span class="on">Tất cả</span><span>Ăn</span><span>Cafe</span><span>Cảnh</span></div><div class="ln">'+Q.slice(0,10).map(dong).join('')+'</div><p class="ghi" style="text-align:center">▾ Xem thêm 15 nơi</p>'}],
+["5 · Lưới 4 cột",function(){return '<div class="l4">'+Q.map(q=>'<div class="o4">'+ic(q)+'<b>'+q.ten+'</b></div>').join('')+'</div>'}],
+["6 · Nhóm 2 cột chữ",function(){return NH.map(n=>{var ds=nhom(n[0]);return '<div class="nh" style="--m:'+M[n[0]]+'">'+IC[n[0]]+' '+n[1]+' <small>'+ds.length+'</small></div><div class="c2">'+ds.map(q=>'<a href="#"><span>'+q.ten+'</span>'+(q.tt<=5?'⭐':'')+'<em>'+(q.km?q.km+'km':'')+'</em></a>').join('')+'</div>'}).join('')}]
+];
+var cur=+(location.hash.slice(1)||0);
+function ve(){document.getElementById('chon').innerHTML=KIEU.map((k,i)=>'<button class="'+(i==cur?'on':'')+'" onclick="cur='+i+';location.hash='+i+';ve();scrollTo(0,0)">'+k[0]+'</button>').join('');document.getElementById('ket').innerHTML='<h2>🍜 Ăn gì · Cafe · Săn mây</h2><p class="mo">Mẫu '+KIEU[cur][0]+' · bấm tên quán sẽ mở bản đồ</p>'+KIEU[cur][1]()}
+ve();
+</script></body></html>
