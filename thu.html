@@ -899,6 +899,10 @@ html body .chips.loc4{display:grid!important;grid-template-columns:1fr 1fr;gap:8
 html body .chips.loc4 .chip{width:100%;justify-content:center;white-space:nowrap;padding:9px 8px;font-size:14px;min-width:0}
 }
 </style>
+<style>
+.gui-k{border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:10px;background:#fff}
+.gui-k .co-cuoi{padding:0 4px 2px}
+</style>
 
 </head>
 <body>
@@ -1891,8 +1895,8 @@ function veXacNhan() {
         dong("🍳", "Dọn bếp", "Clean kitchen") +
         dong("🔇", "Không làm ồn 21h – 7h30", "Quiet 9pm – 7:30am") +
         dong("🚫", "Không thú cưng", "No pets") + "</ul></div>"; })() +
-    '<button class="btn" id="nutGui" type="submit">Gửi yêu cầu đặt phòng</button>' +
-    (function() { var E = typeof laEN === "function" && laEN(); return '<div class="co-cuoi"><b>' + (E ? "By sending you agree to the house rules." : "Gửi là đồng ý nội quy nhà.") + '</b><div><span>' + (E ? "Help" : "Hỗ trợ") + " " + esc(c.gioHoTro) + '</span><a href="tel:' + esc(String(c.sdt).replace(/\s/g, "")) + '">' + esc(c.sdt) + "</a></div></div>"; })() + "</form></div>" +
+    '<div class="gui-k"><button class="btn" id="nutGui" type="submit">Gửi yêu cầu đặt phòng</button>' +
+    (function() { var E = typeof laEN === "function" && laEN(); return '<div class="co-cuoi"><b>' + (E ? "By sending you agree to the house rules." : "Gửi là đồng ý nội quy nhà.") + '</b><div><span>' + (E ? "Help" : "Hỗ trợ") + " " + esc(c.gioHoTro) + '</span><a href="tel:' + esc(String(c.sdt).replace(/\s/g, "")) + '">' + esc(c.sdt) + "</a></div></div></div>"; })() + "</form></div>" +
     '<aside class="sum"><div class="sum-h"><div class="th">' + (p.anh[0] ? imgTag(p.anh[0], 400, p.ten) : "") + '</div><div><div class="sum-t"><b>' + esc(p.icon) + " " + esc(p.ten) + "</b>" + (p.diem ? '<span class="star">' + sao() + " " + String(p.diem).replace(".", ",") + " <small>(" + p.soDanhGia + ")</small></span>" : "") + '</div><div class="sm muted sum-nh">' + esc(String(p.nhom || "").replace(/\s*trong phòng/i, "").replace(/\s*in room/i, "")) + "</div>" +
     "</div></div>" +
     '<div class="hr" style="margin:0"></div><h2 style="font-size:20px">Chi tiết giá</h2><div class="lines">' +
