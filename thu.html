@@ -1973,7 +1973,7 @@ function ag9Ds() {
   ds.unshift({ ten: "Olia Home", loai: "Olia", logo: "https://oliahome.github.io/quan/olia.jpg", tt: 0, km: 0 });
   return ds;
 }
-function ag9Duong(q) { var d = String(q && q.diaChi || "").split(",")[0].replace(/^[\d\/\w]*\d[\d\/\w]*\s+/, "").replace(/^(đường|Đường)\s+/, "").trim(); return d.length > 2 && !/Đà Lạt|Thôn|Tổ /.test(d) ? d : ""; }
+function ag9Duong(q) { var ps = String(q && q.diaChi || "").split(","); for (var i = 0; i < ps.length; i++) { var d = ps[i].trim().replace(/^(hẻm|kiệt|ngõ|số)\s*/i, "").replace(/^[\d\/\wĐđ]*\d[\d\/\w]*\s+/, "").replace(/^(đường)\s+/i, "").trim(); if (d.length > 2 && !/^(Cổng|KND|Khu nghỉ|P\.|Phường|Đà Lạt|Xuân Hương|Lâm Đồng|Hiệp An|Thôn|Tổ )/i.test(d) && !/\d/.test(d.slice(0, 1))) return d; } return ""; }
 function ag9KmHub(q, hub) { if (!hub || !hub.td || hub.td.length < 2 || !q.td || q.td.length < 2) return null; var k = Math.round(kmTu(hub.td, q.td) * 10) / 10; return k; }
 function ag9KmTxt(k) { return k < 1 ? Math.max(50, Math.round(k * 1000 / 50) * 50) + " m" : String(k).replace(".0", "") + " km"; }
 function ag9Ic(q) { return AG9_IC[q.loai] || QUAN_IC[q.loai] || "📍"; }
