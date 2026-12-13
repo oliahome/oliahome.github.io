@@ -1946,9 +1946,9 @@ function nhomQuan(q) {
   return k;
 }
 /* Ăn gì V9: tam giác Olia · Túi Nướng · Lẩu, bấm điểm → quán lân cận bay ra (vệ tinh) hoặc dạng danh sách */
-var AG9_THEM = [["Đợi Một Người · Yersin", "Cafe"], ["LeeJ Cafe", "Cafe"], ["Lam Chiều", "Cafe"], ["In the Forest", "Cafe"], ["Cây Cam Ngọt", "Cafe"], ["Cafe Vợt", "Cafe"], ["KND Minh Tâm", "Nghỉ dưỡng"], ["Chạm · Kem bơ", "Ăn vặt"], ["The Wider-Nest · hoa anh đào", "Cafe"], ["Cinephile Film Lab · thuê máy film", "Dịch vụ"]];
+var AG9_THEM = [["Đợi Một Người · Yersin", "Cafe"], ["LeeJ Cafe", "Cafe"], ["Lam Chiều", "Cafe"], ["In the Forest", "Cafe"], ["Cây Cam Ngọt", "Cafe"], ["Cafe Vợt", "Cafe"], ["Chạm · Kem bơ", "Ăn vặt"], ["The Wider-Nest · hoa anh đào", "Cafe"], ["Cinephile Film Lab · thuê máy film", "Dịch vụ"]];
 var AG9_HUB = ["Olia Home", "Túi Nướng Lavender", "Lẩu gà rau lỗ bình"];
-var AG9_CUM = ["Đợi Một Người · Yersin", "LeeJ Cafe", "Lam Chiều", "In the Forest", "Cây Cam Ngọt", "Cafe Vợt", "KND Minh Tâm", "Chạm · Kem bơ", "Bánh căn Lệ", "Quyền Cafe · Phan Đình Phùng", "Nhà có 2 người", "Kem bơ Thanh Thảo", "Tiệm cà phê Túi Mơ To"];
+var AG9_CUM = ["Đợi Một Người · Yersin", "LeeJ Cafe", "Lam Chiều", "In the Forest", "Cây Cam Ngọt", "Cafe Vợt", "Chạm · Kem bơ", "Bánh căn Lệ", "Quyền Cafe · Phan Đình Phùng", "Nhà có 2 người", "Kem bơ Thanh Thảo", "Tiệm cà phê Túi Mơ To"];
 var AG9_IC = { "Olia": "🏡", "Nghỉ dưỡng": "🏡", "Dịch vụ": "🎞️" }, AG9_MAU = { "Olia": "#c8743f", "Nghỉ dưỡng": "#6d8a5a", "Dịch vụ": "#6b5a8a" };
 function ag9Ds() {
   var ds = (S.d.quan || []).map(function(q) { var o = {}; for (var k in q) o[k] = q[k]; o.km = q.td && q.td.length > 1 ? Math.round(kmTu(OLIA_TD, q.td) * 10) / 10 : 0; return o; });
