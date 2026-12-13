@@ -2197,7 +2197,7 @@ function anGi() {
   AG9_HUB.forEach(function(x, i) {
     var q = tim(x); if (!q) return; var L, T, W, nho = "";
     if (!sel) { L = [50, 26, 74][i]; T = [27, 68, 68][i]; W = 31; } else if (x === sel) { L = 50; T = 54; W = 27; } else { L = [11, 89][khac.indexOf(x)]; T = 10; W = 17; nho = " nho"; }
-    h += '<button type="button" class="a9-hub' + nho + '" data-act="ag9" data-k="tg" data-v="' + esc(x) + '" style="--m:' + ag9Mau(q) + ";left:" + L + "%;top:" + T + "%;width:" + W + "%;height:" + (W * 0.98).toFixed(1) + '%">' + ag9Logo(q, "a9-lg") + "<b>" + esc(x) + "</b></button>";
+    h += '<button type="button" class="a9-hub' + nho + '" data-act="ag9" data-k="tg" data-v="' + esc(x) + '" style="--m:' + ag9Mau(q) + ";left:" + L + "%;top:" + T + "%;width:" + W + "%;height:" + (W * 0.98).toFixed(1) + '%">' + ag9Logo(q, "a9-lg") + "<b>" + esc(nho ? ({ "Olia Home": "Olia", "Túi Nướng Lavender": "Túi Nướng", "Lẩu gà rau lỗ bình": "Lẩu gà" })[x] || x : x) + "</b></button>";
   });
   vt.forEach(function(x, i) {
     var q = tim(x), a = ang[i];
