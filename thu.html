@@ -613,6 +613,17 @@ html body #calPop .cp-i{position:relative}
 html body #calPop .cp-g{position:absolute;top:5px;right:5px;padding:2px 7px!important;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:12.5px;line-height:1.3;color:#222}
 html body #calPop .cp-t{grid-column:1/-1;padding:0 7px!important;text-overflow:ellipsis}
 </style>
+<style>
+.cal-nav .nav-th{display:none}
+@media (max-width:760px){
+#calPop .cal-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap}
+#calPop .cal-top .seg button{padding-left:11px;padding-right:11px;font-size:14px}
+#calPop .cal-nav{display:flex;align-items:center;gap:4px;flex:none}
+#calPop .cal-nav .rbtn{width:34px;height:34px;min-width:34px}
+#calPop .cal-nav .nav-th{display:inline;font-size:15px;font-weight:700;min-width:62px;text-align:center;color:var(--fg)}
+#calPop .cal.thang .mon h4{display:none}
+}
+</style>
 
 </head>
 <body>
@@ -1305,7 +1316,7 @@ function veLich(el, phongId) {
       return '<button role="tab" data-act="che" data-v="' + c[0] + '" aria-selected="' + (LICH.che === c[0]) + '">' + c[1] + "</button>";
     }).join("") + '</div><div class="cal-nav"><button class="rbtn" data-act="mon" data-v="-1" aria-label="Lùi"' +
     (LICH.thang <= hn.slice(0, 7) ? " disabled" : "") + '>‹</button><span class="sm">' +
-    (soThang > 1 ? (dau.getMonth() + 1) + "/" + dau.getFullYear() + " – " + (cuoiThang.getMonth() + 1) + "/" + cuoiThang.getFullYear() : "") +
+    (soThang > 1 ? (dau.getMonth() + 1) + "/" + dau.getFullYear() + " – " + (cuoiThang.getMonth() + 1) + "/" + cuoiThang.getFullYear() : '<b class="nav-th">' + (dau.getMonth() + 1) + "/" + dau.getFullYear() + "</b>") +
     '</span><button class="rbtn" data-act="mon" data-v="1" aria-label="Tiến"' + (kd(cuoiThang) > max ? " disabled" : "") + ">›</button></div></div>" +
     '<div class="cal ' + LICH.che + '">';
   for (var m = 0; m < soThang; m++) {
