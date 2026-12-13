@@ -566,6 +566,14 @@ html body .cp-g{font-size:13px;padding:0 7px}
 html body .cp-a i{font-size:11px;inset:auto 4px 4px 4px;padding:2px 4px}
 @media (min-width:761px){html body .cp-ds{grid-template-columns:repeat(6,minmax(0,1fr))}}
 </style>
+<style>
+@media (min-width:900px){
+#calPop:has(>.cp){display:grid;grid-template-columns:300px minmax(0,1fr);column-gap:28px;align-items:start}
+#calPop>.cp{grid-column:1;grid-row:1/span 3;margin:0}
+#calPop:has(>.cp)>:not(.cp){grid-column:2}
+html body #calPop .cp-ds{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+</style>
 
 </head>
 <body>
