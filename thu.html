@@ -788,6 +788,16 @@ html body .amen>div:nth-last-child(-n+2){grid-column:1/-1}
 .huy3 b{text-align:right;white-space:nowrap}
 .co-gon li>span>.u{font-size:13.5px;margin-left:4px}
 </style>
+<style>
+.cs-bang{display:grid;grid-template-columns:1fr auto;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14.5px}
+.cs-bang>span,.cs-bang>b{padding:8px 12px;border-top:1px solid var(--line)}
+.cs-bang>span:nth-child(1),.cs-bang>b:nth-child(2){border-top:0}
+.cs-bang>span{color:var(--fg)}
+.cs-bang>b{text-align:right;color:#a4511f;white-space:nowrap}
+.cs-ghi{margin:6px 2px 0;font-size:13px;color:var(--muted);line-height:1.4}
+.cs-k{margin-bottom:14px}
+.cs-k h4{margin-bottom:8px}
+</style>
 
 </head>
 <body>
@@ -1711,17 +1721,18 @@ function khongGian() {
 
 /* ---------- Quy định & chính sách (check-in · check-out · thanh toán · huỷ phòng) ---------- */
 function chinhSach() {
-  var b = function(t) { return "<b>" + t + "</b>"; };
-  var khoi = function(tieu, phu, ds) { return '<div class="cs-k"><h4>' + tieu + (phu ? " <small>" + phu + "</small>" : "") + "</h4><ul>" + ds.map(function(x) { return "<li>" + x + "</li>"; }).join("") + "</ul></div>"; };
-  return '<section class="cs" id="chinhSach"><h3 class="sec-t">📋 Quy định & chính sách</h3>' +
-    '<div class="cs-gio"><span>🕑 Nhận phòng: <b>14h00</b></span><span>🕛 Trả phòng: <b>12h00</b></span><span class="cs-coc">💳 Đặt cọc <b>50%</b> tiền phòng</span></div>' +
+  var E = typeof laEN === "function" && laEN(), L = function(vi, en) { return E ? en : vi; };
+  var khoi = function(tieu, phu, hang, ghi) { return '<div class="cs-k"><h4>' + tieu + (phu ? " <small>" + phu + "</small>" : "") + '</h4><div class="cs-bang">' +
+    hang.map(function(h) { return "<span>" + h[0] + "</span><b>" + h[1] + "</b>"; }).join("") + "</div>" + (ghi ? '<p class="cs-ghi">' + ghi + "</p>" : "") + "</div>"; };
+  return '<section class="cs" id="chinhSach"><h3 class="sec-t">📋 ' + L("Quy định & chính sách", "Policies") + "</h3>" +
+    '<div class="cs-gio"><span>🕑 ' + L("Nhận phòng", "Check-in") + ": <b>14h00</b></span><span>🕛 " + L("Trả phòng", "Check-out") + ': <b>12h00</b></span><span class="cs-coc">💳 ' + L("Cọc", "Deposit") + " <b>50%</b></span></div>" +
     '<div class="cs-g"><div>' +
-    khoi("Check-in sớm", "(giữ phòng từ đêm hôm trước)", ["Ngày thường: " + b("+50%") + " giá phòng", "Cuối tuần và ngày lễ: " + b("+100%") + " giá phòng", "Phòng trống: nhận sớm " + b("miễn phí")]) +
-    khoi("Check-out trễ", "", ["Trước 17h: " + b("+50%") + " · Sau 17h: " + b("+100%"), "Lễ, Tết: sau 13h " + b("+100%") + " giá phòng", "Sau giờ trả phòng vẫn được gửi hành lý và dùng không gian chung"]) +
-    khoi("Gửi hành lý sớm", "", ["Olia mở cửa từ " + b("7h15") + " sáng", "Mong bạn đến nhẹ nhàng vì khách khác còn nghỉ; Home có thể từ chối nhận sớm nếu ảnh hưởng sự yên tĩnh chung"]) +
+    khoi(L("Huỷ phòng", "Cancellation"), L("(trước ngày nhận)", "(before check-in)"), [[L("≥ 14 ngày", "14+ days"), L("Miễn phí", "Free")], [L("8 – 13 ngày", "8 – 13 days"), L("Hoàn 50%", "50% back")], [L("&lt; 7 ngày", "&lt; 7 days"), L("Không hoàn", "No refund")], [L("Ngày lễ", "Holidays"), L("Báo trước 30 ngày", "30 days notice")]], L("Dời ngày vào lễ/Tết: giá có thể thay đổi.", "Moving dates into holidays may change the price.")) +
+    khoi(L("Nhận phòng sớm", "Early check-in"), L("(giữ phòng từ đêm trước)", "(room held from the night before)"), [[L("Ngày thường", "Weekdays"), "+50%"], [L("Cuối tuần, lễ", "Weekends, holidays"), "+100%"], [L("Phòng đang trống", "Room is free"), L("Miễn phí", "Free")]]) +
     "</div><div>" +
-    khoi("Huỷ phòng", "(so với ngày check-in)", ["Trước " + b("14 ngày") + ": huỷ miễn phí", "Từ " + b("8–13 ngày") + ": hoàn 50% phí đặt phòng", "Trong vòng " + b("7 ngày") + ": không hoàn phí", "Ngày lễ: miễn phí nếu báo trước " + b("30 ngày") + ", sau đó không hoàn", "Dời ngày vào dịp lễ/Tết: giá có thể thay đổi"]) +
-    '<p class="cs-loi">Olia xin phép không hỗ trợ những trường hợp đã được báo trước. Mong bạn thông cảm và thương Olia một chút nha~</p>' +
+    khoi(L("Trả phòng trễ", "Late check-out"), "", [[L("Trước 17h", "Before 5pm"), "+50%"], [L("Sau 17h", "After 5pm"), "+100%"], [L("Lễ, Tết sau 13h", "Holidays after 1pm"), "+100%"]], L("Sau giờ trả phòng vẫn gửi hành lý và dùng không gian chung.", "After check-out you can still store luggage and use shared spaces.")) +
+    khoi(L("Gửi hành lý sớm", "Early luggage drop"), "", [[L("Mở cửa từ", "Door opens"), "7h15"]], L("Đến nhẹ nhàng vì khách khác còn nghỉ.", "Please arrive quietly, other guests may be resting.")) +
+    '<p class="cs-loi">' + L("Olia không hỗ trợ các trường hợp đã báo trước. Mong bạn thông cảm 🤍", "Olia can't make exceptions to the above. Thank you for understanding 🤍") + "</p>" +
     "</div></div></section>";
 }
 function moChinhSach() { moSheet('<div class="sheet-h"><h3>📋 Quy định & chính sách</h3><button class="x" data-act="close" aria-label="Đóng">×</button></div><div class="sheet-b">' + chinhSach().replace('<h3 class="sec-t">📋 Quy định & chính sách</h3>', "") + "</div>"); }
