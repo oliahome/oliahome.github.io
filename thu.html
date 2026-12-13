@@ -768,6 +768,12 @@ html body .amen>div:nth-last-child(-n+2){grid-column:1/-1}
 .gia2 b{font-size:17px}
 .gia2 .g-coc{background:#fde3d1}.gia2 .g-coc b{color:#a4511f}
 </style>
+<style>
+.ic-sua{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;justify-content:center;color:var(--fg);cursor:pointer;flex:none;align-self:center!important}
+.ic-sua:active{transform:scale(.94)}
+.n3-k{grid-template-columns:1fr auto;margin-top:8px}
+.n3-k .n3-o b{font-size:16px}
+</style>
 
 </head>
 <body>
@@ -1731,8 +1737,8 @@ function veXacNhan() {
     '<div class="co-sec"><h2>Chuyến đi của bạn</h2>' +
     (function() { var E = typeof laEN === "function" && laEN(), th = E ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["CN", "T2", "T3", "T4", "T5", "T6", "T7"], nam = S.d.homNay.slice(0, 4);
       var o = function(k, nhan, gio) { var d = dk(k); return '<div class="n3-o"><small>' + nhan + "</small><b>" + d.getDate() + "/" + (d.getMonth() + 1) + (k.slice(0, 4) !== nam ? "/" + k.slice(0, 4) : "") + "</b><span>" + th[d.getDay()] + " · " + esc(gio) + "</span></div>"; };
-      return '<div class="n3">' + o(S.vao, E ? "Check-in" : "Nhận phòng", S.d.cd.nhanPhong) + '<div class="n3-d">' + soDem(S.vao, S.ra) + (E ? " nights" : " đêm") + "</div>" + o(S.ra, E ? "Check-out" : "Trả phòng", S.d.cd.traPhong) + '<button class="u" data-act="openCal">' + (E ? "Edit" : "Sửa") + "</button></div>"; })() +
-    '<div class="kv"><div><b>Khách</b>' + chuKhachDu(S.nl, S.te, S.eb) + '</div><button class="u" data-act="openGuest">Sửa</button></div></div>' +
+      return '<div class="n3">' + o(S.vao, E ? "Check-in" : "Nhận phòng", S.d.cd.nhanPhong) + '<div class="n3-d">' + soDem(S.vao, S.ra) + (E ? " nights" : " đêm") + "</div>" + o(S.ra, E ? "Check-out" : "Trả phòng", S.d.cd.traPhong) + '<button class="ic-sua" data-act="openCal" aria-label="' + (E ? "Edit dates" : "Sửa ngày") + '"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button></div>"; })() +
+    '<div class="n3 n3-k"><div class="n3-o"><small>' + ((typeof laEN === "function" && laEN()) ? "Guests" : "Khách") + "</small><b>" + chuKhachDu(S.nl, S.te, S.eb) + '</b></div><button class="ic-sua" data-act="openGuest" aria-label="Sửa số khách"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button></div></div>' +
     '<div class="hr" style="margin:0"></div><form class="co-sec" id="frm" novalidate><h2>Thông tin liên hệ</h2>' +
     '<div class="f" id="f-ten"><label for="ten">Họ và tên</label><input id="ten" name="ten" autocomplete="name" maxlength="80" value="' + esc(FORM.ten) + '"></div>' +
     '<div class="f" id="f-sdt"><label for="sdt">📱 Số điện thoại</label><input id="sdt" name="sdt" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" value="' + esc(FORM.sdt) + '"></div>' +
