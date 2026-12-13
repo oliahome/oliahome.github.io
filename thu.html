@@ -976,6 +976,16 @@ html body #anGi .chips{display:grid!important;grid-template-columns:repeat(3,min
 html body #anGi .chips .chip{justify-content:center;padding:7px 4px!important;font-size:12.5px!important;white-space:nowrap;min-width:0}
 }
 </style>
+<style>
+@media (max-width:600px){
+html body #anGi .ag-ds{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body #anGi .ag-the:not(.mo){flex-direction:column!important;align-items:center!important;text-align:center;padding:8px 4px 7px!important;gap:4px!important}
+html body #anGi .ag-the:not(.mo) .ag-anh{width:40px!important;height:40px!important;min-width:40px}
+html body #anGi .ag-the:not(.mo) .ag-nd{align-items:center;width:100%}
+html body #anGi .ag-the:not(.mo) .ag-ten{font-size:12px!important;order:1}
+html body #anGi .ag-the:not(.mo) .ag-loai{order:2;font-size:10px!important;max-width:100%}
+}
+</style>
 
 </head>
 <body>
