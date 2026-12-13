@@ -555,6 +555,38 @@ html body .hero .fact{font-size:13.5px!important}html body .ag-loai,html body .a
 @media (min-width:761px){.cp-i{flex-basis:170px}}
 </style>
 <style>.cp-a{aspect-ratio:auto!important;height:92px;overflow:hidden}.cp-a img{height:92px!important;width:100%!important;object-fit:cover!important}.cp-i{flex-basis:132px}</style>
+<style>.sheet-box:has(#calPop)>.sheet-f{position:sticky;bottom:-1px;z-index:3;background:var(--bg,#fff);margin-bottom:-1px;box-shadow:0 -6px 12px -8px rgba(0,0,0,.18)}</style>
+<style>
+html body .cp-ds{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:visible;margin:0;padding:0}
+html body .cp-i{flex:none;min-width:0;border-radius:12px;padding:0 0 6px;gap:1px}
+html body .cp-a{height:auto!important;aspect-ratio:4/3!important}
+html body .cp-a img{height:100%!important;object-fit:cover;object-position:50% 62%}
+html body .cp-t{font-size:13px;padding:0 7px}
+html body .cp-g{font-size:13px;padding:0 7px}
+html body .cp-a i{font-size:11px;inset:auto 4px 4px 4px;padding:2px 4px}
+@media (min-width:761px){html body .cp-ds{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style>
+<style>
+@media (min-width:900px){
+#calPop:has(>.cp){display:grid;grid-template-columns:300px minmax(0,1fr);column-gap:28px;align-items:start}
+#calPop>.cp{grid-column:1;grid-row:1/span 3;margin:0}
+#calPop:has(>.cp)>:not(.cp){grid-column:2}
+html body #calPop .cp-ds{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+</style>
+<style>
+@media (max-width:760px){
+.sheet-box:has(#calPop>.cp){max-height:96%!important;min-height:0!important;padding:16px 18px 0!important;gap:10px!important}
+.sheet-box:has(#calPop>.cp)>.sheet-f{padding:10px 0 14px!important;bottom:0}
+#calPop:has(>.cp)>.legend{display:none}
+#calPop:has(>.cp)>.cal-top{margin-bottom:4px}
+#calPop:has(>.cp) .cal.thang .dd{height:40px!important;min-height:0!important;aspect-ratio:auto!important}
+html body #calPop .cp{margin-bottom:10px}
+html body #calPop .cp-h{margin-bottom:6px}
+html body #calPop .cp-a{aspect-ratio:16/10!important}
+html body #calPop .cp-t,html body #calPop .cp-g{line-height:1.25}
+}
+</style>
 
 </head>
 <body>
@@ -1306,7 +1338,7 @@ function veLichPop() {
       .sort(function(x, y) { return (y.ok - x.ok) || ((x.g ? x.g.tong : 9e9) - (y.g ? y.g.tong : 9e9)); });
     var soOk = ds.filter(function(x) { return x.ok; }).length;
     $("#calPop").insertAdjacentHTML("afterbegin", '<div class="cp"><div class="cp-h"><b>' + soOk + " phòng còn trống</b> <span class=\"muted\">· bấm để xem & đặt</span></div><div class=\"cp-ds\">" + ds.map(function(x) { var p = x.p;
-      return '<button type="button" class="cp-i' + (x.ok ? "" : " het") + '" data-act="cpPhong" data-v="' + esc(p.id) + '"' + (x.ok ? "" : " disabled") + '><span class="cp-a">' + (p.anh[0] ? imgTag(p.anh[0], 320, p.ten) : "") + (x.ok ? "" : '<i>' + esc(x.ly) + "</i>") + '</span><span class="cp-t">' + esc(p.icon) + " " + esc(p.ten) + '</span><span class="cp-g">' + (x.g ? "<b>" + tien(x.g.tong) + "</b>" : '<span class="muted">' + esc(x.ly) + "</span>") + "</span></button>"; }).join("") + "</div></div>");
+      return '<button type="button" class="cp-i' + (x.ok ? "" : " het") + '" data-act="cpPhong" data-v="' + esc(p.id) + '"' + (x.ok ? "" : " disabled") + '><span class="cp-a">' + (p.anh[0] ? imgTag(p.anh[0], 320, p.ten) : "") + (x.ok ? "" : '<i>' + esc(x.ly) + "</i>") + '</span><span class="cp-t">' + esc(p.icon) + " " + esc(p.ten) + '</span><span class="cp-g">' + (x.g ? "<b>" + (x.g.tong >= 1e6 ? String(+(x.g.tong / 1e6).toFixed(2)).replace(".", ",") + "tr" : nganK(x.g.tong)) + "</b>" : '<span class="muted">' + esc(x.ly) + "</span>") + "</span></button>"; }).join("") + "</div></div>");
   }
 }
 function chuExtra() {
