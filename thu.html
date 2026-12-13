@@ -903,6 +903,12 @@ html body .chips.loc4 .chip{width:100%;justify-content:center;white-space:nowrap
 .gui-k{border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:10px;background:#fff}
 .gui-k .co-cuoi{padding:0 4px 2px}
 </style>
+<style>
+html body .co-go ul{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important}
+html body .co-go li{background:none!important;border:0!important;box-shadow:none!important;padding:4px 0!important;font-size:11.5px!important;line-height:1.25;gap:5px!important}
+html body .co-go li i{font-size:24px}
+html body .co-go li span{display:block;-webkit-line-clamp:unset;white-space:nowrap}
+</style>
 
 </head>
 <body>
@@ -1890,11 +1896,11 @@ function veXacNhan() {
         "</ul>" +
         '<p class="co-canh"><i>⚠️</i><span>' + (E ? "Please read the policies carefully before booking.<br>No exceptions, thank you for understanding." : "Đọc thật kỹ quy định trước khi đặt.<br>Home không có ngoại lệ, mong bạn thông cảm.") + "</span></p>" +
         '<div class="policy warn co-go"><b>🪵 ' + (E ? "Wooden house" : "Nhà gỗ") + "</b><ul>" +
-        dong("🔥", "Không thuốc, nến", "No smoking") +
-        dong("🩴", "Để giày ở kệ ngoài nhà", "Shoes on the outside rack") +
-        dong("🍳", "Dọn bếp", "Clean kitchen") +
-        dong("🔇", "Không làm ồn 21h – 7h30", "Quiet 9pm – 7:30am") +
-        dong("🚫", "Không thú cưng", "No pets") + "</ul></div>"; })() +
+        dong("🔥", "Không<br>lửa", "No<br>fire") +
+        dong("🩴", "Giày<br>để ngoài", "Shoes<br>outside") +
+        dong("🍳", "Tự<br>dọn bếp", "Clean<br>kitchen") +
+        dong("🔇", "Yên lặng<br>21h–7h30", "Quiet<br>9pm–7:30") +
+        dong("🚫", "Không<br>thú cưng", "No<br>pets") + "</ul></div>"; })() +
     '<div class="gui-k"><button class="btn" id="nutGui" type="submit">Gửi yêu cầu đặt phòng</button>' +
     (function() { var E = typeof laEN === "function" && laEN(); return '<div class="co-cuoi"><b>' + (E ? "By sending you agree to the house rules." : "Gửi là đồng ý nội quy nhà.") + '</b><div><span>' + (E ? "Help" : "Hỗ trợ") + " " + esc(c.gioHoTro) + '</span><a href="tel:' + esc(String(c.sdt).replace(/\s/g, "")) + '">' + esc(c.sdt) + "</a></div></div></div>"; })() + "</form></div>" +
     '<aside class="sum"><div class="sum-h"><div class="th">' + (p.anh[0] ? imgTag(p.anh[0], 400, p.ten) : "") + '</div><div><div class="sum-t"><b>' + esc(p.icon) + " " + esc(p.ten) + "</b>" + (p.diem ? '<span class="star">' + sao() + " " + String(p.diem).replace(".", ",") + " <small>(" + p.soDanhGia + ")</small></span>" : "") + '</div><div class="sm muted sum-nh">' + esc(String(p.nhom || "").replace(/\s*trong phòng/i, "").replace(/\s*in room/i, "")) + "</div>" +
