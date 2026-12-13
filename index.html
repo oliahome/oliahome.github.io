@@ -1080,6 +1080,7 @@ html body #anGi .ag-the:not(.mo) .ag-loai{font-size:8.5px!important;letter-spaci
 #anGi.a9 .a9-vt small.a9-kmv{display:inline-block;margin-top:1px;padding:1px 5px;border-radius:999px;background:var(--m);color:#fff;font-weight:700;font-size:clamp(7px,11cqw,8.5px);line-height:1.25}
 #anGi.a9 .a9-duong{position:absolute;transform:translate(-50%,-50%);z-index:1;padding:2px 7px;border-radius:999px;background:#fffaf3;border:1px dashed #d9bfa0;color:#8a5a32;font-size:9px;font-weight:700;white-space:nowrap;pointer-events:none;animation:a9hien .4s forwards}
 </style>
+<style>#anGi.a9 .a9-loc{flex-wrap:wrap;justify-content:center;row-gap:6px}</style>
 
 </head>
 <body>
@@ -1970,7 +1971,7 @@ function nhomQuan(q) {
 var AG9_THEM = [];
 var AG9_HUB = ["Olia Home", "Túi Nướng Lavender", "Lẩu gà rau lỗ bình"];
 var AG9_CUM = ["Đợi Một Người · Yersin", "LeeJ Cafe", "Lam Chiều", "In the Forest", "Cây Cam Ngọt", "Cafe Vợt", "Chạm · Kem bơ", "Bánh căn Lệ", "Quyền Cafe · Phan Đình Phùng", "Nhà có 2 người", "Kem bơ Thanh Thảo", "Tiệm cà phê Túi Mơ To"];
-var AG9_IC = { "Olia": "🏡", "Nghỉ dưỡng": "🏡", "Dịch vụ": "🎞️" }, AG9_MAU = { "Olia": "#c8743f", "Nghỉ dưỡng": "#6d8a5a", "Dịch vụ": "#6b5a8a" };
+var AG9_IC = { "Check-in": "📸", "Olia": "🏡", "Nghỉ dưỡng": "🏡", "Dịch vụ": "🎞️" }, AG9_MAU = { "Check-in": "#b5527a", "Olia": "#c8743f", "Nghỉ dưỡng": "#6d8a5a", "Dịch vụ": "#6b5a8a" };
 function ag9Ds() {
   var ds = (S.d.quan || []).map(function(q) { var o = {}; for (var k in q) o[k] = q[k]; o.km = q.td && q.td.length > 1 ? Math.round(kmTu(OLIA_TD, q.td) * 10) / 10 : 0; return o; });
   AG9_THEM.forEach(function(t) { if (!ds.some(function(q) { return q.ten === t[0]; })) ds.push({ ten: t[0], loai: t[1], tt: 90, km: 0 }); });
@@ -1999,7 +2000,7 @@ var AG9_NEN = [
 ];
 function ag9NutGoiY() { return '<button type="button" class="a9-goiy" data-act="ag9GoiY">＋ ' + (laEN() ? "Suggest a place to Olia" : "Gợi ý quán cho Olia") + "</button>"; }
 function ag9MoGoiY() {
-  var en = laEN(), loai = [["Ăn uống", "🍲"], ["Cafe", "☕"], ["Ăn vặt", "🍢"], ["Ăn đêm", "🌙"], ["Săn mây · Cảnh", "⛰️"]], gan = [["Olia", "Olia"], ["Túi Nướng", "Túi Nướng"], ["Lẩu", "Lẩu gà rau lỗ bình"], ["", en ? "Elsewhere" : "Chỗ khác"]];
+  var en = laEN(), loai = [["Ăn uống", "🍲"], ["Cafe", "☕"], ["Ăn vặt", "🍢"], ["Ăn đêm", "🌙"], ["Săn mây · Cảnh", "⛰️"], ["Check-in", "📸"]], gan = [["Olia", "Olia"], ["Túi Nướng", "Túi Nướng"], ["Lẩu", "Lẩu gà rau lỗ bình"], ["", en ? "Elsewhere" : "Chỗ khác"]];
   var chip = function(ten, ds, mac) { return '<div class="a9-gy-c" data-ten="' + ten + '">' + ds.map(function(x) { return '<label><input type="radio" name="' + ten + '" value="' + esc(x[0]) + '"' + (x[0] === mac ? " checked" : "") + "><span>" + (x.length > 1 && /\p{Extended_Pictographic}/u.test(x[1]) ? x[1] + " " + esc(x[0]) : esc(x[1])) + "</span></label>"; }).join("") + "</div>"; };
   moSheet('<div class="sheet-h"><h3>＋ ' + (en ? "Suggest a place" : "Gợi ý quán cho Olia") + '</h3><button class="x" data-act="close" aria-label="Đóng">×</button></div><form class="a9-gy" id="a9Gy">' +
     '<div class="a9-gy-l">' + (en ? "Platform" : "Nền tảng") + '<div class="a9-gy-c a9-nen">' + AG9_NEN.map(function(n, k) { return '<label><input type="radio" name="nen" value="' + k + '"' + (k ? "" : " checked") + "><span>" + n.ic + " " + n.t + "</span></label>"; }).join("") + "</div></div>" +
@@ -2029,7 +2030,7 @@ function anGi() {
   var h = '<section class="wrap ag a9" id="anGi"><h2 class="sec-t">🍜 ' + (en ? "Eat, coffee & cloud hunting near Olia" : "Ăn gì · Cafe · Săn mây") + "</h2>" +
     '<div class="a9-kieu"><button type="button" data-act="ag9" data-k="dk" data-v="vt" aria-pressed="' + (dk === "vt") + '">◉ ' + (en ? "Nearby" : "Vệ tinh") + '</button><button type="button" data-act="ag9" data-k="dk" data-v="ds" aria-pressed="' + (dk === "ds") + '">☰ ' + (en ? "List" : "Danh sách") + "</button></div>";
   if (dk === "ds") {
-    var nh = [["*", "⭐", en ? "Olia picks" : "Olia gợi ý"], ["Ăn uống", "🍲", en ? "Meals" : "Ăn uống"], ["Cafe", "☕", "Cafe"], ["Ăn vặt", "🍢", en ? "Snacks" : "Ăn vặt"], ["Ăn đêm", "🌙", en ? "Late night" : "Ăn đêm"], ["Săn mây · Cảnh", "⛰️", en ? "Clouds · Views" : "Săn mây · Cảnh"]];
+    var nh = [["*", "⭐", en ? "Olia picks" : "Olia gợi ý"], ["Ăn uống", "🍲", en ? "Meals" : "Ăn uống"], ["Cafe", "☕", "Cafe"], ["Ăn vặt", "🍢", en ? "Snacks" : "Ăn vặt"], ["Ăn đêm", "🌙", en ? "Late night" : "Ăn đêm"], ["Săn mây · Cảnh", "⛰️", en ? "Clouds · Views" : "Săn mây · Cảnh"], ["Check-in", "📸", en ? "Photo spots" : "Check-in"]];
     var loc = function(k) { return ds.filter(function(q) { return q.loai !== "Olia" && (k === "*" ? q.tt <= 5 : q.loai === k); }); };
     var c = S.ag9dm || "*";
     h += '<div class="a9-dm">' + nh.map(function(n) { return '<button type="button" data-act="ag9" data-k="dm" data-v="' + esc(n[0]) + '" aria-pressed="' + (c === n[0]) + '"><i>' + n[1] + "</i><b>" + n[2] + "</b><small>" + loc(n[0]).length + (en ? " places" : " nơi") + "</small></button>"; }).join("") + "</div>" +
@@ -2039,8 +2040,8 @@ function anGi() {
   var sel = S.ag9tg || null, lc = S.ag9l || "an", vt = [];
   h += '<p class="a9-g">' + (en ? "Tap Olia, Túi Nướng or Lẩu to see places nearby" : "Bấm Olia, Túi Nướng hoặc Lẩu để xem quán gần") + "</p>";
   if (sel) {
-    h += '<div class="a9-loc">' + [["an", "🍲 " + (en ? "Eat" : "Ăn")], ["cafe", "☕ Cafe"], ["may", "⛰️ " + (en ? "Clouds" : "Săn mây")], ["het", en ? "All" : "Tất cả"]].map(function(o) { return '<button type="button" data-act="ag9" data-k="l" data-v="' + o[0] + '" aria-pressed="' + (lc === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</div>";
-    if (lc === "may") vt = ds.filter(function(q) { return q.loai === "Săn mây · Cảnh"; }).sort(function(a, b) { return a.km - b.km; }).map(function(q) { return q.ten; });
+    h += '<div class="a9-loc">' + [["an", "🍲 " + (en ? "Eat" : "Ăn")], ["cafe", "☕ Cafe"], ["may", "⛰️ " + (en ? "Clouds" : "Săn mây")], ["ci", "📸 Check-in"], ["het", en ? "All" : "Tất cả"]].map(function(o) { return '<button type="button" data-act="ag9" data-k="l" data-v="' + o[0] + '" aria-pressed="' + (lc === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</div>";
+    if (lc === "may" || lc === "ci") vt = ds.filter(function(q) { return q.loai === (lc === "ci" ? "Check-in" : "Săn mây · Cảnh"); }).sort(function(a, b) { return a.km - b.km; }).map(function(q) { return q.ten; });
     else {
       var coVe = ds.some(function(q) { return q.ve; }), khoa = sel === "Olia Home" ? "olia" : sel === "Túi Nướng Lavender" ? "túi" : "lẩu";
       var goc = coVe ? ds.filter(function(q) { return AG9_HUB.indexOf(q.ten) < 0 && String(q.ve || "").toLowerCase().indexOf(khoa) >= 0; }).map(function(q) { return q.ten; })
