@@ -596,6 +596,23 @@ html body #calPop .cp-g{padding:0 7px 0 0;white-space:nowrap;text-align:right}
 html body #calPop .cp-i.het .cp-g{display:none}
 @media (max-width:760px){html body #calPop .cp-t i{display:none}html body #calPop .cp-t,html body #calPop .cp-g{font-size:12.5px}}
 </style>
+<style>
+:root{--m-tot:#d3f0db;--m-vua:#fdeaa7;--m-it:#fcc8b8;--m-kin:#ecebe8}
+.dd.co-so.m-tot small{color:#17733a;opacity:1;font-weight:700}
+.dd.co-so.m-vua small{color:#8a5a00;opacity:1;font-weight:700}
+.dd.co-so.m-it small{color:#b3301a;opacity:1;font-weight:700}
+.dd.co-so.m-kin small{color:#9a958e;opacity:1}
+.dd.m-kin span{color:#a8a39c;text-decoration:line-through}
+.dd.m-kin:disabled span{text-decoration:none}
+.dd.co-so.s small,.dd.co-so.e small{color:inherit!important}
+.legend .lg{width:14px;height:14px}
+.lg.kin{position:relative}.lg.kin:after{content:"";position:absolute;left:2px;right:2px;top:6px;height:1.5px;background:#a8a39c}
+#calPop .legend{flex-wrap:nowrap;gap:12px;white-space:nowrap;margin-top:8px}
+@media (max-width:760px){#calPop:has(>.cp)>.legend{display:flex!important;font-size:12.5px}}
+html body #calPop .cp-i{position:relative}
+html body #calPop .cp-g{position:absolute;top:5px;right:5px;padding:2px 7px!important;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:12.5px;line-height:1.3;color:#222}
+html body #calPop .cp-t{grid-column:1/-1;padding:0 7px!important;text-overflow:ellipsis}
+</style>
 
 </head>
 <body>
@@ -1270,7 +1287,7 @@ function mucNgay(key, phongId) {
 }
 function chuThich(phongId) {
   var ds = phongId ? [["tot", "Còn trống, giá thường"], ["cao", "Còn trống, giá cao điểm"], ["kin", "Đã có khách"]]
-    : [["tot", "Còn nhiều phòng"], ["vua", "Còn 2–3 phòng"], ["it", "Còn 1 phòng"], ["kin", "Hết phòng"]];
+    : [["tot", "Còn 4+ phòng"], ["vua", "Còn 2–3"], ["it", "Còn 1"], ["kin", "Hết"]];
   return '<div class="legend">' + ds.map(function(x) { return '<span><i class="lg ' + x[0] + '"></i>' + x[1] + "</span>"; }).join("") + "</div>";
 }
 function veLich(el, phongId) {
