@@ -574,6 +574,19 @@ html body .cp-a i{font-size:11px;inset:auto 4px 4px 4px;padding:2px 4px}
 html body #calPop .cp-ds{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 }
 </style>
+<style>
+@media (max-width:760px){
+.sheet-box:has(#calPop>.cp){max-height:96%!important;min-height:0!important;padding:16px 18px 0!important;gap:10px!important}
+.sheet-box:has(#calPop>.cp)>.sheet-f{padding:10px 0 14px!important;bottom:0}
+#calPop:has(>.cp)>.legend{display:none}
+#calPop:has(>.cp)>.cal-top{margin-bottom:4px}
+#calPop:has(>.cp) .cal.thang .dd{height:40px!important;min-height:0!important;aspect-ratio:auto!important}
+html body #calPop .cp{margin-bottom:10px}
+html body #calPop .cp-h{margin-bottom:6px}
+html body #calPop .cp-a{aspect-ratio:16/10!important}
+html body #calPop .cp-t,html body #calPop .cp-g{line-height:1.25}
+}
+</style>
 
 </head>
 <body>
