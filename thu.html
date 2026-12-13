@@ -692,6 +692,23 @@ html body .ag-the:not(.mo) .ag-loai{white-space:nowrap;overflow:hidden;text-over
 html body .ag-the:not(.mo) .ag-ten{font-size:15px!important;-webkit-line-clamp:2}
 }
 </style>
+<style>
+@media (max-width:600px){
+html body .mosaic{margin-left:-12px!important;margin-right:-12px!important;width:auto!important;max-width:none}
+html body .host{flex-wrap:wrap;row-gap:12px}
+html body .host>.mxh{flex:1 1 100%;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:6px;width:auto!important}
+html body .host>.mxh>*{flex:none}
+html body #calInline .cal-top{display:flex;flex-wrap:wrap;row-gap:8px;align-items:center}
+html body #calInline .cal-top .seg{flex:1 1 100%;display:flex}
+html body #calInline .cal-top .seg button{flex:1;padding:0 6px;font-size:14px;white-space:nowrap}
+html body #calInline .cal-nav{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;background:var(--soft);border-radius:999px;padding:3px;gap:0}
+html body #calInline .cal-nav .rbtn{width:36px;height:32px;min-width:36px;border:0;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+html body #calInline .cal-nav .rbtn:disabled{background:transparent;box-shadow:none}
+html body #calInline .cal-nav .nav-th{display:inline;font-size:15px;font-weight:700}
+html body #calInline .cal-nav .sm{font-size:15px;padding:0 8px}
+html body #calInline .cal.thang .mon:only-child h4{display:none}
+}
+</style>
 
 </head>
 <body>
