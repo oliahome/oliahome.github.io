@@ -1054,6 +1054,11 @@ html body #anGi .ag-the:not(.mo) .ag-loai{font-size:8.5px!important;letter-spaci
 .a9-mx{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center}.a9-mx.fb{background:#1877f2}.a9-mx.tt{background:#111}
 .a9-gg{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;background:#f8f1e7}
 </style>
+<style>
+#anGi.a9 .a9-lg{height:auto!important;aspect-ratio:1/1}
+#anGi.a9 .a9-lg img,#anGi.a9 .a9-ic img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;z-index:1}
+#anGi.a9 .a9-g{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
 
 </head>
 <body>
@@ -1977,7 +1982,7 @@ function anGi() {
     return h + "</section>";
   }
   var sel = S.ag9tg || null, lc = S.ag9l || "an", vt = [];
-  h += '<p class="a9-g">' + (en ? "① Tap Olia, Túi Nướng or Lẩu ② Pick Eat · Cafe · Clouds ③ Tap a place" : "① Bấm Olia / Túi Nướng / Lẩu ② Chọn Ăn · Cafe · Săn mây ③ Bấm quán") + "</p>";
+  h += '<p class="a9-g">' + (en ? "Tap Olia, Túi Nướng or Lẩu to see places nearby" : "Bấm Olia, Túi Nướng hoặc Lẩu để xem quán gần") + "</p>";
   if (sel) {
     h += '<div class="a9-loc">' + [["an", "🍲 " + (en ? "Eat" : "Ăn")], ["cafe", "☕ Cafe"], ["may", "⛰️ " + (en ? "Clouds" : "Săn mây")], ["het", en ? "All" : "Tất cả"]].map(function(o) { return '<button type="button" data-act="ag9" data-k="l" data-v="' + o[0] + '" aria-pressed="' + (lc === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</div>";
     if (lc === "may") vt = ds.filter(function(q) { return q.loai === "Săn mây · Cảnh"; }).sort(function(a, b) { return a.km - b.km; }).map(function(q) { return q.ten; });
