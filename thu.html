@@ -914,6 +914,13 @@ html body .gui-k{gap:6px}
 html body .co-cuoi>b{text-align:center;font-size:13px;margin-bottom:6px}
 html body .co-cuoi>div{border-top:1px solid var(--line);padding-top:8px}
 </style>
+<style>
+html body .co-gon li{align-items:flex-start}
+html body .co-gon li>span{flex:1;min-width:0}
+html body .huy3{display:grid;width:100%;box-sizing:border-box;grid-template-columns:1fr auto;margin-top:6px}
+html body .co-gon li{white-space:nowrap}
+html body .co-gon .huy3,html body .co-gon .huy3 *{white-space:nowrap}
+</style>
 
 </head>
 <body>
@@ -1895,9 +1902,9 @@ function veXacNhan() {
       var nw = function(x) { return '<span class="nw">' + x + "</span>"; }, cham = '<span class="cham"> · </span>';
       var dong = function(ic, vi, en) { return "<li><i>" + ic + "</i><span>" + (E ? en : vi) + "</span></li>"; };
       return '<ul class="co-gon">' +
-        dong("💳", nw("Chuyển cọc qua QR sau khi gửi") + cham + nw("giữ phòng " + c.gioGiu + " giờ"), nw("Pay deposit by QR after sending") + cham + nw("held " + c.gioGiu + "h")) +
+        dong("💳", "Cọc qua QR · giữ phòng " + c.gioGiu + " giờ", "Deposit by QR · held " + c.gioGiu + "h") +
         dong("↩️", '<b>Huỷ phòng</b> <button class="u" type="button" data-act="chinhSach">Chi tiết</button><span class="huy3"><span>≥ 14 ngày</span><b>Miễn phí</b><span>8 – 13 ngày</span><b>Hoàn 50%</b><span>&lt; 7 ngày</span><b>Không hoàn</b></span>', '<b>Cancellation</b> <button class="u" type="button" data-act="chinhSach">Details</button><span class="huy3"><span>14+ days</span><b>Free</b><span>8 – 13 days</span><b>50% back</b><span>&lt; 7 days</span><b>No refund</b></span>') +
-        dong("🔁", nw("Trùng lịch kênh khác:") + " " + nw("hoàn cọc hoặc đổi phòng"), nw("Double-booked elsewhere:") + " " + nw("refund or room change")) +
+        dong("🔁", "Trùng lịch: hoàn cọc hoặc đổi phòng", "Double-booked: refund or room change") +
         "</ul>" +
         '<p class="co-canh"><i>⚠️</i><span>' + (E ? "Please read the policies carefully before booking.<br>No exceptions, thank you for understanding." : "Đọc thật kỹ quy định trước khi đặt.<br>Home không có ngoại lệ, mong bạn thông cảm.") + "</span></p>" +
         '<div class="policy warn co-go"><b>🪵 ' + (E ? "Wooden house" : "Nhà gỗ") + "</b><ul>" +
