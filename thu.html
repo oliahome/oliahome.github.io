@@ -735,6 +735,17 @@ html body footer .mxh>*{flex:none;width:38px!important;height:38px!important;min
 .co-gon{background:var(--soft);border-radius:14px;padding:12px 14px}
 .co-go ul{gap:5px;margin-top:6px}
 </style>
+<style>
+.co-go ul{flex-direction:row!important;flex-wrap:wrap;gap:6px!important}
+.co-go li{background:#fff;border-radius:999px;padding:4px 10px 4px 8px;font-size:13.5px!important;gap:4px!important;align-items:center!important}
+.co-go li i{width:auto!important}
+.co-gon li{font-size:14px}
+@media (max-width:600px){
+html body .amen{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px 12px!important}
+html body .amen>div{font-size:14px;line-height:1.35}
+html body .amen>div:nth-last-child(-n+2){grid-column:1/-1}
+}
+</style>
 
 </head>
 <body>
@@ -1345,17 +1356,17 @@ function veChiTiet() {
     '<div class="hr"></div><h3 class="sec-t">Điều cần biết</h3><div class="amen">' +
     (function() { var E = typeof laEN === "function" && laEN(), pt = c.phuThu || {};
       var d = function(ic, vi, en) { return '<div><span class="ic">' + ic + "</span><span>" + (E ? en : vi) + "</span></div>"; };
-      return d("🕑", "Nhận phòng từ " + esc(c.nhanPhong) + " · trả trước " + esc(c.traPhong), "Check-in from " + esc(c.nhanPhong) + " · check-out by " + esc(c.traPhong)) +
-        d("💳", "Cọc " + c.coc + "% (lễ, Tết " + (c.cocLe || 100) + "%), còn lại trả khi nhận phòng", "Deposit " + c.coc + "% (holidays " + (c.cocLe || 100) + "%), rest at check-in") +
-        d("➕", "Thêm khách: " + nganK(pt.nlThuong) + "/người lớn, " + nganK(pt.teThuong) + "/trẻ em mỗi đêm (lễ " + nganK(pt.nlLe) + "/" + nganK(pt.teLe) + ")", "Extra guest: " + nganK(pt.nlThuong) + "/adult, " + nganK(pt.teThuong) + "/child per night (holidays " + nganK(pt.nlLe) + "/" + nganK(pt.teLe) + ")") +
-        d("👶", "Bé dưới 2 tuổi miễn phí (tối đa " + (c.emBeToiDa || 2) + "), chưa có đồ cho bé", "Babies under 2 free (max " + (c.emBeToiDa || 2) + "), no baby gear") +
-        d("🔥", "Nhà gỗ: không hút thuốc, nến, nhang", "Wooden house: no smoking, candles or incense") +
-        d("🩴", "Bỏ giày ngoài, có dép trong nhà", "Shoes off, slippers provided") +
-        d("🍳", "Bếp chung: dọn và tắt bếp sau khi nấu", "Shared kitchen: clean up, stove off after use") +
-        d("🧺", "Máy giặt, máy sấy, bàn ủi, mì gói: dùng tự do", "Washer, dryer, iron, instant noodles: free to use") +
-        d("🛒", "Tạp hoá 100 m: ra cổng rẽ trái", "Grocery 100 m: out the gate, turn left") +
-        d("🔇", "Yên lặng trước 9h và sau 21h", "Quiet before 9am and after 9pm") +
-        d("🚫", "Không nhận thú cưng", "No pets"); })() +
+      return d("🕑", "Nhận " + esc(c.nhanPhong) + " · trả " + esc(c.traPhong), "In " + esc(c.nhanPhong) + " · out " + esc(c.traPhong)) +
+        d("💳", "Cọc " + c.coc + "% (lễ " + (c.cocLe || 100) + "%)", "Deposit " + c.coc + "% (holidays " + (c.cocLe || 100) + "%)") +
+        d("➕", "Thêm người " + nganK(pt.nlThuong) + ", trẻ " + nganK(pt.teThuong) + "/đêm", "Extra adult " + nganK(pt.nlThuong) + ", child " + nganK(pt.teThuong) + "/night") +
+        d("👶", "Bé &lt;2 tuổi miễn phí", "Babies under 2 free") +
+        d("🔥", "Không thuốc, nến", "No smoking") +
+        d("🩴", "Bỏ giày", "Shoes off") +
+        d("🍳", "Bếp chung, tự dọn", "Shared kitchen") +
+        d("🧺", "Giặt, sấy, ủi miễn phí", "Free laundry & iron") +
+        d("🛒", "Tạp hoá 100 m", "Grocery 100 m") +
+        d("🔇", "Yên 21h–9h", "Quiet 9pm–9am") +
+        d("🚫", "Không thú cưng", "No pets"); })() +
     '<div><span class="ic">🛎️</span><span>' + ((typeof laEN === "function" && laEN()) ? "Need help: " : "Cần hỗ trợ: ") + '<a href="tel:' + esc(String(c.sdt).replace(/\s/g, "")) + '">📞 ' + esc(c.sdt) + "</a> (" + esc(c.gioHoTro) + ")" +
     (c.facebook ? ' · <a href="' + esc(c.facebook) + '" target="_blank" rel="noopener">💬 Page Facebook</a>' : "") + "</span></div>" +
     '<div><span class="ic">📍</span><span><a href="' + esc(c.banDo) + '" target="_blank" rel="noopener">' + esc(c.diaChi) + "</a></span></div></div>" +
@@ -1710,16 +1721,16 @@ function veXacNhan() {
     (function() { var E = typeof laEN === "function" && laEN();
       var dong = function(ic, vi, en) { return "<li><i>" + ic + "</i><span>" + (E ? en : vi) + "</span></li>"; };
       return '<ul class="co-gon">' +
-        dong("💳", "Cọc <b>" + tien(t.coc) + "</b> (" + t.ptCoc + "%) bằng QR ngay sau khi gửi · giữ phòng " + c.gioGiu + " giờ · còn lại trả khi nhận phòng.", "Deposit <b>" + tien(t.coc) + "</b> (" + t.ptCoc + "%) by QR right after sending · room held " + c.gioGiu + "h · rest paid at check-in.") +
-        dong("↩️", 'Huỷ trước 14 ngày: miễn phí · 8–13 ngày: hoàn 50% · dưới 7 ngày: không hoàn. <button class="u" type="button" data-act="chinhSach">Chi tiết</button>', 'Cancel 14+ days ahead: free · 8–13 days: 50% back · under 7 days: no refund. <button class="u" type="button" data-act="chinhSach">Details</button>') +
-        dong("🔁", "Nếu phòng vừa được đặt ở kênh khác, Olia hoàn cọc hoặc đổi ngày/phòng cho bạn.", "If the room was just booked elsewhere, Olia refunds or moves your dates/room.") +
+        dong("💳", "Cọc <b>" + tien(t.coc) + "</b> qua QR · giữ phòng " + c.gioGiu + " giờ", "Deposit <b>" + tien(t.coc) + "</b> by QR · held " + c.gioGiu + "h") +
+        dong("↩️", 'Huỷ ≥14 ngày miễn phí · 8–13 ngày 50% · &lt;7 ngày không hoàn <button class="u" type="button" data-act="chinhSach">Chi tiết</button>', 'Cancel 14+ days free · 8–13 days 50% · &lt;7 days no refund <button class="u" type="button" data-act="chinhSach">Details</button>') +
+        dong("🔁", "Trùng lịch kênh khác: hoàn cọc hoặc đổi phòng", "Double-booked elsewhere: refund or room change") +
         "</ul>" +
         '<div class="policy warn co-go"><b>🪵 ' + (E ? "Wooden house" : "Nhà gỗ") + "</b><ul>" +
-        dong("🔥", "Không hút thuốc, nến, nhang", "No smoking, candles or incense") +
-        dong("🩴", "Bỏ giày ngoài, có dép trong nhà", "Shoes off, slippers provided") +
-        dong("🍳", "Dọn bếp và tắt bếp sau khi nấu", "Clean up and turn off the stove") +
-        dong("🔇", "Yên lặng trước 9h và sau 21h", "Quiet before 9am and after 9pm") +
-        dong("🚫", "Không nhận thú cưng", "No pets") + "</ul></div>"; })() +
+        dong("🔥", "Không thuốc, nến", "No smoking") +
+        dong("🩴", "Bỏ giày", "Shoes off") +
+        dong("🍳", "Dọn bếp", "Clean kitchen") +
+        dong("🔇", "Yên 21h–9h", "Quiet 9pm–9am") +
+        dong("🚫", "Không thú cưng", "No pets") + "</ul></div>"; })() +
     '<button class="btn" id="nutGui" type="submit">Gửi yêu cầu đặt phòng</button>' +
     '<p class="sm muted">' + ((typeof laEN === "function" && laEN()) ? "By sending you agree to the house rules. Help: " : "Gửi là đồng ý nội quy nhà. Hỗ trợ: ") + esc(c.sdt) + " (" + esc(c.gioHoTro) + ").</p></form></div>" +
     '<aside class="sum"><div class="sum-h"><div class="th">' + (p.anh[0] ? imgTag(p.anh[0], 400, p.ten) : "") + '</div><div><b>' + esc(p.icon) + " " + esc(p.ten) + '</b><div class="sm muted">' + esc(p.nhom) + "</div>" +
