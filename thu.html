@@ -943,6 +943,23 @@ html body .co-gon{gap:6px}
 <style>
 html body .lang b{background:#fde3d1!important;color:#a4511f!important}
 </style>
+<style>
+.n4{position:relative;display:flex;align-items:stretch;background:var(--soft);border-radius:14px}
+.n4 button{background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;padding:8px 12px}
+.n4-d{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.n4-k{border-left:1px solid #e2ddd4!important;padding-right:30px!important;flex:none}
+.n4 .n3-o b{font-size:18px;line-height:1.15}
+.n4 .n3-o small{font-size:12px;color:var(--muted)}
+.n4 .n3-o span{font-size:12px;color:var(--muted)}
+.n4 .n3-d{padding:3px 8px;font-size:12px}
+.n4-sua{position:absolute;right:8px;top:8px;color:#a4511f;pointer-events:none;display:flex}
+.n4 button:active{background:#e9e4da}
+</style>
+<style>
+.n4 button{position:relative}
+.n4-d{padding-right:28px!important}
+.n4-sua{right:6px;top:6px}
+</style>
 
 </head>
 <body>
@@ -1907,8 +1924,9 @@ function veXacNhan() {
     '<div class="co-sec"><h2>Chuyến đi của bạn</h2>' +
     (function() { var E = typeof laEN === "function" && laEN(), th = E ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["CN", "T2", "T3", "T4", "T5", "T6", "T7"], nam = S.d.homNay.slice(0, 4);
       var o = function(k, nhan, gio) { var d = dk(k); return '<div class="n3-o"><small>' + nhan + "</small><b>" + d.getDate() + "/" + (d.getMonth() + 1) + (k.slice(0, 4) !== nam ? "/" + k.slice(0, 4) : "") + "</b><span>" + th[d.getDay()] + " · " + esc(gio) + "</span></div>"; };
-      return '<div class="n3w"><div class="n3">' + o(S.vao, E ? "Check-in" : "Nhận phòng", S.d.cd.nhanPhong) + '<div class="n3-d">' + soDem(S.vao, S.ra) + (E ? " nights" : " đêm") + "</div>" + o(S.ra, E ? "Check-out" : "Trả phòng", S.d.cd.traPhong) + '<button class="ic-sua" data-act="openCal" aria-label="' + (E ? "Edit dates" : "Sửa ngày") + '"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button></div>'; })() +
-    '<div class="n3-k"><div class="n3-o"><small>' + ((typeof laEN === "function" && laEN()) ? "Guests" : "Khách") + "</small><b>" + chuKhachDu(S.nl, S.te, S.eb) + '</b></div><button class="ic-sua" data-act="openGuest" aria-label="Sửa số khách"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button></div></div></div>' +
+      var tong = S.nl + S.te + S.eb;
+      return '<div class="n4"><button type="button" class="n4-d" data-act="openCal" aria-label="' + (E ? "Edit dates" : "Sửa ngày") + '">' + o(S.vao, E ? "Check-in" : "Nhận phòng", S.d.cd.nhanPhong) + '<span class="n3-d">' + soDem(S.vao, S.ra) + (E ? " nights" : " đêm") + "</span>" + o(S.ra, E ? "Check-out" : "Trả phòng", S.d.cd.traPhong) + '<i class="n4-sua"><svg class="ic-but" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M11 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6M18.4 2.6a2 2 0 0 1 2.8 2.8L12 14.6 8 16l1.4-4z"/></svg></i></button><button type="button" class="n4-k" data-act="openGuest" aria-label="' + (E ? "Edit guests" : "Sửa số khách") + '"><div class="n3-o"><small>' + (E ? "Guests" : "Khách") + "</small><b>" + tong + "</b><span>" + (E ? "people" : "người") + "</span></div><i class="n4-sua"><svg class="ic-but" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M11 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6M18.4 2.6a2 2 0 0 1 2.8 2.8L12 14.6 8 16l1.4-4z"/></svg></i></button></div>'; })() +
+    '</div>' +
     '<div class="hr" style="margin:0"></div><form class="co-sec" id="frm" novalidate><h2>Thông tin liên hệ</h2>' +
     '<div class="f-nhom"><div class="f" id="f-ten"><label for="ten">Họ và tên</label><input id="ten" name="ten" autocomplete="name" maxlength="80" value="' + esc(FORM.ten) + '"></div>' +
     '<div class="f" id="f-sdt"><label for="sdt">📱 Số điện thoại</label><input id="sdt" name="sdt" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" value="' + esc(FORM.sdt) + '"></div>' +
