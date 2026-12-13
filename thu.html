@@ -630,6 +630,12 @@ html body #calPop .cp-t{grid-column:1/-1;padding:0 7px!important;text-overflow:e
 .sheet-box:has(#calPop)>.sheet-f .btn{min-height:0;height:38px;padding:0 20px;font-size:15px;border-radius:10px}
 .sheet-box:has(#calPop)>.sheet-f .u{font-size:14px}
 </style>
+<style>
+html body #calPop .cp-t{font-weight:600;color:#222;display:block}
+#calPop .cp-ma{display:inline-block;color:#fff;font-size:11px;font-weight:700;line-height:1;padding:3px 5px;border-radius:6px;margin-right:5px;vertical-align:1px;letter-spacing:.2px}
+html body #calPop .cp-g b{color:#c0561b}
+#calPop .cp-i.het .cp-ma{background:#9a958e!important}
+</style>
 
 </head>
 <body>
@@ -1383,7 +1389,7 @@ function veLichPop() {
       .sort(function(x, y) { return (y.ok - x.ok) || ((x.g ? x.g.tong : 9e9) - (y.g ? y.g.tong : 9e9)); });
     var soOk = ds.filter(function(x) { return x.ok; }).length;
     $("#calPop").insertAdjacentHTML("afterbegin", '<div class="cp"><div class="cp-h"><b>' + soOk + " phòng còn trống</b> <span class=\"muted\">· bấm để xem & đặt</span></div><div class=\"cp-ds\">" + ds.map(function(x) { var p = x.p;
-      return '<button type="button" class="cp-i' + (x.ok ? "" : " het") + '" data-act="cpPhong" data-v="' + esc(p.id) + '"' + (x.ok ? "" : " disabled") + '><span class="cp-a">' + (p.anh[0] ? imgTag(p.anh[0], 320, p.ten) : "") + (x.ok ? "" : '<i>' + esc(x.ly) + "</i>") + '</span><span class="cp-t"><i>' + esc(p.icon) + "</i>" + esc(p.ten) + '</span><span class="cp-g">' + (x.g ? "<b>" + (x.g.tong >= 1e6 ? String(+(x.g.tong / 1e6).toFixed(2)).replace(".", ",") + "tr" : nganK(x.g.tong)) + "</b>" : '<span class="muted">' + esc(x.ly) + "</span>") + "</span></button>"; }).join("") + "</div></div>");
+      return '<button type="button" class="cp-i' + (x.ok ? "" : " het") + '" data-act="cpPhong" data-v="' + esc(p.id) + '"' + (x.ok ? "" : " disabled") + '><span class="cp-a">' + (p.anh[0] ? imgTag(p.anh[0], 320, p.ten) : "") + (x.ok ? "" : '<i>' + esc(x.ly) + "</i>") + '</span><span class="cp-t"><i>' + esc(p.icon) + "</i>" + (function() { var m = /^(\S+)\s+(.+)$/.exec(p.ten || ""), mau = { blue: "#2f6db5", tan: "#a87a45", purple: "#7a4aa0", beige: "#b39a6b", indigo: "#3b3a8c", olive: "#6b7a2b" }[String(p.id).toLowerCase()] || "#555"; return m ? '<b class="cp-ma" style="background:' + mau + '">' + esc(m[1]) + "</b>" + esc(m[2]) : esc(p.ten); })() + '</span><span class="cp-g">' + (x.g ? "<b>" + (x.g.tong >= 1e6 ? String(+(x.g.tong / 1e6).toFixed(2)).replace(".", ",") + "tr" : nganK(x.g.tong)) + "</b>" : '<span class="muted">' + esc(x.ly) + "</span>") + "</span></button>"; }).join("") + "</div></div>");
   }
 }
 function chuExtra() {
