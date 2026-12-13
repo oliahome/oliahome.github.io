@@ -93,8 +93,8 @@ h2{font-size:18px;margin:6px 0 2px}.mo{font-size:12px;color:#8a7a68;margin:0 0 1
 .w8-ten{text-align:center;margin:-2px 0 8px;font:700 15px/1.2 inherit;min-height:36px}.w8-ten small{display:block;font:500 11.5px inherit;color:#9a8a77}
 
 .tg{position:relative;width:100%;aspect-ratio:1/1.02;border-radius:28px;background:radial-gradient(circle at 50% 50%,#fff 0,#f8efe3 70%);overflow:hidden;margin:4px 0 8px;border:1px solid #efe4d5}
-.tg button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:2px solid var(--m);background:#fff;display:grid;place-items:center;align-content:center;gap:2px;text-align:center;font:inherit;padding:0;transition:left .45s cubic-bezier(.3,1.3,.5,1),top .45s cubic-bezier(.3,1.3,.5,1),width .45s,height .45s,opacity .3s;box-shadow:0 4px 14px #0001}
-.tg .hub{border-width:3px}.tg .hub .ic{width:46%;height:46%;font-size:26px;border-radius:50%}.tg .hub b{font-size:12px;line-height:1.15;padding:0 6px}
+.tg button,.tg a.vt2{position:absolute;color:inherit;text-decoration:none;transform:translate(-50%,-50%);border-radius:50%;border:2px solid var(--m);background:#fff;display:grid;place-items:center;align-content:center;gap:2px;text-align:center;font:inherit;padding:0;transition:left .45s cubic-bezier(.3,1.3,.5,1),top .45s cubic-bezier(.3,1.3,.5,1),width .45s,height .45s,opacity .3s;box-shadow:0 4px 14px #0001}
+.tg .hub{border-width:3px}.tg .hub .ic{width:58%;height:58%;font-size:26px;border-radius:50%}.tg .hub b{font-size:12px;line-height:1.15;padding:0 6px}
 .tg .hub.nho b{font-size:8.5px}.tg .hub.nho .ic{width:52%;height:52%;font-size:16px}
 .tg .vt2{width:18%;height:18%;opacity:0;animation:hien .4s forwards}.tg .vt2 i{font-style:normal;font-size:18px;line-height:1}.tg .vt2 b{font-size:8.5px;line-height:1.1;padding:0 3px;max-height:2.2em;overflow:hidden}
 @keyframes hien{from{opacity:0;transform:translate(-50%,-50%) scale(.3)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
@@ -157,8 +157,8 @@ h+='<div class="tg">';var vt3=[];if(sel){vt3=loc==="may"?Q.filter(q=>q.loai==="S
 if(sel&&vt3.length){h+='<svg viewBox="0 0 100 100" preserveAspectRatio="none">'+vt3.map(function(x,i){var a=-Math.PI/2+i*2*Math.PI/vt3.length;return '<line x1="50" y1="54" x2="'+(50+36*Math.cos(a))+'" y2="'+(54+35*Math.sin(a))+'" stroke="#e6d2b8" stroke-width=".35" stroke-dasharray="1 1"/>'}).join("")+'</svg>'}
 var khac=HUB.filter(function(x){return x!==sel});
 HUB.forEach(function(x,i){var q=tim(x),L,T,W,nho="";if(!sel){L=[50,26,74][i];T=[27,68,68][i];W=31}else if(x===sel){L=50;T=54;W=27}else{var j=khac.indexOf(x);L=[11,89][j];T=10;W=17;nho=" nho"}
-h+='<button class="hub'+nho+'" style="--m:'+(M[q.loai]||"#c8743f")+';left:'+L+'%;top:'+T+'%;width:'+W+'%;height:'+W*0.98+'%" onclick="_tg=_tg===\''+x+'\'?null:\''+x+'\';ve()">'+ic(q)+'<b>'+(x==="Olia Home"?"Olia Home":x)+'</b></button>'});
-vt3.forEach(function(x,i){var q=tim(x),a=-Math.PI/2+i*2*Math.PI/vt3.length;h+='<button class="vt2" style="--m:'+(M[q.loai]||"#7a6a55")+';left:'+(50+36*Math.cos(a))+'%;top:'+(54+35*Math.sin(a))+'%;animation-delay:'+(i*35)+'ms"><i>'+(IC[q.loai]||"📍")+'</i><b>'+x.split(" · ")[0]+'</b></button>'});
+h+='<button class="hub'+nho+'" style="--m:'+(M[q.loai]||"#c8743f")+';left:'+L+'%;top:'+T+'%;width:'+W+'%;height:'+W*0.98+'%" onclick="window._tg=window._tg===\''+x+'\'?null:\''+x+'\';ve()">'+ic(q)+'<b>'+(x==="Olia Home"?"Olia Home":x)+'</b></button>'});
+vt3.forEach(function(x,i){var q=tim(x),a=-Math.PI/2+i*2*Math.PI/vt3.length;h+='<a class="vt2" href="'+gg(q)+'" target="_blank" rel="noopener" style="--m:'+(M[q.loai]||"#7a6a55")+';left:'+(50+36*Math.cos(a))+'%;top:'+(54+35*Math.sin(a))+'%;animation-delay:'+(i*35)+'ms"><i>'+(IC[q.loai]||"📍")+'</i><b>'+x.split(" · ")[0]+'</b></button>'});
 if(sel&&!vt3.length)h+='<p style="position:absolute;bottom:8%;width:100%;text-align:center;font-size:12px;color:#9a8a77">Chưa có quán loại này gần đây</p>';
 return h+'</div>'}
 var KIEU=[
