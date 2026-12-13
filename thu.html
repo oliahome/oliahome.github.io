@@ -1987,19 +1987,27 @@ function ag9Dong(q) {
   var mx = (q.fb ? '<a class="a9-mx fb" href="' + esc(q.fb) + '" target="_blank" rel="noopener" aria-label="Facebook">' + AG9_SVG_FB + "</a>" : "") + (q.tt2 ? '<a class="a9-mx tt" href="' + esc(q.tt2) + '" target="_blank" rel="noopener" aria-label="TikTok">' + AG9_SVG_TT + "</a>" : "");
   return '<div class="a9-dong">' + ag9Logo(q, "a9-ic") + "<b>" + esc(q.ten) + '</b><span class="a9-km">' + ag9Km(q) + '</span><span class="a9-sao">' + (q.tt <= 5 ? "⭐" : "") + "</span>" + (mx || '<span class="a9-mx"></span>') + '<a class="a9-gg" href="' + esc(quanMap(q)) + '" target="_blank" rel="noopener" aria-label="Google Maps">' + AG9_SVG_GG + "</a></div>";
 }
+var AG9_NEN = [
+  { t: "Google Maps", ic: "📍", p: "https://maps.app.goo.gl/…", l: function(en) { return en ? "Paste the Google Maps link" : "Dán link Google Maps của quán"; }, h: function(en) { return (en ? "Open the place → Share → Copy link." : "Mở quán → Chia sẻ → Sao chép đường liên kết.") + ' <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent("Đà Lạt") + '" target="_blank" rel="noopener">' + (en ? "Open Google Maps" : "Mở Google Maps") + "</a>"; } },
+  { t: "Facebook", ic: "ⓕ", p: "https://facebook.com/…", l: function(en) { return en ? "Paste the Facebook page link" : "Dán link trang Facebook của quán"; }, h: function(en) { return en ? "Open the page → ⋯ → Copy link." : "Mở trang quán → ⋯ → Sao chép liên kết."; } },
+  { t: "Instagram", ic: "◎", p: "https://instagram.com/…", l: function(en) { return en ? "Paste the Instagram link" : "Dán link Instagram của quán"; }, h: function(en) { return en ? "Open the profile → ⋯ → Copy profile URL." : "Mở trang quán → ⋯ → Sao chép URL trang cá nhân."; } },
+  { t: "TikTok", ic: "♪", p: "https://tiktok.com/@…", l: function(en) { return en ? "Paste the TikTok link" : "Dán link TikTok của quán"; }, h: function(en) { return en ? "Open the profile or video → Share → Copy link." : "Mở trang hoặc video quán → Chia sẻ → Sao chép liên kết."; } }
+];
 function ag9NutGoiY() { return '<button type="button" class="a9-goiy" data-act="ag9GoiY">＋ ' + (laEN() ? "Suggest a place to Olia" : "Gợi ý quán cho Olia") + "</button>"; }
 function ag9MoGoiY() {
   var en = laEN(), loai = [["Ăn uống", "🍲"], ["Cafe", "☕"], ["Ăn vặt", "🍢"], ["Ăn đêm", "🌙"], ["Săn mây · Cảnh", "⛰️"]], gan = [["Olia", "Olia"], ["Túi Nướng", "Túi Nướng"], ["Lẩu", "Lẩu gà rau lỗ bình"], ["", en ? "Elsewhere" : "Chỗ khác"]];
   var chip = function(ten, ds, mac) { return '<div class="a9-gy-c" data-ten="' + ten + '">' + ds.map(function(x) { return '<label><input type="radio" name="' + ten + '" value="' + esc(x[0]) + '"' + (x[0] === mac ? " checked" : "") + "><span>" + (x.length > 1 && /\p{Extended_Pictographic}/u.test(x[1]) ? x[1] + " " + esc(x[0]) : esc(x[1])) + "</span></label>"; }).join("") + "</div>"; };
   moSheet('<div class="sheet-h"><h3>＋ ' + (en ? "Suggest a place" : "Gợi ý quán cho Olia") + '</h3><button class="x" data-act="close" aria-label="Đóng">×</button></div><form class="a9-gy" id="a9Gy">' +
-    '<label class="a9-gy-l"><span>📍 ' + (en ? "Paste the Google Maps link" : "Dán link Google Maps của quán") + '</span><input name="link" type="url" inputmode="url" maxlength="300" placeholder="https://maps.app.goo.gl/…"></label>' +
-    '<p class="a9-gy-h">' + (en ? "On Google Maps: open the place → Share → Copy link." : "Trên Google Maps: mở quán → Chia sẻ → Sao chép đường liên kết.") + ' <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent("Đà Lạt") + '" target="_blank" rel="noopener">' + (en ? "Open Google Maps" : "Mở Google Maps") + "</a></p>" +
+    '<div class="a9-gy-l">' + (en ? "Platform" : "Nền tảng") + '<div class="a9-gy-c a9-nen">' + AG9_NEN.map(function(n, k) { return '<label><input type="radio" name="nen" value="' + k + '"' + (k ? "" : " checked") + "><span>" + n.ic + " " + n.t + "</span></label>"; }).join("") + "</div></div>" +
+    '<label class="a9-gy-l"><span id="a9NenL">' + AG9_NEN[0].l(en) + '</span><input name="link" type="url" inputmode="url" maxlength="300" placeholder="' + AG9_NEN[0].p + '"></label>' +
+    '<p class="a9-gy-h" id="a9NenH">' + AG9_NEN[0].h(en) + "</p>" +
     '<label class="a9-gy-l">' + (en ? "Place name (auto from link if empty)" : "Tên quán (để trống sẽ tự lấy từ link)") + '<input name="ten" maxlength="80" autocomplete="off"></label>' +
     '<div class="a9-gy-l">' + (en ? "Type" : "Loại") + chip("loai", loai, "Ăn uống") + "</div>" +
     '<div class="a9-gy-l">' + (en ? "Near" : "Gần") + chip("gan", gan, "Olia") + "</div>" +
     '<label class="a9-gy-l">' + (en ? "Why you like it" : "Vì sao bạn thích") + '<textarea name="ghi" rows="2" maxlength="300"></textarea></label>' +
     '<p class="a9-g" style="white-space:normal">' + (en ? "Olia checks every suggestion before showing it." : "Olia xem và duyệt trước khi hiện cho khách khác.") + "</p>" +
     '<button class="btn btn-p" type="submit" style="width:100%">' + (en ? "Send" : "Gửi gợi ý") + "</button></form>");
+  $("#a9Gy").addEventListener("change", function(e) { if (e.target.name !== "nen") return; var n = AG9_NEN[+e.target.value], f = e.currentTarget; $("#a9NenL").textContent = n.l(en); $("#a9NenH").innerHTML = n.h(en); f.querySelector("[name=link]").placeholder = n.p; f.querySelector("[name=link]").focus(); });
   $("#a9Gy").addEventListener("submit", function(e) {
     e.preventDefault(); var f = e.target, b = f.querySelector("[type=submit]"), g = function(n) { var x = f.querySelector("[name=" + n + "]:checked") || f.querySelector("[name=" + n + "]"); return x ? x.value.trim() : ""; };
     if (g("ten").length < 2 && !/^https?:\/\//.test(g("link"))) { toast(en ? "Paste a Google Maps link or enter the name" : "Dán link Google Maps hoặc nhập tên quán nhé"); return; }
