@@ -678,6 +678,20 @@ html body .dd.co-so.m-kin small{color:#b5b1ab}
 .lg.kin{background:#fff!important;border:1px solid #d6d2cb}
 html body #calPop .cp-t i{display:none!important}
 </style>
+<style>
+.chat-noi{transition:transform .25s ease,opacity .25s ease}
+@media (max-width:760px){
+body.chat-an .chat-noi{transform:translateY(110px);opacity:0;pointer-events:none}
+.ft-dot{display:none}
+}
+@media (max-width:600px){
+html body .ag-ds{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+html body .ag-the:not(.mo){min-height:0}
+html body .ag-the:not(.mo) .ag-anh{width:56px;min-width:56px}
+html body .ag-the:not(.mo) .ag-loai{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+html body .ag-the:not(.mo) .ag-ten{font-size:15px!important;-webkit-line-clamp:2}
+}
+</style>
 
 </head>
 <body>
@@ -1249,7 +1263,7 @@ function nutMXH(cls) {
 function chanTrang() {
   var c = S.d.cd;
   return '<footer class="ft"><div class="wrap"><span>🌿 ' + esc(c.ten) + " · " + esc(c.diaChi) + "<br>📞 " + esc(c.sdt) + " (" + esc(c.gioHoTro) + ")<br>" +
-    '<button class="u" data-act="traCuu">🔎 Tra cứu đơn đặt phòng</button> · <button class="u" data-act="chinhSach">📋 Quy định & chính sách</button></span>' +
+    '<button class="u" data-act="traCuu">🔎 Tra cứu đơn đặt phòng</button><span class="ft-dot"> · </span><button class="u" data-act="chinhSach">📋 Quy định & chính sách</button></span>' +
     '<span class="mxh">' + nutMXH("mxh-i") + '<button class="khoa" data-act="dangNhap" title="Quản lý" aria-label="Đăng nhập quản lý">🔑</button></span></div></footer>';
 }
 
@@ -1836,6 +1850,11 @@ function veNutChat() {
   d.innerHTML = '<div class="chat-p" id="chatP" hidden role="dialog" aria-label="Chat với Olia"></div>' +
     '<button class="chat-b olia" data-act="chatMo" aria-label="Chat với Olia" title="Chat với Olia"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4.5 18.5l1.2-3.6A7.5 7.5 0 1 1 9 18.1z"/><path stroke="#fff" stroke-width="2" stroke-linecap="round" d="M8.6 11.5h.01M12 11.5h.01M15.4 11.5h.01"/></svg><i class="chat-dot" id="chatDot" hidden></i></button>';
   document.body.appendChild(d);
+  var y0 = window.scrollY, hen;
+  window.addEventListener("scroll", function() { var y = window.scrollY, p = $("#chatP"); if (p && !p.hidden) { y0 = y; return; }
+    if (y > y0 + 8 && y > 160) document.body.classList.add("chat-an"); else if (y < y0 - 8 || y < 160) document.body.classList.remove("chat-an");
+    if (Math.abs(y - y0) > 8) y0 = y;
+    clearTimeout(hen); hen = setTimeout(function() { if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) document.body.classList.remove("chat-an"); }, 250); }, { passive: true });
 }
 function veChat() {
   var c = S.d.cd, p = $("#chatP"); if (!p) return;
