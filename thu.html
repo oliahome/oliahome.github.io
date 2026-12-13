@@ -533,6 +533,12 @@ html body .hero .fact{font-size:13.5px!important}html body .ag-loai,html body .a
   .co label,.co .fl,.co input+span{font-size:13px}
   .co input,.co textarea,.co select{font-size:16px!important}}
 </style>
+<style>
+.dd.co-so{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.1}
+.dd.co-so small{font-size:11px;font-weight:600;opacity:.75;white-space:nowrap;margin-top:1px}
+.dd.co-so:disabled small{display:none}
+.cal.quy .dd.co-so small,.cal.nam .dd.co-so small{font-size:10px}
+</style>
 
 </head>
 <body>
@@ -1248,6 +1254,7 @@ function veLich(el, phongId) {
           if (!tat && !chonRa && !gon && giaDem(phongId, key)) nho = nganK(giaDem(phongId, key));
         }
         if (!chonRa) cls.push("m-" + muc);
+        if (!phongId) { var soCon = S.d.phong.filter(function(p) { return giaDem(p.id, key) && !demBan(p.id)[key]; }).length; var en = typeof laEN === "function" && laEN(); nho = soCon ? (gon ? String(soCon) : (en ? soCon + " left" : "còn " + soCon)) : (gon ? "" : (en ? "full" : "hết")); cls.push("co-so"); }
       }
       if (key === hn) cls.push("today");
       if (S.vao === key) cls.push("s");
