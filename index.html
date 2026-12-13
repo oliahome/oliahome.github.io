@@ -1081,6 +1081,13 @@ html body #anGi .ag-the:not(.mo) .ag-loai{font-size:8.5px!important;letter-spaci
 #anGi.a9 .a9-duong{position:absolute;transform:translate(-50%,-50%);z-index:1;padding:2px 7px;border-radius:999px;background:#fffaf3;border:1px dashed #d9bfa0;color:#8a5a32;font-size:9px;font-weight:700;white-space:nowrap;pointer-events:none;animation:a9hien .4s forwards}
 </style>
 <style>#anGi.a9 .a9-loc{flex-wrap:wrap;justify-content:center;row-gap:6px}</style>
+<style>
+#anGi.a9 .a9-gd{grid-column:1/-1;width:100%;margin-top:8px;padding-top:8px;border-top:1px dashed #ead9c3}
+#anGi.a9 .a9-gd p{margin:0 0 6px;font-size:12px;font-weight:700;color:#8a5a32}
+#anGi.a9 .a9-gd button{display:inline-flex;align-items:center;gap:4px;margin:0 5px 5px 0;padding:5px 9px;border-radius:999px;border:1px solid var(--m);background:#fff;font:inherit;font-size:12px;color:#3a2e22;cursor:pointer;max-width:100%}
+#anGi.a9 .a9-gd button b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+#anGi.a9 .a9-gd button small{color:var(--m);font-weight:700;font-size:11px}
+</style>
 
 </head>
 <body>
@@ -1998,6 +2005,18 @@ var AG9_NEN = [
   { t: "Instagram", ic: "◎", p: "https://instagram.com/…", l: function(en) { return en ? "Paste the Instagram link" : "Dán link Instagram của quán"; }, h: function(en) { return en ? "Open the profile → ⋯ → Copy profile URL." : "Mở trang quán → ⋯ → Sao chép URL trang cá nhân."; } },
   { t: "TikTok", ic: "♪", p: "https://tiktok.com/@…", l: function(en) { return en ? "Paste the TikTok link" : "Dán link TikTok của quán"; }, h: function(en) { return en ? "Open the profile or video → Share → Copy link." : "Mở trang hoặc video quán → Chia sẻ → Sao chép liên kết."; } }
 ];
+/* Gợi ý thông minh: quanh quán đang xem, ưu tiên mỗi loại khác một nơi gần nhất (ăn xong → cafe → check-in…), rồi lấp bằng nơi gần nhất còn lại */
+function ag9GanDay(c, ds, en) {
+  if (!c || !c.td || c.td.length < 2) return "";
+  var ung = ds.filter(function(q) { return q !== c && q.ten !== "Olia Home" && q.td && q.td.length > 1; }).map(function(q) { return { q: q, k: kmTu(c.td, q.td) }; }).filter(function(o) { return o.k <= 3; }).sort(function(a, b) { return a.k - b.k; });
+  var nhom = function(l) { return /^Ăn/.test(l) ? "an" : l; }, daCo = {}, chon = [];
+  daCo[nhom(c.loai)] = 1;
+  ung.forEach(function(o) { var g = nhom(o.q.loai); if (chon.length < 4 && !daCo[g]) { daCo[g] = 1; chon.push(o); } });
+  ung.forEach(function(o) { if (chon.length < 4 && chon.indexOf(o) < 0) chon.push(o); });
+  if (!chon.length) return "";
+  chon.sort(function(a, b) { return a.k - b.k; });
+  return '<div class="a9-gd"><p>✨ ' + (en ? "Nearby, worth a stop" : "Gần đây, ghé luôn") + "</p>" + chon.map(function(o) { return '<button type="button" data-act="ag9" data-k="ct" data-v="' + esc(o.q.ten) + '" style="--m:' + ag9Mau(o.q) + '"><i>' + ag9Ic(o.q) + "</i><b>" + esc(o.q.ten.split(" · ")[0]) + "</b><small>" + ag9KmTxt(Math.round(o.k * 10) / 10) + "</small></button>"; }).join("") + "</div>";
+}
 function ag9NutGoiY() { return '<button type="button" class="a9-goiy" data-act="ag9GoiY">＋ ' + (laEN() ? "Suggest a place to Olia" : "Gợi ý quán cho Olia") + "</button>"; }
 function ag9MoGoiY() {
   var en = laEN(), loai = [["Ăn uống", "🍲"], ["Cafe", "☕"], ["Ăn vặt", "🍢"], ["Ăn đêm", "🌙"], ["Săn mây · Cảnh", "⛰️"], ["Check-in", "📸"]], gan = [["Olia", "Olia"], ["Túi Nướng", "Túi Nướng"], ["Lẩu", "Lẩu gà rau lỗ bình"], ["", en ? "Elsewhere" : "Chỗ khác"]];
@@ -2076,8 +2095,8 @@ function anGi() {
   nhan.forEach(function(c) { if (c.khac) return; h += '<span class="a9-duong" style="left:' + (50 + 21 * Math.cos(c.a)).toFixed(1) + "%;top:" + (54 + 21 * Math.sin(c.a)).toFixed(1) + '%">' + esc(c.d) + "</span>"; });
   if (sel && !vt.length) h += '<p class="a9-trong">' + (en ? "No places of this type nearby yet" : "Chưa có quán loại này gần đây") + "</p>";
   h += "</div>";
-  var c9 = S.ag9ct && vt.indexOf(S.ag9ct) >= 0 ? tim(S.ag9ct) : null;
-  if (c9) h += '<div class="a9-ct" style="--m:' + ag9Mau(c9) + '">' + ag9Logo(c9, "a9-ic") + '<div class="a9-ct-n"><b>' + esc(c9.ten) + "</b><span>" + ag9Ic(c9) + " " + esc(c9.loai) + (function() { var hb = sel && sel !== "Olia Home" ? tim(sel) : null, kh = ag9KmHub(c9, hb), d1 = ag9Duong(c9), d2 = ag9Duong(hb), t = ""; if (kh != null) t += " · " + ag9KmTxt(kh) + (en ? " from " : " từ ") + esc(sel.split(" ")[0] === "Lẩu" ? "Lẩu" : sel.split(" ").slice(0, 2).join(" ")); if (c9.km) t += " · " + ag9Km(c9) + (en ? " from Olia" : " từ Olia"); if (d1 && d2 && d1.toLowerCase() === d2.toLowerCase()) t += " · " + (en ? "same street " : "cùng đường ") + esc(d1); return t; })() + "</span>" + (c9.moTa ? "<small>" + esc(c9.moTa) + "</small>" : "") + '</div><button type="button" class="a9-x" data-act="ag9" data-k="ct" data-v="" aria-label="Đóng">✕</button><div class="a9-ct-b"><a class="a9-b gg" href="' + esc(quanMap(c9)) + '" target="_blank" rel="noopener">📍 ' + (en ? "Directions" : "Chỉ đường") + "</a>" + (c9.fb ? '<a class="a9-b fb" href="' + esc(c9.fb) + '" target="_blank" rel="noopener">Facebook</a>' : "") + (c9.tt2 ? '<a class="a9-b tt" href="' + esc(c9.tt2) + '" target="_blank" rel="noopener">TikTok</a>' : "") + "</div></div>";
+  var c9 = S.ag9ct && sel ? tim(S.ag9ct) : null;
+  if (c9) h += '<div class="a9-ct" style="--m:' + ag9Mau(c9) + '">' + ag9Logo(c9, "a9-ic") + '<div class="a9-ct-n"><b>' + esc(c9.ten) + "</b><span>" + ag9Ic(c9) + " " + esc(c9.loai) + (function() { var hb = sel && sel !== "Olia Home" ? tim(sel) : null, kh = ag9KmHub(c9, hb), d1 = ag9Duong(c9), d2 = ag9Duong(hb), t = ""; if (kh != null) t += " · " + ag9KmTxt(kh) + (en ? " from " : " từ ") + esc(sel.split(" ")[0] === "Lẩu" ? "Lẩu" : sel.split(" ").slice(0, 2).join(" ")); if (c9.km) t += " · " + ag9Km(c9) + (en ? " from Olia" : " từ Olia"); if (d1 && d2 && d1.toLowerCase() === d2.toLowerCase()) t += " · " + (en ? "same street " : "cùng đường ") + esc(d1); return t; })() + "</span>" + (c9.moTa ? "<small>" + esc(c9.moTa) + "</small>" : "") + '</div><button type="button" class="a9-x" data-act="ag9" data-k="ct" data-v="" aria-label="Đóng">✕</button><div class="a9-ct-b"><a class="a9-b gg" href="' + esc(quanMap(c9)) + '" target="_blank" rel="noopener">📍 ' + (en ? "Directions" : "Chỉ đường") + "</a>" + (c9.fb ? '<a class="a9-b fb" href="' + esc(c9.fb) + '" target="_blank" rel="noopener">Facebook</a>' : "") + (c9.tt2 ? '<a class="a9-b tt" href="' + esc(c9.tt2) + '" target="_blank" rel="noopener">TikTok</a>' : "") + "</div>" + ag9GanDay(c9, ds, en) + "</div>";
   else if (sel) h += '<p class="a9-g">👆 ' + (en ? "Tap a place for directions & Facebook" : "Bấm một quán để xem chỉ đường, Facebook") + "</p>";
   return h + ag9NutGoiY() + "</section>";
 }
