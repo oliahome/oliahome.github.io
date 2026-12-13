@@ -100,6 +100,9 @@ h2{font-size:18px;margin:6px 0 2px}.mo{font-size:12px;color:#8a7a68;margin:0 0 1
 @keyframes hien{from{opacity:0;transform:translate(-50%,-50%) scale(.3)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .tg svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tg-loc{display:flex;gap:5px;justify-content:center;margin:0 0 6px}.tg-loc button{border:1px solid #efe4d5;background:#fff;border-radius:999px;padding:6px 9px;font:600 12.5px inherit;color:#6b5a48}.tg-loc button.on{background:#fde3d1;color:#a4511f;border-color:#f1c3a2}
+
+.kieu{display:flex;background:#efe4d5;border-radius:999px;padding:3px;margin:0 auto 8px;width:max-content}
+.kieu button{border:0;background:none;border-radius:999px;padding:6px 14px;font:600 12.5px inherit;color:#6b5a48}.kieu button.on{background:#fff;color:#2d241c;box-shadow:0 1px 4px #0002}
 </style></head><body><div class="w">
 <div class="chon" id="chon"></div><div id="ket"></div></div>
 <script>
@@ -146,7 +149,8 @@ return h+dsChon(t)}
 var HUB=["Olia Home","Túi Nướng Lavender","Lẩu gà rau lỗ bình"];
 function veTinh(h){var ds=h==="Olia Home"?Q.filter(q=>q.km&&q.km<=2&&HUB.indexOf(q.ten)<0).map(q=>q.ten):CUM[0].filter(x=>HUB.indexOf(x)<0);return ds}
 function laCafe(x){return tim(x).loai==="Cafe"}function laAn(x){var l=tim(x).loai;return /Ăn/.test(l)}
-function tamGiac(){var sel=window._tg||null,loc=window._tgl||"an",h='<p class="bb-g">Bấm 1 trong 3 điểm chính · quán gần đó bay ra xung quanh</p>';
+function tamGiac(){var dk=window._dk||"vt";var nut='<div class="kieu"><button class="'+(dk==="vt"?"on":"")+'" onclick="_dk=\'vt\';ve()">◉ Vệ tinh</button><button class="'+(dk==="ds"?"on":"")+'" onclick="_dk=\'ds\';ve()">☰ Danh sách</button></div>';if(dk==="ds")return nut+KIEU.find(k=>/Danh mục bấm/.test(k[0]))[1]();return nut+tamGiac0()}
+function tamGiac0(){var sel=window._tg||null,loc=window._tgl||"an",h='<p class="bb-g">Bấm 1 trong 3 điểm chính · quán gần đó bay ra xung quanh</p>';
 if(sel)h+='<div class="tg-loc">'+[["an","🍲 Ăn"],["cafe","☕ Cafe"],["may","⛰️ Săn mây"],["het","Tất cả"]].map(function(o){return '<button class="'+(loc===o[0]?"on":"")+'" onclick="_tgl=\''+o[0]+'\';ve()">'+o[1]+'</button>'}).join("")+'</div>';
 h+='<div class="tg">';var vt3=[];if(sel){vt3=loc==="may"?Q.filter(q=>q.loai==="Săn mây · Cảnh").sort((a,b)=>a.km-b.km).map(q=>q.ten):veTinh(sel).filter(function(x){return loc==="het"||(loc==="cafe"?laCafe(x):laAn(x))});}
 if(sel&&vt3.length){h+='<svg viewBox="0 0 100 100" preserveAspectRatio="none">'+vt3.map(function(x,i){var a=-Math.PI/2+i*2*Math.PI/vt3.length;return '<line x1="50" y1="54" x2="'+(50+36*Math.cos(a))+'" y2="'+(54+35*Math.sin(a))+'" stroke="#e6d2b8" stroke-width=".35" stroke-dasharray="1 1"/>'}).join("")+'</svg>'}
