@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="2521e9ef96">
+<meta name="olia-ban" content="7d3b7d315f">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2603,12 +2603,13 @@ function taiTruocCacTab() {
   if (!Q.d || Q.d.vai === "nv") return;
   var th0 = Q.d.homNay.slice(0, 7);
   var ds = [
-    ["bangSheet", [NH.thang || th0, NH.theo], function(bs) { if (!NH.bang || NH.bang.thang === bs.thang) { NH.bang = bs; NH.bangLuc = Date.now(); if (Q.tab === "nhap" && NH.che === "ds" && !dangSua()) veBangSheet(); } }],
+    ["bangSheet", [NH.thang || th0, NH.theo], function(bs) { if (NH.bang && JSON.stringify(NH.bang) === JSON.stringify(bs)) { NH.bangLuc = Date.now(); return; } if (!NH.bang || NH.bang.thang === bs.thang) { NH.bang = bs; NH.bangLuc = Date.now(); if (Q.tab === "nhap" && NH.che === "ds" && !dangSua()) veBangSheet(); } }],
     ["thuChi", [th0], function(x) { if (!TC.dl || TC.dl.thang === x.thang) { TC.dl = x; TC.luc = Date.now(); if (Q.tab === "thuchi" && !dangSua()) giuOVe(); } }],
     ["thue", [th0], function(x) { if (!TH.dl || TH.dl.thang === x.thang) { TH.dl = x; TH.luc = Date.now(); if (Q.tab === "thue" && !dangSua()) veThue(true); } }]
   ];
   if (!taiTruocCacTab.da) ds.forEach(function(x) { var cu = docBan("olia_c_" + x[0] + "_" + JSON.stringify(x[1])); if (cu) x[2](cu, true); });   // bản nhớ chỉ dùng lần mở đầu; sau khi ghi KHÔNG vẽ lại bằng bản cũ (gây nháy, hiện số cũ)
   taiTruocCacTab.da = 1;
+  if (NH.lamMoi || Date.now() - (NH.bangLuc || 0) < 8000) ds = ds.filter(function(x) { return x[0] !== "bangSheet"; });   /* vừa tải bảng xong (sau khi lưu): không tải + vẽ lại lần 2 */
   ds.forEach(function(x) {   // gọi SONG SONG cùng lúc (đo thực tế: song song ~5 giây, gộp 1 lượt ~6,6 giây vì máy chủ chạy tuần tự)
     var k = "olia_c_" + x[0] + "_" + JSON.stringify(x[1]);
     api(x[0], x[1], function(d) { var sCu = JSON.stringify(docBan(k) || null); luuBan(k, d); if (JSON.stringify(d) !== sCu) x[2](d, false); }, function() {});
@@ -3986,7 +3987,7 @@ function taiTruocThang(th) {
 /** Lấy lại bảng booking ngầm sau khi sửa ô: không hiện "Đang tải", không vẽ lại bằng bản cũ; bản mới về thì chỉ vá phần khác */
 function lamMoiBang() {
   var th = NH.thang || Q.d.homNay.slice(0, 7), k = "olia_c_bangSheet_" + JSON.stringify([th, NH.theo]); NH.lamMoi = 1;
-  api("bangSheet", [th, NH.theo], function(b) { NH.lamMoi = 0; NH.bang = b; NH.bangLuc = Date.now(); luuBan(k, b); if (Q.tab === "nhap" && NH.che === "ds" && !dangSua()) veBangSheet(); }, function() { NH.lamMoi = 0; });
+  api("bangSheet", [th, NH.theo], function(b) { NH.lamMoi = 0; var y = JSON.stringify(b), giong = NH.bang && JSON.stringify(NH.bang) === y; NH.bang = b; NH.bangLuc = Date.now(); luuBan(k, b); if (!giong && Q.tab === "nhap" && NH.che === "ds" && !dangSua()) veBangSheet(); }, function() { NH.lamMoi = 0; });   /* số không đổi thì không vẽ lại (đỡ giật) */
 }
 /* 🙈 dòng Done đã trả phòng quá 1 ngày: tự ẩn TRÊN WEB (không ẩn trong sheet) — vẫn xem được bằng nút "Ẩn dòng" */
 function tuAnDone() { var now = Date.now(); ((NH.bang && NH.bang.ds) || []).forEach(function(r) { if (r.an || r.anTu === false || TRANG_THAI_OK(r.tt) !== "Done") return; var o = ngayOUT(r); if (!o) return;
