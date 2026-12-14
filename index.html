@@ -1486,7 +1486,7 @@ function sao() { return '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill=
 
 /* ảnh Drive: thumbnailLink + cỡ; lỗi thì thử link thumbnail công khai */
 /* ảnh Drive: thư mục đã chia sẻ công khai -> link lh3 ổn định; lỗi thì thử thumbnailLink rồi link thumbnail */
-function anhUrl(a, co) { return /^anh\//.test(a.u || "") ? a.u : "https://lh3.googleusercontent.com/d/" + a.id + "=w" + co; }
+function anhUrl(a, co) { return /^anh\//.test(a.u || "") ? a.u : "https://lh3.googleusercontent.com/d/" + a.id + "=w" + co + "-rj"; }
 window.anhLoi = function(img) {
   var lan = Number(img.dataset.thu || 0), co = img.dataset.co || 800;
   img.dataset.thu = lan + 1;
