@@ -2141,7 +2141,7 @@ var AG9_KHUNG = [
 ];
 /* Lịch trình thông minh (Claude 15/12): lấy từ TẤT CẢ điểm trong danh sách (cả điểm chưa có toạ độ);
    mỗi ngày đi một hướng (neo vào 1 điểm cảnh/check-in, các ngày khác hướng nhau), điểm sau gần điểm trước & gần hướng của ngày,
-   ngày nào cũng có Lẩu gà rau lỗ bình + Túi Nướng (ngày lẻ Lẩu trưa/Túi tối, ngày chẵn đảo lại), ưu tiên ⭐ Olia gợi ý; trong 1 ngày không lặp món (vd 2 quán lẩu, 2 quán sữa đậu nành). */
+   lịch 1/2/3 ngày đều có Lẩu gà rau lỗ bình + Túi Nướng, mỗi quán 1 lần không lặp (1 ngày: Lẩu trưa + Túi tối; ≥2 ngày: Túi tối ngày 1, Lẩu trưa ngày 2), ưu tiên ⭐ Olia gợi ý; trong 1 ngày không lặp món (vd 2 quán lẩu, 2 quán sữa đậu nành). */
 function ag9KichBan(ds, n) {
   var cot = ds.filter(function(q) { return q.ten !== "Olia Home" && q.loai !== "Dịch vụ"; }), dung = {}, kq = [];
   var coTd = function(q) { return q.td && q.td.length > 1; };
@@ -2152,21 +2152,40 @@ function ag9KichBan(ds, n) {
   var neo = [];
   for (var d0 = 0; d0 < n && canh.length; d0++) neo.push(canh[Math.floor((d0 + 0.5) * canh.length / n)]);
   neo.sort(function(a, b) { return kmTu(OLIA_TD, a.td) - kmTu(OLIA_TD, b.td); });
+  var sb = cot.filter(function(x) { return coTd(x) && AG9_KHUNG[0][4](x); })[0];
+  if (sb && neo.length >= 2) { var jb = 0; neo.forEach(function(q, j) { if (kmTu(sb.td, q.td) < kmTu(sb.td, neo[jb].td)) jb = j; }); var tq = neo[1]; neo[1] = neo[jb]; neo[jb] = tq; }
+  /* Mỗi ngày đi theo 1 tuyến: Olia → (quán cố định / điểm neo theo giờ) → về Olia; mỗi khung giờ nhắm vào điểm nằm trên tuyến đó
+     (nội suy giữa các mốc), nên không chạy lòng vòng; sau đó đổi chỗ các điểm cùng loại nếu làm đường ngắn hơn. Tự tính lại khi danh sách thay đổi. */
+  var giua = function(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
   for (var d = 1; d <= n; d++) {
-    var cur = OLIA_TD, ngay = [], mon = {}, an = neo[d - 1] ? neo[d - 1].td : null;
-    AG9_KHUNG.forEach(function(k) {
-      if (k[5] && k[5].indexOf(d) < 0) return;
-      if (k[6]) { var hn = d % 2 ? k[6] : (k[6] === AG9_UU[0] ? AG9_UU[1] : AG9_UU[0]), qh = cot.filter(function(x) { return x.ten === hn; })[0];
-        if (qh) { ngay.push({ k: k, q: qh, km: coTd(qh) ? kmTu(cur, qh.td) : 0 }); if (coTd(qh)) cur = qh.td; return; } }
-      var u = cot.filter(function(x) { return !dung[x.ten] && AG9_UU.indexOf(x.ten) < 0 && k[4](x) && !mon[mk(x)]; }).map(function(x) {
-        var sc = km(cur, x) + (an ? 0.6 * km(an, x) : 0) - (x.tt <= 5 ? 1.5 : 0) - (x.ten === k[6] ? 9 : AG9_UU.indexOf(x.ten) >= 0 ? -2 : 0) + (coTd(x) ? 0 : 4);
-        if (neo[d - 1] === x) sc -= 6;
-        return [sc, x];
-      }).sort(function(a, b) { return a[0] - b[0]; });
-      var q = u.length ? u[0][1] : null; if (!q) return;
-      dung[q.ten] = 1; if (/Ăn|Cafe/.test(q.loai)) mon[mk(q)] = 1;
-      ngay.push({ k: k, q: q, km: coTd(q) ? kmTu(cur, q.td) : 0 }); if (coTd(q)) cur = q.td;
+    var slots = AG9_KHUNG.filter(function(k) { return !k[5] || k[5].indexOf(d) >= 0; }), N = slots.length, chot = {}, mon = {};
+    var xep = n === 1 ? { "1Ăn trưa": AG9_UU[0], "1Ăn tối": AG9_UU[1] } : { "1Ăn tối": AG9_UU[1], "2Ăn trưa": AG9_UU[0] };
+    slots.forEach(function(k, i) { var hn = xep[d + k[2]], qh = hn && cot.filter(function(x) { return x.ten === hn; })[0]; if (qh) chot[i] = qh; });
+    var nq = neo[d - 1];
+    if (nq && !dung[nq.ten]) { var tot = -1; slots.forEach(function(k, i) { if (!chot[i] && k[4](nq) && (tot < 0 || Math.abs(i - N / 2) < Math.abs(tot - N / 2))) tot = i; }); if (tot >= 0) { chot[tot] = nq; dung[nq.ten] = 1; } }
+    if (nq) slots.forEach(function(k, i) { if (chot[i] || !k[5]) return; var sm = cot.filter(function(x) { return !dung[x.ten] && coTd(x) && k[4](x); }).sort(function(a, b) { return kmTu(nq.td, a.td) - kmTu(nq.td, b.td); })[0]; if (sm) { chot[i] = sm; dung[sm.ten] = 1; } });
+    var moc = [[-1, OLIA_TD]]; Object.keys(chot).map(Number).sort(function(a, b) { return a - b; }).forEach(function(i) { if (coTd(chot[i])) moc.push([i, chot[i].td]); }); moc.push([N, OLIA_TD]);
+    var dich = function(i) { for (var m = 0; m < moc.length - 1; m++) if (i >= moc[m][0] && i <= moc[m + 1][0]) return giua(moc[m][1], moc[m + 1][1], (i - moc[m][0]) / Math.max(moc[m + 1][0] - moc[m][0], 1)); return OLIA_TD; };
+    var cur = OLIA_TD, ngay = [];
+    slots.forEach(function(k, i) {
+      var q = chot[i];
+      if (!q) {
+        var tg = dich(i), u = cot.filter(function(x) { return !dung[x.ten] && AG9_UU.indexOf(x.ten) < 0 && k[4](x) && !mon[mk(x)]; }).map(function(x) {
+          return [km(tg, x) + 0.4 * km(cur, x) - (x.tt <= 5 ? 1.2 : 0) + (coTd(x) ? 0 : 4), x];
+        }).sort(function(a, b) { return a[0] - b[0]; });
+        q = u.length ? u[0][1] : null; if (!q) return;
+        dung[q.ten] = 1;
+      }
+      if (/Ăn|Cafe/.test(q.loai)) mon[mk(q)] = 1;
+      ngay.push({ k: k, q: q, i: i, co: !!chot[i] });
+      if (coTd(q)) cur = q.td;
     });
+    var dai = function(a) { var t = 0, c = OLIA_TD; a.forEach(function(o) { if (coTd(o.q)) { t += kmTu(c, o.q.td); c = o.q.td; } }); return t + kmTu(c, OLIA_TD); };
+    for (var vong = 0; vong < 3; vong++) for (var x1 = 0; x1 < ngay.length; x1++) for (var x2 = x1 + 1; x2 < ngay.length; x2++) {
+      var A = ngay[x1], B = ngay[x2]; if (A.co || B.co || !A.k[4](B.q) || !B.k[4](A.q)) continue;
+      var truoc = dai(ngay), tq = A.q; A.q = B.q; B.q = tq; if (dai(ngay) >= truoc - 0.05) { B.q = A.q; A.q = tq; }
+    }
+    cur = OLIA_TD; ngay.forEach(function(o) { o.km = coTd(o.q) ? kmTu(cur, o.q.td) : 0; if (coTd(o.q)) cur = o.q.td; });
     kq.push(ngay);
   }
   return kq;
