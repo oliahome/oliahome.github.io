@@ -2019,7 +2019,7 @@ var AG9_IC = { "Check-in": "📸", "Olia": "🏡", "Nghỉ dưỡng": "🏡", "D
 function ag9Ds() {
   var ds = (S.d.quan || []).map(function(q) { var o = {}; for (var k in q) o[k] = q[k]; o.km = q.td && q.td.length > 1 ? Math.round(kmTu(OLIA_TD, q.td) * 10) / 10 : 0; return o; });
   AG9_THEM.forEach(function(t) { if (!ds.some(function(q) { return q.ten === t[0]; })) ds.push({ ten: t[0], loai: t[1], tt: 90, km: 0 }); });
-  ds.unshift({ ten: "Olia Home", loai: "Olia", logo: "https://oliahome.github.io/quan/olia.jpg", tt: 0, km: 0, td: OLIA_TD });
+  ds.unshift({ ten: "Olia Home", loai: "Olia", logo: "https://oliadalat.com/quan/olia.jpg", tt: 0, km: 0, td: OLIA_TD });
   return ds;
 }
 function ag9Duong(q) { var ps = String(q && q.diaChi || "").split(","); for (var i = 0; i < ps.length; i++) { var d = ps[i].trim().replace(/^(hẻm|kiệt|ngõ|số)\s*/i, "").replace(/^[\d\/\wĐđ]*\d[\d\/\w]*\s+/, "").replace(/^(đường)\s+/i, "").trim(); if (d.length > 2 && !/^(Cổng|KND|Khu nghỉ|P\.|Phường|Đà Lạt|Xuân Hương|Lâm Đồng|Hiệp An|Thôn|Tổ )/i.test(d) && !/\d/.test(d.slice(0, 1))) return d; } return ""; }

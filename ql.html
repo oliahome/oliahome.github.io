@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="7d3b7d315f">
+<meta name="olia-ban" content="2a5fad72e8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2408,7 +2408,7 @@ function hdApp() {
   var dr = $("#drawer");
   dr.innerHTML = '<div class="dr" role="dialog" aria-modal="true"><div style="display:flex;justify-content:space-between;align-items:center"><h2>📱 Cài app Olia QL trên iPhone</h2><button class="x" data-act="dong" aria-label="Đóng">×</button></div>' +
     (laApp ? '<p class="km-ok">✅ Bạn đang mở bằng app Olia QL.</p>' : "") +
-    '<ol class="hd-app"><li>Mở <b>Safari</b> (không dùng Chrome / Zalo / Messenger), vào <b>oliahome.github.io/ql</b> và đăng nhập.</li>' +
+    '<ol class="hd-app"><li>Mở <b>Safari</b> (không dùng Chrome / Zalo / Messenger), vào <b>oliadalat.com/ql</b> và đăng nhập.</li>' +
     '<li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên ↑) ở thanh dưới.</li>' +
     '<li>Kéo xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen).</li>' +
     '<li>Tên để <b>Olia QL</b> → bấm <b>Thêm</b>. Icon Olia xuất hiện trên màn hình chính.</li>' +
@@ -5903,7 +5903,7 @@ function moICal() {
 var LK_MUC_TEN = [["tl", "🗓 Lịch phòng"], ["don", "🧹 Dọn phòng"], ["so", "📋 Sổ booking"], ["cho", "⏳ Chờ cọc"], ["thue", "🧾 Thuế"], ["thuchi", "↕ Thu chi"], ["chat", "💬 Chat"]];
 var LKQ = { ds: null };
 function tabDauLk(q) { var m = ["tl", "don", "so", "cho", "thue", "thuchi", "chat"].filter(function(x) { return q.indexOf(x) >= 0; })[0] || "tl"; if (m === "so") { NH.che = "ds"; return "nhap"; } return m; }
-function linkLk(ma) { return "https://oliahome.github.io/ql?lk=" + ma; }
+function linkLk(ma) { return "https://oliadalat.com/ql?lk=" + ma; }
 function copyLink(ma) { var u = linkLk(ma); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function() { toast((LKQ.ds || []).some(function(l) { return l.ma === ma && l.mo; }) ? "📋 Đã copy link chia sẻ — ai có link đều xem; email được cấp đăng nhập Google để sửa" : "📋 Đã copy link — gửi cho người dùng, mở lần đầu trên thiết bị nào thì chỉ thiết bị đó dùng được"); }, function() { prompt("Copy link:", u); }); }
 /** Link 1 thiết bị: thu dòng máy, hệ điều hành, trình duyệt, màn hình, IP rồi gửi máy chủ (trình duyệt không cho đọc MAC / tên máy đặt riêng) */
 function guiTbLk() {
