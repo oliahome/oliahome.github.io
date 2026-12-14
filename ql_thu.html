@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="olia-ban" content="e0d79680b3">
+<meta name="olia-ban" content="2521e9ef96">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -7521,6 +7521,8 @@ function thayIcon(goc) {
     var sua = {};
     if (laPT) { if (n > 100) n = 100; sua[10] = n + "%"; }
     else { if (/m/.test(raw)) n = n * 1e6; else if (/k/.test(raw) || n < 10000) n = n * 1000; sua[9] = String(Math.round(n)); }
+    var cuT = so(r.o[7]), cuP = String(r.o[8] == null ? "" : r.o[8]).trim();
+    if ((sua[9] && Number(sua[9]) === cuT && (!cuP || cuP === "0" || cuP === "0%")) || (sua[10] && parseFloat(sua[10]) === parseFloat(cuP) && !cuT)) { toast("ℹ Giảm giá đang là " + (sua[9] ? k(cuT) : cuP) + " rồi — không đổi gì. Nhập TỔNG số giảm mới (vd 20k), không phải số cộng thêm."); f.querySelector(".pg-v").focus(); return; }
     var bt = f.querySelector(".pg-luu"); bt.disabled = true; bt.textContent = "Đang lưu…";
     api("suaDong", [r.dong, sua], function() { if (typeof ghiHoanTac === "function") ghiHoanTac(r.dong, sua); dong(); toast("✔ Đã lưu giảm giá · " + (String(r.o[9] || "").trim() || r.o[5] || "")); NH.bangLuc = 0; if (typeof lamMoiBang === "function") lamMoiBang(); else veNhap(); }, function(er) { bt.disabled = false; bt.textContent = "Lưu"; loiChung(er); });
   }, true);
