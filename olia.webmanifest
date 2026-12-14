@@ -1,0 +1,22 @@
+{
+ "name": "Olia Home",
+ "short_name": "Olia Home",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#f6e7cf",
+ "theme_color": "#f6e7cf",
+ "icons": [
+  {
+   "src": "/ql-icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "/ql-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
