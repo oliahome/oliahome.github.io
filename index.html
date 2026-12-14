@@ -2141,7 +2141,7 @@ var AG9_KHUNG = [
 ];
 /* Lịch trình thông minh (Claude 15/12): lấy từ TẤT CẢ điểm trong danh sách (cả điểm chưa có toạ độ);
    mỗi ngày đi một hướng (neo vào 1 điểm cảnh/check-in, các ngày khác hướng nhau), điểm sau gần điểm trước & gần hướng của ngày,
-   ưu tiên ⭐ Olia gợi ý + Lẩu gà rau lỗ bình, Túi Nướng; trong 1 ngày không lặp món (vd 2 quán lẩu, 2 quán sữa đậu nành). */
+   ngày nào cũng có Lẩu gà rau lỗ bình + Túi Nướng (ngày lẻ Lẩu trưa/Túi tối, ngày chẵn đảo lại), ưu tiên ⭐ Olia gợi ý; trong 1 ngày không lặp món (vd 2 quán lẩu, 2 quán sữa đậu nành). */
 function ag9KichBan(ds, n) {
   var cot = ds.filter(function(q) { return q.ten !== "Olia Home" && q.loai !== "Dịch vụ"; }), dung = {}, kq = [];
   var coTd = function(q) { return q.td && q.td.length > 1; };
@@ -2156,7 +2156,9 @@ function ag9KichBan(ds, n) {
     var cur = OLIA_TD, ngay = [], mon = {}, an = neo[d - 1] ? neo[d - 1].td : null;
     AG9_KHUNG.forEach(function(k) {
       if (k[5] && k[5].indexOf(d) < 0) return;
-      var u = cot.filter(function(x) { return !dung[x.ten] && k[4](x) && !mon[mk(x)]; }).map(function(x) {
+      if (k[6]) { var hn = d % 2 ? k[6] : (k[6] === AG9_UU[0] ? AG9_UU[1] : AG9_UU[0]), qh = cot.filter(function(x) { return x.ten === hn; })[0];
+        if (qh) { ngay.push({ k: k, q: qh, km: coTd(qh) ? kmTu(cur, qh.td) : 0 }); if (coTd(qh)) cur = qh.td; return; } }
+      var u = cot.filter(function(x) { return !dung[x.ten] && AG9_UU.indexOf(x.ten) < 0 && k[4](x) && !mon[mk(x)]; }).map(function(x) {
         var sc = km(cur, x) + (an ? 0.6 * km(an, x) : 0) - (x.tt <= 5 ? 1.5 : 0) - (x.ten === k[6] ? 9 : AG9_UU.indexOf(x.ten) >= 0 ? -2 : 0) + (coTd(x) ? 0 : 4);
         if (neo[d - 1] === x) sc -= 6;
         return [sc, x];
