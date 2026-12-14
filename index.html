@@ -1127,6 +1127,7 @@ html body #anGi .ag-the:not(.mo) .ag-loai{font-size:8.5px!important;letter-spaci
 #anGi.a9 .a9-hub b{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:3;max-width:110%!important;width:max-content;padding:3px 8px!important;border-radius:999px;background:#fff;box-shadow:0 2px 8px #0000001f;-webkit-line-clamp:1!important;white-space:nowrap;text-overflow:ellipsis}
 </style>
 <style>#anGi.a9 .a9-hub b{max-width:none!important;overflow:visible!important;text-overflow:clip;font-size:10.5px!important}#anGi.a9 .a9-hub.nho b{font-size:8px!important;padding:2px 5px!important;bottom:-9px}</style>
+<style>#anGi .a9-ong{position:relative;width:100%;max-width:420px;height:min(92vw,400px);margin:4px auto 0;overflow:hidden;touch-action:none;border-radius:32px;background:radial-gradient(ellipse at center,#fffaf2 0,#f6ecdd 100%);cursor:grab;user-select:none;-webkit-user-select:none}#anGi .a9-ong:active{cursor:grabbing}#anGi .a9-bt{position:absolute;left:0;top:0;border:0;padding:0;margin:0;background:none;border-radius:50%;will-change:transform;container-type:size;transform-origin:center}#anGi .a9-bt .a9-btl{position:absolute;inset:0;width:auto;height:auto;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff 0,color-mix(in srgb,var(--m) 20%,#fff) 70%,color-mix(in srgb,var(--m) 35%,#fff) 100%);box-shadow:0 2px 6px rgba(60,40,20,.14);animation:a9Vao .5s cubic-bezier(.34,1.56,.64,1) both;animation-delay:var(--d);pointer-events:none}#anGi .a9-ong[data-da] .a9-btl{animation:none}#anGi .a9-bt .a9-btl img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}#anGi .a9-bt .a9-btl i{font-style:normal;font-size:50cqw;line-height:1}#anGi .a9-bt .a9-btl img+i{display:none}#anGi .a9-bt.on .a9-btl{box-shadow:0 0 0 3px var(--m),0 4px 12px rgba(60,40,20,.3)}#anGi .a9-ten{text-align:center;font-weight:700;font-size:14px;min-height:20px;margin:8px 0 6px;color:#4a3b2c}#anGi .a9-chu{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 8px}#anGi .a9-chu span{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:11.5px;background:color-mix(in srgb,var(--m) 12%,#fff);color:#4a3b2c}#anGi .a9-chu i{font-style:normal}#anGi .a9-ongc{margin-top:4px}@keyframes a9Vao{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}@media (prefers-reduced-motion:reduce){#anGi .a9-btl{animation:none}}</style>
 
 </head>
 <body>
@@ -1670,6 +1671,24 @@ function theThe(p) {
   document.addEventListener("mouseup", function() { if (!k) return; var d = k.d, keo = k.keo; d.style.scrollSnapType = ""; k = null;
     if (keo) { var chan = function(ev) { ev.stopPropagation(); ev.preventDefault(); }; d.addEventListener("click", chan, { capture: true, once: true }); setTimeout(function() { d.removeEventListener("click", chan, true); }, 50); } });
 })();
+/* Ảnh phòng tự chuyển mỗi 2 giây (chỉ thẻ đang thấy trên màn hình); chạm/vuốt vào ảnh phòng nào thì phòng đó ngưng — Claude 15/12 */
+var DUNG_ANH = {};
+(function() {
+  var dung = function(e) { var c = e.target.closest && e.target.closest(".card .car"); if (!c) return; var a = c.closest(".card"); if (a) DUNG_ANH[a.getAttribute("data-v")] = 1; };
+  document.addEventListener("pointerdown", dung, { passive: true, capture: true });
+  document.addEventListener("touchstart", dung, { passive: true, capture: true });
+  setInterval(function() {
+    if (document.hidden) return;
+    var H = window.innerHeight;
+    Array.prototype.forEach.call(document.querySelectorAll(".card .car-track"), function(t) {
+      var a = t.closest(".card"); if (!a || DUNG_ANH[a.getAttribute("data-v")]) return;
+      var r = t.getBoundingClientRect(); if (r.bottom < 0 || r.top > H || !t.clientWidth) return;
+      var n = t.children.length; if (n < 2) return;
+      var i = Math.round(t.scrollLeft / t.clientWidth) + 1; if (i >= n) i = 0;
+      t.scrollTo({ left: i * t.clientWidth, behavior: "smooth" });
+    });
+  }, 2000);
+})();
 function ganCarousel() {
   Array.prototype.forEach.call(document.querySelectorAll(".car-track"), function(t) {
     t.addEventListener("scroll", function() {
@@ -2027,13 +2046,40 @@ function ag9Ds() {
 function ag9Duong(q) { var ps = String(q && q.diaChi || "").split(","); for (var i = 0; i < ps.length; i++) { var d = ps[i].trim().replace(/^(hẻm|kiệt|ngõ|số)\s*/i, "").replace(/^[\d\/\wĐđ]*\d[\d\/\w]*\s+/, "").replace(/^(đường)\s+/i, "").trim(); if (d.length > 2 && !/^(Cổng|KND|Khu nghỉ|P\.|Phường|Đà Lạt|Xuân Hương|Lâm Đồng|Hiệp An|Thôn|Tổ )/i.test(d) && !/\d/.test(d.slice(0, 1))) return d; } return ""; }
 function ag9KmHub(q, hub) { if (!hub || !hub.td || hub.td.length < 2 || !q.td || q.td.length < 2) return null; var k = Math.round(kmTu(hub.td, q.td) * 10) / 10; return k; }
 function ag9KmTxt(k) { return k < 1 ? Math.max(50, Math.round(k * 1000 / 50) * 50) + " m" : String(k).replace(".0", "") + " km"; }
-function ag9Ic(q) { return AG9_IC[q.loai] || QUAN_IC[q.loai] || "📍"; }
+/* Không có logo → icon món/điểm đặc trưng theo tên quán — Claude 15/12 */
+var AG9_MON = [[/lẩu/i, "🍲"], [/nem nướng/i, "🍢"], [/bánh căn/i, "🥞"], [/bánh tráng/i, "🍕"], [/kem/i, "🍨"], [/sữa đậu/i, "🥛"], [/chợ đêm/i, "🏮"], [/bánh m[ìỳ]/i, "🥖"], [/bánh ướt|lòng gà/i, "🍗"], [/ramen|mỳ|mì /i, "🍜"], [/đồi chè/i, "🍵"], [/langbiang/i, "🏔️"], [/cáp treo|robin/i, "🚡"], [/hồ /i, "🛶"], [/hoa anh đào/i, "🌸"], [/quảng trường/i, "🌼"], [/nhà thờ/i, "⛪"], [/sân vận động/i, "🏟️"], [/film/i, "🎞️"], [/đa phú|mây/i, "☁️"], [/forest/i, "🌲"], [/cam/i, "🍊"]];
+function ag9Ic(q) { var t = q.ten || ""; for (var i = 0; i < AG9_MON.length; i++) if (AG9_MON[i][0].test(t)) return AG9_MON[i][1]; return AG9_IC[q.loai] || QUAN_IC[q.loai] || "📍"; }
 function ag9Mau(q) { return AG9_MAU[q.loai] || QUAN_MAU[q.loai] || "#7a6a55"; }
-function ag9Logo(q, cls) { return '<span class="' + cls + '" style="--m:' + ag9Mau(q) + '">' + (q.logo ? '<img src="' + esc(q.logo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "<i>" + ag9Ic(q) + "</i></span>"; }
+function ag9Logo(q, cls) { return '<span class="' + cls + '" style="--m:' + ag9Mau(q) + '">' + (q.logo && !/staticmap/.test(q.logo) ? '<img src="' + esc(q.logo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "<i>" + ag9Ic(q) + "</i></span>"; }
 function ag9Km(q) { return q.km ? (q.km < 1 ? Math.round(q.km * 1000) + " m" : String(q.km).replace(".0", "") + " km") : ""; }
 var AG9_SVG_FB = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="#fff" d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.4 1.5-1.4h1.5V4.5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.3H8v3h2.6V21z"/></svg>';
 var AG9_SVG_TT = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#fff" d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.8a5.7 5.7 0 1 0 4.9 5.6V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg>';
 var AG9_SVG_GG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#ea4335" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>';
+/* Vệ tinh kiểu màn hình ứng dụng Apple Watch: lưới tổ ong cùng cỡ, kéo đi mọi hướng (có quán tính), ở giữa to – ra mép nhỏ dần như mặt cầu nên không đè nhau.
+   Lẩu & Túi Nướng nằm giữa; quán cùng loại gom thành múi; tên quán ở giữa hiện bên dưới — Claude 15/12 */
+var AG9_UU = ["Lẩu gà rau lỗ bình", "Túi Nướng Lavender"];
+var AG9_NHOM = [["Ăn uống", "🍲", "Ăn uống", "Meals"], ["Cafe", "☕", "Cafe", "Cafe"], ["Ăn vặt", "🍢", "Ăn vặt", "Snacks"], ["Ăn đêm", "🌙", "Ăn đêm", "Late night"], ["Săn mây · Cảnh", "⛰️", "Săn mây", "Clouds"], ["Check-in", "📸", "Check-in", "Photo spots"]];
+function ag9Ong(ds, en) {
+  var ds2 = ds.filter(function(q) { return q.ten !== "Olia Home"; }), chon = S.ag9ct, qc = null;
+  var dau = AG9_UU.map(function(t) { return ds2.filter(function(q) { return q.ten === t; })[0]; }).filter(Boolean);
+  var nhom = AG9_NHOM.map(function(n) { return { n: n, a: ds2.filter(function(q) { return q.loai === n[0] && AG9_UU.indexOf(q.ten) < 0; }).sort(function(x, y) { return (x.tt - y.tt) || ((x.km || 99) - (y.km || 99)); }) }; }).filter(function(g) { return g.a.length; });
+  var tong = nhom.reduce(function(t, g) { return t + g.a.length; }, 0), o = [], r, c;
+  for (r = -8; r <= 8; r++) for (c = -9; c <= 10; c++) { var x = c + (Math.abs(r) % 2 ? 0.5 : 0) - 0.5, y = r * 0.866; o.push([x, y, Math.sqrt(x * x + y * y)]); }
+  o.sort(function(a, b) { return a[2] - b[2]; });
+  var ds3 = [], ngoai = o.slice(dau.length, dau.length + tong);
+  dau.forEach(function(q, i) { ds3.push([q, o[i]]); });
+  ngoai.sort(function(a, b) { return Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0]); });
+  var k = 0; nhom.forEach(function(g) { var pos = ngoai.slice(k, k + g.a.length).sort(function(a, b) { return a[2] - b[2]; }); k += g.a.length; g.a.forEach(function(q, i) { ds3.push([q, pos[i]]); }); });
+  var h = '<p class="a9-g">' + (en ? "Drag to explore · tap to see the place" : "Kéo để xem · chạm để chọn quán") + '</p><div class="a9-ong"' + (window.__ag9v ? ' data-da="1"' : "") + ">";
+  ds3.forEach(function(e, i) {
+    if (e[0].ten === chon) qc = e[0];
+    h += '<button type="button" class="a9-bt' + (e[0].ten === chon ? " on" : "") + '" data-act="ag9" data-k="ct" data-v="' + esc(e[0].ten) + '" data-gx="' + e[1][0].toFixed(3) + '" data-gy="' + e[1][1].toFixed(3) + '" aria-label="' + esc(e[0].ten) + '" style="--m:' + ag9Mau(e[0]) + ";--d:" + (e[1][2] * 60).toFixed(0) + 'ms">' + ag9Logo(e[0], "a9-btl") + "</button>";
+  });
+  h += '</div><p class="a9-ten" aria-live="polite"></p>'; window.__ag9v = 1;
+  h += '<div class="a9-chu">' + nhom.map(function(g) { return '<span style="--m:' + ag9Mau(g.a[0]) + '"><i>' + g.n[1] + "</i>" + (en ? g.n[3] : g.n[2]) + "</span>"; }).join("") + "</div>";
+  h += '<div class="a9-ds a9-ongc">' + (qc ? ag9Dong(qc) : dau.map(ag9Dong).join("")) + "</div>";
+  return h;
+}
 function ag9Dong(q) {
   var mx = (q.fb ? '<a class="a9-mx fb" href="' + esc(q.fb) + '" target="_blank" rel="noopener" aria-label="Facebook">' + AG9_SVG_FB + "</a>" : "") + (q.tt2 ? '<a class="a9-mx tt" href="' + esc(q.tt2) + '" target="_blank" rel="noopener" aria-label="TikTok">' + AG9_SVG_TT + "</a>" : "");
   return '<div class="a9-dong">' + ag9Logo(q, "a9-ic") + "<b>" + esc(q.ten) + '</b><span class="a9-km">' + ag9Km(q) + '</span><span class="a9-sao">' + (q.tt <= 5 ? "⭐" : "") + "</span>" + (mx || '<span class="a9-mx"></span>') + '<a class="a9-gg" href="' + esc(quanMap(q)) + '" target="_blank" rel="noopener" aria-label="Google Maps">' + AG9_SVG_GG + "</a></div>";
@@ -2101,9 +2147,9 @@ function ag9KichBan(ds, n) {
     AG9_KHUNG.forEach(function(k) {
       if (k[5] && k[5].indexOf(d) < 0) return;
       var q = null;
-      var hubNgay = n === 1 ? { "1Ăn trưa": "Lẩu gà rau lỗ bình", "1Ăn tối": "Túi Nướng Lavender" } : { "1Ăn tối": "Túi Nướng Lavender", "2Ăn trưa": "Lẩu gà rau lỗ bình" };
+      var hubNgay = {};
       if (hubNgay[d + k[2]]) q = tim(hubNgay[d + k[2]]);
-      if (!q) { var u = cot.filter(function(x) { return !dung[x.ten] && AG9_HUB.indexOf(x.ten) < 0 && !/lẩu gà/i.test(x.ten) && k[4](x); }).sort(function(a, b) { return kmTu(cur, a.td) - kmTu(cur, b.td); }); q = u[0] || null; }
+      if (!q) { var u = cot.filter(function(x) { return !dung[x.ten] && x.ten !== "Olia Home" && k[4](x); }).sort(function(a, b) { return kmTu(cur, a.td) - kmTu(cur, b.td); }); q = u[0] || null; }
       if (!q) return;
       dung[q.ten] = 1; ngay.push({ k: k, q: q, km: kmTu(cur, q.td) }); cur = q.td;
     });
@@ -2114,20 +2160,20 @@ function ag9KichBan(ds, n) {
 function ag9KbHtml(ds, en) {
   var n = S.ag9kb || 1, kb = ag9KichBan(ds, n);
   var h = '<div class="a9-loc a9-kbn">' + [1, 2, 3].map(function(i) { return '<button type="button" data-act="ag9" data-k="kb" data-v="' + i + '" aria-pressed="' + (n === i) + '">' + i + (en ? (i > 1 ? " days" : " day") : " ngày") + "</button>"; }).join("") + "</div>";
-  h += '<p class="a9-g" style="white-space:normal">' + (en ? "Built from Olia, nearest stop next · always with Túi Nướng & Lẩu gà rau lỗ bình" : "Xuất phát từ Olia, điểm sau gần điểm trước · luôn có Túi Nướng và Lẩu gà rau lỗ bình") + "</p>";
+  h += '<p class="a9-g" style="white-space:normal">' + (en ? "Built from Olia, nearest stop next" : "Xuất phát từ Olia, điểm sau gần điểm trước") + "</p>";
   kb.forEach(function(ngay, i) {
     var diem = function(q) { return q.td[0] + "," + q.td[1]; }, cuoi = ngay[ngay.length - 1];
     var url = cuoi ? "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(OLIA_TD.join(",")) + "&destination=" + encodeURIComponent(diem(cuoi.q)) + (ngay.length > 1 ? "&waypoints=" + encodeURIComponent(ngay.slice(0, -1).map(function(o) { return diem(o.q); }).join("|")) : "") + "&travelmode=driving" : "";
     var tong = ngay.reduce(function(t, o) { return t + o.km; }, 0);
     h += '<div class="a9-lt a9-kb"><div class="a9-lt-h"><b>' + (en ? "Day " : "Ngày ") + (i + 1) + "</b><small>" + ngay.length + (en ? " stops · ~" : " điểm · ~") + ag9KmTxt(Math.round(tong * 10) / 10) + '</small></div><ol class="a9-kbl">' +
-      ngay.map(function(o) { var hub = AG9_HUB.indexOf(o.q.ten) >= 0; return '<li class="' + (hub ? "hub" : "") + '" style="--m:' + ag9Mau(o.q) + '"><time>' + o.k[0] + "</time><div><small>" + o.k[1] + " " + (en ? o.k[3] : o.k[2]) + "</small><b>" + esc(o.q.ten) + (hub ? " ⭐" : "") + '</b></div><a href="' + esc(quanMap(o.q)) + '" target="_blank" rel="noopener" aria-label="Chỉ đường">📍</a></li>'; }).join("") + "</ol>" +
+      ngay.map(function(o) { var hub = false; return '<li class="' + (hub ? "hub" : "") + '" style="--m:' + ag9Mau(o.q) + '"><time>' + o.k[0] + "</time><div><small>" + o.k[1] + " " + (en ? o.k[3] : o.k[2]) + "</small><b>" + esc(o.q.ten) + (hub ? " ⭐" : "") + '</b></div><a href="' + esc(quanMap(o.q)) + '" target="_blank" rel="noopener" aria-label="Chỉ đường">📍</a></li>'; }).join("") + "</ol>" +
       (url ? '<div class="a9-lt-b"><a class="a9-b gg" href="' + esc(url) + '" target="_blank" rel="noopener">🧭 ' + (en ? "Open day " + (i + 1) + " in Google Maps" : "Đi ngày " + (i + 1) + " trên Google Maps") + "</a></div>" : "") + "</div>";
   });
   return h;
 }
 function ag9NutGoiY() { return '<button type="button" class="a9-goiy" data-act="ag9GoiY">＋ ' + (laEN() ? "Suggest a place to Olia" : "Gợi ý quán cho Olia") + "</button>"; }
 function ag9MoGoiY() {
-  var en = laEN(), loai = [["Ăn uống", "🍲"], ["Cafe", "☕"], ["Ăn vặt", "🍢"], ["Ăn đêm", "🌙"], ["Săn mây · Cảnh", "⛰️"], ["Check-in", "📸"]], gan = [["Olia", "Olia"], ["Túi Nướng", "Túi Nướng"], ["Lẩu", "Lẩu gà rau lỗ bình"], ["", en ? "Elsewhere" : "Chỗ khác"]];
+  var en = laEN(), loai = [["Ăn uống", "🍲"], ["Cafe", "☕"], ["Ăn vặt", "🍢"], ["Ăn đêm", "🌙"], ["Săn mây · Cảnh", "⛰️"], ["Check-in", "📸"]], gan = [["Olia", en ? "Near Olia" : "Gần Olia"], ["", en ? "Elsewhere" : "Chỗ khác"]];
   var chip = function(ten, ds, mac) { return '<div class="a9-gy-c" data-ten="' + ten + '">' + ds.map(function(x) { return '<label><input type="radio" name="' + ten + '" value="' + esc(x[0]) + '"' + (x[0] === mac ? " checked" : "") + "><span>" + (x.length > 1 && /\p{Extended_Pictographic}/u.test(x[1]) ? x[1] + " " + esc(x[0]) : esc(x[1])) + "</span></label>"; }).join("") + "</div>"; };
   moSheet('<div class="sheet-h"><h3>＋ ' + (en ? "Suggest a place" : "Gợi ý quán cho Olia") + '</h3><button class="x" data-act="close" aria-label="Đóng">×</button></div><form class="a9-gy" id="a9Gy">' +
     '<div class="a9-gy-l">' + (en ? "Platform" : "Nền tảng") + '<div class="a9-gy-c a9-nen">' + AG9_NEN.map(function(n, k) { return '<label><input type="radio" name="nen" value="' + k + '"' + (k ? "" : " checked") + "><span>" + n.ic + " " + n.t + "</span></label>"; }).join("") + "</div></div>" +
@@ -2153,9 +2199,9 @@ function ag9MoGoiY() {
 function anGi() {
   var ds = ag9Ds(); if (ds.length < 2) return "";
   var tim = function(t) { return ds.filter(function(q) { return q.ten === t; })[0]; };
-  var dk = S.ag9dk || "vt", en = laEN();
+  var dk = S.ag9dk || "kb", en = laEN();
   var h = '<section class="wrap ag a9" id="anGi"><h2 class="sec-t">🍜 ' + (en ? "Eat, coffee & cloud hunting near Olia" : "Ăn gì · Cafe · Săn mây") + "</h2>" +
-    '<div class="a9-kieu"><button type="button" data-act="ag9" data-k="dk" data-v="vt" aria-pressed="' + (dk === "vt") + '">◉ ' + (en ? "Nearby" : "Vệ tinh") + '</button><button type="button" data-act="ag9" data-k="dk" data-v="ds" aria-pressed="' + (dk === "ds") + '">☰ ' + (en ? "List" : "Danh sách") + '</button><button type="button" data-act="ag9" data-k="dk" data-v="kb" aria-pressed="' + (dk === "kb") + '">🗓️ ' + (en ? "Plans" : "Lịch trình") + "</button></div>";
+    '<div class="a9-kieu"><button type="button" data-act="ag9" data-k="dk" data-v="kb" aria-pressed="' + (dk === "kb") + '">🗓️ ' + (en ? "Plans" : "Lịch trình") + '</button><button type="button" data-act="ag9" data-k="dk" data-v="ds" aria-pressed="' + (dk === "ds") + '">☰ ' + (en ? "List" : "Danh sách") + '</button><button type="button" data-act="ag9" data-k="dk" data-v="vt" aria-pressed="' + (dk === "vt") + '">◉ ' + (en ? "Nearby" : "Vệ tinh") + "</button></div>";
   if (dk === "kb") return h + ag9KbHtml(ds, en) + ag9NutGoiY() + "</section>";
   if (dk === "ds") {
     var nh = [["*", "⭐", en ? "Olia picks" : "Olia gợi ý"], ["Ăn uống", "🍲", en ? "Meals" : "Ăn uống"], ["Cafe", "☕", "Cafe"], ["Ăn vặt", "🍢", en ? "Snacks" : "Ăn vặt"], ["Ăn đêm", "🌙", en ? "Late night" : "Ăn đêm"], ["Săn mây · Cảnh", "⛰️", en ? "Clouds · Views" : "Săn mây · Cảnh"], ["Check-in", "📸", en ? "Photo spots" : "Check-in"]];
@@ -2165,6 +2211,7 @@ function anGi() {
       '<div class="a9-ds">' + loc(c).map(ag9Dong).join("") + "</div>";
     return h + ag9NutGoiY() + "</section>";
   }
+  return h + ag9Ong(ds, en) + ag9NutGoiY() + "</section>";
   var sel = S.ag9tg || null, lc = S.ag9l || "an", vt = [];
   h += '<p class="a9-g">' + (en ? "Tap Olia, Túi Nướng or Lẩu to see places nearby" : "Bấm Olia, Túi Nướng hoặc Lẩu để xem quán gần") + "</p>";
   if (sel) {
@@ -2247,6 +2294,50 @@ function khongGian() {
         (i === hien.length - 1 && ds.length > hien.length ? '<span class="kg-them">+' + (ds.length - hien.length) + " ảnh</span>" : "") + "</button>";
     }).join("") + "</div></section>";
 }
+
+/* Vệ tinh: bộ chạy kiểu watchOS (kéo lưới, quán tính, co theo mặt cầu) — Claude 15/12 */
+var AG9_PAN = { x: 0, y: 0 };
+(function() {
+  var st = null;
+  function dung(o) {
+    if (o.__ok) return; o.__ok = 1;
+    var bs = [].slice.call(o.querySelectorAll(".a9-bt")).map(function(b) { return { b: b, gx: +b.getAttribute("data-gx"), gy: +b.getAttribute("data-gy"), q: b.getAttribute("data-v") }; });
+    var lim = 0; bs.forEach(function(d) { lim = Math.max(lim, Math.sqrt(d.gx * d.gx + d.gy * d.gy)); });
+    var S0 = { o: o, bs: bs, vx: 0, vy: 0, keo: null, raf: 0, lim: lim, ten: o.parentNode.querySelector(".a9-ten"), gan: "" };
+    function ve() {
+      S0.raf = 0;
+      if (!S0.o.isConnected) return;
+      var W = o.clientWidth, H = o.clientHeight, A = Math.min(W, H) * 0.5, U = Math.min(66, W / 5.2), cx = W / 2, cy = H / 2, best = 1e9, nm = "";
+      if (!S0.keo && (Math.abs(S0.vx) > 0.05 || Math.abs(S0.vy) > 0.05)) { AG9_PAN.x += S0.vx; AG9_PAN.y += S0.vy; S0.vx *= 0.9; S0.vy *= 0.9; }
+      var L = S0.lim * U * 1.06 * 0.5; var m = Math.sqrt(AG9_PAN.x * AG9_PAN.x + AG9_PAN.y * AG9_PAN.y); if (m > L) { AG9_PAN.x *= L / m; AG9_PAN.y *= L / m; S0.vx = S0.vy = 0; }
+      bs.forEach(function(d) {
+        var x = d.gx * U * 1.06 + AG9_PAN.x, y = d.gy * U * 1.06 + AG9_PAN.y, rr = Math.sqrt(x * x + y * y) || 0.001, t = rr / A, th = Math.tanh(t), sc = 1 - th * th, r2 = A * th;
+        var X = cx + x / rr * r2, Y = cy + y / rr * r2, z = Math.max(sc, 0);
+        d.b.style.transform = "translate3d(" + (X - U / 2).toFixed(1) + "px," + (Y - U / 2).toFixed(1) + "px,0) scale(" + z.toFixed(3) + ")";
+        d.b.style.width = d.b.style.height = U + "px"; d.b.style.opacity = z < 0.12 ? 0 : 1; d.b.style.zIndex = Math.round(z * 10);
+        if (rr < best) { best = rr; nm = d.q; }
+      });
+      if (S0.ten && nm !== S0.gan) { S0.gan = nm; S0.ten.textContent = nm; }
+      if (S0.keo || Math.abs(S0.vx) > 0.05 || Math.abs(S0.vy) > 0.05) S0.raf = requestAnimationFrame(ve);
+    }
+    S0.ve = function() { if (!S0.raf) S0.raf = requestAnimationFrame(ve); };
+    o.addEventListener("pointerdown", function(e) { S0.keo = { x: e.clientX, y: e.clientY, px: AG9_PAN.x, py: AG9_PAN.y, lx: e.clientX, ly: e.clientY, t: performance.now(), di: 0 }; S0.vx = S0.vy = 0; try { o.setPointerCapture(e.pointerId); } catch (er) {} S0.ve(); });
+    o.addEventListener("pointermove", function(e) { var k = S0.keo; if (!k) return; AG9_PAN.x = k.px + e.clientX - k.x; AG9_PAN.y = k.py + e.clientY - k.y; k.di = Math.max(k.di, Math.abs(e.clientX - k.x) + Math.abs(e.clientY - k.y)); var now = performance.now(), dt = Math.max(now - k.t, 1); S0.vx = (e.clientX - k.lx) / dt * 16; S0.vy = (e.clientY - k.ly) / dt * 16; k.lx = e.clientX; k.ly = e.clientY; k.t = now; S0.ve(); });
+    var tha = function(e) { var k = S0.keo; S0.keo = null; if (!k) return; if (performance.now() - k.t > 80) S0.vx = S0.vy = 0; o.__keo = k.di > 8; if (!o.__keo && e.type === "pointerup") { var el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest(".a9-bt"); if (b) b.click(); } S0.ve(); };
+    o.addEventListener("pointerup", tha); o.addEventListener("pointercancel", tha);
+    o.addEventListener("click", function(e) { if (!e.isTrusted) return; e.stopPropagation(); e.preventDefault(); }, true);
+    if (window.ResizeObserver) new ResizeObserver(function() { S0.ve(); }).observe(o);
+    ve();
+  }
+  new MutationObserver(function() { var o = document.querySelector("#anGi .a9-ong"); if (o) dung(o); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+/* Ảnh không gian (dải thu gọn) tự xáo mỗi 5 giây, mờ ra rồi hiện lại — Claude 15/12 */
+setInterval(function() {
+  var x = document.querySelector("#kg .kg-xem"); if (!x || document.hidden) return;
+  var b = [].slice.call(x.children); if (b.length < 2) return;
+  x.classList.add("kg-xao");
+  setTimeout(function() { for (var i = b.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = b[i]; b[i] = b[j]; b[j] = t; } b.forEach(function(e) { x.appendChild(e); }); x.classList.remove("kg-xao"); }, 400);
+}, 5000);
 
 /* ---------- Quy định & chính sách (check-in · check-out · thanh toán · huỷ phòng) ---------- */
 function chinhSach() {
