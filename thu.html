@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+<title>Olia Home · Đà Lạt</title><meta name="description" content="Olia Home Đà Lạt — đặt phòng trực tiếp, xem phòng trống, quán ăn gợi ý quanh nhà."><link rel="icon" type="image/png" href="/ql-icon-180.png"><link rel="apple-touch-icon" href="/ql-icon-180.png"><link rel="manifest" href="/olia.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia Home"><meta name="theme-color" content="#f6e7cf"><meta property="og:type" content="website"><meta property="og:site_name" content="Olia Home"><meta property="og:title" content="Olia Home · Đà Lạt"><meta property="og:description" content="Đặt phòng trực tiếp tại Olia Home Đà Lạt"><meta property="og:url" content="https://oliadalat.com/"><meta property="og:image" content="https://oliadalat.com/olia-share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<script>if(location.protocol==="http:"&&/oliadalat\.com$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
   <meta charset="utf-8">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,500&family=Sacramento&family=Ms+Madi&display=swap">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,500&family=Sacramento&family=Ms+Madi&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,500&family=Sacramento&family=Ms+Madi&display=swap"></noscript>
   <style>
 /* Bố cục kiểu Airbnb: thanh tìm kiếm dạng viên thuốc, lưới thẻ phòng, trang chi tiết 2 cột + khung đặt phòng dính.
    Màu nhấn lấy từ vòng tròn nắng trong logo Olia, nền giấy be như tờ giới thiệu phòng. */
@@ -1484,7 +1486,7 @@ function sao() { return '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill=
 
 /* ảnh Drive: thumbnailLink + cỡ; lỗi thì thử link thumbnail công khai */
 /* ảnh Drive: thư mục đã chia sẻ công khai -> link lh3 ổn định; lỗi thì thử thumbnailLink rồi link thumbnail */
-function anhUrl(a, co) { return /^anh\//.test(a.u || "") ? a.u : "https://lh3.googleusercontent.com/d/" + a.id + "=w" + co; }
+function anhUrl(a, co) { return /^anh\//.test(a.u || "") ? a.u : "https://lh3.googleusercontent.com/d/" + a.id + "=w" + co + "-rj"; }
 window.anhLoi = function(img) {
   var lan = Number(img.dataset.thu || 0), co = img.dataset.co || 800;
   img.dataset.thu = lan + 1;
@@ -2019,7 +2021,7 @@ var AG9_IC = { "Check-in": "📸", "Olia": "🏡", "Nghỉ dưỡng": "🏡", "D
 function ag9Ds() {
   var ds = (S.d.quan || []).map(function(q) { var o = {}; for (var k in q) o[k] = q[k]; o.km = q.td && q.td.length > 1 ? Math.round(kmTu(OLIA_TD, q.td) * 10) / 10 : 0; return o; });
   AG9_THEM.forEach(function(t) { if (!ds.some(function(q) { return q.ten === t[0]; })) ds.push({ ten: t[0], loai: t[1], tt: 90, km: 0 }); });
-  ds.unshift({ ten: "Olia Home", loai: "Olia", logo: "https://oliahome.github.io/quan/olia.jpg", tt: 0, km: 0, td: OLIA_TD });
+  ds.unshift({ ten: "Olia Home", loai: "Olia", logo: "https://oliadalat.com/quan/olia.jpg", tt: 0, km: 0, td: OLIA_TD });
   return ds;
 }
 function ag9Duong(q) { var ps = String(q && q.diaChi || "").split(","); for (var i = 0; i < ps.length; i++) { var d = ps[i].trim().replace(/^(hẻm|kiệt|ngõ|số)\s*/i, "").replace(/^[\d\/\wĐđ]*\d[\d\/\w]*\s+/, "").replace(/^(đường)\s+/i, "").trim(); if (d.length > 2 && !/^(Cổng|KND|Khu nghỉ|P\.|Phường|Đà Lạt|Xuân Hương|Lâm Đồng|Hiệp An|Thôn|Tổ )/i.test(d) && !/\d/.test(d.slice(0, 1))) return d; } return ""; }
@@ -2151,9 +2153,9 @@ function ag9MoGoiY() {
 function anGi() {
   var ds = ag9Ds(); if (ds.length < 2) return "";
   var tim = function(t) { return ds.filter(function(q) { return q.ten === t; })[0]; };
-  var dk = S.ag9dk || "vt", en = laEN();
+  var dk = S.ag9dk === "kb" ? "kb" : "ds", en = laEN();   /* bỏ kiểu "Vệ tinh" (khách dễ hiểu nhầm) — Claude 15/12 */
   var h = '<section class="wrap ag a9" id="anGi"><h2 class="sec-t">🍜 ' + (en ? "Eat, coffee & cloud hunting near Olia" : "Ăn gì · Cafe · Săn mây") + "</h2>" +
-    '<div class="a9-kieu"><button type="button" data-act="ag9" data-k="dk" data-v="vt" aria-pressed="' + (dk === "vt") + '">◉ ' + (en ? "Nearby" : "Vệ tinh") + '</button><button type="button" data-act="ag9" data-k="dk" data-v="ds" aria-pressed="' + (dk === "ds") + '">☰ ' + (en ? "List" : "Danh sách") + '</button><button type="button" data-act="ag9" data-k="dk" data-v="kb" aria-pressed="' + (dk === "kb") + '">🗓️ ' + (en ? "Plans" : "Lịch trình") + "</button></div>";
+    '<div class="a9-kieu"><button type="button" data-act="ag9" data-k="dk" data-v="ds" aria-pressed="' + (dk === "ds") + '">☰ ' + (en ? "List" : "Danh sách") + '</button><button type="button" data-act="ag9" data-k="dk" data-v="kb" aria-pressed="' + (dk === "kb") + '">🗓️ ' + (en ? "Plans" : "Lịch trình") + "</button></div>";
   if (dk === "kb") return h + ag9KbHtml(ds, en) + ag9NutGoiY() + "</section>";
   if (dk === "ds") {
     var nh = [["*", "⭐", en ? "Olia picks" : "Olia gợi ý"], ["Ăn uống", "🍲", en ? "Meals" : "Ăn uống"], ["Cafe", "☕", "Cafe"], ["Ăn vặt", "🍢", en ? "Snacks" : "Ăn vặt"], ["Ăn đêm", "🌙", en ? "Late night" : "Ăn đêm"], ["Săn mây · Cảnh", "⛰️", en ? "Clouds · Views" : "Săn mây · Cảnh"], ["Check-in", "📸", en ? "Photo spots" : "Check-in"]];
