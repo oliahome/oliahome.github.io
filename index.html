@@ -1303,6 +1303,11 @@ html body .wrap.bg:has(+.wrap>.loc4){padding-bottom:0}html body .wrap.bg:has(+.w
 html body #anGi .kb-xem{display:grid;grid-template-columns:1fr 1fr;width:min(280px,100%);margin:10px auto 0;padding:4px;border:1px solid #e3c9a4;border-radius:99px;background:#fff}html body #anGi .kb-xem button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:0 8px;border:0;border-radius:99px;background:none;color:var(--fg);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}html body #anGi .kb-xem button .oi{width:20px;height:20px;margin:0}html body #anGi .kb-xem button[aria-pressed="true"]{background:#f6e3cf;color:#7a3a12}html body #anGi .kb-xem button:focus-visible{outline:2px solid #c07a3a;outline-offset:1px}
 html body #anGi .kb-bq{max-width:760px;margin:10px auto 0;border:1px solid #ecd9b4;border-radius:22px;background:#fffdf8;overflow:hidden;text-align:left}html body #anGi .bq-n{padding:8px 14px 11px}html body #anGi .bq-n+.bq-n{border-top:1px solid #ecd9b4}html body #anGi .bq-h{display:flex;align-items:center;gap:6px}html body #anGi .bq-h button{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;min-height:40px;padding:8px 0;border:0;background:none;color:var(--fg);text-align:left;cursor:pointer}html body #anGi .bq-h b{font-size:16px;font-weight:700}html body #anGi .bq-h small{font-size:12.5px;color:#6f6254}html body #anGi .bq-h i{margin-left:auto;font-style:normal;font-size:20px;line-height:1;color:#a4511f}html body #anGi .bq-h a{flex:none;display:grid;place-items:center;width:40px;height:40px;margin-right:-8px}html body #anGi .bq-h a .oi{width:26px;height:26px;margin:0}html body #anGi .bq-n p{display:grid;grid-template-columns:46px minmax(0,1fr);gap:6px;margin:3px 0 0;font-size:13.5px;line-height:1.45;color:var(--fg)}html body #anGi .bq-n p>span:first-child{color:#a4511f;font-weight:600}html body #anGi .bq-n em{font-style:normal}html[lang="en"] body #anGi .bq-n p{grid-template-columns:72px minmax(0,1fr)}
 html body #anGi .kb-loi{text-align:left;margin-left:auto;margin-right:auto;padding-left:14px;max-width:760px;box-sizing:border-box}
+html body .bg-row>span:first-child{display:flex;align-items:center;min-width:0}html body .bg-row .bg-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;margin-right:5px;font-style:normal}html body .bg-row .bg-ic .oi{flex:none;width:20px;height:20px;margin:0}
+html body .chat-noi .chat-b{background:rgba(255,250,243,.12)!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:rgba(217,115,59,.32)!important;box-shadow:none!important}html body .chat-noi .chat-b svg{opacity:.72}html body .chat-noi .chat-b:hover svg,html body .chat-noi .chat-b:active svg,html body .chat-noi .chat-b:focus-visible svg{opacity:1}
+html body #anGi .kb-hop{max-width:760px;margin:8px auto 0;border:1px solid #ecd9b4;border-radius:26px;background:#fdf7ea;padding:5px 5px 11px;box-sizing:border-box}html body #anGi .kb-hop .a9-kieu{width:100%;max-width:none;margin:0 0 9px;box-sizing:border-box;border-radius:21px}html body #anGi .kb-hop .a9-kieu button{border-radius:18px}html body #anGi .kb-hop .a9-kbn{margin:0;padding:0 4px}html body #anGi .kb-hop .kb-loi{margin:8px 0 0;padding:0 10px;max-width:none;color:#5f564c}html body #anGi .kb-hop .kb-xem{margin-top:9px}
+html body #anGi.a9 .kb-hop .a9-kieu{display:grid;grid-template-columns:1.15fr 1.1fr 1fr;flex-wrap:nowrap}html body #anGi.a9 .kb-hop .a9-kieu button{padding:8px 4px;white-space:nowrap;min-width:0}html body #anGi.a9:has(.kb-bq){max-width:784px}@media (max-width:374px){html body #anGi.a9 .kb-hop .a9-kieu button{font-size:13px}html body #anGi .kb-hop .a9-kbn{gap:3px!important;padding:0 2px}html body #anGi .kb-hop .a9-kbn .kb-ic{display:none}html body #anGi .kb-hop .a9-kbn .kb-gy{padding:0 8px;font-size:12.5px}}
+html body .dg .dg-ab{gap:0;border:1px solid #ecd9b4;border-radius:16px;background:#fdf7ea;overflow:hidden}html body .dg .dg-ab>*{background:none;border:0;border-radius:0}html body .dg .dg-ab>*+*{border-left:1px solid #ecd9b4}
 </style>
 
 </head>
@@ -1928,7 +1933,7 @@ function bangGia() {
   ];
   var dong = function(p, bon) {
     var t = bon && p.khachChuan < 4 ? p.phuThuGoi : 0, o = function(g) { return g ? nganK(g + t) : "–"; };
-    return '<button class="bg-row" data-act="room" data-v="' + esc(p.id) + '"><span>' + esc(p.icon) + " <b>" + esc(p.ten) + '</b></span><span class="num">' + o(giaThuong(p.id)) + (le.length ? "" : "/đêm") + "</span>" + le.map(function(d) { return '<span class="num bg-le">' + o(giaLe(p.id, d)) + "</span>"; }).join("") + "</button>";
+    return '<button class="bg-row" data-act="room" data-v="' + esc(p.id) + '"><span><i class="bg-ic">' + esc(p.icon) + "</i><b>" + esc(p.ten) + '</b></span><span class="num">' + o(giaThuong(p.id)) + (le.length ? "" : "/đêm") + "</span>" + le.map(function(d) { return '<span class="num bg-le">' + o(giaLe(p.id, d)) + "</span>"; }).join("") + "</button>";
   };
   return '<section class="wrap bg"><div class="bg-dau"><h2 class="sec-t">💰 Bảng giá phòng</h2><button type="button" class="tc-nhe" data-act="traCuu">🔎 Tra cứu đơn đã đặt</button></div><div class="bg-g' + (le.length ? " co-le\" style=\"--cot:" + le.map(function(d) { return d.ten.length > 7 ? "61px" : "48px"; }).join(" ") : "") + '">' + nhom.filter(function(x) { return x[1].length; }).map(function(x) {
     return '<div class="bg-c"><h3>' + x[0] + "</h3>" + (le.length ? '<div class="bg-cot"><span>' + (laEN() ? "Per night" : "Giá mỗi đêm") + "</span><span>" + (laEN() ? "Regular" : "Thường") + "</span>" + le.map(function(d) { return "<span>" + d.ten + "</span>"; }).join("") + "</div>" : "") + x[1].map(function(p) { return dong(p, x[2]); }).join("") + "</div>";
@@ -2553,6 +2558,7 @@ function ag9KbHtml(ds, en) {
   /* 2–5 ngày: Bao quát (mặc định, mỗi ngày 3 dòng Sáng/Chiều/Tối) hoặc Chi tiết từng giờ */
   var bq = kb.length > 1 && S.ag9xem !== "ct";
   if (kb.length > 1) h += '<div class="kb-xem" role="group">' + [["bq", en ? "Overview" : "Bao quát", "lich"], ["ct", en ? "Details" : "Chi tiết", "danhsach"]].map(function(x) { return '<button type="button" data-act="ag9" data-k="xem" data-v="' + x[0] + '" aria-pressed="' + (bq === (x[0] === "bq")) + '">' + oi(x[2]) + x[1] + "</button>"; }).join("") + "</div>";
+  h += "</div>";   /* hết .kb-hop (mở trong anGi) */
   h += bq ? '<div class="kb-bq">' : '<div class="kb-khung"><div class="kb-luoi kbn' + kb.length + '">';
   kb.forEach(function(ngay, i) {
     var diem = function(q) { return q.td && q.td.length > 1 ? q.td[0] + "," + q.td[1] : q.ten + ", " + (q.diaChi || "Đà Lạt"); }, cuoi = ngay[ngay.length - 1];
@@ -2602,7 +2608,7 @@ function anGi() {
   var tim = function(t) { return ds.filter(function(q) { return q.ten === t; })[0]; };
   var dk = S.ag9dk || "kb", en = laEN();
   var h = '<section class="wrap ag a9" id="anGi"><h2 class="sec-t">🍜 ' + (en ? "Eat, coffee & cloud hunting near Olia" : "Ăn gì · Cafe · Săn mây") + "</h2>" +
-    '<div class="a9-kieu"><button type="button" data-act="ag9" data-k="dk" data-v="kb" aria-pressed="' + (dk === "kb") + '">🗓️ ' + (en ? "Plans" : "Lịch trình") + '</button><button type="button" data-act="ag9" data-k="dk" data-v="ds" aria-pressed="' + (dk === "ds") + '">☰ ' + (en ? "List" : "Danh sách") + '</button><button type="button" data-act="ag9" data-k="dk" data-v="vt" aria-pressed="' + (dk === "vt") + '">◉ ' + (en ? "Nearby" : "Vệ tinh") + "</button></div>";
+    (dk === "kb" ? '<div class="kb-hop">' : "") + '<div class="a9-kieu"><button type="button" data-act="ag9" data-k="dk" data-v="kb" aria-pressed="' + (dk === "kb") + '">🗓️ ' + (en ? "Plans" : "Lịch trình") + '</button><button type="button" data-act="ag9" data-k="dk" data-v="ds" aria-pressed="' + (dk === "ds") + '">☰ ' + (en ? "List" : "Danh sách") + '</button><button type="button" data-act="ag9" data-k="dk" data-v="vt" aria-pressed="' + (dk === "vt") + '">◉ ' + (en ? "Nearby" : "Vệ tinh") + "</button></div>";
   if (dk === "kb") return h + ag9KbHtml(ds, en) + "</section>";
   if (dk === "ds") {
     var nh = [["*", "⭐", en ? "Olia picks" : "Olia gợi ý"], ["Ăn uống", "🍲", en ? "Meals" : "Ăn uống"], ["Cafe", "☕", "Cafe"], ["Ăn vặt", "🍢", en ? "Snacks" : "Ăn vặt"], ["Ăn đêm", "🌙", en ? "Late night" : "Ăn đêm"], ["Săn mây · Cảnh", "⛰️", en ? "Clouds · Views" : "Săn mây · Cảnh"], ["Check-in", "📸", en ? "Photo spots" : "Check-in"]];
@@ -3330,7 +3336,7 @@ batDau();
 
 <script>
 (function() {
-  var BAN = "1b12a3b4aafa", luc = 0, an = 0;
+  var BAN = "2ba2a5566be6", luc = 0, an = 0;
   function ranh() {   /* chỉ tải lại khi khách không làm dở: đang ở danh sách, không mở khung, không mở chat, không gõ; đã chọn ngày thì chỉ khi rời app trên 30 phút */
     var sh = document.getElementById("sheet"), ga = document.getElementById("gallery"), f = document.activeElement;
     if (S.view !== "list" || (sh && !sh.hidden) || (ga && !ga.hidden) || (typeof CHAT !== "undefined" && CHAT.mo)) return false;
