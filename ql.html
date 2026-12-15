@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <script>if(location.protocol==="http:"&&/oliadalat\.com$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
-<meta name="olia-ban" content="5998383e3f">
+<meta name="olia-ban" content="67336c3655">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -4713,7 +4713,7 @@ function suaO(td) {
     xong = true; if (abP) abP.remove(); td.classList.remove("dang"); td.classList.add("luu"); td.textContent = "Đang lưu…";
     var s = {}; s[j + 2] = v;
     if (j === 19 && laABr(r)) { var moi = tnDocTien(v); if (!(moi > 0)) { td.classList.remove("luu"); td.innerHTML = goc; return toast("Nhập tổng tiền Airbnb (vd 1650300)"); } s[21] = String(moi); }   // Airbnb tổng tiền lẻ: ghi thẳng số Airbnb trả vào ô Invoice
-    api("suaDong", [dong, s], function() { ghiHoanTac(dong, s); toast("✔ Đã sửa dòng " + dong); taiLich(); if (NH.che === "ds") { td.classList.remove("luu"); lamMoiBang(); } else { NH.bang = null; veNhap(); } }, function(e) { td.classList.remove("luu"); td.innerHTML = goc; loiChung(e); });
+    api("suaDong", [dong, s], function() { ghiHoanTac(dong, s); toast(j === 20 && tnDocTien(v) > 0 && !r.thue1 && !tnDocTien(cu) && !laABr(r) ? "✔ Đã lưu cọc · 1–2 phút nữa tự ghi sổ thuế L1" : "✔ Đã sửa dòng " + dong); taiLich(); if (NH.che === "ds") { td.classList.remove("luu"); lamMoiBang(); } else { NH.bang = null; veNhap(); } }, function(e) { td.classList.remove("luu"); td.innerHTML = goc; loiChung(e); });
   };
   o.addEventListener("keydown", function(e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); luu(); } else if (e.key === "Escape") huy(); });
   if (!abT) o.addEventListener("blur", luu);
@@ -4876,8 +4876,9 @@ function docMau(txt) {
 function luuNhap() {
   var ds = NH.dong.map(function(r, i) { return i; }).filter(function(i) { var r = NH.dong[i]; return !r.kq && (r.ten || r.vao); });
   if (!ds.length) return;
+  var coCocL1 = ds.some(function(i) { var o = donNhap(NH.dong[i]); return o.coc > 0 && !/air\s*b\s*n\s*b/i.test(o.agent) && !/^(Waiting|Keep)$/.test(o.trangThai); });
   var buoc = function(n) {
-    if (n >= ds.length) { NH.dong = NH.dong.filter(function(x) { return !/^✔/.test(x.kq); }); NH.bang = null; veNhap(); taiLich(); toast("Đã lưu xong"); return; }
+    if (n >= ds.length) { NH.dong = NH.dong.filter(function(x) { return !/^✔/.test(x.kq); }); NH.bang = null; veNhap(); taiLich(); toast("Đã lưu xong" + (coCocL1 ? " · đơn có cọc: 1–2 phút nữa tự ghi sổ thuế L1" : "")); return; }
     var r = NH.dong[ds[n]], o = donNhap(r);
     if (!o.ten) { r.loi = "Thiếu Name"; tinhDongNhap(ds[n]); return buoc(n + 1); }
     if (!(o.vao && o.ra && o.vao < o.ra)) { r.loi = "Ngày IN/OUT chưa đúng"; tinhDongNhap(ds[n]); return buoc(n + 1); }
