@@ -745,7 +745,7 @@ html body footer .mxh>*{flex:none;width:38px!important;height:38px!important;min
 @media (max-width:600px){
 html body .amen{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px 12px!important}
 html body .amen>div{font-size:14px;line-height:1.35}
-html body .amen>div:nth-last-child(-n+2){grid-column:1/-1}
+html body .amen.biet>div:nth-last-child(-n+2){grid-column:1/-1}
 }
 </style>
 <style>
@@ -1222,6 +1222,23 @@ html body .lang{border-color:#eeeae3!important;background:transparent!important}
 .dg-5{border:0;padding:0;margin:0;display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;flex-wrap:wrap}.dg-5 legend{font-size:14px;font-weight:600;padding:0}.dg-5 input{position:absolute;opacity:0;width:1px;height:1px}html body .dg-5 label{display:block;font-size:34px;line-height:1;color:#ddd5ca;cursor:pointer;padding:2px 4px}html body .dg-5 input:checked~label,html body .dg-5 label:hover,html body .dg-5 label:hover~label{color:#d9733b}.dg-5 input:focus-visible+label{outline:2px solid #222;border-radius:6px}
 html body .dg-ab>*{padding:7px 3px;font-size:12.5px}html body .dg-ds{scrollbar-width:none;padding-bottom:0}.dg-ds::-webkit-scrollbar{display:none}html body main .wrap.dg{margin-bottom:22px}
 html body .cal.nam .dd small{display:none}
+html body .dg-dau{flex-wrap:nowrap;justify-content:flex-start;gap:8px;margin-bottom:8px;min-height:40px}html body .dg-dau .sec-t{white-space:nowrap;flex:none}html body .dg-dau .dg-tong{margin:0;flex:1 1 auto;min-width:0;white-space:nowrap;font-size:13.5px}html body .dg-viet{flex:none;margin-left:auto;width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}html body .dg-viet:hover{background:#fdeada}
+html body #calPop>.cal-top,html body #calInline .cal-top{flex-wrap:nowrap;gap:6px;padding:4px 6px}
+html body #calPop>.cal-top .seg,html body #calInline .cal-top .seg{flex:none;display:flex}html body #calPop>.cal-top .seg button,html body #calInline .cal-top .seg button{flex:none;padding:0 13px;height:34px}
+html body #calPop>.cal-top .cal-nav,html body #calInline .cal-top .cal-nav{flex:1 1 auto;min-width:0;justify-content:flex-end;gap:2px;padding:0;background:none}html body .cal-top .cal-nav .sm{white-space:nowrap}
+html body .cal-top .seg button[aria-selected="false"]{font-weight:400;color:#857c72;font-size:13px}
+html body .cal-top:has(+.cal.quy) .cal-nav .sm{font-size:13.5px;padding:0 3px}html body .cal-top:has(+.cal.quy) .cal-nav .rbtn{width:32px;min-width:32px}html body .cal-top:has(+.cal.quy) .seg button{padding:0 10px}
+html body .cs-k h4 small{white-space:nowrap}
+html body .amen>.ca-dong{grid-column:1/-1}
+html body .d-head{flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap}html body .d-head h1{font-size:21px;white-space:nowrap}html body .d-head .sm{white-space:nowrap;font-size:13.5px}
+html body footer.ft button.u{margin:0 0 0 8px}html body .mb-gia{white-space:nowrap;color:#5f564c}html body .mbar b{white-space:nowrap}
+html body .amen a{white-space:nowrap}
+html body main p,html body .desc{text-wrap:pretty}
+html body .d-main .host{display:grid;grid-template-columns:42px auto minmax(0,1fr);column-gap:10px;row-gap:0;align-items:center}html body .d-main .host .avatar{grid-row:1/3}html body .d-main .host>div:not(.mxh){display:contents}html body .d-main .host b{grid-column:2;grid-row:1;white-space:nowrap}html body .d-main .host .sm{grid-column:2/4;grid-row:2}html body .d-main .host>.mxh{grid-column:3;grid-row:1;justify-content:flex-end;gap:2px;margin:0!important}html body .d-main .host .mxh-i{width:27px;height:30px;border:0;background:none;box-shadow:none}html body .d-main .host .mxh-i svg{width:18px;height:18px}
+@media (max-width:700px){html body footer.ft .wrap>span:first-child{font-size:12.5px}html body footer.ft button.u{margin-left:5px}}
+html body .amen .cum{display:inline-block}html body .amen:not(.biet)>div:last-child:nth-child(odd){grid-column:1/-1}
+@media (max-width:700px){html body .d-main .amen:not(.biet){column-gap:8px}html body .d-main .amen:not(.biet)>div{font-size:13.5px;gap:7px}}
+@media (max-width:700px){html body .d-main .amen .cum{letter-spacing:-.025em}}
 </style>
 
 </head>
@@ -1485,10 +1502,11 @@ function dichChuoi(t) {
 }
 function dichCay(goc) {
   if (!laEN() || !goc) return;
+  if (goc.parentNode && /^(SCRIPT|STYLE)$/.test(goc.parentNode.nodeName)) return;   /* không dịch mã trang: trước đây mở lại trang khi đang để EN bị đứng ở màn hình chờ (15/12) */
   if (goc.nodeType === 3) { var v = dichChuoi(goc.nodeValue); if (v !== goc.nodeValue) goc.nodeValue = v; return; }
   if (goc.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(goc.tagName)) return;
   var w = document.createTreeWalker(goc, NodeFilter.SHOW_TEXT, null), n;
-  while ((n = w.nextNode())) { var t = dichChuoi(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; }
+  while ((n = w.nextNode())) { if (/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) continue; var t = dichChuoi(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; }
   var ds = [goc].concat(Array.prototype.slice.call(goc.querySelectorAll("[placeholder],[aria-label],[title],[alt]")));
   ds.forEach(function(el) { ["placeholder", "aria-label", "title", "alt"].forEach(function(a) {
     if (el.hasAttribute && el.hasAttribute(a)) { var o = el.getAttribute(a), m = dichChuoi(o); if (m !== o) el.setAttribute(a, m); } }); });
@@ -1563,6 +1581,10 @@ function laWCChung(p) { return /chung|shared/i.test((p._vi && p._vi.nhom) || p.n
 function $(s, r) { return (r || document).querySelector(s); }
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 function tien(n) { return Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " ₫"; }
+/* xuống dòng theo cụm nghĩa (sau dấu phẩy, trước "ở / trong / trước / đủ / nhìn / để"), không cắt giữa cụm; tiếng Anh giữ nguyên để bộ dịch khớp câu */
+function ngatCum(t) { if (laEN()) return esc(t); return String(t || "").replace("không giờ giới nghiêm", "không giới nghiêm").replace(/, /g, ",|").replace(/ (?=(ở|trong|trước|đủ|nhìn|bên|&) )/g, "|").split("|").map(function(x) { return '<span class="cum">' + esc(x) + "</span>"; }).join(" "); }
+/* nối 3 chữ cuối mỗi đoạn để không rớt 1 chữ lẻ xuống dòng */
+function gonCuoi(t) { return String(t || "").replace(/ +([^ \n]+) +([^ \n]+)(?=\s*(\n|$))/g, "\u00a0$1\u00a0$2"); }
 function nganK(n) { return n >= 1000 ? Math.round(n / 1000) + "k" : String(n); }
 function kd(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
 function dk(k) { var p = k.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
@@ -1823,7 +1845,7 @@ function theThe(p) {
     '<div><div class="c-row"><span class="c-name">' + esc(p.icon) + " " + esc(p.ten) + "</span>" +
     '<span class="c-price c-gia">' + (gia ? "<b>" + tien(gia.tong) + "</b> <span class=\"muted\">" + (laEN() ? "for " + gia.dem + (gia.dem > 1 ? " nights" : " night") : "cho " + gia.dem + " đêm") + "</span>"
       : "<b>" + tien(giaHienThi(p)) + "</b> <span class=\"muted\">/ đêm</span>") + "</span>" +
-    (p.diem ? '<span class="star">' + sao() + " " + p.diem.toFixed(2).replace(/0$/, "").replace(".", ",") + "</span>" : '<span class="star sm muted">Mới</span>') + "</div>" +
+    (p.diem ? '<span class="star">' + sao() + " " + p.diem.toFixed(2).replace(/\.?0+$/, "").replace(".", ",") + "</span>" : '<span class="star sm muted">Mới</span>') + "</div>" +
     dongPhong(p) + "</div></article>";
 }
 /* kéo ngang bằng chuột cho dải ảnh không gian (điện thoại vuốt sẵn) */
@@ -1895,8 +1917,7 @@ function nutMXH(cls) {
 }
 function chanTrang() {
   var c = S.d.cd;
-  return '<footer class="ft"><div class="wrap"><span>🌿 ' + esc(c.ten) + " · " + esc(String(c.diaChi || "").replace(/,\s*Lâm Đồng\s*$/, "")) + "<br>📞 " + esc(c.sdt) + " (" + esc(c.gioHoTro) + ")<br>" +
-    '<button class="u" data-act="traCuu">🔎 ' + (laEN() ? "My booking" : "Tra cứu đơn") + '</button><span class="ft-dot"> · </span><button class="u" data-act="chinhSach">📋 ' + (laEN() ? "Policies" : "Quy định") + '</button></span>' +
+  return '<footer class="ft"><div class="wrap"><span>🌿 ' + esc(c.ten) + " · " + esc(String(c.diaChi || "").replace(/,\s*Lâm Đồng\s*$/, "")) + "<br>📞 " + esc(c.sdt) + " (" + esc(String(c.gioHoTro || "").replace(/\s*[–-]\s*/, "–")) + ') <button class="u" data-act="traCuu">🔎 ' + (laEN() ? "Booking" : "Tra cứu") + '</button><button class="u" data-act="chinhSach">📋 ' + (laEN() ? "Policies" : "Quy định") + '</button></span>' +
     '<span class="mxh">' + nutMXH("mxh-i") + '<button class="khoa" data-act="dangNhap" title="Quản lý" aria-label="Đăng nhập quản lý">🔑</button></span></div></footer>';
 }
 
@@ -1915,8 +1936,8 @@ function veChiTiet() {
   var h = '<div class="wrap"><button class="u back" data-act="home">‹ Tất cả phòng</button>' +
     '<div class="d-head"><h1>' + esc(p.icon) + " " + esc(p.ten) + '</h1><div class="sm">' +
     (p.diem ? '<span class="star">' + sao() + " " + String(p.diem).replace(".", ",") + "</span> · " +
-      (p.airbnb ? '<a href="' + esc(p.airbnb) + '" target="_blank" rel="noopener">' + p.soDanhGia + " đánh giá trên Airbnb</a>" : p.soDanhGia + " đánh giá") + " · " : "") +
-    "Đà Lạt, Lâm Đồng</div></div>" + mo +
+      (p.airbnb ? '<a href="' + esc(p.airbnb) + '" target="_blank" rel="noopener">' + p.soDanhGia + (laEN() ? " Airbnb reviews</a>" : " đánh giá Airbnb</a>") : p.soDanhGia + " đánh giá") : "") +
+    "</div></div>" + mo +
     '<div class="d-body"><div class="d-main">' +
     '<div class="d-sum"><h2>Phòng ' + esc(p.khu) + " tại Olia Home</h2><p class=\"muted\">" + esc(laEN() ? p.nhom + " · " + p.giuong : (p.nhom + " · " + p.giuong).replace(/^Tiêu chuẩn /, "").replace(/(WC (?:chung|riêng)) (?:bên ngoài phòng|ngoài phòng|trong phòng)/i, "$1").replace(/(\d+) người · tối đa (?:\d+–)?(\d+) người/, "$1–$2 người").replace("1 giường đôi 1m6 + gác nhỏ có nệm", "giường đôi 1m6 + gác nệm")) + "</p></div>" +
     '<div class="hr"></div><div class="host"><img class="avatar" src="' + $("#logoImg").src + '" alt="Logo ' + esc(c.ten) + '"><div><b>' + esc(c.ten) + '</b><div class="sm muted">Homestay giữa thung lũng Đà Lạt</div></div><div class="mxh" style="margin-left:auto">' + nutMXH("mxh-i") + "</div></div>" +
@@ -1925,35 +1946,36 @@ function veChiTiet() {
     '<div><span class="ic">' + (laWCChung(p) ? "🚿" : "🛁") + "</span><span><b>" + (laWCChung(p) ? "Phòng tắm dùng chung" : "Phòng tắm riêng trong phòng") +
     '</b><span class="muted sm">Nước nóng, khăn, dầu gội, sữa tắm, máy sấy</span></span></div>' +
     '<div><span class="ic">📍</span><span><b>Yên tĩnh giữa thung lũng</b><span class="muted sm">Cách chợ 1,9 km, nhìn ra ruộng rau xanh</span></span></div></div>' +
-    '<div class="hr"></div><p class="desc">' + esc(p.moTa) + "</p>" +
+    '<div class="hr"></div><p class="desc">' + esc(gonCuoi(p.moTa)) + "</p>" +
     (function(x) { return x ? '<div class="hr"></div>' + x : ""; })(danhGiaHtml(p.id)) +
     '<div class="hr"></div><h3 class="sec-t">Nơi này có những gì</h3><div class="amen">' +
-    tn.map(function(t) { return '<div><span class="ic">' + iconCho(t) + "</span><span>" + esc(t) + "</span></div>"; }).join("") + "</div>" +
+    tn.map(function(t) { return '<div><span class="ic">' + iconCho(t) + "</span><span>" + ngatCum(t) + "</span></div>"; }).join("") + "</div>" +
     '<div class="hr"></div><h3 class="sec-t">' + (S.vao && S.ra ? soDem(S.vao, S.ra) + " đêm tại " + esc(p.ten) : S.vao ? "Chọn ngày trả phòng" : "Chọn ngày nhận phòng") + "</h3>" +
     '<p class="muted sm" style="margin:-10px 0 18px">' + (S.vao && S.ra ? ngayDu(S.vao) + " – " + ngayDu(S.ra) : S.vao ? "Bấm ngày trả phòng · số nhỏ là giá đêm đó" : "Ngày mờ: đã có khách · số nhỏ: giá đêm đó") + "</p>" +
     '<div id="calInline"></div><div style="margin-top:10px"><button class="u sm" data-act="clearDate">Xoá ngày</button></div>' +
     '<div class="hr"></div>' + chinhSach() +
-    '<div class="hr"></div><h3 class="sec-t">Điều cần biết</h3><div class="amen">' +
+    '<div class="hr"></div><h3 class="sec-t">Điều cần biết</h3><div class="amen biet">' +
     (function() { var E = typeof laEN === "function" && laEN(), pt = c.phuThu || {};
       var d = function(ic, vi, en) { return '<div><span class="ic">' + ic + "</span><span>" + (E ? en : vi) + "</span></div>"; };
-      return d("🕑", "Nhận " + esc(c.nhanPhong) + " · trả " + esc(c.traPhong), "In " + esc(c.nhanPhong) + " · out " + esc(c.traPhong)) +
-        d("💳", "Cọc " + c.coc + "% (lễ " + (c.cocLe || 100) + "%)", "Deposit " + c.coc + "% (holidays " + (c.cocLe || 100) + "%)") +
-        d("➕", "Thêm người " + nganK(pt.nlThuong) + ", trẻ " + nganK(pt.teThuong) + "/đêm", "Extra adult " + nganK(pt.nlThuong) + ", child " + nganK(pt.teThuong) + "/night") +
+      var gio = function(t) { return esc(String(t || "").replace(/:00$/, "h").replace(":", "h")); };
+      return d("🕑", "Nhận " + gio(c.nhanPhong) + " · trả " + gio(c.traPhong), "In " + esc(c.nhanPhong) + " · out " + esc(c.traPhong)) +
+        d("💳", "Cọc " + c.coc + "% (lễ " + (c.cocLe || 100) + "%)", "Deposit " + c.coc + "% (hol. " + (c.cocLe || 100) + "%)") +
         d("👶", "Bé &lt;2 tuổi miễn phí", "Babies under 2 free") +
         d("🔥", "Không thuốc, nến", "No smoking") +
-        d("🩴", "Để giày ở kệ ngoài nhà", "Shoes on the outside rack") +
+        d("🩴", "Giày để kệ ngoài", "Shoes stay outside") +
         d("🍳", "Bếp chung, tự dọn", "Shared kitchen") +
-        d("🧺", "Giặt, sấy, ủi miễn phí", "Free laundry & iron") +
+        d("🧺", "Giặt, sấy, ủi: 0đ", "Free laundry & iron") +
         d("🛒", "Tạp hoá 100 m", "Grocery 100 m") +
-        d("🔇", "Không làm ồn 21h – 7h30", "Quiet 9pm – 7:30am") +
-        d("🚫", "Không thú cưng", "No pets"); })() +
-    '<div><span class="ic">🛎️</span><span>' + ((typeof laEN === "function" && laEN()) ? "Need help: " : "Cần hỗ trợ: ") + '<a href="tel:' + esc(String(c.sdt).replace(/\s/g, "")) + '">📞 ' + esc(c.sdt) + "</a> (" + esc(c.gioHoTro) + ")" +
-    (c.facebook ? ' · <a href="' + esc(c.facebook) + '" target="_blank" rel="noopener">💬 Page Facebook</a>' : "") + "</span></div>" +
+        d("🔇", "Yên lặng 21h–7h30", "Quiet 21:00–7:30") +
+        d("🚫", "Không thú cưng", "No pets") +
+        d("➕", "Thêm người " + nganK(pt.nlThuong) + " · trẻ " + nganK(pt.teThuong) + "/đêm", "Extra adult " + nganK(pt.nlThuong) + " · child " + nganK(pt.teThuong) + "/night").replace("<div>", '<div class="ca-dong">'); })() +
+    '<div><span class="ic">📞</span><span>' + '<a href="tel:' + esc(String(c.sdt).replace(/\s/g, "")) + '">' + esc(c.sdt) + "</a> (" + esc(String(c.gioHoTro || "").replace(/\s*[–-]\s*/, "–")) + ")" +
+    (c.facebook ? ' · <a href="' + esc(c.facebook) + '" target="_blank" rel="noopener">Facebook</a>' : "") + "</span></div>" +
     '<div><span class="ic">📍</span><span><a href="' + esc(c.banDo) + '" target="_blank" rel="noopener">' + esc(c.diaChi) + "</a></span></div></div>" +
     "</div>" + khungDat(p, true) + "</div></div>";
   var t = S.vao && S.ra && trong(p, S.vao, S.ra) ? tinh(p, S.vao, S.ra) : null;
-  h += '<div class="mbar"><div>' + (t ? "<b>" + tien(t.tong) + '</b><div class="sm"><button class="u" data-act="openCal">' + khoangNgay() + "</button></div>"
-    : "<b>" + tien(giaHienThi(p)) + '</b> <span class="muted">/ đêm</span><div class="sm"><button class="u" data-act="openCal">Chọn ngày</button></div>') +
+  h += '<div class="mbar"><div>' + (t ? "<b>" + esc(p.ten) + " · " + tien(t.tong) + '</b><div class="sm"><button class="u" data-act="openCal">' + khoangNgay() + "</button></div>"
+    : "<b>" + esc(p.ten) + '</b> <span class="mb-gia">' + nganK(giaHienThi(p)) + "/đêm</span>") +
     '</div><button class="btn" data-act="' + (t ? "checkout" : "openCal") + '">' + (t ? "Đặt phòng" : "Chọn ngày") + "</button></div>";
   h += chanTrang();
   $("#app").innerHTML = h;
@@ -1981,7 +2003,7 @@ function khungDat(p, side) {
 
 /* ---------- lịch: xem theo Tháng / Quý / 12 tháng, ngày tô màu theo độ trống ---------- */
 var LICH = { thang: null, che: "thang" };
-var CHE = [["thang", "Tháng"], ["quy", "Quý"], ["nam", "12 tháng"]];
+var CHE = [["thang", "Tháng"], ["quy", "Quý"]];
 function soThangHien() { return LICH.che === "nam" ? 12 : LICH.che === "quy" ? 3 : (window.innerWidth > 600 ? 2 : 1); }
 (function() { var cu = 0, h; window.addEventListener("resize", function() { clearTimeout(h); h = setTimeout(function() { var n = soThangHien(); if (n !== cu) { cu = n; if ($("#calPop") && !$("#sheet").hidden) veLichPop(); } }, 150); }); setTimeout(function() { cu = soThangHien(); }, 0); })();
 function giaNen(id) {   // giá thấp nhất trong năm = giá thường, để nhận ra ngày cao điểm
@@ -2034,7 +2056,7 @@ function veLich(el, phongId) {
       return '<button role="tab" data-act="che" data-v="' + c[0] + '" aria-selected="' + (LICH.che === c[0]) + '">' + c[1] + "</button>";
     }).join("") + '</div><div class="cal-nav"><button class="rbtn" data-act="mon" data-v="-1" aria-label="Lùi"' +
     (LICH.thang <= hn.slice(0, 7) ? " disabled" : "") + '>‹</button><span class="sm">' +
-    (soThang > 1 ? (dau.getMonth() + 1) + "/" + dau.getFullYear() + " – " + (cuoiThang.getMonth() + 1) + "/" + cuoiThang.getFullYear() : '<b class="nav-th">' + (dau.getMonth() + 1) + "/" + dau.getFullYear() + "</b>") +
+    (soThang > 1 ? (dau.getMonth() + 1) + (soThang === 3 && dau.getFullYear() !== cuoiThang.getFullYear() ? "/" + String(dau.getFullYear()).slice(2) : soThang === 3 ? "" : "/" + dau.getFullYear()) + " – " + (cuoiThang.getMonth() + 1) + "/" + cuoiThang.getFullYear() : '<b class="nav-th">' + (dau.getMonth() + 1) + "/" + dau.getFullYear() + "</b>") +
     '</span><button class="rbtn" data-act="mon" data-v="1" aria-label="Tiến"' + (kd(cuoiThang) > max ? " disabled" : "") + ">›</button></div></div>" +
     '<div class="cal ' + LICH.che + '">';
   var denLe = "";
@@ -2522,9 +2544,11 @@ function danhGiaHtml(phongId) {
   ps.forEach(function(p) { n += p.soDanhGia; t += p.diem * p.soDanhGia; });
   var ds = S.d.danhGia || [], gui = !!S.d.danhGia; if (phongId) ds = ds.filter(function(x) { return x.phong === phongId; });
   if (!n && !ds.length && !gui) return "";
-  var diem = n ? (Math.round(t / n * 100) / 100).toFixed(2).replace(/0$/, "") : "", ab = !phongId ? ps : [];
-  return '<section class="' + (phongId ? "dg" : "wrap dg") + '" id="danhGia"><div class="dg-dau"><h2 class="sec-t">⭐ ' + (en ? "Guest reviews" : "Khách nói gì") + "</h2>" + (gui ? '<button type="button" class="tc-nhe" data-act="dgViet" data-v="' + esc(phongId || "") + '">✍️ ' + (en ? "Write a review" : "Viết đánh giá") + "</button>" : "") + "</div>" +
-    (n ? '<p class="dg-tong"><b><span class="dg-sao">★</span> ' + (en ? diem : diem.replace(".", ",")) + "</b> · " + (phongId && ps[0].airbnb ? '<a href="' + esc(ps[0].airbnb) + '" target="_blank" rel="noopener">' : "<span>") + n + (en ? " reviews on Airbnb" : " đánh giá trên Airbnb") + (phongId && ps[0].airbnb ? "</a>" : "</span>") + "</p>" : "") +
+  var diem = n ? (Math.round(t / n * 100) / 100).toFixed(2).replace(/\.?0+$/, "") : "", ab = !phongId ? ps : [];
+  var tenN = n + (en ? " Airbnb reviews" : " đánh giá Airbnb"), viet = en ? "Write a review" : "Viết đánh giá";
+  return '<section class="' + (phongId ? "dg" : "wrap dg") + '" id="danhGia"><div class="dg-dau"><h2 class="sec-t">' + (en ? "Reviews" : "Khách nói gì") + "</h2>" +
+    (n ? '<span class="dg-tong"><span class="dg-sao">★</span> <b>' + (en ? diem : diem.replace(".", ",")) + "</b> · " + (phongId && ps[0].airbnb ? '<a href="' + esc(ps[0].airbnb) + '" target="_blank" rel="noopener">' + tenN + "</a>" : tenN) + "</span>" : "") +
+    (gui ? '<button type="button" class="dg-viet" data-act="dgViet" data-v="' + esc(phongId || "") + '" aria-label="' + viet + '" title="' + viet + '">✍️</button>' : "") + "</div>" +
     (ab.length ? '<div class="dg-ab">' + ab.map(function(p) { var r = esc(p.ten) + " <b>" + String(p.diem).replace(".", en ? "." : ",") + "</b> <small>(" + p.soDanhGia + ")</small>"; return p.airbnb ? '<a href="' + esc(p.airbnb) + '" target="_blank" rel="noopener" title="' + (en ? "Read on Airbnb" : "Đọc trên Airbnb") + '">' + r + "</a>" : "<span>" + r + "</span>"; }).join("") + "</div>" : "") +
     (ds.length ? '<div class="dg-ds">' + ds.map(function(x) { var p = phongTheoId(x.phong); return '<article class="dg-the"><div class="dg-ten"><b>' + esc(x.ten) + '</b><span class="dg-sao" aria-label="' + x.sao + '/5">' + "★".repeat(x.sao) + "</span></div><p>" + esc(x.nd) + "</p><small>" + [p ? esc(p.ten) : "", esc(String(x.thang).split("-").reverse().join("/").replace(/^0/, "")), x.nguon === "airbnb" ? "Airbnb" : "oliadalat.com"].filter(String).join(" · ") + "</small></article>"; }).join("") + "</div>" : "") + "</section>";
 }
@@ -2638,7 +2662,7 @@ function chinhSach() {
     khoi(L("Nhận phòng sớm", "Early check-in"), L("(giữ phòng từ đêm trước)", "(room held from the night before)"), [[L("Ngày thường", "Weekdays"), "+50%"], [L("Cuối tuần, lễ", "Weekends, holidays"), "+100%"], [L("Phòng đang trống", "Room is free"), L("Miễn phí", "Free")]]) +
     "</div><div>" +
     khoi(L("Trả phòng trễ", "Late check-out"), "", [[L("Trước 17h", "Before 5pm"), "+50%"], [L("Sau 17h", "After 5pm"), "+100%"], [L("Lễ, Tết sau 13h", "Holidays after 1pm"), "+100%"]], L("Trả phòng xong, mời bạn gửi đồ và dùng khu chung.", "After check-out you can still store luggage and use shared spaces.")) +
-    khoi(L("Gửi hành lý sớm", "Early luggage drop"), "", [[L("Mở cửa từ", "Door opens"), "7h15"]], L("Đến nhẹ nhàng vì khách khác còn nghỉ.", "Please arrive quietly, other guests may be resting.")) +
+    khoi(L("Gửi hành lý sớm", "Early luggage drop"), L("🤫 Đến nhẹ, khách khác còn nghỉ", "🤫 Quietly please, guests resting"), [[L("Mở cửa từ", "Door opens"), "7h15"]]) +
     '<p class="cs-loi">' + L("Olia xin phép giữ đúng các quy định trên.<br>Cảm ơn bạn đã thông cảm 🤍", "Olia can't make exceptions to the above. Thank you for understanding 🤍") + "</p>" +
     "</div></div></section>";
 }
@@ -3150,5 +3174,26 @@ document.addEventListener("keydown", function(e) {
 batDau();
 </script>
 
-</body>
+<script>
+(function() {
+  var BAN = "106b81a3292b", luc = 0, an = 0;
+  function ranh() {   /* chỉ tải lại khi khách không làm dở: đang ở danh sách, không mở khung, không mở chat, không gõ; đã chọn ngày thì chỉ khi rời app trên 30 phút */
+    var sh = document.getElementById("sheet"), ga = document.getElementById("gallery"), f = document.activeElement;
+    if (S.view !== "list" || (sh && !sh.hidden) || (ga && !ga.hidden) || (typeof CHAT !== "undefined" && CHAT.mo)) return false;
+    if (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) return false;
+    return !S.vao || (an && Date.now() - an > 18e5);
+  }
+  function xem() {
+    if (Date.now() - luc < 3e4) return; luc = Date.now();
+    fetch("/ban.txt?t=" + luc, { cache: "no-store" }).then(function(r) { return r.ok ? r.text() : ""; }).then(function(t) {
+      t = t.trim(); if (!/^[0-9a-f]{12}$/.test(t) || t === BAN || !ranh()) return;
+      try { if (sessionStorage.getItem("olia_ban") === t) return; sessionStorage.setItem("olia_ban", t); } catch (e) { return; }   /* mỗi bản chỉ tự tải lại 1 lần, không lặp */
+      fetch(location.pathname, { cache: "reload" }).then(function() { if (ranh()) location.reload(); else sessionStorage.removeItem("olia_ban"); }).catch(function() {});
+    }).catch(function() {});
+  }
+  document.addEventListener("visibilitychange", function() { if (document.hidden) an = Date.now(); else xem(); });
+  window.addEventListener("pageshow", function(e) { if (e.persisted) xem(); });
+  setTimeout(xem, 4000);
+})();
+</script></body>
 </html>
