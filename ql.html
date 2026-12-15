@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <script>if(location.protocol==="http:"&&/oliadalat\.com$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
-<meta name="olia-ban" content="3b9d7dbb11">
+<meta name="olia-ban" content="9ab25206b7">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2372,7 +2372,7 @@ function moKhoaDat() {
     var dong = []; if (d.x) dong.push(XEM ? "Cả trang chỉ cho xem" : "Nhận đặt lại"); if (d.khoa.length) dong.push("Khoá " + tenT(d.khoa)); if (d.mo.length) dong.push("Mở lại " + tenT(d.mo)); if (d.k) dong.push("Đổi khoảng ngày"); if (d.ab) dong.push(AB ? "Chặn cả Airbnb" : "Thôi chặn Airbnb");
     o.innerHTML = '<p class="muted sm" style="margin:4px 0 10px">Chỉ chặn đơn mới của khách. Đơn đã có giữ nguyên, bạn vẫn tự thêm đơn được.</p>' +
       '<div class="kd-che" role="group" aria-label="Trang khách"><button type="button" data-kd="che" data-v="" aria-pressed="' + !XEM + '"><b>Nhận đặt phòng</b><small>Trừ tháng đã khoá</small></button><button type="button" data-kd="che" data-v="1" aria-pressed="' + XEM + '"><b>Chỉ xem phòng trống</b><small>Cả trang không cho đặt</small></button></div>' +
-      (XEM ? '<p class="kd-ghi">Khách vẫn xem lịch trống và giá. Nút “Đặt phòng” đổi thành “Nhắn Olia”. Tháng khoá bên dưới chỉ có tác dụng với trang khách khi bạn bật lại “Nhận đặt phòng”.</p>' : "") +
+      (XEM ? '<p class="kd-ghi">Khách vẫn xem lịch trống và giá. Nút “Đặt phòng” đổi thành “Nhắn fanpage”. Tháng khoá bên dưới chỉ có tác dụng với trang khách khi bạn bật lại “Nhận đặt phòng”.</p>' : "") +
       '<div class="kd-nam">' + [n0, n0 + 1, n0 + 2].map(function(y) { return '<button type="button" class="btn" data-kd="nam" data-v="' + y + '" aria-pressed="' + (y === NAM) + '">' + y + "</button>"; }).join("") + '<button type="button" class="btn kd-ca" data-kd="ca">' + (het ? "Mở cả năm" : "Khoá cả năm") + "</button></div>" +
       '<div class="kd-th">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter(function(m) { return NAM + "-" + hai(m) >= G.homNay.slice(0, 7); }).map(function(m) { var t = NAM + "-" + hai(m), c = G.dem && G.dem[t] || 0; return '<button type="button" data-kd="thang" data-v="' + t + '" aria-pressed="' + !!T[t] + '"><b>Tháng ' + m + "</b><small>" + (T[t] ? "Đã khoá" + (c ? " · " + c + " đơn" : "") : c ? c + " đơn" : "Đang mở") + "</small></button>"; }).join("") + "</div>" +
       '<h3 class="kd-h">Khoảng ngày riêng</h3>' + (K.length ? '<div class="kd-k">' + K.map(function(k, i) { return "<div><span>🔒 " + ngay(k.vao) + " → " + ngay(k.ra) + '</span><button type="button" class="btn" data-kd="bo" data-v="' + i + '">Mở lại</button></div>'; }).join("") + "</div>" : "") +
