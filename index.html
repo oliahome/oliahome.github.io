@@ -1207,6 +1207,21 @@ html body #nutGui:has(>small){display:block;padding:0!important;overflow:hidden;
 html body #nutGui>span{background:#b4531c;color:#fff;padding:12px 10px;font-size:17px;font-weight:700}html body #nutGui>small{margin:0;padding:7px 10px;font-size:14px;font-weight:600;color:#5a2a0c;background:#fdeada}
 html body #nutGui:hover>span{background:#9c4415}
 html body #mxh::placeholder{color:#a4511f;opacity:1;font-size:14.5px}html body #f-mxh.err #mxh::placeholder{color:#b3201a;font-weight:600}
+.tot-g{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.ma-ic{position:relative;width:32px;height:32px;display:inline-grid;place-items:center;border:1px dashed #d9733b;border-radius:10px;background:#fdf4ea;padding:0;font-size:17px;line-height:1;cursor:pointer}.ma-ic::after{content:"";position:absolute;inset:-6px}.ma-ic:hover,.ma-ic.on{background:#fde3d1;border-style:solid}
+.ma-g:has(>#maKhung[hidden]){display:none!important}
+html body #sdt::placeholder{color:#a4511f;opacity:1;font-size:13.5px;letter-spacing:-.1px}html body #f-sdt.err #sdt::placeholder{color:#b3201a;font-weight:600}html body .co .sum-nh{white-space:normal}html body .co .lines .tot{align-items:center}
+.lh-dau{display:flex;align-items:center;justify-content:space-between;gap:10px}.lh-dau h2{margin:0}
+html body .lang{border-color:#eeeae3!important;background:transparent!important}html body .lang b{background:transparent!important;color:#7a4a2a!important;font-weight:700}html body .lang span,html body .top .lang span{color:#8a8178;font-weight:500}
+.dd .dd-le{position:absolute;top:2px;right:3px;font-style:normal;font-size:12px;line-height:1;pointer-events:none}.cal.quy .dd .dd-le,.cal.nam .dd .dd-le{top:1px;right:1px;width:5px;height:5px;border-radius:50%;background:#c0392b}
+.dd.s .dd-le,.dd.e .dd-le{filter:drop-shadow(0 0 1px #fff)}
+.le-ds{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:13px;color:#5a2a0c;font-weight:600}.le-ds span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.le-i{font-style:normal;font-size:14px}
+.dg-dau{display:flex;align-items:center;justify-content:space-between;gap:8px}html body .dg-dau .sec-t{margin:0}.dg-tong{margin:4px 0 8px;font-size:14.5px;color:#5f564c}.dg-tong b{color:#222}.dg-tong a{color:inherit}
+.dg-ab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.dg-ab>*{background:var(--soft);border-radius:10px;padding:7px 8px;font-size:13px;color:#222;text-decoration:none;text-align:center;white-space:nowrap}.dg-ab a:hover{background:#fdeada}.dg-ab small{color:#6b5a48}
+.dg-ds{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin-top:10px;padding-bottom:4px}.dg-the{flex:0 0 min(290px,82%);scroll-snap-align:start;border:1px solid var(--line);border-radius:14px;padding:11px 13px;display:flex;flex-direction:column;gap:5px}.dg-the p{margin:0;font-size:14px;line-height:1.45;white-space:pre-line;max-height:8.7em;overflow:auto}.dg-the small{color:#6b5a48;font-size:12.5px;margin-top:auto}.dg-ten{display:flex;justify-content:space-between;gap:8px}.dg-sao{color:#d9733b;letter-spacing:1px;font-size:13px}
+.dg-f{display:grid;gap:12px}.dg-f label{display:grid;gap:4px;font-size:14px;font-weight:600}.dg-f input:not([type=radio]),.dg-f select,.dg-f textarea{font:inherit;font-size:16px;font-weight:400;width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:#222}.dg-f p{margin:0}.dg-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dg-5{border:0;padding:0;margin:0;display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;flex-wrap:wrap}.dg-5 legend{font-size:14px;font-weight:600;padding:0}.dg-5 input{position:absolute;opacity:0;width:1px;height:1px}html body .dg-5 label{display:block;font-size:34px;line-height:1;color:#ddd5ca;cursor:pointer;padding:2px 4px}html body .dg-5 input:checked~label,html body .dg-5 label:hover,html body .dg-5 label:hover~label{color:#d9733b}.dg-5 input:focus-visible+label{outline:2px solid #222;border-radius:6px}
+html body .dg-ab>*{padding:7px 3px;font-size:12.5px}html body .dg-ds{scrollbar-width:none;padding-bottom:0}.dg-ds::-webkit-scrollbar{display:none}html body main .wrap.dg{margin-bottom:22px}
+html body .cal.nam .dd small{display:none}
 </style>
 
 </head>
@@ -1747,6 +1762,7 @@ function veDanhSach() {
   h += '<p class="result">' + (coNgay ? soTrong + " phòng còn trống · " + khoangNgay() + " · " + chuKhach() : d.phong.length + " phòng ở Olia · chọn ngày để xem phòng trống") + "</p>";
   if (S.chonKhach) h += '<div id="gypList">' + goiYHtml() + "</div>";
   h += '<div class="grid">' + ds.map(theThe).join("") + "</div></div>";
+  h += danhGiaHtml();
   if (d.cd.quanViTri !== "dau" && d.cd.quanViTri !== "an") h += anGi();
   h += khongGian();
   h += chanTrang();
@@ -1910,6 +1926,7 @@ function veChiTiet() {
     '</b><span class="muted sm">Nước nóng, khăn, dầu gội, sữa tắm, máy sấy</span></span></div>' +
     '<div><span class="ic">📍</span><span><b>Yên tĩnh giữa thung lũng</b><span class="muted sm">Cách chợ 1,9 km, nhìn ra ruộng rau xanh</span></span></div></div>' +
     '<div class="hr"></div><p class="desc">' + esc(p.moTa) + "</p>" +
+    (function(x) { return x ? '<div class="hr"></div>' + x : ""; })(danhGiaHtml(p.id)) +
     '<div class="hr"></div><h3 class="sec-t">Nơi này có những gì</h3><div class="amen">' +
     tn.map(function(t) { return '<div><span class="ic">' + iconCho(t) + "</span><span>" + esc(t) + "</span></div>"; }).join("") + "</div>" +
     '<div class="hr"></div><h3 class="sec-t">' + (S.vao && S.ra ? soDem(S.vao, S.ra) + " đêm tại " + esc(p.ten) : S.vao ? "Chọn ngày trả phòng" : "Chọn ngày nhận phòng") + "</h3>" +
@@ -1982,6 +1999,21 @@ function mucNgay(key, phongId) {
   var con = S.d.phong.filter(function(p) { return giaDem(p.id, key) && !demBan(p.id)[key]; }).length;
   return con === 0 ? "kin" : con === 1 ? "it" : con <= 3 ? "vua" : "tot";
 }
+/* 🎉 Ngày lễ trên lịch khách: icon góc ô + dòng giải thích dưới lịch. Tết âm/Giỗ Tổ ghi sẵn theo lịch VN, Festival Hoa theo thông báo chính thức (20–31/12/2026) — thêm năm sau vào đây. (Claude 15/12) */
+var LE_WEB = [["2026-12-20", "2026-12-31", "🌸", "Festival Hoa", "Flower Festival"], ["2027-02-04", "2027-02-10", "🧧", "Tết Nguyên đán", "Lunar New Year"], ["2028-01-25", "2028-01-30", "🧧", "Tết Nguyên đán", "Lunar New Year"],
+  ["2027-04-16", "2027-04-16", "🏛️", "Giỗ Tổ Hùng Vương", "Hung Kings Day"], ["2028-04-04", "2028-04-04", "🏛️", "Giỗ Tổ Hùng Vương", "Hung Kings Day"]];
+function leNgay(k) {
+  var md = k.slice(5), en = laEN();
+  var co = md === "12-24" || md === "12-25" ? ["🎄", "Giáng sinh", "Christmas"] : md === "01-01" ? ["🎉", "Tết Dương lịch", "New Year"] : md === "04-30" || md === "05-01" ? ["🇻🇳", "Giải phóng · Lao động", "Reunification & Labour Day"] : md === "09-01" || md === "09-02" ? ["🇻🇳", "Quốc khánh", "National Day"] : null;
+  if (!co) LE_WEB.some(function(x) { if (k >= x[0] && k <= x[1]) { co = [x[2], x[3], x[4]]; return true; } });
+  if (!co && S.d.gia.le && S.d.gia.le[k]) co = md < "01-06" ? ["🎉", "Tết Dương lịch", "New Year"] : md > "04-25" && md < "05-06" ? ["🇻🇳", "Giải phóng · Lao động", "Reunification & Labour Day"] : md > "08-28" && md < "09-06" ? ["🇻🇳", "Quốc khánh", "National Day"] : ["🎉", "Ngày lễ", "Holiday"];
+  return co ? { i: co[0], t: en ? co[2] : co[1] } : null;
+}
+function leChu(tu, den) {
+  var ds = [], d = function(k) { return Number(k.slice(8)) + "/" + Number(k.slice(5, 7)); };
+  for (var k = tu < S.d.homNay ? S.d.homNay : tu; k <= den; k = cong(k, 1)) { var l = leNgay(k); if (!l) continue; var x = ds.filter(function(y) { return y.t === l.t && soDem(y.b, k) <= 5; })[0]; if (x) x.b = k; else ds.push({ i: l.i, t: l.t, a: k, b: k }); }
+  return ds.length ? '<div class="le-ds">' + ds.map(function(x) { return '<span><i class="le-i">' + x.i + "</i>" + (x.a === x.b ? d(x.a) : x.a.slice(0, 7) === x.b.slice(0, 7) ? Number(x.a.slice(8)) + "–" + d(x.b) : d(x.a) + "–" + d(x.b)) + " " + x.t + "</span>"; }).join("") + "</div>" : "";
+}
 function chuThich(phongId) {
   var ds = phongId ? [["tot", "Còn trống, giá thường"], ["cao", "Còn trống, giá cao điểm"], ["kin", "Đã có khách"]]
     : [["tot", "Còn 4+ phòng"], ["vua", "Còn 2–3"], ["it", "Còn 1"], ["kin", "Hết"]];
@@ -2005,6 +2037,7 @@ function veLich(el, phongId) {
     (soThang > 1 ? (dau.getMonth() + 1) + "/" + dau.getFullYear() + " – " + (cuoiThang.getMonth() + 1) + "/" + cuoiThang.getFullYear() : '<b class="nav-th">' + (dau.getMonth() + 1) + "/" + dau.getFullYear() + "</b>") +
     '</span><button class="rbtn" data-act="mon" data-v="1" aria-label="Tiến"' + (kd(cuoiThang) > max ? " disabled" : "") + ">›</button></div></div>" +
     '<div class="cal ' + LICH.che + '">';
+  var denLe = "";
   for (var m = 0; m < soThang; m++) {
     var d0 = new Date(dau.getFullYear(), dau.getMonth() + m, 1);
     html += '<div class="mon"><h4>' + THANG[d0.getMonth()] + " " + d0.getFullYear() + '</h4><div class="mon-g">' +
@@ -2030,15 +2063,16 @@ function veLich(el, phongId) {
         if (!traDuoc && !laRa) cls.push("m-" + muc);
         if (!phongId) { var soCon = S.d.phong.filter(function(p) { return giaDem(p.id, key) && !demBan(p.id)[key]; }).length; var en = typeof laEN === "function" && laEN(); nho = soCon ? (gon ? String(soCon) : (en ? soCon + " left" : "còn " + soCon)) : (gon ? "" : (en ? "full" : "hết")); cls.push("co-so"); }
       }
+      var le = key >= hn && key <= max ? leNgay(key) : null; if (le) cls.push("le");
       if (key === hn) cls.push("today");
       if (S.vao === key) { cls.push("s"); if (!S.ra) cls.push("mot"); }
       if (S.ra === key) cls.push("e");
       if (S.vao && S.ra && key > S.vao && key < S.ra) cls.push("in-r");
-      html += '<button class="' + cls.join(" ") + '" data-act="day" data-v="' + key + '"' + (tat ? " disabled" : "") + ' aria-label="' + ngayDu(key) + '"><span>' + (dd > cuoi ? (dd - cuoi) + (dd === cuoi + 1 ? "/" + Number(key.slice(5, 7)) : "") : dd) + "</span>" + (nho ? "<small>" + nho + "</small>" : "") + "</button>";
+      html += '<button class="' + cls.join(" ") + '" data-act="day" data-v="' + key + '"' + (tat ? " disabled" : "") + ' aria-label="' + ngayDu(key) + (le ? " · " + le.t : "") + '"><span>' + (dd > cuoi ? (dd - cuoi) + (dd === cuoi + 1 ? "/" + Number(key.slice(5, 7)) : "") : dd) + "</span>" + (nho ? "<small>" + nho + "</small>" : "") + (le ? '<i class="dd-le" aria-hidden="true">' + (gon ? "" : le.i) + "</i>" : "") + "</button>"; if (key > denLe) denLe = key;
     }
     html += "</div></div>";
   }
-  el.innerHTML = html + "</div>" + chuThich(phongId);
+  el.innerHTML = html + "</div>" + leChu(kd(dau), denLe) + chuThich(phongId);
 }
 function chonNgay(k) {
   var p = S.view === "room" ? phongTheoId(S.phong) : null;
@@ -2482,6 +2516,34 @@ function anGiCu() {
         (mo && S.quanBD === i ? '<iframe class="ag-map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Bản đồ ' + esc(q.ten) + '" src="https://maps.google.com/maps?q=' + encodeURIComponent(q.td && q.td.length > 1 && !q.diaChi ? q.td.join(",") : q.ten + ", " + (q.diaChi || "Đà Lạt")) + '&z=16&hl=vi&output=embed"></iframe>' : "") + "</article>";
     }).join("") + "</div></div></section>";
 }
+/* ⭐ Đánh giá: điểm Airbnb (từ bảng phòng) + đánh giá đã duyệt. Gửi mới luôn chờ Olia duyệt. (Claude 15/12) */
+function danhGiaHtml(phongId) {
+  var en = laEN(), ps = S.d.phong.filter(function(p) { return p.soDanhGia > 0 && p.diem > 0 && (!phongId || p.id === phongId); }), n = 0, t = 0;
+  ps.forEach(function(p) { n += p.soDanhGia; t += p.diem * p.soDanhGia; });
+  var ds = S.d.danhGia || [], gui = !!S.d.danhGia; if (phongId) ds = ds.filter(function(x) { return x.phong === phongId; });
+  if (!n && !ds.length && !gui) return "";
+  var diem = n ? (Math.round(t / n * 100) / 100).toFixed(2).replace(/0$/, "") : "", ab = !phongId ? ps : [];
+  return '<section class="' + (phongId ? "dg" : "wrap dg") + '" id="danhGia"><div class="dg-dau"><h2 class="sec-t">⭐ ' + (en ? "Guest reviews" : "Khách nói gì") + "</h2>" + (gui ? '<button type="button" class="tc-nhe" data-act="dgViet" data-v="' + esc(phongId || "") + '">✍️ ' + (en ? "Write a review" : "Viết đánh giá") + "</button>" : "") + "</div>" +
+    (n ? '<p class="dg-tong"><b><span class="dg-sao">★</span> ' + (en ? diem : diem.replace(".", ",")) + "</b> · " + (phongId && ps[0].airbnb ? '<a href="' + esc(ps[0].airbnb) + '" target="_blank" rel="noopener">' : "<span>") + n + (en ? " reviews on Airbnb" : " đánh giá trên Airbnb") + (phongId && ps[0].airbnb ? "</a>" : "</span>") + "</p>" : "") +
+    (ab.length ? '<div class="dg-ab">' + ab.map(function(p) { var r = esc(p.ten) + " <b>" + String(p.diem).replace(".", en ? "." : ",") + "</b> <small>(" + p.soDanhGia + ")</small>"; return p.airbnb ? '<a href="' + esc(p.airbnb) + '" target="_blank" rel="noopener" title="' + (en ? "Read on Airbnb" : "Đọc trên Airbnb") + '">' + r + "</a>" : "<span>" + r + "</span>"; }).join("") + "</div>" : "") +
+    (ds.length ? '<div class="dg-ds">' + ds.map(function(x) { var p = phongTheoId(x.phong); return '<article class="dg-the"><div class="dg-ten"><b>' + esc(x.ten) + '</b><span class="dg-sao" aria-label="' + x.sao + '/5">' + "★".repeat(x.sao) + "</span></div><p>" + esc(x.nd) + "</p><small>" + [p ? esc(p.ten) : "", esc(String(x.thang).split("-").reverse().join("/").replace(/^0/, "")), x.nguon === "airbnb" ? "Airbnb" : "oliadalat.com"].filter(String).join(" · ") + "</small></article>"; }).join("") + "</div>" : "") + "</section>";
+}
+function dgMoViet(phongId) {
+  var en = laEN(), hn = S.d.homNay.slice(0, 7);
+  moSheet('<div class="sheet-h"><h3>✍️ ' + (en ? "Write a review" : "Viết đánh giá") + '</h3><button class="x" data-act="close" aria-label="' + (en ? "Close" : "Đóng") + '">×</button></div><form class="dg-f" id="dgF">' +
+    '<fieldset class="dg-5"><legend>' + (en ? "Your rating" : "Bạn chấm mấy sao") + "</legend>" + [5, 4, 3, 2, 1].map(function(i) { return '<input type="radio" name="sao" id="dgS' + i + '" value="' + i + '"><label for="dgS' + i + '" aria-label="' + i + (en ? " stars" : " sao") + '">★</label>'; }).join("") + "</fieldset>" +
+    '<div class="dg-2"><label>' + (en ? "Your name" : "Tên của bạn") + '<input name="ten" maxlength="40" autocomplete="given-name"></label><label>' + (en ? "Room" : "Phòng đã ở") + '<select name="phong"><option value="">' + (en ? "Choose" : "Chọn phòng") + "</option>" + S.d.phong.map(function(p) { return '<option value="' + esc(p.id) + '"' + (p.id === phongId ? " selected" : "") + ">" + esc(p.ten) + "</option>"; }).join("") + "</select></label></div>" +
+    "<label>" + (en ? "Month of stay" : "Tháng bạn ở") + '<select name="thang">' + Array.apply(null, Array(24)).map(function(x, i) { var t = Number(hn.slice(0, 4)) * 12 + Number(hn.slice(5)) - 1 - i, y = Math.floor(t / 12), m = t % 12 + 1; return '<option value="' + y + "-" + ("0" + m).slice(-2) + '">' + m + "/" + y + "</option>"; }).join("") + "</select></label>" +
+    "<label>" + (en ? "Your words" : "Cảm nhận của bạn") + '<textarea name="noiDung" rows="4" maxlength="800"></textarea></label><p class="sm muted">' + (en ? "Olia reads every review before it appears here." : "Olia đọc và duyệt trước khi hiện trên trang.") + '</p><div id="dgLoi" role="alert"></div><button class="btn" type="submit">' + (en ? "Send review" : "Gửi đánh giá") + "</button></form>");
+  $("#dgF").addEventListener("submit", function(e) {
+    e.preventDefault(); var f = e.target, b = f.querySelector("[type=submit]"), g = function(n) { var x = n === "sao" ? f.querySelector("[name=sao]:checked") : f.querySelector("[name=" + n + "]"); return x ? x.value.trim() : ""; };
+    var loi = !g("sao") ? (en ? "Please choose a rating." : "Bạn chọn số sao giúp Olia nhé.") : g("ten").length < 2 ? (en ? "Please enter your name." : "Bạn nhập tên giúp Olia nhé.") : !g("phong") ? (en ? "Please choose the room." : "Bạn chọn phòng đã ở nhé.") : g("noiDung").length < 10 ? (en ? "Please write a few more words." : "Bạn viết thêm vài chữ nhé.") : "";
+    var bao = function(t) { $("#dgLoi").innerHTML = t ? '<div class="err-box">' + esc(t) + "</div>" : ""; }; bao(loi); if (loi) return;
+    b.disabled = true; b.textContent = en ? "Sending…" : "Đang gửi…";
+    goi("guiDanhGia", [{ sao: g("sao"), ten: g("ten"), phong: g("phong"), thang: g("thang"), noiDung: g("noiDung") }], function() { dongSheet(); toast(en ? "Thank you! It will appear once Olia approves it." : "Cảm ơn bạn! Đánh giá sẽ hiện sau khi Olia duyệt."); },
+      function(er) { b.disabled = false; b.textContent = en ? "Send review" : "Gửi đánh giá"; bao(er); });
+  });
+}
 function khongGian() {
   var tat = S.d.anhChung || [];
   if (!tat.length) return "";
@@ -2612,14 +2674,13 @@ function veXacNhan() {
       var but = '<i class="n4-sua"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M11 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6M18.4 2.6a2 2 0 0 1 2.8 2.8L12 14.6 8 16l1.4-4z"/></svg></i>';
       return '<div class="n4"><button type="button" class="n4-d" data-act="openCal" aria-label="' + (E ? "Edit dates" : "Sửa ngày") + '">' + o(S.vao, E ? "Check-in" : "Nhận phòng", S.d.cd.nhanPhong) + '<span class="n3-d">' + soDem(S.vao, S.ra) + (E ? " nights" : " đêm") + "</span>" + o(S.ra, E ? "Check-out" : "Trả phòng", S.d.cd.traPhong) + but + '</button><button type="button" class="n4-k" data-act="openGuest" aria-label="' + (E ? "Edit guests" : "Sửa số khách") + '"><div class="n3-o"><small>' + (E ? "Guests" : "Khách") + "</small><b>" + tong + "</b><span>" + (E ? "people" : "người") + "</span></div>" + but + "</button></div>"; })() +
     '</div>' +
-    '<div class="hr" style="margin:0"></div><form class="co-sec" id="frm" novalidate><h2>Thông tin liên hệ</h2>' +
+    '<div class="hr" style="margin:0"></div><form class="co-sec" id="frm" novalidate><div class="lh-dau"><h2>Thông tin liên hệ</h2><button type="button" class="ma-ic gc-ic' + (FORM.ghiChu || FORM.moGhi ? " on" : "") + '" data-act="ghiMo" aria-expanded="' + !!(FORM.ghiChu || FORM.moGhi) + '" title="' + (laEN() ? "Add a note for Olia" : "Ghi chú thêm cho Olia") + '" aria-label="' + (laEN() ? "Add a note for Olia" : "Ghi chú thêm cho Olia") + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#a4511f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5M8 9h8M8 13h4"/><path d="M15 19.5l.6-2.4 4-4 1.8 1.8-4 4z"/></svg></button></div>' +
     '<div class="f-nhom"><div class="f" id="f-ten"><label for="ten">Họ và tên</label><input id="ten" name="ten" autocomplete="name" maxlength="80" value="' + esc(FORM.ten) + '"></div>' +
-    '<div class="f" id="f-sdt"><label for="sdt">📱 Số điện thoại</label><input id="sdt" name="sdt" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" value="' + esc(FORM.sdt) + '"></div>' +
+    '<div class="f" id="f-sdt"><label for="sdt">📱 Số điện thoại</label><input id="sdt" name="sdt" type="tel" inputmode="tel" autocomplete="tel" aria-required="true" maxlength="15" placeholder="' + (laEN() ? "Required: in case FB/Insta can't reach you" : "Bắt buộc: phòng khi FB/Insta không liên lạc được") + '" value="' + esc(FORM.sdt) + '"></div>' +
     '<div class="f" id="f-mxh"><label for="mxh">Facebook / Instagram · nhận thông tin nhận phòng</label><div class="mxh-in"><span class="mxh-nt" role="group" aria-label="Nền tảng">' +
       ["fb", "ig"].map(function(k) { return '<button type="button" class="mxh-b' + (FORM.mxhNt === k ? " on" : "") + '" data-act="mxhNt" data-v="' + k + '" aria-pressed="' + (FORM.mxhNt === k) + '" title="' + (k === "fb" ? "Facebook" : "Instagram") + '">' + (k === "fb" ? LOGO_FB : LOGO_IG).replace(/width="16" height="16"/, 'width="20" height="20"') + "</button>"; }).join("") +
       '</span><input id="mxh" name="mxh" aria-required="true" maxlength="150" autocomplete="off" placeholder="' + chuOMxh() + '" value="' + esc(FORM.mxh) + '"></div></div>' +
     "</div>" +
-    '<button type="button" class="gc-tich' + (FORM.ghiChu || FORM.moGhi ? " on" : "") + '" data-act="ghiMo" aria-expanded="' + !!(FORM.ghiChu || FORM.moGhi) + '"><i></i>Ghi chú thêm cho Olia</button>' +
     '<div class="f" id="f-ghi"' + (FORM.ghiChu || FORM.moGhi ? "" : " hidden") + '><label for="ghiChu">Giờ đến, yêu cầu thêm…</label><textarea id="ghiChu" name="ghiChu" rows="2" maxlength="300">' + esc(FORM.ghiChu) + "</textarea></div>" +
     '<input class="trap" name="web" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">' +
     '<div id="loiGui"></div>' +
@@ -2640,15 +2701,15 @@ function veXacNhan() {
         dong("🚫", "Không<br>thú cưng", "No<br>pets") + "</ul></div>"; })() +
     '<div class="gui-k"><button class="btn" id="nutGui" type="submit">' + chuNutGui() + '</button>' +
     (function() { var E = typeof laEN === "function" && laEN(); return '<div class="co-cuoi"><div><span>' + (E ? "Help" : "Hỗ trợ") + " " + esc(c.gioHoTro) + '</span><a href="tel:' + esc(String(c.sdt).replace(/\s/g, "")) + '">' + esc(c.sdt) + "</a></div></div></div>"; })() + "</form></div>" +
-    '<aside class="sum"><div class="sum-h"><div class="th">' + (p.anh[0] ? imgTag(p.anh[0], 400, p.ten) : "") + '</div><div><div class="sum-t"><b>' + esc(p.icon) + " " + esc(p.ten) + "</b>" + (p.diem ? '<span class="star">' + sao() + " " + String(p.diem).replace(".", ",") + " <small>(" + p.soDanhGia + ")</small></span>" : "") + '</div><div class="sm muted sum-nh">' + esc(String(p.nhom || "").replace(/\s*trong phòng/i, "").replace(/\s*in room/i, "")) + "</div>" +
+    '<aside class="sum"><div class="sum-h"><div class="th">' + (p.anh[0] ? imgTag(p.anh[0], 400, p.ten) : "") + '</div><div><div class="sum-t"><b>' + esc(p.icon) + " " + esc(p.ten) + "</b>" + (p.diem ? '<span class="star">' + sao() + " " + String(p.diem).replace(".", ",") + " <small>(" + p.soDanhGia + ")</small></span>" : "") + '</div><div class="sm muted sum-nh">' + esc(String(p.nhom || "").replace(/^Tiêu chuẩn /, "").replace(/(\d+) người · tối đa (?:\d+–)?(\d+) người/, "$1–$2 người").replace(/\s*(?:bên )?ngoài phòng/i, "").replace(/\s*trong phòng/i, "").replace(/\s*in room/i, "")) + "</div>" +
     "</div></div>" +
     '<div class="hr" style="margin:0"></div><h2 style="font-size:20px">Chi tiết giá</h2><div class="lines">' +
     (t.them || mg ? "<div><span>Tiền phòng " + t.dem + " đêm</span><span>" + tien(t.tienPhong) + "</span></div>" : "") +
     (t.them ? "<div><span>" + nhanThem(t) + "</span><span>" + tien(t.them) + "</span></div>" : "") +
     (mg ? '<div class="giam"><span>🏷️ Mã ' + esc(mg.ma) + " (" + esc(mg.moTa) + ') <button class="u" data-act="boMa" type="button">bỏ</button></span><span>−' + tien(mg.giam) + "</span></div>" : "") +
-    '<div class="tot"><span>Tổng' + (t.them || mg ? "" : " · " + t.dem + " đêm") + '</span><span>' + tien(t.tong) + "</span></div></div>" +
+    '<div class="tot"><span>Tổng' + (t.them || mg ? "" : " · " + t.dem + " đêm") + '</span><span class="tot-g">' + (mg ? "" : '<button type="button" class="ma-ic' + (FORM.moMa ? " on" : "") + '" data-act="maMo" aria-expanded="' + !!FORM.moMa + '" aria-controls="maKhung" title="' + (laEN() ? "I have a promo code" : "Tôi có mã giảm giá") + '" aria-label="' + (laEN() ? "I have a promo code" : "Tôi có mã giảm giá") + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#a4511f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14.5 9.5l-5 5M9.6 9.8h.01M14.4 14.2h.01"/></svg></button>') + tien(t.tong) + "</span></div></div>" +
     '<div class="gia2"><div class="g-coc"><small>Cọc hôm nay</small><b>' + tien(t.coc) + '</b></div><div><small>Khi nhận phòng</small><b>' + tien(t.tong - t.coc) + "</b></div></div>" +
-    (mg ? "" : '<form class="ma-g" id="fMa"><button type="button" class="gc-tich' + (FORM.moMa ? " on" : "") + '" data-act="maMo" aria-expanded="' + !!FORM.moMa + '"><i></i>Tôi có mã giảm giá</button><div id="maKhung"' + (FORM.moMa ? "" : " hidden") + ">" + '<label for="maNhap" class="vh">Mã giảm giá</label><div><input id="maNhap" maxlength="30" autocomplete="off" autocapitalize="characters" placeholder="Nhập mã nếu có"><button class="btn line" type="submit">Áp dụng</button></div><div id="maLoi" class="sm"></div></div></form>') +
+    (mg ? "" : '<form class="ma-g" id="fMa"><div id="maKhung"' + (FORM.moMa ? "" : " hidden") + ">" + '<label for="maNhap" class="vh">Mã giảm giá</label><div><input id="maNhap" maxlength="30" autocomplete="off" autocapitalize="characters" placeholder="Nhập mã nếu có"><button class="btn line" type="submit">Áp dụng</button></div><div id="maLoi" class="sm"></div></div></form>') +
     "</aside></div>";
   $("#frm").addEventListener("submit", function(e) { e.preventDefault(); guiDon(); });
   if ($("#fMa")) $("#fMa").addEventListener("submit", function(e) {
@@ -2667,7 +2728,7 @@ function guiDon() {
   var ten = FORM.ten.trim(), sdt = FORM.sdt.replace(/[^\d+]/g, ""), email = FORM.email.trim();
   ["ten", "sdt", "mxh"].forEach(function(k) { $("#f-" + k).classList.remove("err"); });
   if (ten.length < 2) loi.push(["ten", "Nhập họ tên"]);
-  if (!/^(\+?84|0)\d{8,10}$/.test(sdt)) loi.push(["sdt", "Số điện thoại chưa đúng"]);
+  if (!/^(\+?84|0)\d{8,10}$/.test(sdt)) loi.push(["sdt", sdt ? "Số điện thoại chưa đúng" : (laEN() ? "Enter your phone number" : "Nhập số điện thoại")]);
   if (FORM.mxh.trim().length < 2 || /^(không|khong|ko|k|no|none|n\/a)(\s*(có|co|dùng|dung|xài|xai))?[\s.]*$|^[^\p{L}]{1,4}$/iu.test(FORM.mxh.trim())) loi.push(["mxh", "Nhập Facebook hoặc Instagram để nhận thông tin nhận phòng"]);
   if (loi.length) {
     loi.forEach(function(x) { $("#f-" + x[0]).classList.add("err"); });
@@ -2987,6 +3048,7 @@ document.addEventListener("click", function(e) {
   var el = e.target.closest("[data-act]");
   if (!el) return;
   var a = el.dataset.act, v = el.dataset.v;
+  if (!S.d && /^(openSearch|openCal|openGuest|openWc)$/.test(a)) return;
   if (a === "maMo") { var k = $("#maKhung"); FORM.moMa = !!(k && k.hidden); if (k) k.hidden = !FORM.moMa; el.classList.toggle("on", FORM.moMa); el.setAttribute("aria-expanded", FORM.moMa); if (FORM.moMa) $("#maNhap").focus(); return; }
   if (a === "ghiMo") { FORM.moGhi = !($("#f-ghi") && !$("#f-ghi").hidden); var g = $("#f-ghi"); if (g) g.hidden = !FORM.moGhi; el.classList.toggle("on", FORM.moGhi); el.setAttribute("aria-expanded", FORM.moGhi); if (FORM.moGhi) $("#ghiChu").focus(); return; }
   if (a === "mxhNt") {   // chọn Facebook / Instagram cho ô liên hệ
@@ -3006,6 +3068,7 @@ document.addEventListener("click", function(e) {
   if (a === "home") { $("#sheet").hidden = true; document.body.style.overflow = ""; chuyen("list"); }
   else if (a === "loc") { datWc(v); ve(); }
   else if (a === "openWc") moWc();
+  else if (a === "dgViet") dgMoViet(v);
   else if (a === "chonWc") {
     datWc(v); S.chonKhach = true; dongSheet(); if (S.view !== "list") chuyen("list");
     var gl = $("#gypList"); if (gl) window.scrollTo({ top: Math.max(0, gl.getBoundingClientRect().top + window.pageYOffset - 130), behavior: "smooth" });
