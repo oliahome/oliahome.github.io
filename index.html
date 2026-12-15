@@ -1250,6 +1250,8 @@ html body .top .pill .lang::after{inset:-6px -4px}
 html body .top .pill button.pill-seg[data-act="openSearch"]{flex:1 1 auto;min-width:0;text-align:left;border-left:0;padding:0 4px 0 9px}
 html body .top .pill .logo{box-shadow:none}html body .top .pill .logo-img{transform:translate(-1.15px,-2.6px) scale(1.33)}
 @media (max-width:365px){html body .top .pill #pillGhi{display:none}}
+html body .dg-viet{display:inline-flex;align-items:center;justify-content:center;padding:0}html body .dg-viet .oi{width:24px;height:24px;vertical-align:0}
+html body .xem-bao{display:flex;align-items:center;gap:10px;margin:14px 0 4px;padding:10px 12px;border:1px solid #ecd9b4;border-radius:16px;background:#fdf7ea}html body .xem-bao .ic{flex:none;font-size:20px}html body .xem-bao>div{flex:1 1 auto;min-width:0}html body .xem-bao b{font-size:15px}html body .xem-bao p{margin:2px 0 0;font-size:13px;line-height:1.35;color:#5d5348}html body .xem-bao .btn{flex:none;width:auto;min-height:40px;padding:0 14px;font-size:14px;white-space:nowrap}
 </style>
 
 </head>
@@ -1316,6 +1318,7 @@ var OI_NET = {
   la: '<path d="M5 19c0-8.5 5-14 14-14 0 9-5.5 14-14 14z"/><path d="M5 19L14 10"/>',
   sao: '<path d="M12 4l2.4 5 5.4.7-4 3.7 1 5.4L12 16.3 7.2 18.8l1-5.4-4-3.7 5.4-.7z"/>',
   tien: '<rect x="3.5" y="6.5" width="17" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/>',
+  but: '<path d="M5.5 18.5l.9-3.9L15.6 5.4a1.9 1.9 0 0 1 2.7 0l.3.3a1.9 1.9 0 0 1 0 2.7l-9.2 9.2z"/><path d="M14 7l3 3"/><path d="M13 19.5h6"/>',
   dung: '<path d="M5.5 12.5l4 4 9-9"/>',
   canhbao: '<path d="M12 4l9 15.5H3z"/><path d="M12 10v4"/><circle class="dac" cx="12" cy="17" r=".9"/>',
   lua: '<path d="M12 21c-3.8 0-6-2.6-6-5.6 0-3.5 3-5.3 3.3-9.4 2.4 1.5 3.4 3.6 3.2 6 1-.6 1.7-1.7 1.9-3 1.9 1.6 3.6 3.8 3.6 6.4 0 3-2.2 5.6-6 5.6z"/>',
@@ -1325,7 +1328,7 @@ var OI_NET = {
   thuong: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>'
 };
 var OI_EMO = {
-  "📍": "ghim", "🔐": "khoa", "🔑": "khoa", "☕": "caphe", "🍳": "bep", "🛒": "taphoa", "🚭": "khonghut", "🚫": "khongthu", "🐾": "khongthu",
+  "📍": "ghim", "🔐": "khoa", "✍️": "but", "✍": "but", "🔑": "khoa", "☕": "caphe", "🍳": "bep", "🛒": "taphoa", "🚭": "khonghut", "🚫": "khongthu", "🐾": "khongthu",
   "🩴": "dep", "🛁": "bontam", "🚿": "voisen", "🪟": "cuaso", "🌄": "view", "📚": "sach", "💻": "maytinh", "🪜": "thang", "🪴": "cay",
   "📶": "wifi", "🧺": "maygiat", "🧴": "khantam", "👔": "bania", "🍜": "mi", "🛵": "xemay", "🛋️": "sofa", "🛋": "sofa", "🕊️": "chim", "🕊": "chim",
   "🔎": "tim", "🔍": "tim", "📞": "dienthoai", "📅": "lich", "🗓️": "lich", "📆": "lich", "📋": "danhsach", "⏳": "dongho", "🧹": "choi", "🧾": "hoadon",
@@ -1721,7 +1724,10 @@ function ve() {
   else if (S.view === "done") veXong();
   else if (S.view === "tracuu") veTraCuu();
 }
-function chuyen(view, phong) { S.view = view; if (phong) S.phong = phong; ve(); window.scrollTo(0, 0); }
+/* 🔎 chủ bật "chỉ xem phòng trống" (15/12): xem lịch + giá bình thường, mọi nút đặt thành nhắn Olia */
+function chiXem() { return !!(S.d && S.d.chiXem); }
+function baoXem() { return chiXem() ? '<div class="wrap"><div class="xem-bao" role="status"><span class="ic">🔎</span><div><b>' + (laEN() ? "Viewing only for now" : "Chỉ xem phòng trống") + "</b><p>" + (laEN() ? "Online booking is paused. Availability and prices are still up to date." : "Web tạm ngưng nhận đặt. Lịch trống và giá vẫn cập nhật.") + '</p></div><button type="button" class="btn" data-act="chatMo">' + (laEN() ? "Ask Olia" : "Nhắn Olia") + "</button></div></div>" : ""; }
+function chuyen(view, phong) { if (view === "checkout" && chiXem()) { view = "room"; toast(laEN() ? "Online booking is paused" : "Olia tạm ngưng nhận đặt qua web"); } S.view = view; if (phong) S.phong = phong; ve(); window.scrollTo(0, 0); }
 
 /* ---------- danh sách phòng ---------- */
 var GIOI_THIEU_WEB = "Olia là ngôi nhà nhỏ ngập nắng giữa thung lũng, cách chợ Đà Lạt 1,9 km. Cửa lớn mở ra làn sương sớm, giữa nhà có tán đào để bạn nhâm nhi cà phê cả những ngày mưa. Mỗi phòng một mã khoá riêng, bạn ra vào tự do.";
@@ -1787,7 +1793,7 @@ function veDanhSach() {
   var h = '<section class="wrap hero"><div><h1>' + (laEN() ? "A little house in the <em>valley</em> of Da Lat" : "Nhà nhỏ giữa <em>thung lũng</em> Đà Lạt") + "</h1><p>" + esc(laEN() ? d.cd.gioiThieu : GIOI_THIEU_WEB) + '</p>' +
     '<div class="facts"><a class="fact" href="' + esc(d.cd.banDo) + '" target="_blank" rel="noopener">📍 1,9 km tới chợ</a><span class="fact">🔐 Tự nhận phòng</span><span class="fact">🍳 Bếp chung</span><span class="fact">🚭 Không hút thuốc</span><span class="fact">🐾 Không thú cưng</span></div></div>' +
     '<div class="hero-ph' + (yt ? " co-yt" : "") + '">' + ph + "</div></section>";
-  h += bangGia();
+  h += baoXem() + bangGia();
   if (d.cd.quanViTri === "dau") h += anGi();
   h += '<div class="wrap"><div class="chips loc4" role="toolbar">' + NHOM_LOC.map(function(x) {
     return '<button class="chip" data-act="loc" data-v="' + x.id + '" aria-pressed="' + (x.id === S.loc) + '">' + (laEN() ? x.e : x.t) + "</button>";
@@ -1970,7 +1976,7 @@ function veChiTiet() {
       var d = function(ic, vi, en) { return '<div><span class="ic">' + ic + "</span><span>" + (E ? en : vi) + "</span></div>"; };
       var gio = function(t) { return esc(String(t || "").replace(/:00$/, "h").replace(":", "h")); };
       return d("🕑", "Nhận " + gio(c.nhanPhong) + " · trả " + gio(c.traPhong), "In " + esc(c.nhanPhong) + " · out " + esc(c.traPhong)) +
-        d("💳", "Cọc " + c.coc + "% (lễ " + (c.cocLe || 100) + "%)", "Deposit " + c.coc + "% (hol. " + (c.cocLe || 100) + "%)") +
+        (chiXem() ? d("🔎", "Hiện chỉ xem phòng", "Viewing only") : d("💳", "Cọc " + c.coc + "% (lễ " + (c.cocLe || 100) + "%)", "Deposit " + c.coc + "% (hol. " + (c.cocLe || 100) + "%)")) +
         d("👶", "Bé &lt;2 tuổi miễn phí", "Babies under 2 free") +
         d("🔥", "Không thuốc, nến", "No smoking") +
         d("🩴", "Giày để kệ ngoài", "Shoes stay outside") +
@@ -1987,7 +1993,7 @@ function veChiTiet() {
   var t = S.vao && S.ra && trong(p, S.vao, S.ra) ? tinh(p, S.vao, S.ra) : null;
   h += '<div class="mbar"><div>' + (t ? "<b>" + esc(p.ten) + " · " + tien(t.tong) + '</b><div class="sm"><button class="u" data-act="openCal">' + khoangNgay() + "</button></div>"
     : "<b>" + esc(p.ten) + '</b> <span class="mb-gia">' + nganK(giaHienThi(p)) + "/đêm</span>") +
-    '</div><button class="btn" data-act="' + (t ? "checkout" : "openCal") + '">' + (t ? "Đặt phòng" : "Chọn ngày") + "</button></div>";
+    '</div><button class="btn" data-act="' + (t ? (chiXem() ? "chatMo" : "checkout") : "openCal") + '">' + (t ? (chiXem() ? (laEN() ? "Ask Olia" : "Nhắn Olia") : "Đặt phòng") : "Chọn ngày") + "</button></div>";
   h += chanTrang();
   $("#app").innerHTML = h;
   veLich($("#calInline"), p.id);
@@ -2001,13 +2007,13 @@ function khungDat(p, side) {
     '<button class="bx-cell wide" data-act="openGuest"><small>Khách</small><span>' + S.nl + " người lớn" + (S.te ? ", " + S.te + " trẻ em" : "") + "</span></button></div>";
   if (coNgay && !ok) h += '<div class="err-box">Phòng đã có khách trong khoảng ngày này. Chọn ngày khác hoặc xem phòng khác.</div>';
   else if (!du) h += '<div class="err-box">' + esc(p.ten) + " nhận tối đa " + p.khachToiDa + " khách. Nhóm đông hơn vui lòng gọi Olia.</div>";
-  h += '<button class="btn" data-act="' + (t && du ? "checkout" : "openCal") + '"' + (coNgay && (!ok || !du) ? " disabled" : "") + ">" + (t ? "Đặt phòng" : "Kiểm tra phòng trống") + "</button>";
+  h += '<button class="btn" data-act="' + (t && du ? (chiXem() ? "chatMo" : "checkout") : "openCal") + '"' + (coNgay && (!ok || !du) ? " disabled" : "") + ">" + (t ? (chiXem() ? (laEN() ? "Ask Olia" : "Nhắn Olia") : "Đặt phòng") : "Kiểm tra phòng trống") + "</button>";
   if (t) {
-    h += '<p class="note">' + (t.demLe ? "Kỳ ở có ngày lễ, Tết: cọc " + t.ptCoc + "% để giữ phòng" : "Chỉ cần cọc " + t.ptCoc + "% để giữ phòng") + '</p><div class="lines">' +
+    h += '<p class="note">' + (chiXem() ? (laEN() ? "Room is free. Online booking is paused" : "Phòng đang trống · web tạm ngưng nhận đặt") : t.demLe ? "Kỳ ở có ngày lễ, Tết: cọc " + t.ptCoc + "% để giữ phòng" : "Chỉ cần cọc " + t.ptCoc + "% để giữ phòng") + '</p><div class="lines">' +
       "<div><span>Tiền phòng " + t.dem + " đêm</span><span>" + tien(t.tienPhong) + "</span></div>" +
       (t.them ? "<div><span>" + nhanThem(t) + "</span><span>" + tien(t.them) + "</span></div>" : "") +
       '<div class="tot"><span>Tổng cộng</span><span>' + tien(t.tong) + "</span></div>" +
-      "<div><span>Cọc giữ phòng</span><span>" + tien(t.coc) + "</span></div></div>";
+      (chiXem() ? "" : "<div><span>Cọc giữ phòng</span><span>" + tien(t.coc) + "</span></div>") + "</div>";
   }
   return h + "</aside>";
 }
@@ -2045,6 +2051,7 @@ function leNgay(k) {
 function leChu(tu, den) {
   var ds = [], d = function(k) { return Number(k.slice(8)) + "/" + Number(k.slice(5, 7)); };
   for (var k = tu < S.d.homNay ? S.d.homNay : tu; k <= den; k = cong(k, 1)) { var l = leNgay(k); if (!l) continue; var x = ds.filter(function(y) { return y.t === l.t && soDem(y.b, k) <= 5; })[0]; if (x) x.b = k; else ds.push({ i: l.i, t: l.t, a: k, b: k }); }
+  var kd = (S.d.khoaDat || []).filter(function(k) { return k.vao <= den && k.ra > tu; }).map(function(k) { var z = cong(k.ra, -1); return { i: "🔐", t: laEN() ? "bookings closed" : "chưa nhận đặt", a: k.vao < S.d.homNay ? S.d.homNay : k.vao, b: z }; }); ds = ds.concat(kd);
   return ds.length ? '<div class="le-ds">' + ds.map(function(x) { return '<span><i class="le-i">' + x.i + "</i>" + (x.a === x.b ? d(x.a) : x.a.slice(0, 7) === x.b.slice(0, 7) ? Number(x.a.slice(8)) + "–" + d(x.b) : d(x.a) + "–" + d(x.b)) + " " + x.t + "</span>"; }).join("") + "</div>" : "";
 }
 function chuThich(phongId) {
@@ -2127,13 +2134,11 @@ function veLichPop() {
   if (!t) return;
   t.textContent = S.vao && S.ra ? soDem(S.vao, S.ra) + " đêm · " + khoangNgay() : S.vao ? "Chọn ngày trả phòng" : "Chọn ngày nhận phòng";
   veLich($("#calPop"), S.view === "room" ? S.phong : null);
-  if (S.view !== "room" && !(S.vao && S.ra)) { var en0 = typeof laEN === "function" && laEN();
-    $("#calPop").insertAdjacentHTML("afterbegin", '<p class="cp-goi">' + (S.vao ? (en0 ? "Now pick your check-out date." : "Chọn tiếp ngày trả phòng.") : (en0 ? "Pick check-in and check-out dates" : "Chọn ngày nhận và trả phòng")) + "</p>"); }
   if (S.view !== "room" && S.vao && S.ra) {
     var ds = S.d.phong.map(function(p) { var ok = trong(p, S.vao, S.ra), du = vuaKhach(p); return { p: p, ok: ok && du, g: ok ? tinh(p, S.vao, S.ra) : null, ly: !ok ? "Hết phòng" : !du ? "Tối đa " + p.khachToiDa + " khách" : "" }; })
       .sort(function(x, y) { return (y.ok - x.ok) || ((x.g ? x.g.tong : 9e9) - (y.g ? y.g.tong : 9e9)); });
     var soOk = ds.filter(function(x) { return x.ok; }).length;
-    $("#calPop").insertAdjacentHTML("afterbegin", '<div class="cp"><div class="cp-h"><b>' + soOk + " phòng còn trống</b> <span class=\"muted\">· bấm để xem & đặt</span></div><div class=\"cp-ds\">" + ds.map(function(x) { var p = x.p;
+    $("#calPop").insertAdjacentHTML("afterbegin", '<div class="cp"><div class="cp-h"><b>' + soOk + " phòng còn trống</b> <span class=\"muted\">· " + (chiXem() ? "bấm để xem phòng" : "bấm để xem & đặt") + "</span></div><div class=\"cp-ds\">" + ds.map(function(x) { var p = x.p;
       return '<button type="button" class="cp-i' + (x.ok ? "" : " het") + '" data-act="cpPhong" data-v="' + esc(p.id) + '"' + (x.ok ? "" : " disabled") + '><span class="cp-a">' + (p.anh[0] ? imgTag(p.anh[0], 320, p.ten) : "") + (x.ok ? "" : '<i>' + esc(x.ly) + "</i>") + '</span><span class="cp-t"><i>' + esc(p.icon) + "</i>" + (function() { var m = /^(\S+)\s+(.+)$/.exec(p.ten || ""), mau = { blue: "#2f6db5", tan: "#a87a45", purple: "#7a4aa0", beige: "#b39a6b", indigo: "#3b3a8c", olive: "#6b7a2b" }[String(p.id).toLowerCase()] || "#555"; return m ? '<b class="cp-ma" style="background:' + mau + '">' + esc(m[1]) + "</b>" + esc(m[2]) : esc(p.ten); })() + '</span><span class="cp-g">' + (x.g ? "<b>" + (x.g.tong >= 1e6 ? String(+(x.g.tong / 1e6).toFixed(2)).replace(".", ",") + "tr" : nganK(x.g.tong)) + "</b>" : '<span class="muted">' + esc(x.ly) + "</span>") + "</span></button>"; }).join("") + "</div></div>");
   }
 }
@@ -2876,7 +2881,7 @@ function veTraCuu() {
     h += ds.length ? '<p class="muted sm">Tìm thấy ' + TC.kq.tong + " đơn" + (TC.kq.tong > ds.length ? ", hiện " + ds.length + " đơn mới nhất" : "") + ".</p>" + ds.map(theTC).join("")
       : '<div class="policy"><b>Không tìm thấy đơn nào.</b><span>Kiểm tra lại số điện thoại/email, hoặc gọi Olia ' + esc(S.d.cd.sdt) + " (" + esc(S.d.cd.gioHoTro) + ").</span></div>";
   }
-  h += '<button class="u" data-act="home" style="align-self:flex-start">‹ Về trang đặt phòng</button></div>' + chanTrang();
+  h += '<button class="u" data-act="home" style="align-self:flex-start">‹ ' + (chiXem() ? "Về trang chính" : "Về trang đặt phòng") + '</button></div>' + chanTrang();
   $("#app").innerHTML = h;
   $("#fTC").addEventListener("submit", function(e) { e.preventDefault(); timTC($("#tcQ").value); });
   if (!TC.kq && !TC.dang) $("#tcQ").focus();
@@ -3119,7 +3124,7 @@ document.addEventListener("click", function(e) {
     $("#sheet").hidden = true; document.body.style.overflow = "";
     S.nl = Number(gy[1]); S.te = Number(gy[2]); if (tach) S.doan = dn;
     capNhatPill(); chuyen("room", gy[0]);
-    if (tach) toast(laEN() ? "Booking this room for " + (S.nl + S.te) + ". Go back to book the next one." : "Phòng này xếp " + (S.nl + S.te) + " khách. Xong quay lại đặt phòng kế tiếp nhé");
+    if (tach && !chiXem()) toast(laEN() ? "Booking this room for " + (S.nl + S.te) + ". Go back to book the next one." : "Phòng này xếp " + (S.nl + S.te) + " khách. Xong quay lại đặt phòng kế tiếp nhé");
   }
   else if (a === "close") dongSheet();
   else if (a === "mon") {
@@ -3187,7 +3192,7 @@ batDau();
 
 <script>
 (function() {
-  var BAN = "2868a88b75d6", luc = 0, an = 0;
+  var BAN = "b578e32734d1", luc = 0, an = 0;
   function ranh() {   /* chỉ tải lại khi khách không làm dở: đang ở danh sách, không mở khung, không mở chat, không gõ; đã chọn ngày thì chỉ khi rời app trên 30 phút */
     var sh = document.getElementById("sheet"), ga = document.getElementById("gallery"), f = document.activeElement;
     if (S.view !== "list" || (sh && !sh.hidden) || (ga && !ga.hidden) || (typeof CHAT !== "undefined" && CHAT.mo)) return false;
