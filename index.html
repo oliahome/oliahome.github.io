@@ -1247,7 +1247,7 @@ html body .top .pill .lang{flex:none;display:flex;flex-direction:column;align-it
 html body .top .pill .lang b,html body .top .pill .lang span{padding:0;font-size:11px;line-height:17px;text-align:center;border-radius:99px}
 html body .top .pill .lang b{background:#faeee1!important}
 html body .top .pill .lang::after{inset:-6px -4px}
-html body .top .pill button.pill-seg[data-act="openSearch"]{flex:1 1 auto;min-width:0;text-align:left;border-left:0;padding:0 4px 0 9px}
+html body .top .pill button.pill-seg[data-act="openSearch"]{flex:1 1 auto;min-width:0;text-align:left;border-left:0;padding:0 2px 0 8px}
 html body .top .pill .logo{box-shadow:none}html body .top .pill .logo-img{transform:translate(-1.15px,-2.6px) scale(1.33)}
 @media (max-width:365px){html body .top .pill #pillGhi{display:none}}
 html body .dg-viet{display:inline-flex;align-items:center;justify-content:center;padding:0}html body .dg-viet .oi{width:24px;height:24px;vertical-align:0}
@@ -1263,6 +1263,11 @@ html body #anGi.a9 .kb-luoi .a9-kbl b{white-space:normal;overflow:visible;line-h
 html body a.btn.nut-fp{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center;white-space:nowrap}html body .book a.btn.nut-fp{display:flex}html body .bao-ngay .xem-bao{margin:4px 0 14px}
 html body .xem-bao b{white-space:nowrap}html body .xem-bao p{text-wrap:pretty}
 html body .chat-noi .chat-p a.nt{text-decoration:none;color:inherit;min-height:84px;justify-content:center}html body .chat-noi .chat-p:has(.chat-f0){height:auto;min-height:0}
+html body .fp2{display:grid;grid-template-columns:1fr 1fr;border:1px solid #e3c9a4;border-radius:99px;background:#fff;overflow:hidden}html body .fp2 a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;color:var(--fg);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;position:relative}html body .fp2 a+a::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:#e9d8bf}html body .fp2 a:hover,html body .fp2 a:active{background:#fdf4e6}html body .fp2 a:focus-visible{outline:2px solid #c07a3a;outline-offset:-3px;border-radius:99px}html body .fp2 svg{flex:none;width:24px;height:24px}html body .fp2.gon{flex:none;width:auto;grid-template-columns:48px 48px}html body .fp2.gon a{min-height:44px}html.kin-dat body .book.side{align-self:start;height:auto}
+@media (min-width:350px){html body .xem-bao p{white-space:nowrap}}
+html body .xem-bao .fp2.gon{grid-template-columns:44px 44px}@media (max-width:374px){html body .xem-bao{gap:8px;padding:10px}html body .xem-bao .fp2.gon{grid-template-columns:40px 40px}html body .xem-bao p{font-size:12.5px}}
+@media (max-width:349px){html body .xem-bao b{white-space:normal;font-size:14px;line-height:1.25}}
+html body .fp2 svg.oi{width:28px;height:28px;vertical-align:0}html body .chat-noi .chat-p a.nt .oi{width:30px;height:30px;vertical-align:0}
 </style>
 
 </head>
@@ -1329,6 +1334,8 @@ var OI_NET = {
   la: '<path d="M5 19c0-8.5 5-14 14-14 0 9-5.5 14-14 14z"/><path d="M5 19L14 10"/>',
   sao: '<path d="M12 4l2.4 5 5.4.7-4 3.7 1 5.4L12 16.3 7.2 18.8l1-5.4-4-3.7 5.4-.7z"/>',
   tien: '<rect x="3.5" y="6.5" width="17" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/>',
+  fb: '<circle cx="12" cy="12" r="8.3"/><path d="M14.6 7.9h-.9a2.2 2.2 0 0 0-2.2 2.2v10"/><path d="M9.2 12.8h4.8"/>',
+  ig: '<rect x="4" y="4" width="16" height="16" rx="4.8"/><circle cx="12" cy="12" r="3.6"/><circle class="dac" cx="16.4" cy="7.6" r="1"/>',
   but: '<path d="M5.5 18.5l.9-3.9L15.6 5.4a1.9 1.9 0 0 1 2.7 0l.3.3a1.9 1.9 0 0 1 0 2.7l-9.2 9.2z"/><path d="M14 7l3 3"/><path d="M13 19.5h6"/>',
   dung: '<path d="M5.5 12.5l4 4 9-9"/>',
   canhbao: '<path d="M12 4l9 15.5H3z"/><path d="M12 10v4"/><circle class="dac" cx="12" cy="17" r=".9"/>',
@@ -1719,10 +1726,10 @@ function capNhatPill() { var kin = khoaKin(); document.documentElement.classList
   if (kin) { $("#pillDate").textContent = e0 ? "Web booking closed" : "Tạm khoá đặt qua web"; if (gc) gc.textContent = e0 ? "please contact our page" : "vui lòng liên hệ fanpage"; }
   var nk = S.nl + S.te; $("#pillGuest").innerHTML = (laEN() ? nk + (nk > 1 ? " guests" : " guest") : nk + " khách") + (S.eb ? "<small>+ " + S.eb + (laEN() ? " infant" : " em bé") + "</small>" : "");
   var w = $("#pillWc"), en = laEN(), t = S.gyWc === "rieng" ? (en ? "Private" : "Riêng") : S.gyWc === "chung" ? (en ? "Shared" : "Chung") : (en ? "Any" : "Tất cả");
-  if (w) { w.innerHTML = S.gyWc ? "<small>" + (en ? "Bath" : "WC") + "</small><span>" + t + "</span>" : "<span>" + (en ? "Bath" : "WC") + "</span>"; w.setAttribute("aria-label", (en ? "Bathroom: " : "Chọn loại WC: ") + t); w.classList.toggle("co-chon", !!S.gyWc); } }
+  if (w) { w.innerHTML = S.gyWc || S.wcXong ? "<small>" + (en ? "Bath" : "WC") + "</small><span>" + t + "</span>" : "<span>" + (en ? "Bath" : "WC") + "</span>"; w.setAttribute("aria-label", (en ? "Bathroom: " : "Chọn loại WC: ") + t); w.classList.toggle("co-chon", !!(S.gyWc || S.wcXong)); } }
 /* một lựa chọn WC dùng chung cho khung đầu trang, gợi ý phòng và hàng nút lọc — Claude 15/12 */
 function chuNutGui() { return laEN() ? "<span>Send booking request</span><small>By sending you agree to the house rules</small>" : "<span>Gửi yêu cầu đặt phòng</span><small>Gửi là đồng ý nội quy nhà</small>"; }
-function datWc(v) { S.gyWc = v === "rieng" || v === "chung" ? v : ""; S.loc = v || "all"; }
+function datWc(v) { S.gyWc = v === "rieng" || v === "chung" ? v : ""; S.loc = v || "all"; S.wcXong = v !== "nhom"; }
 function moWc() {
   var en = laEN();
   moSheet('<div class="sheet-h"><h3>' + (en ? "Bathroom" : "Chọn loại WC") + '</h3><button class="x" data-act="close" aria-label="Đóng">×</button></div><div class="wc-ds">' +
@@ -1745,11 +1752,14 @@ function khoaKin() { if (!S.d || !S.d.khoaDat) return false; var hn = S.d.homNay
 /* kỳ ở chạm ngày chủ khoá nhận đặt: ảnh phòng giữ rõ, chỉ gắn nhãn hết phòng */
 function biKhoa(vao, ra) { return !!(vao && ra && (S.d.khoaDat || []).some(function(k) { return k.vao < ra && k.ra > vao; })); }
 function chuKin() { return laEN() ? "Web booking is closed. Please contact our Facebook page" : "Tạm khoá đặt phòng qua web. Vui lòng liên hệ fanpage"; }
-function nutFP() { var c = S.d.cd; return '<a class="btn nut-fp" href="' + esc(c.chatFB || c.facebook || "https://www.facebook.com/oliagohome") + '" target="_blank" rel="noopener">' + (laEN() ? "Message us" : "Nhắn fanpage") + "</a>"; }
-function khungBao(ic, ten, chu) { return '<div class="wrap"><div class="xem-bao" role="status"><span class="ic">' + ic + "</span><div><b>" + ten + "</b><p>" + chu + "</p></div>" + nutFP().replace(/>[^<]*<\/a>$/, ">Fanpage</a>") + "</div></div>"; }
+function nutFP(gon) {   // 2 nút cạnh nhau: Messenger + Instagram của Olia; gon = chỉ icon
+  var c = S.d.cd, m = function(url, ic, ten) { return url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener" title="' + ten + '" aria-label="' + (laEN() ? "Message Olia on " : "Nhắn Olia qua ") + ten + '">' + oi(ic) + (gon ? "" : "<span>" + ten + "</span>") + "</a>" : ""; };
+  return '<div class="fp2' + (gon ? " gon" : "") + '">' + m(c.chatFB || c.facebook, "fb", "Messenger") + m(c.chatIG || c.instagram, "ig", "Instagram") + "</div>";
+}
+function khungBao(ic, ten, chu) { return '<div class="wrap"><div class="xem-bao" role="status"><span class="ic">' + ic + "</span><div><b>" + ten + "</b><p>" + chu + "</p></div>" + nutFP(true) + "</div></div>"; }
 function baoXem() {
-  if (khoaKin()) return khungBao("🔐", laEN() ? "Web booking closed" : "Tạm khoá đặt qua web", laEN() ? "To book, please contact our Facebook page." : "Đặt phòng vui lòng liên hệ fanpage Olia.");
-  return chiXem() ? khungBao("🔎", laEN() ? "Viewing only for now" : "Chỉ xem phòng trống", laEN() ? "To book, please contact our Facebook page." : "Đặt phòng vui lòng liên hệ fanpage Olia.") : "";
+  if (khoaKin()) return khungBao("🔐", laEN() ? "Web booking closed" : "Tạm khoá đặt qua web", laEN() ? "Book via our fanpage" : "Đặt phòng qua fanpage Olia");
+  return chiXem() ? khungBao("🔎", laEN() ? "Viewing only for now" : "Chỉ xem phòng trống", laEN() ? "Book via our fanpage" : "Đặt phòng qua fanpage Olia") : "";
 }
 function chuyen(view, phong) { if (view === "checkout" && (chiXem() || khoaKin())) { view = "room"; toast(chuKin()); } S.view = view; if (phong) S.phong = phong; ve(); window.scrollTo(0, 0); }
 
@@ -1823,7 +1833,7 @@ function veDanhSach() {
     return '<button class="chip" data-act="loc" data-v="' + x.id + '" aria-pressed="' + (x.id === S.loc) + '">' + (laEN() ? x.e : x.t) + "</button>";
   }).join("") + "</div>";
   var kn = coNgay && !soTrong && biKhoa(S.vao, S.ra);
-  if (kn) h += khungBao("🔐", laEN() ? "Web booking closed" : "Tạm khoá đặt qua web", khoangNgay() + (laEN() ? ". Please contact our Facebook page." : ". Vui lòng liên hệ fanpage Olia.")).replace('<div class="wrap">', '<div class="bao-ngay">');
+  if (kn) h += khungBao("🔐", laEN() ? "Web booking closed" : "Tạm khoá đặt qua web", laEN() ? "Book via our fanpage" : "Đặt phòng qua fanpage Olia").replace('<div class="wrap">', '<div class="bao-ngay">');
   else h += '<p class="result">' + (coNgay ? soTrong + " phòng còn trống · " + khoangNgay() + " · " + chuKhach() : d.phong.length + (khoaKin() ? (laEN() ? " rooms at Olia" : " phòng ở Olia") : " phòng ở Olia · chọn ngày để xem phòng trống")) + "</p>";
   if (S.chonKhach && !khoaKin()) h += '<div id="gypList">' + goiYHtml() + "</div>";
   h += '<div class="grid">' + ds.map(theThe).join("") + "</div></div>";
@@ -2017,10 +2027,10 @@ function veChiTiet() {
     '<div><span class="ic">📍</span><span><a href="' + esc(c.banDo) + '" target="_blank" rel="noopener">' + esc(c.diaChi) + "</a></span></div></div>" +
     "</div>" + khungDat(p, true) + "</div></div>";
   var t = S.vao && S.ra && trong(p, S.vao, S.ra) ? tinh(p, S.vao, S.ra) : null;
-  if (khoaKin()) h += '<div class="mbar"><div><b>' + esc(p.ten) + '</b> <span class="mb-gia">' + nganK(giaHienThi(p)) + '/đêm</span></div>' + nutFP() + "</div>";
+  if (khoaKin()) h += '<div class="mbar"><div><b>' + esc(p.ten) + '</b> <span class="mb-gia">' + nganK(giaHienThi(p)) + '/đêm</span></div>' + nutFP(true) + "</div>";
   else h += '<div class="mbar"><div>' + (t ? "<b>" + esc(p.ten) + " · " + tien(t.tong) + '</b><div class="sm"><button class="u" data-act="openCal">' + khoangNgay() + "</button></div>"
     : "<b>" + esc(p.ten) + '</b> <span class="mb-gia">' + nganK(giaHienThi(p)) + "/đêm</span>") +
-    "</div>" + (t && chiXem() ? nutFP() : '<button class="btn" data-act="' + (t ? "checkout" : "openCal") + '">' + (t ? "Đặt phòng" : "Chọn ngày") + "</button>") + "</div>";
+    "</div>" + (t && chiXem() ? nutFP(true) : '<button class="btn" data-act="' + (t ? "checkout" : "openCal") + '">' + (t ? "Đặt phòng" : "Chọn ngày") + "</button>") + "</div>";
   h += chanTrang();
   $("#app").innerHTML = h;
   veLich($("#calInline"), p.id);
@@ -2968,8 +2978,8 @@ function veChat() {
     (c.sdt ? '<a href="tel:' + esc(String(c.sdt).replace(/\s/g, "")) + '" title="Gọi">📞 ' + esc(c.sdt) + "</a>" : "") + "</div>";
   var dau = '<div class="chat-h"><img src="' + $("#logoImg").src + '" alt=""><div><b>Olia Home</b><small>Thường trả lời trong ít phút · ' + esc(c.gioHoTro || "7h30–21h") + '</small></div><button class="x" data-act="chatDong" aria-label="Đóng">×</button></div>';
   if (!CHAT.ten) {   // bấm icon là mở thẳng Messenger / Instagram của Olia, không bắt điền tên + SĐT (chủ yêu cầu 15/12)
-    var nt = function(k, ten, url, svg) { return url ? '<a class="nt nt-' + k + '" href="' + esc(url) + '" target="_blank" rel="noopener"><i>' + svg.replace(/width="16" height="16"/, 'width="26" height="26"') + "</i><span>" + ten + "</span></a>" : ""; };
-    p.innerHTML = dau + '<div class="chat-f0"><p class="nt-t">' + (laEN() ? "Message Olia on" : "Nhắn fanpage Olia qua") + '</p><div class="nt-ds">' + nt("fb", "Messenger", c.chatFB || c.facebook, LOGO_FB) + nt("ig", "Instagram", c.chatIG, LOGO_IG) + "</div></div>" +
+    var nt = function(k, ten, url, ic) { return url ? '<a class="nt nt-' + k + '" href="' + esc(url) + '" target="_blank" rel="noopener"><i>' + oi(ic) + "</i><span>" + ten + "</span></a>" : ""; };
+    p.innerHTML = dau + '<div class="chat-f0"><p class="nt-t">' + (laEN() ? "Message Olia on" : "Nhắn fanpage Olia qua") + '</p><div class="nt-ds">' + nt("fb", "Messenger", c.chatFB || c.facebook, "fb") + nt("ig", "Instagram", c.chatIG, "ig") + "</div></div>" +
       (c.sdt ? '<div class="chat-lh"><a href="tel:' + esc(String(c.sdt).replace(/\s/g, "")) + '">📞 ' + esc(c.sdt) + "</a></div>" : "");
     return;
   }
@@ -3202,7 +3212,7 @@ batDau();
 
 <script>
 (function() {
-  var BAN = "ffa67be57842", luc = 0, an = 0;
+  var BAN = "26fee935b3cf", luc = 0, an = 0;
   function ranh() {   /* chỉ tải lại khi khách không làm dở: đang ở danh sách, không mở khung, không mở chat, không gõ; đã chọn ngày thì chỉ khi rời app trên 30 phút */
     var sh = document.getElementById("sheet"), ga = document.getElementById("gallery"), f = document.activeElement;
     if (S.view !== "list" || (sh && !sh.hidden) || (ga && !ga.hidden) || (typeof CHAT !== "undefined" && CHAT.mo)) return false;
