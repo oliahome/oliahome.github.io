@@ -1276,6 +1276,7 @@ html.kin-dat body .top .pill .pill-wc,html.kin-dat body .top .pill .pill-go{disp
 html body .top .pill .cum-nn{flex:none;display:flex;align-items:stretch;height:42px;margin:0 0 0 7px;border:1px solid #e6dfd4;border-radius:21px;background:#fff;overflow:hidden}html body .top .pill .cum-nn .lang{border:0!important;margin:0;height:auto;width:30px;padding:2px 2px 2px 4px}html body .top .pill .cum-nn .nut-email{border:0;border-radius:0;margin:0;height:auto;width:auto;min-width:54px;padding:1px 8px 2px 6px;flex-direction:column;gap:0;font:inherit}html body .top .pill .cum-nn .nut-email::before{inset:0}html body .top .pill .cum-nn .nut-email .oi{width:21px;height:21px}html body .top .pill .cum-nn .nut-email small{font-size:10px;line-height:13px;font-weight:600;color:#7a4a2a;white-space:nowrap}html body .top .pill .cum-nn .lang+.nut-email{box-shadow:inset 1px 0 0 #eee6da}html body .top .pill .cum-nn .nut-email.da-vao{background:#faeee1}html body .top .pill .cum-nn .nut-email.da-vao::after{top:5px;right:calc(50% - 14px)}html body .top .pill .cum-nn .nut-email:focus-visible{outline-offset:-3px;border-radius:18px}
 @media (max-width:900px){html:not(.kin-dat) body .top .pill .cum-nn .nut-email{min-width:0;width:33px;padding:0 3px 0 0}html:not(.kin-dat) body .top .pill .cum-nn .nut-email small{display:none}html:not(.kin-dat) body .top .pill .cum-nn .lang{width:28px}}@media (max-width:345px){html body .top .pill .cum-nn .nut-email{min-width:0;width:33px;padding:0 3px 0 0}html body .top .pill .cum-nn .nut-email small{display:none}html body .top .pill .cum-nn .lang{width:28px}}
 @media (max-width:365px){html:not(.kin-dat) body .top .pill #pillDate{font-size:12.5px}html:not(.kin-dat) body .top .pill .cum-nn{margin-left:4px}html:not(.kin-dat) body .top .pill .cum-nn .nut-email{width:29px}html:not(.kin-dat) body .top .pill .cum-nn .lang{width:26px}}@media (max-width:345px){html body .top .pill .pill-wc{display:none!important}}
+html body .top .pill .cum-nn{border-radius:8px;height:40px}html body .top .pill .cum-nn .lang{border-radius:0;padding:2px}html body .top .pill .cum-nn .lang b,html body .top .pill .cum-nn .lang span{border-radius:5px}html body .top .pill .cum-nn .nut-email{padding-left:6px;padding-right:6px}html body .top .pill .cum-nn .nut-email:focus-visible{border-radius:7px}
 </style>
 
 </head>
@@ -2774,7 +2775,7 @@ function chuOMxh() { var t = FORM.mxhNt === "fb" ? "Facebook" : "Instagram"; ret
 var FORM = { ten: "", sdt: "", email: "", ghiChu: "", mxh: "", mxhNt: "fb" };
 function khoaMaGiam() { return [S.phong, S.vao, S.ra, S.nl, S.te].join("|"); }
 function veXacNhan() {
-  if (KE.p && !FORM.email) FORM.email = KE.e;
+  if (KE.e && !FORM.email) FORM.email = KE.e;
   var p = phongTheoId(S.phong), t = tinh(p, S.vao, S.ra), c = S.d.cd;
   var mg = S.maGiam && S.maGiam.khoa === khoaMaGiam() ? S.maGiam : null;
   if (S.maGiam && !mg) S.maGiam = null;   // đổi ngày/phòng/khách -> bỏ mã, khách áp lại
@@ -2947,7 +2948,7 @@ function veXong() {
 var TC = { q: "", kq: null, dang: false, loi: "" };
 var TT_TC = { chococ: ["⏳ Chờ cọc", "keep"], giucho: ["📝 Đã nhận, đang giữ chỗ", "keep"], xacnhan: ["✅ Đã xác nhận", "ok"], xong: ["🏁 Hoàn tất", "done"], huy: ["✖️ Đã huỷ", "huy"] };
 function veTraCuu() {
-  if (TC.toi && !KE.p) TC.toi = false;
+  if (TC.toi && !KE.e) TC.toi = false;
   var en = laEN(), h = TC.toi ? '<div class="wrap tc"><h1>' + oi("thu") + (en ? " Your bookings" : " Đơn của bạn") + '</h1><div class="em-ai"><span>' + esc(KE.e) + '</span><button type="button" class="u" data-act="emailRa">' + (en ? "Sign out" : "Đăng xuất") + "</button></div>" +
     (TC.dang ? '<p class="muted">' + (en ? "Loading your bookings…" : "Đang tìm đơn của bạn…") + "</p>" : "") : '<div class="wrap tc"><h1>🔎 Tra cứu đơn đặt phòng</h1><p class="muted">Nhập số điện thoại (ít nhất 7 số liên tiếp) hoặc email bạn đã dùng khi đặt phòng.</p>' +
     '<form id="fTC" class="tc-f"><input id="tcQ" type="text" inputmode="text" autocomplete="tel" placeholder="Số điện thoại hoặc email" value="' + esc(TC.q) + '">' +
@@ -2989,60 +2990,37 @@ function timTC(q) {
     function(e) { TC.dang = false; TC.kq = null; TC.loi = e; veTraCuu(); });
 }
 
-/* ---------- ✉️ khách đăng nhập bằng email: nhập email -> mã 6 số -> xem đơn của mình ---------- */
-var KE = { e: "", p: "", go: "", buoc: 1, loi: "", dang: false, het: 0, hen: 0 };
-try { var ke0 = JSON.parse(localStorage.getItem("olia_khach") || "null"); if (ke0 && ke0.p) { KE.e = ke0.e; KE.p = ke0.p; } } catch (e) {}
+/* ---------- ✉️ khách đăng nhập bằng email (không mã, không mật khẩu): nhớ email trên máy -> xem đơn theo email đó ---------- */
+var KE = { e: "", go: "", loi: "" };
+try { var ke0 = JSON.parse(localStorage.getItem("olia_khach") || "null"); if (ke0 && ke0.e) KE.e = String(ke0.e); } catch (e) {}
 function veNutEmail() {
   var b = $("#nutEmail"); if (!b) return;
-  b.innerHTML = oi("thu") + "<small>" + (KE.p ? (laEN() ? "My stay" : "Đơn tôi") : laEN() ? "Sign in" : "Đăng nhập") + "</small>";
-  b.classList.toggle("da-vao", !!KE.p);
-  b.setAttribute("aria-label", KE.p ? (laEN() ? "Your bookings, signed in as " : "Đơn của bạn, đang đăng nhập ") + KE.e : laEN() ? "Sign in with email" : "Đăng nhập bằng email"); b.title = b.getAttribute("aria-label");
+  b.innerHTML = oi("thu") + "<small>" + (KE.e ? (laEN() ? "My stay" : "Đơn tôi") : laEN() ? "Sign in" : "Đăng nhập") + "</small>";
+  b.classList.toggle("da-vao", !!KE.e);
+  b.setAttribute("aria-label", KE.e ? (laEN() ? "Your bookings, signed in as " : "Đơn của bạn, đang đăng nhập ") + KE.e : laEN() ? "Sign in with email" : "Đăng nhập bằng email"); b.title = b.getAttribute("aria-label");
 }
-function moEmail() { if (KE.p) return donToi(); KE.buoc = 1; KE.loi = ""; KE.dang = false; veEmail(); }
+function moEmail() { if (KE.e) return donToi(); KE.loi = ""; veEmail(); }
 function veEmail() {
-  var en = laEN(), h = '<div class="sheet-h"><h3>' + (en ? "Sign in with email" : "Đăng nhập bằng email") + '</h3><button class="x" data-act="close" aria-label="' + (en ? "Close" : "Đóng") + '">×</button></div><form id="fEm" class="em-f" novalidate>';
-  if (KE.buoc === 1) h += '<p class="muted sm">' + (en ? "Use the email you booked with to see your bookings. No password needed." : "Dùng email bạn đã đặt phòng để xem đơn của mình. Không cần mật khẩu.") + "</p>" +
-    '<input id="emO" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="' + (en ? "Your email" : "Email của bạn") + '" aria-label="Email" value="' + esc(KE.go) + '">';
-  else h += '<p class="muted sm">' + (en ? "We sent a 6-digit code to " : "Olia đã gửi mã 6 số tới ") + "<b>" + esc(KE.go) + "</b>. " + (en ? "Check spam if you don't see it." : "Chưa thấy thì xem mục Thư rác nhé.") + "</p>" +
-    '<input id="emO" class="em-ma" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="' + (en ? "6-digit code" : "Mã 6 số") + '">';
-  h += '<div class="em-loi" role="alert">' + esc(KE.loi) + "</div>" +
-    '<button class="btn" type="submit"' + (KE.dang ? " disabled" : "") + ">" + (KE.dang ? (en ? "Please wait…" : "Chờ chút…") : KE.buoc === 1 ? (en ? "Send code" : "Gửi mã") : (en ? "Sign in" : "Đăng nhập")) + "</button>" +
-    (KE.buoc === 2 ? '<div class="em-d"><button type="button" class="u" data-act="emailDoi">' + (en ? "Change email" : "Đổi email") + '</button><button type="button" class="u" data-act="emailLai" id="emLai"></button></div>' : "") + "</form>";
-  moSheet(h); demLai();
-  var o = $("#emO"); if (!KE.dang) o.focus();
-  o.addEventListener("input", function() { if (KE.buoc === 2) { o.value = o.value.replace(/\D/g, "").slice(0, 6); if (o.value.length === 6) vaoMa(o.value); } });
-  $("#fEm").addEventListener("submit", function(ev) { ev.preventDefault(); if (KE.buoc === 1) xinMa(o.value); else vaoMa(o.value); });
+  var en = laEN();
+  moSheet('<div class="sheet-h"><h3>' + (en ? "Sign in with email" : "Đăng nhập bằng email") + '</h3><button class="x" data-act="close" aria-label="' + (en ? "Close" : "Đóng") + '">×</button></div><form id="fEm" class="em-f" novalidate>' +
+    '<p class="muted sm">' + (en ? "Use the email you booked with to see your bookings." : "Dùng email bạn đã đặt phòng để xem đơn của mình.") + "</p>" +
+    '<input id="emO" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="' + (en ? "Your email" : "Email của bạn") + '" aria-label="Email" value="' + esc(KE.go) + '">' +
+    '<div class="em-loi" role="alert">' + esc(KE.loi) + '</div><button class="btn" type="submit">' + (en ? "Sign in" : "Đăng nhập") + "</button></form>");
+  $("#emO").focus();
+  $("#fEm").addEventListener("submit", function(ev) { ev.preventDefault(); vaoEmail($("#emO").value); });
 }
-function demLai() {
-  clearTimeout(KE.hen); var b = $("#emLai"); if (!b) return;
-  var s = Math.ceil((KE.het - Date.now()) / 1000), en = laEN(); b.disabled = s > 0 || KE.dang;
-  b.textContent = s > 0 ? (en ? "Resend in " + s + "s" : "Gửi lại sau " + s + " giây") : (en ? "Resend code" : "Gửi lại mã");
-  if (s > 0) KE.hen = setTimeout(demLai, 1000);
-}
-function emLoi(e) { KE.dang = false; KE.loi = e; if ($("#fEm")) veEmail(); }
-function xinMa(v) {
-  if (KE.dang) return;
-  KE.go = String(v || "").trim().toLowerCase(); KE.loi = "";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(KE.go)) { emLoi(laEN() ? "Please check your email address." : "Email chưa đúng, bạn kiểm tra lại nhé."); return; }
-  KE.dang = true; veEmail();
-  goi("khachXinMa", [KE.go, laEN()], function() { KE.dang = false; KE.buoc = 2; KE.het = Date.now() + 60000; if ($("#fEm")) veEmail(); }, emLoi);
-}
-function vaoMa(v) {
-  if (KE.dang) return;
-  if (!/^\d{6}$/.test(v)) { emLoi(laEN() ? "The code has 6 digits." : "Mã gồm 6 số."); return; }
-  KE.dang = true; KE.loi = ""; veEmail();
-  goi("khachVaoMa", [KE.go, v], function(r) {
-    KE.dang = false; KE.e = r.email; KE.p = r.phien; KE.buoc = 1;
-    try { localStorage.setItem("olia_khach", JSON.stringify({ e: KE.e, p: KE.p })); } catch (e) {}
-    if ($("#fEm")) { dongSheet(); donToi(); } else veNutEmail();
-  }, emLoi);
+function vaoEmail(v) {
+  KE.go = String(v || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(KE.go)) { KE.loi = laEN() ? "Please check your email address." : "Email chưa đúng, bạn kiểm tra lại nhé."; veEmail(); return; }
+  KE.loi = ""; KE.e = KE.go; try { localStorage.setItem("olia_khach", JSON.stringify({ e: KE.e })); } catch (e) {}
+  dongSheet(); donToi();
 }
 function donToi() {
-  var p = KE.p; TC.toi = true; TC.kq = null; TC.loi = ""; TC.dang = true; chuyen("tracuu");
-  goi("khachDon", [p], function(r) { if (KE.p !== p || !TC.toi) return; TC.dang = false; TC.kq = r; if (S.view === "tracuu") veTraCuu(); },
-    function(e) { if (KE.p !== p || !TC.toi) return; TC.dang = false; if (/hết hạn/.test(e)) { raEmail(); moEmail(); KE.loi = laEN() ? "Please sign in again." : e; veEmail(); return; } TC.loi = e; if (S.view === "tracuu") veTraCuu(); });
+  var em = KE.e; TC.toi = true; TC.kq = null; TC.loi = ""; TC.dang = true; chuyen("tracuu");
+  goi("traCuuDon", [em], function(r) { if (KE.e !== em || !TC.toi) return; TC.dang = false; TC.kq = r; if (S.view === "tracuu") veTraCuu(); },
+    function(e) { if (KE.e !== em || !TC.toi) return; TC.dang = false; TC.loi = e; if (S.view === "tracuu") veTraCuu(); });
 }
-function raEmail() { if (FORM.email === KE.e) FORM.email = ""; KE.e = KE.p = KE.go = ""; TC.toi = false; TC.kq = null; TC.q = ""; TC.dang = false; try { localStorage.removeItem("olia_khach"); } catch (e) {} chuyen("list"); }
+function raEmail() { if (FORM.email === KE.e) FORM.email = ""; KE.e = KE.go = ""; TC.toi = false; TC.kq = null; TC.q = ""; TC.dang = false; try { localStorage.removeItem("olia_khach"); } catch (e) {} chuyen("list"); }
 
 /* ---------- 💬 nút chat nổi: Messenger + Instagram (Meta đã ngừng plugin chat nhúng) ---------- */
 var CHAT = { ma: "", ten: "", sdt: "", ds: [], mo: false, hen: 0, daXem: 0 };
@@ -3219,8 +3197,6 @@ document.addEventListener("click", function(e) {
   else if (a === "loc") { datWc(v); ve(); }
   else if (a === "openWc") moWc();
   else if (a === "email") moEmail();
-  else if (a === "emailLai") xinMa(KE.go);
-  else if (a === "emailDoi") { KE.buoc = 1; KE.loi = ""; veEmail(); }
   else if (a === "emailRa") raEmail();
   else if (a === "dgViet") dgMoViet(v);
   else if (a === "chonWc") {
@@ -3306,7 +3282,7 @@ batDau();
 
 <script>
 (function() {
-  var BAN = "9ededeca5138", luc = 0, an = 0;
+  var BAN = "92c288b47d39", luc = 0, an = 0;
   function ranh() {   /* chỉ tải lại khi khách không làm dở: đang ở danh sách, không mở khung, không mở chat, không gõ; đã chọn ngày thì chỉ khi rời app trên 30 phút */
     var sh = document.getElementById("sheet"), ga = document.getElementById("gallery"), f = document.activeElement;
     if (S.view !== "list" || (sh && !sh.hidden) || (ga && !ga.hidden) || (typeof CHAT !== "undefined" && CHAT.mo)) return false;
