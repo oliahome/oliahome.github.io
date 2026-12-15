@@ -1252,6 +1252,7 @@ html body .top .pill .logo{box-shadow:none}html body .top .pill .logo-img{transf
 @media (max-width:365px){html body .top .pill #pillGhi{display:none}}
 html body .dg-viet{display:inline-flex;align-items:center;justify-content:center;padding:0}html body .dg-viet .oi{width:24px;height:24px;vertical-align:0}
 html body .xem-bao{display:flex;align-items:center;gap:10px;margin:14px 0 4px;padding:10px 12px;border:1px solid #ecd9b4;border-radius:16px;background:#fdf7ea}html body .xem-bao .ic{flex:none;font-size:20px}html body .xem-bao>div{flex:1 1 auto;min-width:0}html body .xem-bao b{font-size:15px}html body .xem-bao p{margin:2px 0 0;font-size:13px;line-height:1.35;color:#5d5348}html body .xem-bao .btn{flex:none;width:auto;min-height:40px;padding:0 14px;font-size:14px;white-space:nowrap}
+html.kin-dat .top .pill [data-act="openGuest"]{display:none!important}
 </style>
 
 </head>
@@ -1700,9 +1701,12 @@ function batDau() {
     $("#app").innerHTML = '<div class="loading"><p>😥 ' + esc(e) + '</p><button class="btn dark" style="width:auto" onclick="location.reload()">Tải lại</button></div>';
   });
 }
-function capNhatPill() { $("#pillDate").textContent = khoangNgay(); var gc = $("#pillGhi"), e0 = laEN(), n0 = S.vao && S.ra ? soDem(S.vao, S.ra) : 0;
+function capNhatPill() { var kin = khoaKin(); document.documentElement.classList.toggle("kin-dat", kin);
+  if (kin) { S.vao = S.ra = ""; S.chonKhach = false; S.doan = null; }
+  $("#pillDate").textContent = khoangNgay(); var gc = $("#pillGhi"), e0 = laEN(), n0 = S.vao && S.ra ? soDem(S.vao, S.ra) : 0;
   if (gc) gc.textContent = !n0 ? (S.vao ? (e0 ? "Now pick check-out" : "Chọn tiếp ngày trả phòng") : (e0 ? "then guests → room ideas" : "rồi số khách → gợi ý phòng"))
     : S.chonKhach ? n0 + (e0 ? (n0 > 1 ? " nights" : " night") + " · see ideas" : " đêm · đã gợi ý phòng") : (e0 ? "Pick guests → room ideas" : "Chọn khách → gợi ý phòng");
+  if (kin) { $("#pillDate").textContent = e0 ? "Bookings closed" : "Tạm chưa nhận đặt"; if (gc) gc.textContent = e0 ? "rooms & prices below" : "vẫn xem được phòng, giá"; }
   var nk = S.nl + S.te; $("#pillGuest").innerHTML = (laEN() ? nk + (nk > 1 ? " guests" : " guest") : nk + " khách") + (S.eb ? "<small>+ " + S.eb + (laEN() ? " infant" : " em bé") + "</small>" : "");
   var w = $("#pillWc"), en = laEN(), t = S.gyWc === "rieng" ? (en ? "Private" : "Riêng") : S.gyWc === "chung" ? (en ? "Shared" : "Chung") : (en ? "Any" : "Tất cả");
   if (w) { w.innerHTML = S.gyWc ? "<small>" + (en ? "Bath" : "WC") + "</small><span>" + t + "</span>" : "<span>" + (en ? "Bath" : "WC") + "</span>"; w.setAttribute("aria-label", (en ? "Bathroom: " : "Chọn loại WC: ") + t); w.classList.toggle("co-chon", !!S.gyWc); } }
@@ -1726,8 +1730,12 @@ function ve() {
 }
 /* 🔎 chủ bật "chỉ xem phòng trống" (15/12): xem lịch + giá bình thường, mọi nút đặt thành nhắn Olia */
 function chiXem() { return !!(S.d && S.d.chiXem); }
-function baoXem() { return chiXem() ? '<div class="wrap"><div class="xem-bao" role="status"><span class="ic">🔎</span><div><b>' + (laEN() ? "Viewing only for now" : "Chỉ xem phòng trống") + "</b><p>" + (laEN() ? "Online booking is paused. Availability and prices are still up to date." : "Web tạm ngưng nhận đặt. Lịch trống và giá vẫn cập nhật.") + '</p></div><button type="button" class="btn" data-act="chatMo">' + (laEN() ? "Ask Olia" : "Nhắn Olia") + "</button></div></div>" : ""; }
-function chuyen(view, phong) { if (view === "checkout" && chiXem()) { view = "room"; toast(laEN() ? "Online booking is paused" : "Olia tạm ngưng nhận đặt qua web"); } S.view = view; if (phong) S.phong = phong; ve(); window.scrollTo(0, 0); }
+/* 🔐 chủ khoá kín mọi ngày khách có thể đặt (vd. cả 2026 + 2027): ẩn luôn lịch, chọn ngày, gợi ý phòng trống */
+function khoaKin() { if (!S.d || !S.d.khoaDat) return false; var hn = S.d.homNay, max = cong(hn, S.d.cd.datTruoc || 300); return S.d.khoaDat.some(function(k) { return k.vao <= hn && k.ra > max; }); }
+function chuKin() { return laEN() ? "Bookings are closed for now" : "Olia tạm chưa nhận đặt phòng"; }
+function baoXem() { if (khoaKin()) return '<div class="wrap"><div class="xem-bao" role="status"><span class="ic">🔐</span><div><b>' + (laEN() ? "Bookings closed" : "Tạm chưa nhận đặt") + "</b><p>" + (laEN() ? "Feel free to look around the rooms and prices." : "Bạn vẫn xem được phòng và giá.") + '</p></div><button type="button" class="btn" data-act="chatMo">' + (laEN() ? "Ask Olia" : "Nhắn Olia") + "</button></div></div>";
+  return chiXem() ? '<div class="wrap"><div class="xem-bao" role="status"><span class="ic">🔎</span><div><b>' + (laEN() ? "Viewing only for now" : "Chỉ xem phòng trống") + "</b><p>" + (laEN() ? "Online booking is paused. Availability and prices are still up to date." : "Web tạm ngưng nhận đặt. Lịch trống và giá vẫn cập nhật.") + '</p></div><button type="button" class="btn" data-act="chatMo">' + (laEN() ? "Ask Olia" : "Nhắn Olia") + "</button></div></div>" : ""; }
+function chuyen(view, phong) { if (view === "checkout" && (chiXem() || khoaKin())) { view = "room"; toast(laEN() ? "Online booking is paused" : "Olia tạm ngưng nhận đặt qua web"); } S.view = view; if (phong) S.phong = phong; ve(); window.scrollTo(0, 0); }
 
 /* ---------- danh sách phòng ---------- */
 var GIOI_THIEU_WEB = "Olia là ngôi nhà nhỏ ngập nắng giữa thung lũng, cách chợ Đà Lạt 1,9 km. Cửa lớn mở ra làn sương sớm, giữa nhà có tán đào để bạn nhâm nhi cà phê cả những ngày mưa. Mỗi phòng một mã khoá riêng, bạn ra vào tự do.";
@@ -1798,8 +1806,8 @@ function veDanhSach() {
   h += '<div class="wrap"><div class="chips loc4" role="toolbar">' + NHOM_LOC.map(function(x) {
     return '<button class="chip" data-act="loc" data-v="' + x.id + '" aria-pressed="' + (x.id === S.loc) + '">' + (laEN() ? x.e : x.t) + "</button>";
   }).join("") + "</div>";
-  h += '<p class="result">' + (coNgay ? soTrong + " phòng còn trống · " + khoangNgay() + " · " + chuKhach() : d.phong.length + " phòng ở Olia · chọn ngày để xem phòng trống") + "</p>";
-  if (S.chonKhach) h += '<div id="gypList">' + goiYHtml() + "</div>";
+  h += '<p class="result">' + (coNgay ? soTrong + " phòng còn trống · " + khoangNgay() + " · " + chuKhach() : d.phong.length + (khoaKin() ? (laEN() ? " rooms at Olia" : " phòng ở Olia") : " phòng ở Olia · chọn ngày để xem phòng trống")) + "</p>";
+  if (S.chonKhach && !khoaKin()) h += '<div id="gypList">' + goiYHtml() + "</div>";
   h += '<div class="grid">' + ds.map(theThe).join("") + "</div></div>";
   h += danhGiaHtml();
   if (d.cd.quanViTri !== "dau" && d.cd.quanViTri !== "an") h += anGi();
@@ -1827,7 +1835,7 @@ function bangGia() {
   };
   return '<section class="wrap bg"><div class="bg-dau"><h2 class="sec-t">💰 Bảng giá phòng</h2><button type="button" class="tc-nhe" data-act="traCuu">🔎 Tra cứu đơn đã đặt</button></div><div class="bg-g">' + nhom.filter(function(x) { return x[1].length; }).map(function(x) {
     return '<div class="bg-c"><h3>' + x[0] + "</h3>" + x[1].map(function(p) { return dong(p, x[2]); }).join("") + "</div>";
-  }).join("") + '</div><ul class="bg-note sm muted"><li>➕ ' + extraGon() + '</li><li>👤 Em bé dưới 2 tuổi miễn phí.</li><li>📅 ' + (laEN() ? "Holiday rates may be higher, pick dates to see." : "Lễ, Tết giá có thể cao hơn, chọn ngày để xem.") + '</li></ul></section>';
+  }).join("") + '</div><ul class="bg-note sm muted"><li>➕ ' + extraGon() + '</li><li>👤 Em bé dưới 2 tuổi miễn phí.</li><li>📅 ' + (laEN() ? (khoaKin() ? "Holiday rates may be higher." : "Holiday rates may be higher, pick dates to see.") : khoaKin() ? "Lễ, Tết giá có thể cao hơn." : "Lễ, Tết giá có thể cao hơn, chọn ngày để xem.") + '</li></ul></section>';
 }
 /* thông tin phòng: mỗi ý 1 dòng ngắn (người · WC · giường) */
 function dongPhong(p) {
@@ -1967,9 +1975,9 @@ function veChiTiet() {
     (function(x) { return x ? '<div class="hr"></div>' + x : ""; })(danhGiaHtml(p.id)) +
     '<div class="hr"></div><h3 class="sec-t">Nơi này có những gì</h3><div class="amen">' +
     tn.map(function(t) { return '<div><span class="ic">' + iconCho(t) + "</span><span>" + ngatCum(t) + "</span></div>"; }).join("") + "</div>" +
-    '<div class="hr"></div><h3 class="sec-t">' + (S.vao && S.ra ? soDem(S.vao, S.ra) + " đêm tại " + esc(p.ten) : S.vao ? "Chọn ngày trả phòng" : "Chọn ngày nhận phòng") + "</h3>" +
+    (khoaKin() ? "" : '<div class="hr"></div><h3 class="sec-t">' + (S.vao && S.ra ? soDem(S.vao, S.ra) + " đêm tại " + esc(p.ten) : S.vao ? "Chọn ngày trả phòng" : "Chọn ngày nhận phòng") + "</h3>" +
     '<p class="muted sm" style="margin:-10px 0 18px">' + (S.vao && S.ra ? ngayDu(S.vao) + " – " + ngayDu(S.ra) : S.vao ? "Bấm ngày trả phòng · số nhỏ là giá đêm đó" : "Ngày mờ: đã có khách · số nhỏ: giá đêm đó") + "</p>" +
-    '<div id="calInline"></div><div style="margin-top:10px"><button class="u sm" data-act="clearDate">Xoá ngày</button></div>' +
+    '<div id="calInline"></div><div style="margin-top:10px"><button class="u sm" data-act="clearDate">Xoá ngày</button></div>') +
     '<div class="hr"></div>' + chinhSach() +
     '<div class="hr"></div><h3 class="sec-t">Điều cần biết</h3><div class="amen biet">' +
     (function() { var E = typeof laEN === "function" && laEN(), pt = c.phuThu || {};
@@ -1991,7 +1999,8 @@ function veChiTiet() {
     '<div><span class="ic">📍</span><span><a href="' + esc(c.banDo) + '" target="_blank" rel="noopener">' + esc(c.diaChi) + "</a></span></div></div>" +
     "</div>" + khungDat(p, true) + "</div></div>";
   var t = S.vao && S.ra && trong(p, S.vao, S.ra) ? tinh(p, S.vao, S.ra) : null;
-  h += '<div class="mbar"><div>' + (t ? "<b>" + esc(p.ten) + " · " + tien(t.tong) + '</b><div class="sm"><button class="u" data-act="openCal">' + khoangNgay() + "</button></div>"
+  if (khoaKin()) h += '<div class="mbar"><div><b>' + esc(p.ten) + '</b> <span class="mb-gia">' + nganK(giaHienThi(p)) + '/đêm</span></div><button class="btn" data-act="chatMo">' + (laEN() ? "Ask Olia" : "Nhắn Olia") + "</button></div>";
+  else h += '<div class="mbar"><div>' + (t ? "<b>" + esc(p.ten) + " · " + tien(t.tong) + '</b><div class="sm"><button class="u" data-act="openCal">' + khoangNgay() + "</button></div>"
     : "<b>" + esc(p.ten) + '</b> <span class="mb-gia">' + nganK(giaHienThi(p)) + "/đêm</span>") +
     '</div><button class="btn" data-act="' + (t ? (chiXem() ? "chatMo" : "checkout") : "openCal") + '">' + (t ? (chiXem() ? (laEN() ? "Ask Olia" : "Nhắn Olia") : "Đặt phòng") : "Chọn ngày") + "</button></div>";
   h += chanTrang();
@@ -1999,6 +2008,7 @@ function veChiTiet() {
   veLich($("#calInline"), p.id);
 }
 function khungDat(p, side) {
+  if (khoaKin()) return '<aside class="book' + (side ? " side" : "") + '"><div class="book-p">' + tien(giaHienThi(p)) + ' <span>/ đêm</span></div><p class="note">' + chuKin() + '</p><button class="btn" data-act="chatMo">' + (laEN() ? "Ask Olia" : "Nhắn Olia") + "</button></aside>";
   var coNgay = S.vao && S.ra, ok = trong(p, S.vao, S.ra), du = vuaKhach(p);
   var t = coNgay && ok && du ? tinh(p, S.vao, S.ra) : null;
   var h = '<aside class="book' + (side ? " side" : "") + '"><div class="book-p">' + (t ? tien(t.tb) : tien(giaHienThi(p))) + " <span>/ đêm</span></div>" +
@@ -2125,6 +2135,7 @@ function chonNgay(k) {
 function moSheet(html) { var s = $("#sheet"); s.innerHTML = '<div class="sheet-box" role="dialog" aria-modal="true">' + html + "</div>"; s.hidden = false; document.body.style.overflow = "hidden"; }
 function dongSheet() { $("#sheet").hidden = true; document.body.style.overflow = ""; ve(); }
 function moLich() {
+  if (khoaKin()) { toast(chuKin()); return; }
   moSheet('<div class="sheet-h"><h3 id="calTitle"></h3><button class="x" data-act="close" aria-label="Đóng">×</button></div><div id="calPop"></div>' +
     '<div class="sheet-f"><button class="u" data-act="clearDate">Xoá ngày</button><button class="btn dark" data-act="close">Xong</button></div>');
   veLichPop();
@@ -2153,6 +2164,7 @@ function chuExtra() {
     nganK(pt.nlLe) + "/người lớn, " + nganK(pt.teLe) + "/trẻ em.";
 }
 function moKhach() {
+  if (khoaKin()) { toast(chuKin()); return; }
   var p = S.view === "room" || S.view === "checkout" ? phongTheoId(S.phong) : null;
   moSheet('<div class="sheet-h"><h3>Số khách</h3><button class="x" data-act="close" aria-label="Đóng">×</button></div>' +
     '<div><div class="cnt"><div><b>Người lớn</b><div class="sm muted">Từ 13 tuổi</div></div><div class="cnt-c"><button class="x" data-act="khach" data-v="nl,-1">−</button><b id="nl">' + S.nl +
@@ -3042,6 +3054,7 @@ function taiChat(im) {
   }).layChat(CHAT.ma);
 }
 function moChat() {
+  document.body.classList.remove("chat-an");   /* nút nổi đang ẩn do cuộn thì hiện lại, không thì chat mở mà trong suốt */
   CHAT.mo = true; var p = $("#chatP"); p.hidden = false; veChat(); if (CHAT.ten) taiChat();
   clearInterval(CHAT.hen); CHAT.hen = setInterval(function() { if (CHAT.ten && !document.hidden) taiChat(true); }, 5000);
 }
@@ -3192,7 +3205,7 @@ batDau();
 
 <script>
 (function() {
-  var BAN = "b578e32734d1", luc = 0, an = 0;
+  var BAN = "53eda049f923", luc = 0, an = 0;
   function ranh() {   /* chỉ tải lại khi khách không làm dở: đang ở danh sách, không mở khung, không mở chat, không gõ; đã chọn ngày thì chỉ khi rời app trên 30 phút */
     var sh = document.getElementById("sheet"), ga = document.getElementById("gallery"), f = document.activeElement;
     if (S.view !== "list" || (sh && !sh.hidden) || (ga && !ga.hidden) || (typeof CHAT !== "undefined" && CHAT.mo)) return false;
