@@ -1308,6 +1308,9 @@ html body .chat-noi .chat-b{background:rgba(255,250,243,.12)!important;-webkit-b
 html body #anGi .kb-hop{max-width:760px;margin:8px auto 0;border:1px solid #ecd9b4;border-radius:26px;background:#fdf7ea;padding:5px 5px 11px;box-sizing:border-box}html body #anGi .kb-hop .a9-kieu{width:100%;max-width:none;margin:0 0 9px;box-sizing:border-box;border-radius:21px}html body #anGi .kb-hop .a9-kieu button{border-radius:18px}html body #anGi .kb-hop .a9-kbn{margin:0;padding:0 4px}html body #anGi .kb-hop .kb-loi{margin:8px 0 0;padding:0 10px;max-width:none;color:#5f564c}html body #anGi .kb-hop .kb-xem{margin-top:9px}
 html body #anGi.a9 .kb-hop .a9-kieu{display:grid;grid-template-columns:1.15fr 1.1fr 1fr;flex-wrap:nowrap}html body #anGi.a9 .kb-hop .a9-kieu button{padding:8px 4px;white-space:nowrap;min-width:0}html body #anGi.a9:has(.kb-bq){max-width:784px}@media (max-width:374px){html body #anGi.a9 .kb-hop .a9-kieu button{font-size:13px}html body #anGi .kb-hop .a9-kbn{gap:3px!important;padding:0 2px}html body #anGi .kb-hop .a9-kbn .kb-ic{display:none}html body #anGi .kb-hop .a9-kbn .kb-gy{padding:0 8px;font-size:12.5px}}
 html body .dg .dg-ab{gap:0;border:1px solid #ecd9b4;border-radius:16px;background:#fdf7ea;overflow:hidden}html body .dg .dg-ab>*{background:none;border:0;border-radius:0}html body .dg .dg-ab>*+*{border-left:1px solid #ecd9b4}
+html body .ql-bao{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 4px;padding:8px 8px 8px 14px;border:1px solid #cfdcc8;border-radius:16px;background:#f3f8f0;color:#2f4a2a;font-size:14px;line-height:1.35}html body .ql-bao span{min-width:0;text-wrap:pretty}html body .ql-bao button{flex:none;min-height:40px;padding:0 14px;border:1px solid #b9ccb0;border-radius:99px;background:#fff;color:#2f4a2a;font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}
+html body .em-ql{padding:10px 0 4px;text-align:center}html body .em-ql p{margin:0 0 8px;line-height:1.45}html body .em-ql .gg-nut{display:flex;justify-content:center;min-height:44px}html body .em-ql>button{display:block;margin:10px auto 0;min-height:44px;padding:0 14px;border:0;background:none;color:#7a5a34;font:inherit;font-size:15px;font-weight:600;cursor:pointer}html body .em-ql>a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+html.tc-khoa body [data-act="traCuu"],html.tc-khoa body .tc-link{display:none!important}
 </style>
 
 </head>
@@ -1749,9 +1752,20 @@ function goi(ten, args, ok, loi) {
     .withFailureHandler(function(e) { loi && loi(e && e.message ? e.message : "Mất kết nối, vui lòng thử lại."); });
   r[ten].apply(r, args || []);
 }
-function batDau() {
-  goi("khoiDong", [], function(d) {
-    S.d = d;
+/* 🔑 quản lý đã đăng nhập trên máy này (mã phiên của /ql): xem lịch trống thật và chọn phòng dù web đang khoá khách */
+function phienQL() { try { return localStorage.getItem("olia_phien") || localStorage.getItem("olia_phien_khach") || ""; } catch (e) { return ""; } }
+function nhuKhach() { try { return sessionStorage.getItem("olia_nhu_khach") === "1"; } catch (e) { return false; } }
+function doiNhuKhach() { try { if (nhuKhach()) sessionStorage.removeItem("olia_nhu_khach"); else sessionStorage.setItem("olia_nhu_khach", "1"); } catch (e) {} location.reload(); }
+/* 🔎 chủ tạm khoá tra cứu đơn với khách thường */
+function tcKhoa() { return !!(S.d && S.d.cd && S.d.cd.tcKhoa && !S.d.ql); }
+function baoQL() {
+  var kh = S.qlKhach, ql = S.d && S.d.ql; if (!kh && !(ql && ql.khoa)) return "";
+  return '<div class="wrap"><div class="ql-bao" role="status"><span>' + (kh ? "👁 Đang xem như khách" : "🔑 Quản lý · khách đang bị khoá") + '</span><button type="button" onclick="doiNhuKhach()">' + (kh ? "Về quản lý" : "Xem như khách") + "</button></div></div>";
+}
+function batDau(boQL) {
+  var pQL = boQL ? "" : phienQL(); S.qlKhach = !!(pQL && nhuKhach()); if (S.qlKhach) pQL = "";
+  goi(pQL ? "trangKhach" : "khoiDong", pQL ? [pQL] : [], function(d) {
+    S.d = d; document.documentElement.classList.toggle("tc-khoa", tcKhoa());
     var tr = $("#topR");
     tr.innerHTML = '<button class="ghost" data-act="traCuu">🔎 Tra cứu đơn</button>' +
       '<a class="ghost" href="tel:' + esc(String(d.cd.sdt).replace(/\s/g, "")) + '">📞 ' + esc(d.cd.sdt) + "</a>";
@@ -1762,6 +1776,7 @@ function batDau() {
     if (window.MO_DAU === "tracuu") { S.view = "tracuu"; }
     ve();
   }, function(e) {
+    if (pQL) return batDau(true);   /* phiên hết hạn / lỗi: mở như khách bình thường */
     $("#app").innerHTML = '<div class="loading"><p>😥 ' + esc(e) + '</p><button class="btn dark" style="width:auto" onclick="location.reload()">Tải lại</button></div>';
   });
 }
@@ -1794,6 +1809,7 @@ function ve() {
   else if (S.view === "checkout") veXacNhan();
   else if (S.view === "done") veXong();
   else if (S.view === "tracuu") veTraCuu();
+  var bq = S.view === "done" || S.view === "tracuu" ? "" : baoQL(); if (bq) $("#app").insertAdjacentHTML("afterbegin", bq);
 }
 /* 🔎 chủ bật "chỉ xem phòng trống" (15/12): xem lịch + giá bình thường, mọi nút đặt thành nhắn Olia */
 function chiXem() { return !!(S.d && S.d.chiXem); }
@@ -2910,7 +2926,7 @@ function guiDon() {
   var nut = $("#nutGui"); nut.disabled = true; nut.textContent = "Đang gửi…";
   $("#loiGui").innerHTML = "";
   goi("guiDatPhong", [{ maGiam: S.maGiam && S.maGiam.khoa === khoaMaGiam() ? S.maGiam.ma : "", phong: S.phong, vao: S.vao, ra: S.ra, nguoiLon: S.nl, treEm: S.te, emBe: S.eb, ten: ten, sdt: sdt, email: email,
-    ghiChu: FORM.ghiChu, mxh: FORM.mxh.trim(), mxhNt: FORM.mxhNt, web: $("#web").value }], function(don) {
+    ghiChu: FORM.ghiChu, mxh: FORM.mxh.trim(), mxhNt: FORM.mxhNt, web: $("#web").value, ql: S.d.ql ? phienQL() : "" }], function(don) {
     S.dang = false; S.don = don; demBan.c = {}; giaNen.c = {};
     batDauThanhToan();
     (S.d.ban[don.phong] = S.d.ban[don.phong] || []).push([don.vao, don.ra]);
@@ -2973,7 +2989,7 @@ function veXong() {
   var d = S.don, c = S.d.cd, p = phongTheoId(d.phong);
   $("#app").innerHTML = '<div class="wrap done"><div class="done-h"><div class="ok">✓</div><h1>' + (TT.daTra && !TT.trung ? "Đặt phòng thành công" : "Olia đã nhận yêu cầu của bạn") + "</h1>" +
     '<p class="muted">Mã đặt phòng</p><div class="code">' + esc(d.code) + "</div>" +
-    (TT.daTra ? "" : '<p class="muted">Phòng được giữ đến <b>' + esc(d.giuDen) + "</b>. " + "Lưu lại mã đặt phòng hoặc link tra cứu bên dưới để xem tình trạng đơn." + "</p>") + "</div>" +
+    (TT.daTra ? "" : '<p class="muted">Phòng được giữ đến <b>' + esc(d.giuDen) + "</b>. " + (tcKhoa() ? "Bạn lưu lại mã đặt phòng nhé." : "Lưu lại mã đặt phòng hoặc link tra cứu bên dưới để xem tình trạng đơn.") + "</p>") + "</div>" +
     hopThanhToan(d, c) +
     (c.chatFB ? '<div class="policy fb-cta"><b>💬 Nhắn Olia qua Messenger</b><span>Bạn cần hỏi thêm về phòng, giờ đến, đường đi hay gửi ảnh chuyển khoản? Nhắn thẳng trang <b>Olia Home</b> trên Facebook, Olia trả lời trong ít phút (' + esc(c.gioHoTro || "7h30–21h") + ").</span>" +
       '<a class="btn fb-btn" href="' + esc(c.chatFB + (c.chatFB.indexOf("?") >= 0 ? "&" : "?") + "text=" + encodeURIComponent("Chào Olia, mình vừa đặt phòng mã " + d.code)) + '" target="_blank" rel="noopener">' + LOGO_FB.replace(/width="16" height="16"/, 'width="22" height="22"').replace(/fill="#1877F2"/, 'fill="#fff"') + " Chat với Olia trên Messenger</a></div>" : "") +
@@ -2991,7 +3007,7 @@ function veXong() {
     '<div class="policy"><b>🛎️ Cần dọn phòng hay có sự cố?</b><span>' + esc(c.luuYHoTro) + " Hotline " + esc(c.sdt) + " (" + esc(c.gioHoTro) + ").</span></div>" +
     '<div class="contact"><a class="btn line" href="tel:' + esc(String(c.sdt).replace(/\s/g, "")) + '">📞 Gọi ' + esc(c.sdt) + "</a>" +
     nutMXH("btn line") + "</div>" +
-    '<div class="policy"><b>🔗 Link tra cứu đơn</b><span>Mở link này bất cứ lúc nào, nhập SĐT hoặc email để xem tình trạng đơn và cọc:</span>' +
+    '<div class="policy tc-link"><b>🔗 Link tra cứu đơn</b><span>Mở link này bất cứ lúc nào, nhập SĐT hoặc email để xem tình trạng đơn và cọc:</span>' +
     (c.linkTraCuu ? '<span><b style="word-break:break-all">' + esc(c.linkTraCuu) + '</b> <button class="copy" data-act="copy" data-v="' + esc(c.linkTraCuu) + '">Chép link</button></span>' : "") + "</div>" +
     '<div class="contact"><button class="btn line" data-act="traCuu" data-v="' + esc(d.sdt) + '">🔎 Tra cứu đơn của bạn</button></div>' +
     '<button class="u" data-act="home" style="align-self:center">Về trang chủ</button></div>' + chanTrang();
@@ -3002,6 +3018,9 @@ function veXong() {
 var TC = { q: "", kq: null, dang: false, loi: "" };
 var TT_TC = { chococ: ["⏳ Chờ cọc", "keep"], giucho: ["📝 Đã nhận, đang giữ chỗ", "keep"], xacnhan: ["✅ Đã xác nhận", "ok"], xong: ["🏁 Hoàn tất", "done"], huy: ["✖️ Đã huỷ", "huy"] };
 function veTraCuu() {
+  if (tcKhoa()) { var e1 = laEN();
+    $("#app").innerHTML = '<div class="wrap tc"><h1>🔎 ' + (e1 ? "Find my booking" : "Tra cứu đơn đặt phòng") + '</h1><p class="muted">' + (e1 ? "Booking lookup is paused for now. Message our page and we will check it for you." : "Tra cứu đơn đang tạm khoá. Bạn nhắn fanpage, Olia xem đơn giúp bạn nhé.") + "</p>" + nutFP() +
+      '<button class="u" data-act="home" style="align-self:flex-start">‹ ' + (e1 ? "Back to home" : "Về trang chính") + "</button></div>" + chanTrang(); return; }
   if (TC.toi && !KE.e) TC.toi = false;
   var en = laEN(), h = TC.toi ? '<div class="wrap tc"><h1>' + oi("thu") + (en ? " Your bookings" : " Đơn của bạn") + '</h1><div class="em-ai"><span>' + esc(KE.e) + '</span><button type="button" class="u" data-act="emailRa">' + (en ? "Sign out" : "Đăng xuất") + "</button></div>" +
     (TC.dang ? '<p class="muted">' + (en ? "Loading your bookings…" : "Đang tìm đơn của bạn…") + "</p>" : "") : '<div class="wrap tc"><h1>🔎 Tra cứu đơn đặt phòng</h1><p class="muted">Nhập số điện thoại (ít nhất 7 số liên tiếp) hoặc email bạn đã dùng khi đặt phòng.</p>' +
@@ -3040,41 +3059,48 @@ function theTC(d) {
 }
 function timTC(q) {
   TC.toi = false; TC.q = String(q || "").trim(); TC.loi = ""; TC.dang = true; veTraCuu();
-  goi("traCuuDon", [TC.q], function(r) { TC.dang = false; TC.kq = r; veTraCuu(); },
+  goi("traCuuDon", [TC.q, S.d.ql ? phienQL() : ""], function(r) { TC.dang = false; TC.kq = r; veTraCuu(); },
     function(e) { TC.dang = false; TC.kq = null; TC.loi = e; veTraCuu(); });
 }
 
-/* ---------- ✉️ khách đăng nhập bằng email (không mã, không mật khẩu): nhớ email trên máy -> xem đơn theo email đó ---------- */
-var KE = { e: "", go: "", loi: "" };
+/* ---------- ✉️ đăng nhập bằng email qua Google: nhớ email trên máy -> xem đơn theo email đó ---------- */
+var KE = { e: "" };
 try { var ke0 = JSON.parse(localStorage.getItem("olia_khach") || "null"); if (ke0 && ke0.e) KE.e = String(ke0.e); } catch (e) {}
 function veNutEmail() {
   var b = $("#nutEmail"); if (!b) return;
-  b.innerHTML = oi("thu") + "<small>" + (KE.e ? (laEN() ? "My stay" : "Đơn tôi") : laEN() ? "Sign in" : "Đăng nhập") + "</small>";
+  b.innerHTML = oi("thu") + "<small>" + (S.d && (S.d.ql || S.qlKhach) ? (laEN() ? "Manager" : "Quản lý") : KE.e ? (laEN() ? "My stay" : "Đơn tôi") : laEN() ? "Sign in" : "Đăng nhập") + "</small>";
   b.classList.toggle("da-vao", !!KE.e);
   b.setAttribute("aria-label", KE.e ? (laEN() ? "Your bookings, signed in as " : "Đơn của bạn, đang đăng nhập ") + KE.e : laEN() ? "Sign in with email" : "Đăng nhập bằng email"); b.title = b.getAttribute("aria-label");
 }
-function moEmail() { if (KE.e) return donToi(); KE.loi = ""; veEmail(); }
-function veEmail() {
+function moEmail() { if (S.d && (S.d.ql || S.qlKhach)) return moQL(); if (KE.e) return donToi(); veEmail(); }
+/* quản lý đang đăng nhập trên máy này · laKhachQL: email chỉ được cấp quyền trang khách, không vào /ql */
+function laKhachQL() { try { return !localStorage.getItem("olia_phien") && !!localStorage.getItem("olia_phien_khach"); } catch (e) { return false; } }
+function raKhachQL() { try { localStorage.removeItem("olia_phien_khach"); sessionStorage.removeItem("olia_nhu_khach"); } catch (e) {} location.reload(); }
+function moQL() {
   var en = laEN();
-  moSheet('<div class="sheet-h"><h3>' + (en ? "Sign in with email" : "Đăng nhập bằng email") + '</h3><button class="x" data-act="close" aria-label="' + (en ? "Close" : "Đóng") + '">×</button></div><form id="fEm" class="em-f" novalidate>' +
-    '<p class="muted sm">' + (en ? "Use the email you booked with to see your bookings." : "Dùng email bạn đã đặt phòng để xem đơn của mình.") + "</p>" +
-    '<input id="emO" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="' + (en ? "Your email" : "Email của bạn") + '" aria-label="Email" value="' + esc(KE.go) + '">' +
-    '<div class="em-loi" role="alert">' + esc(KE.loi) + '</div><button class="btn" type="submit">' + (en ? "Sign in" : "Đăng nhập") + "</button></form>");
-  $("#emO").focus();
-  $("#fEm").addEventListener("submit", function(ev) { ev.preventDefault(); vaoEmail($("#emO").value); });
+  moSheet('<div class="sheet-h"><h3>🔑 ' + (en ? "Olia manager" : "Quản lý Olia") + '</h3><button class="x" data-act="close" aria-label="' + (en ? "Close" : "Đóng") + '">×</button></div><div class="em-ql">' + (laKhachQL() ? "" : '<a class="btn" href="/ql">' + (en ? "Open admin page" : "Mở trang quản lý") + "</a>") + '<button type="button" onclick="doiNhuKhach()">' + (S.qlKhach ? (en ? "Back to manager view" : "Về chế độ quản lý") : (en ? "View as guest" : "Xem như khách")) + "</button>" + (laKhachQL() ? '<button type="button" onclick="raKhachQL()">' + (en ? "Sign out" : "Đăng xuất") + "</button>" : "") + "</div>");
 }
-function vaoEmail(v) {
-  KE.go = String(v || "").trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(KE.go)) { KE.loi = laEN() ? "Please check your email address." : "Email chưa đúng, bạn kiểm tra lại nhé."; veEmail(); return; }
-  KE.loi = ""; KE.e = KE.go; try { localStorage.setItem("olia_khach", JSON.stringify({ e: KE.e })); } catch (e) {}
+/* bấm ✉ -> nút Google ngay, không phải gõ: Google xác nhận đúng chủ email. Khách: xem đơn của mình · quản lý: xem và chọn phòng dù đang khoá */
+function veEmail() {
+  var en = laEN(), trong = /FBAN|FBAV|FB_IAB|Instagram|Zalo|Line\//i.test(navigator.userAgent);   /* trình duyệt trong Facebook / Instagram / Zalo: Google không cho đăng nhập */
+  moSheet('<div class="sheet-h"><h3>' + (en ? "Sign in with email" : "Đăng nhập bằng email") + '</h3><button class="x" data-act="close" aria-label="' + (en ? "Close" : "Đóng") + '">×</button></div><div class="em-ql">' +
+    (trong ? "<p>" + (en ? "Google sign-in does not work inside this app. Please open oliadalat.com in Safari or Chrome." : "Google không cho đăng nhập trong ứng dụng này. Bạn mở oliadalat.com bằng Safari hoặc Chrome nhé.") + "</p>" : '<div id="ggNut" class="gg-nut"></div>') +
+    '<div id="dnLoi" role="alert"></div>' + (tcKhoa() ? "" : '<button type="button" id="emTra">' + (en ? "Or find my booking" : "Hoặc tra cứu đơn đã đặt") + "</button>") + "</div>");
+  if ($("#emTra")) $("#emTra").addEventListener("click", function() { dongSheet(); TC.toi = false; TC.kq = null; chuyen("tracuu"); });
+  if (!trong) nutGoogle(vaoEmail);
+}
+function vaoEmail(k) {
+  if (k.ql) { try { if (k.vai === "ql") localStorage.setItem("olia_phien", k.phien); else { localStorage.removeItem("olia_phien"); localStorage.setItem("olia_phien_khach", k.phien); } sessionStorage.removeItem("olia_nhu_khach"); } catch (e) {} location.reload(); return; }
+  if (tcKhoa()) { var o = $("#dnLoi"); if (o) o.innerHTML = '<div class="err-box">' + esc(k.email) + (laEN() ? " has no access yet. Please message our page." : " chưa được cấp quyền. Bạn nhắn fanpage Olia nhé.") + "</div>"; return; }
+  KE.e = k.email; try { localStorage.setItem("olia_khach", JSON.stringify({ e: KE.e })); } catch (e) {}
   dongSheet(); donToi();
 }
 function donToi() {
   var em = KE.e; TC.toi = true; TC.kq = null; TC.loi = ""; TC.dang = true; chuyen("tracuu");
-  goi("traCuuDon", [em], function(r) { if (KE.e !== em || !TC.toi) return; TC.dang = false; TC.kq = r; if (S.view === "tracuu") veTraCuu(); },
+  goi("traCuuDon", [em, S.d.ql ? phienQL() : ""], function(r) { if (KE.e !== em || !TC.toi) return; TC.dang = false; TC.kq = r; if (S.view === "tracuu") veTraCuu(); },
     function(e) { if (KE.e !== em || !TC.toi) return; TC.dang = false; TC.loi = e; if (S.view === "tracuu") veTraCuu(); });
 }
-function raEmail() { if (FORM.email === KE.e) FORM.email = ""; KE.e = KE.go = ""; TC.toi = false; TC.kq = null; TC.q = ""; TC.dang = false; try { localStorage.removeItem("olia_khach"); } catch (e) {} chuyen("list"); }
+function raEmail() { if (FORM.email === KE.e) FORM.email = ""; KE.e = ""; TC.toi = false; TC.kq = null; TC.q = ""; TC.dang = false; try { localStorage.removeItem("olia_khach"); } catch (e) {} chuyen("list"); }
 
 /* ---------- 💬 nút chat nổi: Messenger + Instagram (Meta đã ngừng plugin chat nhúng) ---------- */
 var CHAT = { ma: "", ten: "", sdt: "", ds: [], mo: false, hen: 0, daXem: 0 };
@@ -3191,18 +3217,20 @@ function dongChat() { CHAT.mo = false; $("#chatP").hidden = true; clearInterval(
 
 /* ---------- 🔑 đăng nhập quản lý (nút ẩn ở chân trang) ---------- */
 /* Nút Google thật (Google Identity) trên trang GitHub: lấy ID token -> máy chủ kiểm -> vào trang quản lý */
-function nutGoogle() {
+function nutGoogle(xong) {   /* xong: nút ✉ trang khách, ở lại trang; không có: đăng nhập quản lý rồi sang /ql */
   var ve = function() {
     var gg = window.google && window.google.accounts && window.google.accounts.id; if (!gg || !$("#ggNut")) return;
     gg.initialize({ client_id: S.d.cd.ggClient, callback: function(r) {
       $("#dnLoi").innerHTML = '<div class="sm muted">Đang kiểm tra tài khoản…</div>';
+      var bao = function(er) { var o = $("#dnLoi"); if (o) o.innerHTML = '<div class="err-box">' + esc(er) + "</div>"; };
+      if (xong) return goi("dangNhapEmail", [r.credential], xong, bao);
       goi("dangNhapGoogle", [r.credential], function(k) { try { if (k.phien) localStorage.setItem("olia_phien", k.phien); } catch (e) {} var a = document.createElement("a"); a.href = k.url; a.target = "_top"; document.body.appendChild(a); a.click(); },
-        function(er) { $("#dnLoi").innerHTML = '<div class="err-box">' + esc(er) + "</div>"; });
+        bao);
     } });
-    gg.renderButton($("#ggNut"), { theme: "outline", size: "large", text: "signin_with", shape: "pill", locale: "vi", width: Math.min(320, $("#ggNut").offsetWidth || 300) });
+    gg.renderButton($("#ggNut"), { theme: "outline", size: "large", text: "signin_with", shape: "pill", locale: laEN() ? "en" : "vi", width: Math.min(320, $("#ggNut").offsetWidth || 300) });
   };
   if (window.google && window.google.accounts) return ve();
-  var sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; sc.onload = ve; document.head.appendChild(sc);
+  var sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; sc.onload = ve; sc.onerror = function() { var o = $("#dnLoi"); if (o) o.innerHTML = '<div class="err-box">' + (laEN() ? "Could not load Google. Please try again." : "Chưa tải được Google, bạn thử lại nhé.") + "</div>"; }; document.head.appendChild(sc);
 }
 function moDangNhap() {
   var nho = ""; try { nho = localStorage.getItem("olia_ma") || ""; } catch (e) {}
@@ -3336,7 +3364,7 @@ batDau();
 
 <script>
 (function() {
-  var BAN = "2ba2a5566be6", luc = 0, an = 0;
+  var BAN = "1c7588db0e57", luc = 0, an = 0;
   function ranh() {   /* chỉ tải lại khi khách không làm dở: đang ở danh sách, không mở khung, không mở chat, không gõ; đã chọn ngày thì chỉ khi rời app trên 30 phút */
     var sh = document.getElementById("sheet"), ga = document.getElementById("gallery"), f = document.activeElement;
     if (S.view !== "list" || (sh && !sh.hidden) || (ga && !ga.hidden) || (typeof CHAT !== "undefined" && CHAT.mo)) return false;

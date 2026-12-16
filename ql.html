@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <script>if(location.protocol==="http:"&&/oliadalat\.com$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
-<meta name="olia-ban" content="6cc2f7d327">
+<meta name="olia-ban" content="0f53a87a69">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -909,7 +909,7 @@ body.an-moi .tag-moi{display:none!important}.bt-anmoi .am-i{display:inline-grid;
 .nh-dt tbody tr.gop-dau>td,.nh-dt tbody tr.gop:not(.gop-giua)+tr:not(.gop-dau):not(.dt-ct)>td,.nh-dt tbody tr.dt-ct+tr.gop-dau>td{border-top:3px solid #9c8a6b!important}
 .ht-nhom{font-size:12px;background:#fff3d6;color:#7a4a12;border-radius:6px;padding:4px 8px;margin:4px 0}
 .tx-bong-b{position:fixed;z-index:9999;pointer-events:none;box-shadow:0 14px 34px rgba(0,0,0,.28),0 0 0 2px #2f7d4f;border-radius:6px;background:var(--card);transform:scale(1.02);opacity:.96}.tx-bong-b td{background:var(--card)}
-.tx-s tr.tx-o>td:not(.dang){box-shadow:inset 0 -2px 0 var(--kh)}.tx-o-dang{--kh:#3f9a5c}.tx-o-sap{--kh:#4a7fd0}.tx-chu{display:inline-flex;align-items:center;gap:5px;margin:0 12px 4px 0;white-space:nowrap}.tx-chu i{width:18px;height:0;border-bottom:2px solid var(--kh)}
+.tx-s tr.tx-o>td:not(.dang){box-shadow:inset 0 -2px 0 var(--kh)}.pq{flex-wrap:wrap;gap:6px 10px}.pq .pq-e{min-width:0;overflow-wrap:anywhere}.pq-n{display:flex;gap:6px;margin-left:auto}.pq-n select{min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--card,transparent);color:inherit;font:inherit}.pq-c{display:grid;gap:8px;margin:8px 0}.pq-c label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.pq-c input{margin-top:3px}.pq-c small{display:block;opacity:.7;margin-top:2px}#pqChia[hidden]{display:none}.tx-o-dang{--kh:#3f9a5c}.tx-o-sap{--kh:#4a7fd0}.tx-chu{display:inline-flex;align-items:center;gap:5px;margin:0 12px 4px 0;white-space:nowrap}.tx-chu i{width:18px;height:0;border-bottom:2px solid var(--kh)}
 .tx-s tr.tx-dang-keo>td{opacity:.25}.tx-s tr.tx-chen-tren>td{box-shadow:inset 0 3px 0 #2f7d4f}.tx-s tr.tx-chen-duoi>td{box-shadow:inset 0 -3px 0 #2f7d4f}
 .tx-s tr.tx-vua-dat>td{animation:txDat 1.2s ease}@keyframes txDat{0%{background:#cfeedd}100%{background:inherit}}body.dang-keo-dong{user-select:none;-webkit-user-select:none;cursor:grabbing}.tx-s tr[data-keo] td.nh-so{cursor:grab}
 .tx-s tr.tx-khac-ngay>td{opacity:.35}.tx-bong-b.tx-bong-cam{box-shadow:0 14px 34px rgba(0,0,0,.28),0 0 0 2px #c0392b;cursor:not-allowed}
@@ -5889,20 +5889,31 @@ function veDay(t) {
 function moQuyen(d) {
   var dr = $("#drawer");
   if (!d) { dr.innerHTML = '<div class="dr"><div class="loading">Đang tải…</div></div>'; dr.hidden = false; api("phanQuyen", [], moQuyen); return; }
-  var h = '<div class="dr" role="dialog" aria-modal="true"><div style="display:flex;justify-content:space-between;align-items:center"><h2>👤 Phân quyền quản trị</h2><button class="x" data-act="dong">×</button></div>' +
-    '<p class="sm muted">Chỉ các tài khoản Google dưới đây mới mở được trang quản trị. Bạn đang đăng nhập: <b>' + esc(d.toi || "?") + "</b></p>" +
-    '<div class="sec"><h3>Email được phép (' + d.ds.length + ")</h3>" + d.ds.map(function(e) {
-      return '<div class="mg"><div><b>' + esc(e) + "</b>" + (e === d.goc ? ' <span class="sm muted">· chủ gốc</span>' : "") + (e === d.toi ? ' <span class="sm muted">· bạn</span>' : "") + "</div>" +
-        (e === d.goc || e === d.toi ? "" : '<button class="btn" data-act="boQuyen" data-v="' + esc(e) + '">Bỏ quyền</button>') + "</div>";
-    }).join("") + "</div>" +
+  var kh = d.khach || [], hang = function(e, vai) {
+    var giu = e === d.goc || e === d.toi;
+    return '<div class="mg pq"><div class="pq-e"><b>' + esc(e) + "</b>" + (e === d.goc ? ' <span class="sm muted">· chủ gốc</span>' : "") + (e === d.toi ? ' <span class="sm muted">· bạn</span>' : "") + "</div>" +
+      (giu ? '<span class="sm muted">Trang quản lý</span>' : '<div class="pq-n"><select data-pq="' + esc(e) + '" aria-label="Quyền của ' + esc(e) + '"><option value="ql"' + (vai === "ql" ? " selected" : "") + '>Trang quản lý</option><option value="khach"' + (vai === "khach" ? " selected" : "") + '>Trang khách</option></select><button class="btn" data-act="boQuyen" data-v="' + esc(e) + '">Bỏ</button></div>') + "</div>";
+  };
+  var h = '<div class="dr" role="dialog" aria-modal="true"><div style="display:flex;justify-content:space-between;align-items:center"><h2>👤 Phân quyền</h2><button class="x" data-act="dong">×</button></div>' +
+    '<p class="sm muted">Bạn đang đăng nhập: <b>' + esc(d.toi || "?") + "</b></p>" +
+    '<div class="sec"><h3>Email được phép (' + (d.ds.length + kh.length) + ")</h3>" + d.ds.map(function(e) { return hang(e, "ql"); }).join("") + kh.map(function(e) { return hang(e, "khach"); }).join("") + "</div>" +
     '<form class="sec" id="fQuyen"><h3>Thêm email</h3><label class="fld">Email Google<input name="email" type="email" required placeholder="ten@gmail.com"></label>' +
-    '<label class="chk"><input type="checkbox" name="chiaSe" checked> Đồng thời chia sẻ quyền sửa file Google Sheets cho email này</label>' +
-    '<button class="btn pri big">➕ Thêm quyền</button></form></div>';
+    '<div class="pq-c"><label><input type="radio" name="vai" value="ql" checked><span><b>Trang quản lý</b><small>Vào được mọi mục quản lý và trang khách</small></span></label>' +
+    '<label><input type="radio" name="vai" value="khach"><span><b>Trang khách</b><small>Chỉ xem phòng trống, chọn phòng và tra cứu đơn khi web đang khoá</small></span></label></div>' +
+    '<label class="chk" id="pqChia"><input type="checkbox" name="chiaSe" checked> Đồng thời chia sẻ quyền sửa file Google Sheets cho email này</label>' +
+    '<button class="btn pri big">➕ Thêm quyền</button></form>' +
+    '<div class="sec"><h3>Khách thường tra cứu đơn</h3><div class="mg"><div>' + (d.tcKhoa ? "Đang khoá" : "Đang mở") + '</div><button class="btn" type="button" id="pqTC">' + (d.tcKhoa ? "Mở lại" : "Khoá") + "</button></div></div></div>";
   dr.innerHTML = h; dr.hidden = false;
+  $("#pqTC").addEventListener("click", function() { var n = this; n.disabled = true; api("khoaTraCuu", [!d.tcKhoa], function(r) { toast(r.tcKhoa ? "Đã khoá tra cứu với khách" : "Đã mở tra cứu cho khách"); moQuyen(r); }, function(er) { n.disabled = false; loiChung(er); }); });
+  dr.querySelectorAll("[data-pq]").forEach(function(o) { o.addEventListener("change", function() {
+    var e = o.dataset.pq, v = o.value, cu = v === "ql" ? "khach" : "ql";
+    if (!confirm(v === "ql" ? "Cho " + e + " vào trang quản lý?" : "Chỉ cho " + e + " dùng trang khách, không vào trang quản lý nữa?")) { o.value = cu; return; }
+    o.disabled = true; api("themQuyen", [e, false, v], function(r) { toast("👤 Đã đổi quyền " + e); moQuyen(r); }, function(er) { o.disabled = false; o.value = cu; loiChung(er); }); }); });
+  $("#fQuyen").addEventListener("change", function(e) { if (e.target.name === "vai") $("#pqChia").hidden = e.target.value === "khach"; });
   $("#fQuyen").addEventListener("submit", function(e) {
-    e.preventDefault(); var f = e.target, nut = $("#fQuyen .big"); nut.disabled = true;
-    api("themQuyen", [f.email.value, f.chiaSe.checked], function(r) {
-      toast("👤 Đã thêm " + f.email.value + (r.daChiaSe ? " · đã chia sẻ file" : r.loiChiaSe ? " · chưa chia sẻ được file" : "")); moQuyen(r);
+    e.preventDefault(); var f = e.target, nut = $("#fQuyen .big"), em = f.email.value, vai = f.vai.value; nut.disabled = true;
+    api("themQuyen", [em, vai === "ql" && f.chiaSe.checked, vai], function(r) {
+      toast("👤 Đã thêm " + em + (r.daChiaSe ? " · đã chia sẻ file" : r.loiChiaSe ? " · chưa chia sẻ được file" : "")); moQuyen(r);
     }, function(er) { nut.disabled = false; loiChung(er); });
   });
 }
@@ -7283,7 +7294,7 @@ document.addEventListener("click", function(e) {
   else if (a === "lkGo") { if (confirm("Gỡ thiết bị đang dùng link này? Lần mở tới, thiết bị nào mở trước sẽ được gắn.")) api("lkGo", [v], function(d) { LKQ.ds = d; moLink(); toast("Đã gỡ thiết bị"); }); }
   else if (a === "lkXoa") { if (confirm("Xoá link này? Thiết bị đang dùng sẽ mất quyền vào ngay.")) api("lkXoa", [v], function(d) { LKQ.ds = d; moLink(); toast("Đã xoá link"); }); }
   else if (a === "lkLuu") { var c = el.closest(".lk-the"), q2 = [].map.call(c.querySelectorAll("input[data-q]:checked"), function(x) { return x.dataset.q; }); var em2 = c.querySelector("input[data-em]"); api("lkSua", [v, q2, null, em2 ? em2.value : null], function(d) { LKQ.ds = d; moLink(); toast("Đã lưu quyền"); }); }
-  else if (a === "boQuyen") { if (confirm("Bỏ quyền quản trị của " + v + "?")) { el.disabled = true; api("boQuyen", [v], moQuyen, function(er) { el.disabled = false; loiChung(er); }); } }
+  else if (a === "boQuyen") { if (confirm("Bỏ quyền của " + v + "?")) { el.disabled = true; api("boQuyen", [v], moQuyen, function(er) { el.disabled = false; loiChung(er); }); } }
   else if (a === "moKhoaDat") { $("#menu").hidden = true; moKhoaDat(); }
   else if (a === "moDanhGia") { $("#menu").hidden = true; moDanhGia(); }
   else if (a === "moMaGiam") { $("#menu").hidden = true; moMaGiam(); }
