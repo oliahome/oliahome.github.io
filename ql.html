@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <script>if(location.protocol==="http:"&&/oliadalat\.com$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
-<meta name="olia-ban" content="d9fb85ecc2">
+<meta name="olia-ban" content="47a6b885bd">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* điện thoại cầm dọc: phóng ĐỀU cả trang quản lý 12% (chữ, nút, lịch, popup) bằng khung nhìn hẹp hơn, nên toạ độ không lệch */(function(){var m=document.querySelector("meta[name=viewport]"),g=m.content,w=Math.min(screen.width,screen.height);if(!w||w>480)return;function d(){var n=matchMedia("(orientation:landscape)").matches,c=n?g:"width="+Math.max(320,Math.round(w/1.12))+", viewport-fit=cover";if(m.content!==c)m.content=c}d();addEventListener("orientationchange",function(){setTimeout(d,60)})})()</script><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1971,7 +1971,7 @@ html:not(.toi) body #app .nh-dt .mo-info svg{color:#a39a88!important}
 html body #app .tag-moi .tm-but{display:inline-flex!important;align-items:center;flex:0 0 auto;margin:0!important;color:#e6b877}html body #app .tag-moi .tm-but svg{width:13px!important;height:13px!important;display:block}html:not(.toi) body #app .tag-moi .tm-but{color:#a5691f}html body #app .tag-moi .tm-but:first-child{margin-left:6px!important}
 /* dòng vừa vẽ lại: chưa chỉnh xong thì không được đẩy rộng cột của cả bảng (vài phần trăm giây) */
 @media(max-width:700px){html body #app table.nh-dt tbody tr.dong-moi>td{max-width:0!important;overflow:hidden!important}html body #app table.nh-dt tbody tr.dong-moi{height:var(--caoCu)}}
-html body #app .nh-cuon:has(tr.dong-moi){overflow-x:clip!important}html body #app table.nh-dt:has(td.co-ag) tbody tr.dong-moi.dong-moi.dong-moi.dong-moi>td.agc{display:none!important}
+html body #app .nh-cuon:has(tr.dong-moi){overflow-x:clip!important}html.dang-xep body #app .nh-cuon.vk{opacity:0!important;pointer-events:none!important}html body #app table.nh-dt:has(td.co-ag) tbody tr.dong-moi.dong-moi.dong-moi.dong-moi>td.agc{display:none!important}
 @media(max-width:700px){html body #app table.nh-dt tbody tr.dong-moi.dong-moi.dong-moi.dong-moi>td.o-thue,html body #app table.nh-dt tbody tr.dong-moi.dong-moi.dong-moi.dong-moi>td.o-ten-nhom,html body #app table.nh-dt tbody tr.dong-moi.dong-moi.dong-moi.dong-moi>td:not(.o-phng):has(>[data-j="13"]){display:none!important}}
 </style>
 </head>
@@ -2161,8 +2161,16 @@ function vaNut(a, b) {   // a: phần tử đang hiện, b: bản mới cùng th
   }
 }
 /* ⏱ Ngay sau khi vẽ sổ booking, các đoạn chỉnh bảng hẹn giờ rải rác 20–650 ms (mắt thấy giật từng nhịp). Trong 0,6 giây đầu: rút ngắn 30 lần, GIỮ đúng thứ tự -> chỉnh xong gần như cùng lúc */
-var GAP = 0;
-(function() { var goc = window.setTimeout; window.setTimeout = function(f, ms) { if (GAP && ms >= 15 && ms <= 650 && performance.now() < GAP) arguments[1] = ms / 30; return goc.apply(window, arguments); }; })();
+var GAP = 0, GAP_MO = 0;   // GAP_MO: bảng vừa mở, còn đang che -> rút ngắn cả các hẹn giờ dài hơn (tới 1,6 giây)
+(function() { var goc = window.setTimeout; window.henThat = function(f, ms) { return goc.call(window, f, ms); }; window.setTimeout = function(f, ms) { if (GAP && ms >= 15 && ms <= (performance.now() < GAP_MO ? 1600 : 650) && performance.now() < GAP) arguments[1] = ms / 30; return goc.apply(window, arguments); }; })();
+/** 🫧 Mở / tải lại trang: bảng mới vẽ còn rộng gấp đôi, bị thu nhỏ rồi phóng lại vài nhịp. Giữ bảng ẩn tới khi cỡ đứng yên 0,15 giây (tối đa 2 giây) rồi mới hiện, đúng cỡ ngay */
+function cheBang() {
+  var g = document.documentElement, t0 = performance.now(), cu = "", yen = t0; GAP = GAP_MO = t0 + 2000; g.classList.add("dang-xep"); var lan = cheBang.lan = (cheBang.lan || 0) + 1;
+  (function xem() { if (lan !== cheBang.lan) return; var n = performance.now(), b = document.querySelector("#app table.nh-dt"), r = b && b.getBoundingClientRect(), s = b ? b.style.zoom + "|" + Math.round(r.width) + "|" + Math.round(r.height) + "|" + b.querySelectorAll("td").length : "";
+    if (s !== cu || document.readyState === "loading") { cu = s; yen = n; }   // trang còn đang tải: các đoạn chỉnh bảng phía sau chưa chạy
+    if ((b && n - yen > 150 && n - t0 > 250) || n - t0 > 2000) { GAP_MO = 0; g.classList.remove("dang-xep"); return; }
+    henThat(xem, 20); })();
+}
 /* ---------- 🧊 BẢNG BOOKING KHÔNG GIẬT: nhớ bản gốc của từng khách; khách nào không đổi thì KHÔNG đụng vào dòng của khách đó ----------
  * Sau khi vẽ, nhiều đoạn còn chỉnh tiếp từng dòng (gộp phòng, tô nền, canh ngày…). Vẽ đè cả bảng làm các chỉnh đó mất rồi hiện lại -> giật sau mỗi lần lưu. */
 function nhomDong(ds) {   // các dòng của cùng 1 khách nhiều phòng (và ô chi tiết đang mở) đi chung 1 cụm
@@ -2204,7 +2212,8 @@ function vaBang(el, t) {   // true = đã vá xong theo từng khách; false = �
 /** Đặt nội dung mới cho 1 khung: lần đầu / đang "Đang tải" thì thay cả; còn lại chỉ vá phần khác (không nháy, không mất chỗ cuộn) */
 function datHTML(el, html) {
   if (!el) return; var t = el.cloneNode(false); t.innerHTML = html;
-  if (el.id === "app" && t.querySelector("table.nh-dt")) { GAP = performance.now() + 600; var goc = document.documentElement; goc.style.minHeight = goc.scrollHeight + "px"; goc.style.overflowAnchor = "none"; clearTimeout(datHTML.h); datHTML.h = setTimeout(function() { goc.style.minHeight = goc.style.overflowAnchor = ""; }, 900); }   // giữ chiều cao trang lúc đang chỉnh -> không bị nhảy chỗ cuộn   // bản sao rỗng giữ nguyên id/class của khung (không xoá id="app")
+  if (el.id === "app" && t.querySelector("table.nh-dt")) { GAP = Math.max(GAP_MO, performance.now() + 600); var goc = document.documentElement; goc.style.minHeight = goc.scrollHeight + "px"; goc.style.overflowAnchor = "none"; clearTimeout(datHTML.h); datHTML.h = setTimeout(function() { goc.style.minHeight = goc.style.overflowAnchor = ""; }, 900); }   // giữ chiều cao trang lúc đang chỉnh -> không bị nhảy chỗ cuộn   // bản sao rỗng giữ nguyên id/class của khung (không xoá id="app")
+  if (el.id === "app" && t.querySelector("table.nh-dt") && !el.querySelector("table.nh-dt")) cheBang();
   try { ganGoiY(t); gonNut(t); veIcon(t); } catch (e) {}   // xử lý icon / chữ nút trên bản mới y như trang đang hiện -> so khớp đúng, không đè icon về emoji
   if (!el.firstChild || (el.childNodes.length === 1 && el.querySelector(".loading"))) { el.innerHTML = html; if (el.id === "app") nhoGoc(el, t); return; }
   var y = window.scrollY, xong = false; if (el.id === "app") try { xong = vaBang(el, t); } catch (e) { console.warn("vaBang: " + e.message); }
@@ -2680,7 +2689,9 @@ function demChat() {
     if (tang && !dau) { keuChuong("chat"); if (Q.tab !== "chat") tbMoi({ id: "chat" + Date.now(), loai: "chat", tieu: "Tin nhắn mới", ct: "Có " + n + " tin nhắn chưa đọc từ khách", mo: ["tab", "chat"] }); }
     var d = r.don || {};
     if (d.t && CHUONG.donT && d.t > CHUONG.donT) { keuChuong("don"); tbMoi({ id: "don" + d.t, loai: "don", tieu: "Đơn mới · " + (d.ten || ""), ct: (d.phong || "") + " · " + (d.vao ? ngan(d.vao) : ""), mo: ["tab", "cho"] }); }
+    var abK = function(d) { return (d || []).map(function(x) { return x.id + x.loai + x.khach + x.phong + x.ngay; }).join(); }, abDoi = abK(Q.ab) !== abK(r.ab);
     Q.ab = r.ab || [];
+    if (abDoi && Q.tab === "cho" && Q.d && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")) veCho();   // thư Airbnb về sau khi màn Chờ cọc đã vẽ -> vẽ lại, không có thư mới thì giữ nguyên
     (r.ab || []).forEach(function(x) { if (!TB.daCo[x.id]) { var cu = TB.lanDauAb === undefined; TB.daCo[x.id] = 1; if (!cu || Date.now() - x.luc < 36e5) { if (x.loai === "yeucau") keuChuong("don"); tbMoi({ id: "ab" + x.id, loai: "airbnb", tieu: "Airbnb · " + (AB_LOAI[x.loai] || "Email") + (x.khach ? " · " + x.khach : ""), ct: (x.tin ? "💬 " + x.tin : x.tieu), chiTiet: (x.phong ? "🛏 " + x.phong + " · " : "") + (x.ngay ? "📅 " + x.ngay + " · " : "") + x.tieu, mo: ["tab", "cho"], im: cu }); } } });
     TB.lanDauAb = 1;
     (r.tb || []).forEach(function(x) { var k = "sv" + x.id; if (TB.daCo[k]) return; TB.daCo[k] = 1; var cu = TB.lanDauSv === undefined;
@@ -4273,7 +4284,7 @@ function veBangSheet0() {
   var tbG = document.querySelector("#app table.nh-dt"), giuCo = !!(tbG && tbG.__giu); if (tbG) tbG.__giu = 0;
   var sg = $("#nhGop"); if (sg) sg.addEventListener("change", function() { NH.gop = Number(this.value); try { localStorage.setItem("olia_gop", this.value); } catch (e) {} veNhap(); });
   var sa = $("#nhAnNgay"); if (sa) sa.addEventListener("change", function() { NH.anNgay = this.value; try { localStorage.setItem("olia_an_ngay", NH.anNgay); } catch (e) {} veNhap(); });
-  if (giuCo) { GAP = performance.now() + 600; setTimeout(function() { document.querySelectorAll("tr.dong-moi").forEach(function(r) { r.classList.remove("dong-moi"); r.style.removeProperty("--caoCu"); }); vuaKhung(); }, 700); } else vuaKhung();
+  if (giuCo) { GAP = Math.max(GAP_MO, performance.now() + 600); setTimeout(function() { document.querySelectorAll("tr.dong-moi").forEach(function(r) { r.classList.remove("dong-moi"); r.style.removeProperty("--caoCu"); }); vuaKhung(); }, 700); } else vuaKhung();
   if (the) { var td0 = $(".the-ds"); if (td0 && !td0.dataset.gan) { td0.dataset.gan = "1";   // thẻ điện thoại: bấm ô L1/L2 -> hỏi ngày ghi sổ thuế (giống bảng)
       td0.addEventListener("change", function(e) { var ck = e.target.closest("input[data-thue]"); if (!ck) return; var r = NH.bang.ds.filter(function(x) { return x.dong === Number(ck.dataset.dong); })[0]; var lan = Number(ck.dataset.thue);
         if (!ck.checked) { ck.checked = true; if (r && !ck.dataset.ab) return chonDaTich(r, lan, ck.closest("label") || ck, function() { toast("Bỏ tích ở bảng đầy đủ (nút 📋 Bảng)"); }); return toast("Bỏ tích ở bảng đầy đủ (nút 📋 Bảng)"); } ck.checked = false; if (r) hoiNgayThue(r, lan, ck.closest("label") || ck); }); } return; }
@@ -7723,7 +7734,7 @@ function thayIcon(goc) {
     var dau = el.dataset.dau, sau = document.querySelectorAll('.ph-trung[data-dau="' + dau + '"]'); if (!sau.length) return;
     el.style.transform = ""; var a = el.closest("td").getBoundingClientRect(), b = sau[sau.length - 1].closest("td").getBoundingClientRect(), c = el.getBoundingClientRect();
     el.style.transform = "translateY(" + Math.round((a.top + b.bottom) / 2 - (c.top + c.bottom) / 2) + "px)"; }); };
-  var hen = 0, chay = function() { cancelAnimationFrame(hen); hen = requestAnimationFrame(canh); };
+  var hen = 0, chay = function() { gopKenh(); cancelAnimationFrame(hen); hen = requestAnimationFrame(canh); }; chay();   // gộp cột kênh ngay, không chờ khung hình sau: chờ thì bảng đổi bề rộng lần nữa
   new MutationObserver(function(ms) { if (ms.some(function(m) { return !(m.target.closest && m.target.closest(".ph-cum")); })) chay(); }).observe(document.documentElement, { childList: true, subtree: true });
   addEventListener("resize", chay);
 })();
