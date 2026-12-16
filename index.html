@@ -1314,6 +1314,9 @@ html.tc-khoa body [data-act="traCuu"],html.tc-khoa body .tc-link{display:none!im
 html body .em-ql{max-width:420px;margin:0 auto}html body .em-ql .em-ok{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid #cfdcc8;border-radius:16px;background:#f3f8f0;color:#2f4a2a;text-align:left}html body .em-ok i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#4d8a43;color:#fff;font-style:normal;font-weight:700}html body .em-ok span{min-width:0}html body .em-ok b{display:block;overflow-wrap:anywhere}html body .em-ok small{display:block;margin-top:2px;font-size:13px;line-height:1.35}html body .em-ql>button.em-chon{display:block;width:100%;margin:0;min-height:50px;background:linear-gradient(90deg,#cb7b3c,#dfa54c);color:#fff;border-radius:14px}html body .em-ql .em-mo{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:10px;border:1px solid #e3c9a4;border-radius:14px;color:#7a5a34;font-weight:600;text-decoration:none}html body .em-2{display:flex;justify-content:center;gap:8px;margin-top:8px}html body .em-2 button{min-height:44px;padding:0 12px;border:0;background:none;color:#7a5a34;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 @media (min-width:700px){html body #sheet .sheet-box:has(.em-ql){width:min(460px,92vw);max-width:460px;justify-self:center;align-self:center;border-radius:22px;padding:20px 22px 14px!important}}
 html body .top .pill .nut-email .ne-logo{width:26px;height:26px;border-radius:50%;object-fit:cover;display:block}@media (min-width:901px){html body .top .pill .nut-email .ne-logo{width:23px;height:23px}}html.kin-dat body .top .pill .nut-email .ne-logo{width:23px;height:23px}html body .top .pill .cum-nn .nut-email.da-vao::after{top:3px;right:3px}
+html body .hero-ph.co-yt{position:relative}html body .co-yt .yt{z-index:2}html body .co-yt .yt-f{position:absolute;inset:0;z-index:1}html body .co-yt>.yt-lop{position:absolute;inset:0;z-index:3;display:none;background:none!important}html body .co-yt.yt-chay>.yt-lop{display:block}html body .yt-chay .yt{opacity:0;pointer-events:none;transition:opacity .35s}html body .yt-lop .yt-dung{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;cursor:pointer}html body .yt-lop .yt-tieng{position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;cursor:pointer}html body .yt-lop .yt-tieng:hover{background:rgba(0,0,0,.7)}html body .yt-cho .yt-nut{animation:ytCho 1s ease-in-out infinite alternate}@keyframes ytCho{to{opacity:.35}}
+html body .hero-ph.co-yt{overflow:hidden}html body .co-yt.yt-san>.yt{pointer-events:none}html body .co-yt.yt-san>.yt-f{transform:scale(2.4)}
+html body .co-yt.yt-ngam .yt-nut{opacity:0}html body .co-yt.yt-ngam .yt{cursor:default}html body .co-yt .yt img{opacity:1}
 </style>
 
 </head>
@@ -1812,6 +1815,7 @@ function ve() {
   else if (S.view === "checkout") veXacNhan();
   else if (S.view === "done") veXong();
   else if (S.view === "tracuu") veTraCuu();
+  ytNapSan();
   var bq = S.view === "done" || S.view === "tracuu" ? "" : baoQL(); if (bq) $("#app").insertAdjacentHTML("afterbegin", bq);
 }
 /* 🔎 chủ bật "chỉ xem phòng trống" (15/12): xem lịch + giá bình thường, mọi nút đặt thành nhắn Olia */
@@ -3093,6 +3097,73 @@ function moQL() {
     (laKhachQL() ? "" : '<a class="em-mo" href="/ql">' + (en ? "Open admin page" : "Mở trang quản lý") + "</a>") +
     '<div class="em-2"><button type="button" onclick="doiNhuKhach()">' + (S.qlKhach ? (en ? "Back to manager view" : "Về chế độ quản lý") : (en ? "View as guest" : "Xem như khách")) + '</button><button type="button" onclick="raKhachQL()">' + (en ? "Sign out" : "Đăng xuất") + "</button></div></div>");
 }
+/* clip YouTube: ảnh bìa của Olia giữ tới khi clip chạy thật; tạm dừng / hết clip thì về ảnh bìa, nên không hiện tên kênh, "Watch on YouTube".
+   Safari (iPhone, iPad, Mac) không cho trang mẹ bật clip: nạp sẵn trình phát dưới ảnh bìa, cú chạm đi xuyên ảnh bìa vào trình phát nên chạy có tiếng. */
+var YT_G = "https://www.youtube-nocookie.com", YT_SF = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|FxiOS|Edg|Android/.test(navigator.userAgent)), ytHen = 0;
+function ytPhat(el, v) {
+  var hop = el.parentNode, f = hop.querySelector(".yt-f");
+  if (f && f.ytSan) { f.ytTiep(); return; }
+  if (f) { f.remove(); hop.querySelector(".yt-lop").remove(); }
+  ytTao(hop, v, YT_SF ? "cam" : "chay");
+}
+function ytNapSan() {   /* chỉ Safari: nạp sẵn sau khi trang đã hiện xong */
+  if (!YT_SF) return; clearTimeout(ytHen);
+  ytHen = setTimeout(function() { var b = document.querySelector(".co-yt .yt"); if (b && b.offsetParent && !b.parentNode.querySelector(".yt-f")) ytTao(b.parentNode, b.dataset.v, "san"); }, 1200);
+}
+function ytTao(hop, v, kieu) {   /* san = nạp sẵn chờ chạm · chay = tự chạy có tiếng · cam = tự chạy tắt tiếng */
+  var en = laEN(), f = document.createElement("iframe"), lop = document.createElement("div"), chay = false, cam = kieu === "cam", vuaBat = 0, hen = [], goi1 = 0, luc = 0, lucDung = 0, henMo = 0;
+  f.className = "yt-f"; f.title = "Olia Home"; f.tabIndex = -1; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+  f.src = YT_G + "/embed/" + v + "?controls=0&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&fs=0&enablejsapi=1" + (kieu === "san" ? "" : "&autoplay=1") + (cam ? "&mute=1" : "") + "&origin=" + encodeURIComponent(location.origin);
+  lop.className = "yt-lop"; lop.innerHTML = '<button type="button" class="yt-dung" aria-label="' + (en ? "Pause" : "Tạm dừng") + '"></button><button type="button" class="yt-tieng"></button>';
+  var tieng = lop.querySelector(".yt-tieng");
+  function gui(o) { if (f.contentWindow) f.contentWindow.postMessage(JSON.stringify(Object.assign({ id: "olia", channel: "widget" }, o)), YT_G); }
+  function lenh(ten, ts) { gui({ event: "command", func: ten, args: ts || [] }); }
+  function veLoa() {
+    tieng.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>' + (cam ? '<path d="m16 9.5 5 5m0-5-5 5"/>' : '<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>') + "</svg>";
+    tieng.title = cam ? (en ? "Sound on" : "Bật tiếng") : en ? "Mute" : "Tắt tiếng"; tieng.setAttribute("aria-label", tieng.title);
+  }
+  function tatTieng() { cam = true; veLoa(); lenh("mute"); lenh("playVideo"); }
+  function doi() {
+    hen.forEach(clearTimeout);
+    hen = [setTimeout(function() { if (!chay) tatTieng(); }, 3500), setTimeout(function() { if (!chay) { hop.classList.remove("yt-cho"); hop.classList.add("yt-san"); } }, 8000)];
+  }
+  /* 4,5 giây đầu mỗi lần chạy YouTube tự hiện tên kênh: giữ ảnh bìa (lần đầu giống hệt cảnh mở đầu); phát tiếp thì lùi 4,7 giây, tắt tiếng lúc che, mở màn vừa tới chỗ đã dừng */
+  function moMan() {
+    if (henMo || hop.classList.contains("yt-chay")) return;
+    var lai = lucDung > 4.5 ? lucDung : 0;
+    if (lai) lenh("mute"); else { hop.classList.remove("yt-cho"); hop.classList.add("yt-ngam"); }
+    henMo = setTimeout(function() {
+      henMo = 0; if (!chay) return;
+      if (lai && !cam) { vuaBat = Date.now(); lenh("unMute"); }
+      hop.classList.remove("yt-cho", "yt-ngam"); hop.classList.add("yt-chay");
+    }, 4700);
+  }
+  function dongMan() { clearTimeout(henMo); henMo = 0; hop.classList.remove("yt-chay", "yt-cho", "yt-ngam"); }
+  function doiTt(st) {
+    if (st === 1) { chay = true; hen.forEach(clearTimeout); lenh("unloadModule", ["captions"]); lenh("unloadModule", ["cc"]); hop.classList.remove("yt-san"); moMan(); }
+    else if (st === 3 && !chay) hop.classList.add("yt-cho");
+    else if (st === 2 || st === 0) {
+      if (st === 2 && Date.now() - vuaBat < 1500) { vuaBat = 0; tatTieng(); return; }
+      if (st === 0) lucDung = 0; chay = false; dongMan();
+    }
+  }
+  function nghe(e) {
+    if (!f.isConnected) { window.removeEventListener("message", nghe); clearInterval(goi1); hen.forEach(clearTimeout); return; }
+    if (e.source !== f.contentWindow || e.origin !== YT_G) return;
+    var d; try { d = JSON.parse(e.data); } catch (x) { return; }
+    if (d.event === "onReady" || d.event === "initialDelivery") { clearInterval(goi1); if (!f.ytSan) { f.ytSan = true; if (kieu === "san" && !chay) hop.classList.add("yt-san"); else if (!chay) doi(); } }
+    if (d.info && typeof d.info.currentTime === "number") luc = d.info.currentTime;
+    var st = d.event === "onStateChange" ? d.info : d.info && d.info.playerState;
+    if (typeof st === "number" && st !== f.ytSt) { f.ytSt = st; doiTt(st); }
+  }
+  window.addEventListener("message", nghe);
+  f.onload = function() { var n = 0, g = function() { gui({ event: "listening" }); lenh("addEventListener", ["onStateChange"]); if (++n > 20) clearInterval(goi1); }; g(); goi1 = setInterval(g, 300); };
+  f.ytTiep = function() { if (chay) return; hop.classList.add("yt-cho"); if (lucDung > 4.5) lenh("mute"); lenh("seekTo", [lucDung > 4.5 ? Math.max(0, lucDung - 4.7) : 0, true]); lenh("playVideo"); doi(); };
+  lop.querySelector(".yt-dung").onclick = function(e) { e.stopPropagation(); lucDung = luc; dongMan(); lenh("pauseVideo"); };
+  tieng.onclick = function(e) { e.stopPropagation(); cam = !cam; veLoa(); if (cam) { lenh("mute"); return; } vuaBat = Date.now(); lenh("unMute"); lenh("setVolume", [100]); };
+  veLoa(); if (kieu !== "san") { hop.classList.add("yt-cho"); hen = [setTimeout(function() { if (!chay && !f.ytSan) { f.remove(); lop.remove(); hop.classList.remove("yt-cho"); } }, 15000)]; }
+  hop.appendChild(f); hop.appendChild(lop);
+}
 /* bấm ✉ -> nút Google ngay, không phải gõ: Google xác nhận đúng chủ email. Khách: xem đơn của mình · quản lý: xem và chọn phòng dù đang khoá */
 function veEmail() {
   var en = laEN(), trong = /FBAN|FBAV|FB_IAB|Instagram|Zalo|Line\//i.test(navigator.userAgent);   /* trình duyệt trong Facebook / Instagram / Zalo: Google không cho đăng nhập */
@@ -3104,6 +3175,7 @@ function veEmail() {
 }
 function vaoEmail(k) {
   if (k.ql) { try { if (k.vai === "ql") localStorage.setItem("olia_phien", k.phien); else { localStorage.removeItem("olia_phien"); localStorage.setItem("olia_phien_khach", k.phien); } sessionStorage.removeItem("olia_nhu_khach"); } catch (e) {} location.reload(); return; }
+  if (k.bao) { var ob = $("#dnLoi"); if (ob) ob.innerHTML = '<div class="err-box">' + esc(laEN() ? "Access for " + k.email + " is not active right now." : k.bao) + "</div>"; return; }
   if (tcKhoa()) { var o = $("#dnLoi"); if (o) o.innerHTML = '<div class="err-box">' + esc(k.email) + (laEN() ? " has no access yet. Please message our page." : " chưa được cấp quyền. Bạn nhắn fanpage Olia nhé.") + "</div>"; return; }
   KE.e = k.email; try { localStorage.setItem("olia_khach", JSON.stringify({ e: KE.e })); } catch (e) {}
   dongSheet(); donToi();
@@ -3349,8 +3421,7 @@ document.addEventListener("click", function(e) {
   else if (a === "gal") moAnh(Number(v));
   else if (a === "chinhSach") moChinhSach();
   else if (a === "boMa") { S.maGiam = null; veXacNhan(); }
-  else if (a === "ytPhat") { var f = document.createElement("iframe"); f.src = "https://www.youtube-nocookie.com/embed/" + v + "?autoplay=1&rel=0&modestbranding=1&playsinline=1";
-    f.title = "Olia Home"; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.className = "yt-f"; el.replaceWith(f); }
+  else if (a === "ytPhat") ytPhat(el, v);
   else if (a === "kgXem") moAnh(Number(v) || 0, anhTron(), "Không gian Olia");
   else if (a === "ag9GoiY") { ag9MoGoiY(); return; }
   else if (a === "ag9") { var k9 = el.dataset.k, v9 = el.dataset.v || ""; if (k9 === "tg") { S.ag9tg = S.ag9tg === v9 ? null : v9; S.ag9ct = null; } else if (k9 === "l") { S.ag9l = v9; S.ag9ct = null; } else if (k9 === "dk") S.ag9dk = v9; else if (k9 === "dm") S.ag9dm = v9; else if (k9 === "lt") { var L9 = ag9Lt(), i9 = L9.indexOf(v9); if (i9 >= 0) L9.splice(i9, 1); else if (L9.length < 9) { L9.push(v9); toast(laEN() ? "Added to your trip" : "Đã thêm vào lịch trình"); } ag9LtLuu(); } else if (k9 === "kb") S.ag9kb = +v9 || 1; else if (k9 === "xem") S.ag9xem = v9 === "bq" ? "bq" : "ct"; else if (k9 === "ltx") { S.ag9lt = []; ag9LtLuu(); } else if (k9 === "ltop") ag9LtToiUu(ag9Ds()); else if (k9 === "ct") S.ag9ct = v9 && S.ag9ct !== v9 ? v9 : null; var o9 = $("#anGi"); if (o9) { var t9 = document.createElement("div"); t9.innerHTML = anGi(); o9.replaceWith(t9.firstChild); if (k9 === "xem" && +v9) { var n9 = $('#anGi [data-ngay="' + v9 + '"]'); if (n9) window.scrollTo({ top: n9.getBoundingClientRect().top + window.scrollY - 76, behavior: "smooth" }); } } return; }
@@ -3377,7 +3448,7 @@ batDau();
 
 <script>
 (function() {
-  var BAN = "cdb9db0ae677", luc = 0, an = 0;
+  var BAN = "45f1c6ac7f71", luc = 0, an = 0;
   function ranh() {   /* chỉ tải lại khi khách không làm dở: đang ở danh sách, không mở khung, không mở chat, không gõ; đã chọn ngày thì chỉ khi rời app trên 30 phút */
     var sh = document.getElementById("sheet"), ga = document.getElementById("gallery"), f = document.activeElement;
     if (S.view !== "list" || (sh && !sh.hidden) || (ga && !ga.hidden) || (typeof CHAT !== "undefined" && CHAT.mo)) return false;
