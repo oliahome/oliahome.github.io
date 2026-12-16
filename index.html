@@ -1317,6 +1317,14 @@ html body .top .pill .nut-email .ne-logo{width:26px;height:26px;border-radius:50
 html body .hero-ph.co-yt{position:relative}html body .co-yt .yt{z-index:2}html body .co-yt .yt-f{position:absolute;inset:0;z-index:1}html body .co-yt>.yt-lop{position:absolute;inset:0;z-index:3;display:none;background:none!important}html body .co-yt.yt-chay>.yt-lop{display:block}html body .yt-chay .yt{opacity:0;pointer-events:none;transition:opacity .35s}html body .yt-lop .yt-dung{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;cursor:pointer}html body .yt-lop .yt-tieng{position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;cursor:pointer}html body .yt-lop .yt-tieng:hover{background:rgba(0,0,0,.7)}html body .yt-cho .yt-nut{animation:ytCho 1s ease-in-out infinite alternate}@keyframes ytCho{to{opacity:.35}}
 html body .hero-ph.co-yt{overflow:hidden}html body .co-yt.yt-san>.yt{pointer-events:none}html body .co-yt.yt-san>.yt-f{transform:scale(2.4)}
 html body .co-yt.yt-ngam .yt-nut{opacity:0}html body .co-yt.yt-ngam .yt{cursor:default}html body .co-yt .yt img{opacity:1}
+/* Lịch trình 1 khung: phần chọn ngày và lịch nối liền, chung viền chung nền */
+html body #anGi .kb-hop:has(+.kb-bq),html body #anGi .kb-hop:has(+.kb-khung>.kbn1){border-bottom:0;border-radius:26px 26px 0 0;padding-bottom:8px}
+html body #anGi.a9 .kb-hop+.kb-bq,html body #anGi.a9 .kb-hop+.kb-khung>.kbn1>.a9-kb{margin:0 auto;border:1px solid #ecd9b4;border-top:0;border-radius:0 0 26px 26px;background:#fdf7ea;box-shadow:none}
+html body #anGi.a9 .kb-hop+.kb-khung>.kbn1{margin-top:0}
+html body #anGi.a9 .kb-hop+.kb-khung>.kbn1>.a9-kb{margin:0;padding:4px 14px 14px}
+html body #anGi.a9 .kb-hop+.kb-khung>.kbn1 .a9-lt-h{padding-top:10px;border-top:1px solid #ecd9b4}
+html body #anGi.a9 .kb-hop+.kb-khung>.kbn1 .a9-kbl li{border-bottom-color:#e6d2b0}
+html body #anGi.a9 .kb-hop+.kb-bq>.bq-n:first-child{border-top:1px solid #ecd9b4}
 </style>
 
 </head>
@@ -3448,7 +3456,7 @@ batDau();
 
 <script>
 (function() {
-  var BAN = "4dc9cab2cf92", luc = 0, an = 0;
+  var BAN = "32b37819ab8e", luc = 0, an = 0;
   function ranh() {   /* chỉ tải lại khi khách không làm dở: đang ở danh sách, không mở khung, không mở chat, không gõ; đã chọn ngày thì chỉ khi rời app trên 30 phút */
     var sh = document.getElementById("sheet"), ga = document.getElementById("gallery"), f = document.activeElement;
     if (S.view !== "list" || (sh && !sh.hidden) || (ga && !ga.hidden) || (typeof CHAT !== "undefined" && CHAT.mo)) return false;
