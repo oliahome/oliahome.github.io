@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <script>if(location.protocol==="http:"&&/oliadalat\.com$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
-<meta name="olia-ban" content="67336c3655">
+<meta name="olia-ban" content="1d9ef18660">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -2227,7 +2227,7 @@ function tbAgNho(t) { var a = tbAgTen(t); return a ? '<span class="tb-ag-nho" ti
 function tbBoAg(x) { return String(x || "").split("\n").map(function(l) { return l.split(/\s*·\s*/).filter(function(p) { return !TB_AG.test(p.trim()); }).join(" · "); }).join("\n"); }
 /** ngày in–out (12–13/12) lấy từ nội dung -> đặt thay chữ OLIA, bỏ khỏi dòng dưới */
 var TB_NGAY = /(\d{1,2}(?:\/\d{1,2})?–\d{1,2}\/\d{1,2})/;
-function tbNgay(t) { if (tbPhongDong(t)) return ""; var m = (tbGon(t.ct) + "\n" + tbGon(t.chiTiet || "")).match(TB_NGAY); return m ? m[1] : ""; }
+function tbNgay(t) { if (t.nhom === "abHo" || tbPhongDong(t)) return ""; var m = (tbGon(t.ct) + "\n" + tbGon(t.chiTiet || "")).match(TB_NGAY); return m ? m[1] : ""; }
 function tbBoNgay(x) { return String(x || "").split("\n").map(function(l) { return l.split(/\s*·\s*/).filter(function(p) { return !/^\d{1,2}(?:\/\d{1,2})?–\d{1,2}\/\d{1,2}$/.test(p.trim()); }).join(" · "); }).join("\n"); }
 /** chi tiết bỏ tên phòng (đã có ở vòng tròn bên trái) */
 function tbBoPhong(x) { var ph = ((Q.d && Q.d.phong) || []).map(function(p) { return String(p.id || p.ten || "").trim().toLowerCase(); });
@@ -2259,7 +2259,7 @@ try { TB.ds = JSON.parse(localStorage.getItem("olia_tb") || "[]"); TB.daCo = JSO
 function tbDaThue(t) { if (!/^(Khách mới nhập|Thêm phòng|Tự nhập thuế)/i.test(t.tieu || "")) return false; var m = String(t.ct || "").match(/(?:^|[·(\s])([A-Za-z]{2,4}\.\d{3,4}[A-Za-z0-9]*)(?=\s*(?:\)|·|$))/); if (!m) return false;
   var ds = [].concat((window.NH && NH.bang && NH.bang.ds) || [], (Q.lich && Q.lich.ds) || []);
   return ds.some(function(r) { return String(r.code || "").trim() === m[1] && r.thue1; }); }
-function tbHet(t) { var hn = Q.d && Q.d.homNay; return tbDaThue(t) || (t.het && Date.now() > t.het) || (t.mo && t.mo[0] === "mai" && hn && t.mo[1] <= hn && !t.nhom); }
+function tbHet(t) { var hn = Q.d && Q.d.homNay; if (/^(Airbnb: không đọc được lịch phòng|Airbnb chưa lấy lịch Olia phòng)/.test(t.tieu || "")) return true;   /* kiểu báo cũ từng phòng: nay gộp 1 thông báo */ return tbDaThue(t) || (t.het && Date.now() > t.het) || (t.mo && t.mo[0] === "mai" && hn && t.mo[1] <= hn && !t.nhom); }
 /** ⏱ đồng hồ đếm ngược tới giờ nhận phòng (h:mm:ss), chạy mỗi giây */
 function tbDem(het) { var c = Math.max(0, Math.floor((het - Date.now()) / 1000)), h = Math.floor(c / 3600), m = Math.floor(c % 3600 / 60), g = c % 60; return "⏱ " + h + ":" + (m < 10 ? "0" : "") + m + ":" + (g < 10 ? "0" : "") + g; }
 setInterval(function() { document.querySelectorAll(".tb-dem[data-het]").forEach(function(e) { e.textContent = tbDem(+e.dataset.het); }); }, 1000);
@@ -2448,6 +2448,7 @@ function tbMoCho(t) { var m = t.mo || [];
       if (!r && ++n2 < 60) return; clearInterval(cho2); if (r) nhayDong(r.dong); }, 150); return; }
   if (t.dem || /^den\|/.test(t.nhom || "")) { Q.tab = "tl"; ve(); return; }   // 🛎 thông báo khách đến -> nhảy qua Lịch phòng
   if (m[0] === "mai") { khachMai(m[1]); return; }
+  if (m[0] === "ical") { tbDongHet(); moICal(); return; }
   if (!m.length && t.loai === "airbnb" && /Trùng phòng/.test(t.tieu || "")) {   // thông báo cũ chưa có mã dòng: tìm theo tên + tháng trong nội dung
     var mt = String(t.ct || "").match(/(\d{2})\/(\d{2})→.*?trùng đơn (.+?) \(/);
     if (mt) { var th0 = Q.d.homNay.slice(0, 4), thg = Number(mt[2]) < Number(Q.d.homNay.slice(5, 7)) - 6 ? String(Number(th0) + 1) : th0, th = thg + "-" + mt[2], ten = mt[3].trim();
@@ -2800,12 +2801,12 @@ window.addEventListener("resize", function() {
 });
 /* 4 tab chính: Lịch · Sổ booking · Tiền · Chat (tab cũ vẫn mở được từ menu) */
 var TAB_NHOM = { tl: "tl", don: "don", nhap: "so", ds: "so", cho: "tien", thue: "tien", thuchi: "tien", chart: "tien", chat: "chat" };
-var IC_TAB = {   // icon tab chính: to, nhìn là hiểu, không cần chữ
-  tl: '<svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></g><g fill="currentColor"><circle cx="8" cy="13.5" r="1.2"/><circle cx="12" cy="13.5" r="1.2"/><circle cx="16" cy="13.5" r="1.2"/><circle cx="8" cy="17.3" r="1.2"/><circle cx="12" cy="17.3" r="1.2"/></g></svg>',
-  so: '<svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h11.5A1.5 1.5 0 0 1 19 4.5v15a1.5 1.5 0 0 1-1.5 1.5H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8.5 3v18M11.5 8h4.5M11.5 12h4.5M11.5 16h3"/></g></svg>',
-  tien: '<svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/></g><text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" font-family="system-ui,sans-serif">₫</text></svg>',
-  chat: '<svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5l1.3-3.8A8 8 0 1 1 8.6 19z"/></g><g fill="currentColor"><circle cx="8.6" cy="11.5" r="1.2"/><circle cx="12.6" cy="11.5" r="1.2"/><circle cx="16.6" cy="11.5" r="1.2"/></g></svg>',
-  don: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l-4 9M7 12h8l2 9H5z"/></g></svg>'
+var IC_TAB = {   // icon tab chính: cùng cỡ 25px, cùng nét mảnh 1.4
+  tl: '<svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.8"/><path d="M3.5 9.7h17M8 3v3.6M16 3v3.6"/></g><g fill="currentColor"><circle cx="8" cy="13.3" r=".9"/><circle cx="12" cy="13.3" r=".9"/><circle cx="16" cy="13.3" r=".9"/><circle cx="8" cy="16.9" r=".9"/><circle cx="12" cy="16.9" r=".9"/></g></svg>',
+  so: '<svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="2.4"/><path d="M8.3 3.5v17M11.5 8.2h4.8M11.5 12h4.8M11.5 15.8h3"/></g></svg>',
+  tien: '<svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.6"/><circle cx="11.7" cy="12.4" r="1.9"/><path d="M13.6 8.2v6.1M12.2 9.3h2.8M9.9 16.2h3.7"/></g></svg>',
+  chat: '<svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 20.3l1.5-4.2A8.4 8.4 0 1 1 8.3 19.2z"/></g><g fill="currentColor"><circle cx="8.8" cy="11.8" r=".9"/><circle cx="12.5" cy="11.8" r=".9"/><circle cx="16.2" cy="11.8" r=".9"/></g></svg>',
+  don: '<svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16.8 3.2l-4.3 8M8.6 10.6l7.6 4M8.6 10.6c-1.4 2.7-3 4.4-5.1 5.6 2.6 2.4 5.7 3.9 9.4 4.5 1.5-1.6 2.6-3.6 3.3-6.1M8.3 19.2c.9-.9 1.6-1.9 2.1-3"/></g></svg>'
 };
 function veTabs() {
   var nhom = TAB_NHOM[Q.tab] || Q.tab;
@@ -6018,8 +6019,8 @@ function moICal() {
     '<p class="sm muted">Đơn <b>Book / Done</b> đặt qua web, Facebook… cũng tự chặn trên Airbnb. Đơn <b>Keep</b> (chờ cọc) và đơn huỷ thì không chặn.</p></div>' +
     '<div class="sec"><h3>1️⃣ Airbnb → Olia (chặn ngày đã đặt trên Airbnb)</h3><p class="sm">Trên Airbnb: <b>Lịch → Tình trạng còn phòng → Kết nối lịch → Xuất lịch</b>, chép link .ics của từng phòng rồi dán vào ô <b>ICAL_&lt;Phòng&gt;</b> trong sheet ⚙️ Cài đặt web. Web đọc lại mỗi 15 phút.</p>' +
     ds.map(function(x) { return '<div class="kv"><span>' + esc(x.ten) + "</span><span>" + (x.nhap ? '<span class="ok-t">✓ đã có link</span>' : '<span class="muted">chưa có link</span>') + "</span></div>"; }).join("") + "</div>" +
-    '<div class="sec"><h3>2️⃣ Olia → Airbnb (chặn ngày khách đặt qua web, Facebook…)</h3><p class="sm">Trên Airbnb: <b>Kết nối lịch → Nhập lịch</b>, dán link của đúng phòng bên dưới. Link chỉ hoạt động sau khi web được triển khai công khai.</p>' +
-    ds.map(function(x) { return '<div class="fld">' + esc(x.ten) + '<div style="display:flex;gap:6px"><input readonly value="' + esc(x.xuat) + '" onclick="this.select()"><button class="btn" data-act="chep" data-v="' + esc(x.xuat) + '">Chép</button></div></div>'; }).join("") + "</div></div>";
+    '<div class="sec"><h3>2️⃣ Olia → Airbnb (chặn ngày khách đặt qua web, Facebook…)</h3><p class="sm">Trên Airbnb: <b>Kết nối lịch → Nhập lịch</b>, dán link của đúng phòng bên dưới.</p>' +
+    ds.map(function(x) { return '<div class="fld">' + esc(x.ten) + (x.nhap ? '<div class="sm ' + (x.keo ? "muted" : "ab-canh") + '" style="margin:2px 0 5px' + (x.keo ? "" : ";color:#d9902f") + '">' + (x.keo ? "✓ Airbnb tải lịch lần cuối " + new Date(x.keo).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "numeric" }) : "⚠ Chưa thấy Airbnb tải lịch này") + ((x.ho || []).length ? "<br>Airbnb còn mở bán: <b>" + esc(x.ho.join(", ")) + "</b>" : "") + "</div>" : "") + '<div style="display:flex;gap:6px"><input readonly value="' + esc(x.xuat) + '" onclick="this.select()"><button class="btn" data-act="chep" data-v="' + esc(x.xuat) + '">Chép</button></div></div>'; }).join("") + "</div></div>";
   var dr = $("#drawer"); dr.innerHTML = h; dr.hidden = false;
 }
 
