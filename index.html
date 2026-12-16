@@ -1325,6 +1325,31 @@ html body #anGi.a9 .kb-hop+.kb-khung>.kbn1>.a9-kb{margin:0;padding:4px 14px 14px
 html body #anGi.a9 .kb-hop+.kb-khung>.kbn1 .a9-lt-h{padding-top:10px;border-top:1px solid #ecd9b4}
 html body #anGi.a9 .kb-hop+.kb-khung>.kbn1 .a9-kbl li{border-bottom-color:#e6d2b0}
 html body #anGi.a9 .kb-hop+.kb-bq>.bq-n:first-child{border-top:1px solid #ecd9b4}
+/* Khách nói gì: đủ rộng thì tiêu đề, điểm và điểm từng phòng nằm chung 1 dòng */
+/* từ 6 phòng có điểm thì cần màn rộng hơn mới đủ 1 dòng */
+@media (min-width:1000px) and (max-width:1139px){html body main .wrap.dg:has(>.dg-ab):not(:has(>.dg-ab>:nth-child(6))){display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}html body main .wrap.dg:has(>.dg-ab):not(:has(>.dg-ab>:nth-child(6)))>.dg-dau{display:contents}html body main .wrap.dg:has(>.dg-ab):not(:has(>.dg-ab>:nth-child(6))) .dg-tong{flex:none;order:1}html body main .wrap.dg:has(>.dg-ab):not(:has(>.dg-ab>:nth-child(6)))>.dg-ab{order:2;flex:1 1 0;min-width:0;grid-auto-columns:auto}html body main .wrap.dg:has(>.dg-ab):not(:has(>.dg-ab>:nth-child(6)))>.dg-ab>*{padding:8px 10px;text-align:center}html body main .wrap.dg:has(>.dg-ab):not(:has(>.dg-ab>:nth-child(6))) .dg-viet{order:3;margin-left:0}html body main .wrap.dg:has(>.dg-ab):not(:has(>.dg-ab>:nth-child(6)))>.dg-ds{order:4;flex:0 0 100%;min-width:0}}
+@media (min-width:1140px){html body main .wrap.dg:has(>.dg-ab){display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}html body main .wrap.dg:has(>.dg-ab)>.dg-dau{display:contents}html body main .wrap.dg:has(>.dg-ab) .dg-tong{flex:none;order:1}html body main .wrap.dg:has(>.dg-ab)>.dg-ab{order:2;flex:1 1 0;min-width:0;grid-auto-columns:auto}html body main .wrap.dg:has(>.dg-ab)>.dg-ab>*{padding:8px 10px;text-align:center}html body main .wrap.dg:has(>.dg-ab) .dg-viet{order:3;margin-left:0}html body main .wrap.dg:has(>.dg-ab)>.dg-ds{order:4;flex:0 0 100%;min-width:0}}
+/* nút chat nằm trên thanh đầu trang, khung chat thả xuống ngay dưới thanh */
+html body .top .pill{padding-right:5px}
+html body .top .pill .nut-chat{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;min-width:42px;height:40px;margin:0 0 0 6px;padding:1px 4px 2px;border:1px solid #e6dfd4;border-radius:8px 20px 20px 8px;background:#fff;cursor:pointer;font:inherit}
+html body .top .pill .nut-chat .oi{width:21px;height:21px;vertical-align:0}html body .top .pill .nut-chat small{font-size:10px;line-height:13px;font-weight:600;color:#7a4a2a}
+html body .top .pill .nut-chat::before{content:"";position:absolute;inset:-6px -2px}html body .top .pill .nut-chat:hover{background:#fdf4e6}html body .top .pill .nut-chat:focus-visible{outline:2px solid #c07a3a;outline-offset:1px}
+html body .chat-noi,html body.has-mbar .chat-noi{display:block!important;top:74px;bottom:auto;transform:none!important;opacity:1!important;pointer-events:none;right:16px;left:16px}
+html body .chat-noi .chat-p{position:absolute;inset:0 auto auto 0;width:min(360px,100%);max-height:calc(100dvh - 90px);pointer-events:auto}
+html body .chat-noi .chat-p[hidden]{display:none!important}
+@media (max-width:560px){html body .chat-noi,html body.has-mbar .chat-noi{left:8px;right:8px}html body .chat-noi .chat-p{width:100%}}
+@media (max-width:900px){html:not(.kin-dat) body .top .pill .nut-chat{min-width:34px;width:34px;margin-left:2px;padding:0}html:not(.kin-dat) body .top .pill .nut-chat small{display:none}}
+/* Bảng giá chung 1 khung: một cột thì hàng tên dịp chỉ hiện 1 lần trên đầu, máy tính chia 3 cột có vạch ngăn */
+html body .wrap.bg .bg-g{gap:0;border:1px solid #ecd9b4;border-radius:26px;background:#fdf7ea;overflow:hidden;margin-top:6px}
+html body .wrap.bg .bg-g .bg-c{background:none;border-radius:0}
+@media (max-width:959px){html body .wrap.bg .bg-g{grid-template-columns:minmax(0,1fr);padding:4px 0}html body .wrap.bg .bg-g .bg-c{padding:9px 14px 5px}html body .wrap.bg .bg-g .bg-c+.bg-c{border-top:1px solid #ecd9b4}html body .wrap.bg .bg-g .bg-c+.bg-c .bg-cot{display:none!important}html body .wrap.bg .bg-g .bg-c:first-child .bg-cot{order:-1;margin-bottom:7px}html body .wrap.bg .bg-g h3{margin-bottom:2px}}
+@media (min-width:960px){html body .wrap.bg .bg-g{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));padding:4px 0}html body .wrap.bg .bg-g .bg-c+.bg-c{border-left:1px solid #ecd9b4}}
+/* nền đen đổi sang nâu đậm */
+html body .chips .chip[aria-pressed="true"],html body .chips.loc4 .chip[aria-pressed="true"]{background:#4a2c17;border-color:#4a2c17;color:#fff8ec}
+html body .chips.loc4 .chip[aria-pressed="true"] .oi .net{stroke:#ffe9c9}html body .chips.loc4 .chip[aria-pressed="true"] .oi .nang{opacity:.28}
+html body .btn.dark,html body .toast,html body .dd.s span,html body .dd.e span{background:#4a2c17}
+@media (max-width:400px){html:not(.kin-dat) body .top .pill .nut-chat{width:31px;min-width:31px}html:not(.kin-dat) body .top .pill .pill-seg{padding:0 5px}html:not(.kin-dat) body .top .pill button.pill-seg[data-act="openSearch"]{padding:0 2px 0 6px}html:not(.kin-dat) body .top .pill .pill-wc{min-width:34px}}
+@media (max-width:400px){html[lang="en"]:not(.kin-dat) body .top .pill #pillDate{font-size:12px;letter-spacing:-.2px}html[lang="en"]:not(.kin-dat) body .top .pill .pill-seg{padding:0 4px;font-size:13px}}
 </style>
 
 </head>
@@ -1339,6 +1364,7 @@ html body #anGi.a9 .kb-hop+.kb-bq>.bq-n:first-child{border-top:1px solid #ecd9b4
         <button type="button" class="pill-seg" data-act="openGuest"><span id="pillGuest">2 khách</span></button>
         <button type="button" class="pill-seg pill-wc" data-act="openWc" id="pillWc"><span>WC</span></button>
         <span class="pill-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+        <button type="button" class="nut-chat" id="nutChat" data-act="chatMo" aria-label="Chat với Olia"></button>
       </div>
       <div class="top-r" id="topR"></div>
     </div>
@@ -1798,11 +1824,11 @@ function ngNgan(k) { return Number(k.slice(8)) + "/" + Number(k.slice(5, 7)); }
 function capNhatPill() { var kin = khoaKin(); document.documentElement.classList.toggle("kin-dat", kin);
   if (kin) { S.vao = S.ra = ""; S.chonKhach = false; S.doan = null; }
   veNutEmail(); var hep = $("#pill").clientWidth < 480;
-  $("#pillDate").textContent = hep && S.vao ? ngNgan(S.vao) + " – " + (S.ra ? ngNgan(S.ra) : "?") : khoangNgay(); var gc = $("#pillGhi"), e0 = laEN(), n0 = S.vao && S.ra ? soDem(S.vao, S.ra) : 0;
+  $("#pillDate").textContent = hep && S.vao ? (S.ra && S.ra.slice(0, 7) === S.vao.slice(0, 7) ? Number(S.vao.slice(8)) : ngNgan(S.vao)) + "–" + (S.ra ? ngNgan(S.ra) : "?") : khoangNgay(); var gc = $("#pillGhi"), e0 = laEN(), n0 = S.vao && S.ra ? soDem(S.vao, S.ra) : 0;
   if (gc) gc.textContent = !n0 ? (S.vao ? (e0 ? "Now pick check-out" : "Chọn tiếp ngày trả phòng") : (e0 ? "then guests → room ideas" : "rồi số khách → gợi ý phòng"))
     : S.chonKhach ? n0 + (e0 ? (n0 > 1 ? " nights" : " night") + " · see ideas" : " đêm · đã gợi ý phòng") : (e0 ? "Pick guests → room ideas" : "Chọn khách → gợi ý phòng");
   if (gc && hep && !kin) gc.textContent = !n0 ? (S.vao ? (e0 ? "pick check-out" : "chọn ngày trả") : (e0 ? "then guests" : "rồi số khách")) : S.chonKhach ? n0 + (e0 ? (n0 > 1 ? " nights" : " night") : " đêm") : (e0 ? "pick guests" : "chọn số khách");
-  if (kin) { $("#pillDate").textContent = e0 ? "Web booking closed" : "Tạm khoá đặt qua web"; if (gc) gc.textContent = e0 ? "please contact our page" : "vui lòng liên hệ fanpage"; }
+  if (kin) { $("#pillDate").textContent = hep ? (e0 ? "Booking closed" : "Tạm khoá web") : e0 ? "Web booking closed" : "Tạm khoá đặt qua web"; if (gc) gc.textContent = e0 ? "please contact our page" : "vui lòng liên hệ fanpage"; }
   var nk = S.nl + S.te; $("#pillGuest").innerHTML = (laEN() ? nk + (nk > 1 ? " guests" : " guest") : nk + " khách") + (S.eb ? "<small>+ " + S.eb + (laEN() ? " infant" : " em bé") + "</small>" : "");
   var w = $("#pillWc"), en = laEN(), t = S.gyWc === "rieng" ? (en ? "Private" : "Riêng") : S.gyWc === "chung" ? (en ? "Shared" : "Chung") : (en ? "Any" : "Tất cả");
   if (w) { w.innerHTML = S.gyWc || S.wcXong ? "<small>" + (en ? "Bath" : "WC") + "</small><span>" + t + "</span>" : "<span>" + (en ? "Bath" : "WC") + "</span>"; w.setAttribute("aria-label", (en ? "Bathroom: " : "Chọn loại WC: ") + t); w.classList.toggle("co-chon", !!(S.gyWc || S.wcXong)); } }
@@ -3084,8 +3110,9 @@ try { var ke0 = JSON.parse(localStorage.getItem("olia_khach") || "null"); if (ke
 function veNutEmail() {   /* đăng nhập rồi: biểu tượng thư đổi thành logo Olia */
   var b = $("#nutEmail"); if (!b) return;
   var en = laEN(), ql = !!(S.d && (S.d.ql || S.qlKhach)), em = S.d && S.d.ql && S.d.ql.email || (ql ? "" : KE.e), lg = $("#logoImg");
-  b.innerHTML = ((ql || KE.e) && lg ? '<img class="ne-logo" src="' + lg.src + '" alt="" width="26" height="26">' : oi("thu")) + "<small>" + (ql ? (en ? "Manager" : "Quản lý") : KE.e ? (en ? "My stay" : "Đơn tôi") : en ? "Sign in" : "Đăng nhập") + "</small>";
+  b.innerHTML = ((ql || KE.e) && lg ? '<img class="ne-logo" src="' + lg.src + '" alt="" width="26" height="26">' : oi("thu")) + "<small>" + (ql || KE.e ? "Sign out" : "Login") + "</small>";
   b.classList.toggle("da-vao", ql || !!KE.e);
+  var c = $("#nutChat"); if (c) { if (!c.firstChild) c.innerHTML = oi("chat") + '<small>Chat</small><i class="chat-dot" id="chatDot" hidden></i>'; c.title = en ? "Chat with Olia" : "Chat với Olia"; c.setAttribute("aria-label", c.title); }
   b.setAttribute("aria-label", ql || KE.e ? (en ? "Signed in" : "Đã đăng nhập") + (em ? " · " + em : "") : en ? "Sign in with email" : "Đăng nhập bằng email"); b.title = b.getAttribute("aria-label");
 }
 function moEmail() { if (S.d && (S.d.ql || S.qlKhach)) return moQL(); if (KE.e) return donToi(); veEmail(); }
@@ -3202,14 +3229,8 @@ function veNutChat() {
   if (!CHAT.ma) { CHAT.ma = (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 24); try { localStorage.setItem("olia_chat", CHAT.ma); } catch (e) {} }
   var d = document.createElement("div");
   d.className = "chat-noi";
-  d.innerHTML = '<div class="chat-p" id="chatP" hidden role="dialog" aria-label="Chat với Olia"></div>' +
-    '<button class="chat-b olia" data-act="chatMo" aria-label="Chat với Olia" title="Chat với Olia"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4.5 18.5l1.2-3.6A7.5 7.5 0 1 1 9 18.1z"/><path stroke="#fff" stroke-width="2" stroke-linecap="round" d="M8.6 11.5h.01M12 11.5h.01M15.4 11.5h.01"/></svg><i class="chat-dot" id="chatDot" hidden></i></button>';
+  d.innerHTML = '<div class="chat-p" id="chatP" hidden role="dialog" aria-label="Chat với Olia"></div>';   /* nút mở chat nằm trên thanh đầu trang (#nutChat), không nổi che nội dung nữa */
   document.body.appendChild(d);
-  var y0 = window.scrollY, hen;
-  window.addEventListener("scroll", function() { var y = window.scrollY, p = $("#chatP"); if (p && !p.hidden) { y0 = y; return; }
-    if (y > y0 + 8 && y > 160) document.body.classList.add("chat-an"); else if (y < y0 - 8 || y < 160) document.body.classList.remove("chat-an");
-    if (Math.abs(y - y0) > 8) y0 = y;
-    clearTimeout(hen); hen = setTimeout(function() { if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) document.body.classList.remove("chat-an"); }, 250); }, { passive: true });
 }
 function veChat() {
   var c = S.d.cd, p = $("#chatP"); if (!p) return;
@@ -3302,8 +3323,9 @@ function taiChat(im) {
   }).layChat(CHAT.ma);
 }
 function moChat() {
-  document.body.classList.remove("chat-an");   /* nút nổi đang ẩn do cuộn thì hiện lại, không thì chat mở mà trong suốt */
-  CHAT.mo = true; var p = $("#chatP"); p.hidden = false; veChat(); if (CHAT.ten) taiChat();
+  CHAT.mo = true; var p = $("#chatP"); p.hidden = false; veChat();
+  var nc = $("#nutChat"); p.style.left = nc && window.innerWidth > 560 ? Math.max(0, nc.getBoundingClientRect().right - p.offsetWidth - 16) + "px" : "";   /* canh mép phải khung theo nút Chat */
+  if (CHAT.ten) taiChat();
   clearInterval(CHAT.hen); CHAT.hen = setInterval(function() { if (CHAT.ten && !document.hidden) taiChat(true); }, 5000);
 }
 function dongChat() { CHAT.mo = false; $("#chatP").hidden = true; clearInterval(CHAT.hen); CHAT.hen = setInterval(function() { if (CHAT.ten && !document.hidden) taiChat(true); }, 45000); }
@@ -3456,7 +3478,7 @@ batDau();
 
 <script>
 (function() {
-  var BAN = "32b37819ab8e", luc = 0, an = 0;
+  var BAN = "d6a8cbbe4af8", luc = 0, an = 0;
   function ranh() {   /* chỉ tải lại khi khách không làm dở: đang ở danh sách, không mở khung, không mở chat, không gõ; đã chọn ngày thì chỉ khi rời app trên 30 phút */
     var sh = document.getElementById("sheet"), ga = document.getElementById("gallery"), f = document.activeElement;
     if (S.view !== "list" || (sh && !sh.hidden) || (ga && !ga.hidden) || (typeof CHAT !== "undefined" && CHAT.mo)) return false;
