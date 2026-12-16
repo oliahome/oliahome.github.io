@@ -1311,6 +1311,9 @@ html body .dg .dg-ab{gap:0;border:1px solid #ecd9b4;border-radius:16px;backgroun
 html body .ql-bao{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 4px;padding:8px 8px 8px 14px;border:1px solid #cfdcc8;border-radius:16px;background:#f3f8f0;color:#2f4a2a;font-size:14px;line-height:1.35}html body .ql-bao span{min-width:0;text-wrap:pretty}html body .ql-bao button{flex:none;min-height:40px;padding:0 14px;border:1px solid #b9ccb0;border-radius:99px;background:#fff;color:#2f4a2a;font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}
 html body .em-ql{padding:10px 0 4px;text-align:center}html body .em-ql p{margin:0 0 8px;line-height:1.45}html body .em-ql .gg-nut{display:flex;justify-content:center;min-height:44px}html body .em-ql>button{display:block;margin:10px auto 0;min-height:44px;padding:0 14px;border:0;background:none;color:#7a5a34;font:inherit;font-size:15px;font-weight:600;cursor:pointer}html body .em-ql>a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 html.tc-khoa body [data-act="traCuu"],html.tc-khoa body .tc-link{display:none!important}
+html body .em-ql{max-width:420px;margin:0 auto}html body .em-ql .em-ok{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid #cfdcc8;border-radius:16px;background:#f3f8f0;color:#2f4a2a;text-align:left}html body .em-ok i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#4d8a43;color:#fff;font-style:normal;font-weight:700}html body .em-ok span{min-width:0}html body .em-ok b{display:block;overflow-wrap:anywhere}html body .em-ok small{display:block;margin-top:2px;font-size:13px;line-height:1.35}html body .em-ql>button.em-chon{display:block;width:100%;margin:0;min-height:50px;background:linear-gradient(90deg,#cb7b3c,#dfa54c);color:#fff;border-radius:14px}html body .em-ql .em-mo{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:10px;border:1px solid #e3c9a4;border-radius:14px;color:#7a5a34;font-weight:600;text-decoration:none}html body .em-2{display:flex;justify-content:center;gap:8px;margin-top:8px}html body .em-2 button{min-height:44px;padding:0 12px;border:0;background:none;color:#7a5a34;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+@media (min-width:700px){html body #sheet .sheet-box:has(.em-ql){width:min(460px,92vw);max-width:460px;justify-self:center;align-self:center;border-radius:22px;padding:20px 22px 14px!important}}
+html body .top .pill .nut-email .ne-logo{width:26px;height:26px;border-radius:50%;object-fit:cover;display:block}@media (min-width:901px){html body .top .pill .nut-email .ne-logo{width:23px;height:23px}}html.kin-dat body .top .pill .nut-email .ne-logo{width:23px;height:23px}html body .top .pill .cum-nn .nut-email.da-vao::after{top:3px;right:3px}
 </style>
 
 </head>
@@ -3066,19 +3069,29 @@ function timTC(q) {
 /* ---------- ✉️ đăng nhập bằng email qua Google: nhớ email trên máy -> xem đơn theo email đó ---------- */
 var KE = { e: "" };
 try { var ke0 = JSON.parse(localStorage.getItem("olia_khach") || "null"); if (ke0 && ke0.e) KE.e = String(ke0.e); } catch (e) {}
-function veNutEmail() {
+function veNutEmail() {   /* đăng nhập rồi: biểu tượng thư đổi thành logo Olia */
   var b = $("#nutEmail"); if (!b) return;
-  b.innerHTML = oi("thu") + "<small>" + (S.d && (S.d.ql || S.qlKhach) ? (laEN() ? "Manager" : "Quản lý") : KE.e ? (laEN() ? "My stay" : "Đơn tôi") : laEN() ? "Sign in" : "Đăng nhập") + "</small>";
-  b.classList.toggle("da-vao", !!KE.e);
-  b.setAttribute("aria-label", KE.e ? (laEN() ? "Your bookings, signed in as " : "Đơn của bạn, đang đăng nhập ") + KE.e : laEN() ? "Sign in with email" : "Đăng nhập bằng email"); b.title = b.getAttribute("aria-label");
+  var en = laEN(), ql = !!(S.d && (S.d.ql || S.qlKhach)), em = S.d && S.d.ql && S.d.ql.email || (ql ? "" : KE.e), lg = $("#logoImg");
+  b.innerHTML = ((ql || KE.e) && lg ? '<img class="ne-logo" src="' + lg.src + '" alt="" width="26" height="26">' : oi("thu")) + "<small>" + (ql ? (en ? "Manager" : "Quản lý") : KE.e ? (en ? "My stay" : "Đơn tôi") : en ? "Sign in" : "Đăng nhập") + "</small>";
+  b.classList.toggle("da-vao", ql || !!KE.e);
+  b.setAttribute("aria-label", ql || KE.e ? (en ? "Signed in" : "Đã đăng nhập") + (em ? " · " + em : "") : en ? "Sign in with email" : "Đăng nhập bằng email"); b.title = b.getAttribute("aria-label");
 }
 function moEmail() { if (S.d && (S.d.ql || S.qlKhach)) return moQL(); if (KE.e) return donToi(); veEmail(); }
 /* quản lý đang đăng nhập trên máy này · laKhachQL: email chỉ được cấp quyền trang khách, không vào /ql */
 function laKhachQL() { try { return !localStorage.getItem("olia_phien") && !!localStorage.getItem("olia_phien_khach"); } catch (e) { return false; } }
-function raKhachQL() { try { localStorage.removeItem("olia_phien_khach"); sessionStorage.removeItem("olia_nhu_khach"); } catch (e) {} location.reload(); }
+function raKhachQL() {   /* đăng xuất trên máy này (cả trang quản lý) */
+  var xong = function() { try { ["olia_phien", "olia_phien_khach", "olia_kd_ql"].forEach(function(k) { localStorage.removeItem(k); }); sessionStorage.removeItem("olia_nhu_khach"); } catch (e) {} location.reload(); }, p = "";
+  try { p = localStorage.getItem("olia_phien") || ""; } catch (e) {}
+  if (!laKhachQL() && !confirm(laEN() ? "Sign out of the admin page on this device too?" : "Đăng xuất luôn cả trang quản lý trên máy này?")) return;
+  if (p) goi("apiQL", [p, "dangXuat", []], xong, xong); else xong();
+}
 function moQL() {
-  var en = laEN();
-  moSheet('<div class="sheet-h"><h3>🔑 ' + (en ? "Olia manager" : "Quản lý Olia") + '</h3><button class="x" data-act="close" aria-label="' + (en ? "Close" : "Đóng") + '">×</button></div><div class="em-ql">' + (laKhachQL() ? "" : '<a class="btn" href="/ql">' + (en ? "Open admin page" : "Mở trang quản lý") + "</a>") + '<button type="button" onclick="doiNhuKhach()">' + (S.qlKhach ? (en ? "Back to manager view" : "Về chế độ quản lý") : (en ? "View as guest" : "Xem như khách")) + "</button>" + (laKhachQL() ? '<button type="button" onclick="raKhachQL()">' + (en ? "Sign out" : "Đăng xuất") + "</button>" : "") + "</div>");
+  var en = laEN(), em = S.d.ql && S.d.ql.email;
+  moSheet('<div class="sheet-h"><h3>' + (en ? "You are signed in" : "Bạn đã đăng nhập") + '</h3><button class="x" data-act="close" aria-label="' + (en ? "Close" : "Đóng") + '">×</button></div><div class="em-ql">' +
+    '<p class="em-ok"><i aria-hidden="true">✓</i><span><b>' + esc(em || (en ? "Olia manager" : "Quản lý Olia")) + "</b><small>" + (S.qlKhach ? (en ? "Viewing as guest" : "Đang xem như khách") : en ? "You can see free rooms and book while the web is closed" : "Xem phòng trống và chọn phòng được dù web đang khoá khách") + "</small></span></p>" +
+    '<button class="btn em-chon" data-act="close">' + (en ? "Choose a room" : "Xem và chọn phòng") + "</button>" +
+    (laKhachQL() ? "" : '<a class="em-mo" href="/ql">' + (en ? "Open admin page" : "Mở trang quản lý") + "</a>") +
+    '<div class="em-2"><button type="button" onclick="doiNhuKhach()">' + (S.qlKhach ? (en ? "Back to manager view" : "Về chế độ quản lý") : (en ? "View as guest" : "Xem như khách")) + '</button><button type="button" onclick="raKhachQL()">' + (en ? "Sign out" : "Đăng xuất") + "</button></div></div>");
 }
 /* bấm ✉ -> nút Google ngay, không phải gõ: Google xác nhận đúng chủ email. Khách: xem đơn của mình · quản lý: xem và chọn phòng dù đang khoá */
 function veEmail() {
@@ -3364,7 +3377,7 @@ batDau();
 
 <script>
 (function() {
-  var BAN = "1c7588db0e57", luc = 0, an = 0;
+  var BAN = "cdb9db0ae677", luc = 0, an = 0;
   function ranh() {   /* chỉ tải lại khi khách không làm dở: đang ở danh sách, không mở khung, không mở chat, không gõ; đã chọn ngày thì chỉ khi rời app trên 30 phút */
     var sh = document.getElementById("sheet"), ga = document.getElementById("gallery"), f = document.activeElement;
     if (S.view !== "list" || (sh && !sh.hidden) || (ga && !ga.hidden) || (typeof CHAT !== "undefined" && CHAT.mo)) return false;
