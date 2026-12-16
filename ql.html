@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <script>if(location.protocol==="http:"&&/oliadalat\.com$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
-<meta name="olia-ban" content="d75549b426">
+<meta name="olia-ban" content="fbee8a26c3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -8276,6 +8276,24 @@ document.addEventListener("click", function(e) { var v = e.target.closest && e.t
     });
   }
   var hen = 0; new MutationObserver(function() { if (hen) return; hen = requestAnimationFrame(function() { hen = 0; lam(); }); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+<script>
+/* 🪟 Mỗi lúc chỉ 1 popup: bấm icon / nút khác hoặc mở popup mới thì popup cũ tự ẩn. Popup mở TỪ TRONG popup cũ (hộp xác nhận…) thì giữ popup cũ. */
+(function() {
+  var LOAI = ".tx-xn,.pop-thue,#popGiam,.ab-menu,.menu-con,.tx-goi-ds", truoc = [], trong = null;
+  function dsPop() { return [].filter.call(document.body.children, function(x) { return x.matches(LOAI); }); }
+  function cua(t) { while (t && t.parentNode && t.parentNode !== document.body) t = t.parentNode; return t && t.matches && t.matches(LOAI) ? t : null; }
+  function dongCu(ds) { ds.forEach(function(x) { if (x !== trong && x.isConnected) x.remove(); }); }
+  ["pointerdown", "keydown"].forEach(function(ev) { addEventListener(ev, function(e) { trong = cua(e.target); truoc = dsPop(); }, true); });
+  addEventListener("click", function(e) {
+    if (!e.isTrusted || trong || !truoc.length || !e.target.closest || !e.target.closest("button,a,[data-act],[role=button]") || e.target.closest("#tbMac")) return;
+    var ds = truoc; setTimeout(function() { dongCu(ds); }, 0);
+  }, true);
+  new MutationObserver(function(ms) {
+    var moi = []; ms.forEach(function(m) { [].forEach.call(m.addedNodes, function(x) { if (x.nodeType === 1 && x.isConnected && x.matches(LOAI)) moi.push(x); }); });
+    if (moi.length) dongCu(dsPop().filter(function(x) { return moi.indexOf(x) < 0; }));
+  }).observe(document.body, { childList: true });
 })();
 </script>
 <script>/* tự tải lại khi có bản mới */(function(){
