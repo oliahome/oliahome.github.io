@@ -1364,6 +1364,10 @@ html body .co-yt .yt-lop .yt-tieng{right:0;bottom:8px;background:none!important;
 html body .co-yt .yt-lop .yt-tieng::before{content:"";position:absolute;inset:11px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 html body .co-yt .yt-lop .yt-tieng svg{position:relative;width:12px;height:12px;filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}
 html body .co-yt .yt-lop .yt-tieng:hover::before,html body .co-yt .yt-lop .yt-tieng:active::before,html body .co-yt .yt-lop .yt-tieng:focus-visible::before{background:rgba(255,255,255,.32)}
+/* web tạm khoá: khung đầu trang sáng lên rồi dịu xuống thật chậm, nhẹ */
+@keyframes khoaSang{0%,100%{border-color:#e8d8c0;box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.05),0 0 0 0 rgba(236,178,96,0)}50%{border-color:#e9bd7c;box-shadow:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04),0 0 12px 2px rgba(236,178,96,.5)}}
+html.kin-dat body .top .pill{animation:khoaSang 5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){html.kin-dat body .top .pill{animation:none;border-color:#e9bd7c}}
 </style>
 
 </head>
@@ -3499,7 +3503,7 @@ batDau();
 
 <script>
 (function() {
-  var BAN = "ce319936f1eb", luc = 0, an = 0;
+  var BAN = "16e1b9237f5b", luc = 0, an = 0;
   function ranh() {   /* chỉ tải lại khi khách không làm dở: đang ở danh sách, không mở khung, không mở chat, không gõ; đã chọn ngày thì chỉ khi rời app trên 30 phút */
     var sh = document.getElementById("sheet"), ga = document.getElementById("gallery"), f = document.activeElement;
     if (S.view !== "list" || (sh && !sh.hidden) || (ga && !ga.hidden) || (typeof CHAT !== "undefined" && CHAT.mo)) return false;
