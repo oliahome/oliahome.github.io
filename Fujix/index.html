@@ -78,6 +78,16 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 #info{padding:0 12px 4px;color:var(--m);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#000b;padding:7px 14px;border-radius:16px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
 #toast.on{opacity:1}
+#gb{position:absolute;right:8px;bottom:8px;width:38px;height:38px;border-radius:50%;background:#0005;color:#fffc;display:grid;place-items:center}
+#gb.work,.wait{animation:pu 1.2s ease-in-out infinite alternate}@keyframes pu{to{opacity:.45}}
+#panel.chat>#body,#panel.chat>nav{display:none!important}#gm{padding-top:8px}
+#gl{max-height:132px;overflow-y:auto;padding:0 12px 4px;display:flex;flex-direction:column;gap:5px;font-size:14px;line-height:1.35}
+#gl div{max-width:88%;padding:6px 11px;border-radius:13px;-webkit-user-select:text;user-select:text}#gl .me{align-self:flex-end;background:#48484d}#gl .ai{align-self:flex-start;background:var(--c)}#gl .err{color:#ffb3a8}#gl small{display:block;color:var(--m);font-size:11.5px;margin-top:2px}
+#gf{display:flex;align-items:center;gap:4px;padding:3px 8px 6px}#gf button{width:34px;height:36px;display:grid;place-items:center;flex:none;color:#d6d6da}#gf #gs{width:36px;border-radius:50%;background:var(--a);color:#1c1c1e;margin-left:3px}#gf #gs:disabled{opacity:.35}
+#gr{width:32px;height:32px;object-fit:cover;border-radius:7px;cursor:pointer}
+#gi,#gin{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:36px;border:0;border-radius:18px;background:var(--c);color:var(--t);font:16px system-ui;padding:0 14px;-webkit-user-select:text;user-select:text}
+.kb #panel{padding-bottom:0}.kb #gl{max-height:84px}.kb header{display:none}
+#gk{position:fixed;inset:0;z-index:6;background:#000a;display:grid;place-items:center;padding:16px}#gk form{width:100%;max-width:340px;background:#2c2c2f;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:11px;font-size:14px;line-height:1.4}#gk b{font-size:17px}#gk p{color:#b9b9bf}#gk p:empty{display:none}#gk a{color:var(--a)}#gin{flex:none;border-radius:11px;height:42px}#gerr{color:#ffb3a8!important}#gk form>div{display:flex;gap:8px;justify-content:flex-end}#gk .big{font-size:14px;padding:9px 16px}
 #out{position:fixed;inset:0;background:#1c1c1ef2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);z-index:5}
 #out img{max-width:100%;min-height:0;flex:0 1 auto;max-height:70%;border-radius:8px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 #out p{color:var(--m);text-align:center;line-height:1.4}
@@ -89,6 +99,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
  header .logo{visibility:hidden;width:0}header button{width:36px}#mn{left:auto;right:calc(34% - 218px)}
  #panel{grid-column:2;grid-row:2;border-radius:0;display:flex;flex-direction:column;min-height:0;padding-right:max(0px,calc(env(safe-area-inset-right) - 26px))}
  #body{flex:1;min-height:0;display:flex;flex-direction:column}#body>*{flex:none}
+ #gm{flex:1;min-height:0;display:flex;flex-direction:column}#gl{flex:1;max-height:none!important}#gl[hidden]+#gq{margin-top:auto}#gq{flex:none}
  #body>.strip{flex:1;min-height:0;overflow:hidden auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));align-content:start;padding-top:4px}
  .lk,.lk canvas,.lk .no{width:100%}.lk canvas,.lk .no{height:auto;aspect-ratio:1}.lk i{top:auto;bottom:20px}
 }
@@ -104,14 +115,17 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
   <button id="open" data-la="Chọn ảnh khác" aria-label="Chọn ảnh khác"></button><button id="undo" data-la="Hoàn tác" aria-label="Hoàn tác"></button><button id="redo" data-la="Làm lại" aria-label="Làm lại"></button><button id="cmp" data-la="So sánh trước và sau" aria-label="So sánh trước và sau"></button><button id="reset" data-la="Về ảnh gốc" aria-label="Về ảnh gốc"></button>
   <button id="save" data-l>Lưu</button>
  </header>
- <div id="mn" hidden><button id="mopen" data-l>Chọn ảnh</button><label><span>English</span><input type="checkbox" role="switch" id="sw"></label></div>
+ <div id="mn" hidden><button id="mopen" data-l>Chọn ảnh</button><button id="mgem"></button><label><span>English</span><input type="checkbox" role="switch" id="sw"></label></div>
  <div id="stage"><canvas id="view" hidden></canvas><div id="line" hidden></div><span class="tag" id="tg" hidden data-l>Gốc</span><span class="tag" id="ts" hidden data-l>Sau</span>
-  <div id="empty"><svg class="logo" viewBox="-12 44 414 216" aria-hidden="true"><use href="#lg"/></svg><button class="big" id="pick" data-l>Chọn ảnh</button><p data-l>Ảnh được xử lý ngay trên máy này, không tải lên mạng.</p></div>
-  <div id="toast" role="status"></div></div>
- <div id="panel" hidden><div id="body"></div><nav id="nav"></nav></div>
+  <div id="empty"><svg class="logo" viewBox="-12 44 414 216" aria-hidden="true"><use href="#lg"/></svg><button class="big" id="pick" data-l>Chọn ảnh</button><p data-l>Ảnh được xử lý ngay trên máy này. Chỉ khi bạn dùng Gemini, ảnh thu nhỏ mới được gửi cho Google.</p></div>
+  <button id="gb" data-la="Chỉnh bằng Gemini" aria-label="Chỉnh bằng Gemini" hidden></button><div id="toast" role="status"></div></div>
+ <div id="panel" hidden><div id="body"></div><nav id="nav"></nav>
+  <div id="gm" hidden><div id="gl" role="log" hidden></div><div class="row" id="gq"></div>
+   <form id="gf"><button type="button" id="gx" data-la="Đóng" aria-label="Đóng"></button><button type="button" id="gp" data-la="Thêm ảnh mẫu" aria-label="Thêm ảnh mẫu"></button><img id="gr" alt="" hidden><input id="gi" type="text" autocomplete="off" enterkeyhint="send" maxlength="500"><button id="gs" data-la="Gửi" aria-label="Gửi"></button></form></div></div>
 </div>
 <div id="out" hidden><img id="oimg" alt="Ảnh đã chỉnh"><p id="otx"></p><div><button class="big sec" id="oclose" data-l>Đóng</button><button class="big" id="oshare" data-l>Lưu vào Ảnh</button></div></div>
-<input type="file" id="file" accept="image/*,.raf" hidden>
-<script src="lang.js"></script><script src="core.js"></script><script src="looks.js"></script><script src="smart.js"></script><script src="gl.js"></script><script src="app.js"></script>
+<div id="gk" hidden><form id="gkf"><b>Gemini</b><p id="guse"></p><p data-l>Khoá lưu trên máy này và chỉ gửi tới Google. Mỗi lần nhắn, ảnh thu nhỏ được gửi cho Google. Với khoá miễn phí, Google có thể dùng ảnh để cải thiện dịch vụ.</p><input id="gin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><a id="gget" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" data-l>Lấy khoá miễn phí ở Google AI Studio</a><p id="gerr" role="status"></p><div><button type="button" class="big sec" id="gkx" data-l>Đóng</button><button class="big" id="gok" data-l>Kết nối</button><button type="button" class="big sec" id="goff" data-l>Ngắt kết nối</button></div></form></div>
+<input type="file" id="gfile" accept="image/*" hidden><input type="file" id="file" accept="image/*,.raf" hidden>
+<script src="lang.js"></script><script src="core.js"></script><script src="looks.js"></script><script src="smart.js"></script><script src="gl.js"></script><script src="erase.js"></script><script src="gemini.js"></script><script src="app.js"></script>
 </body>
 </html>

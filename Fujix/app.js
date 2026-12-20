@@ -24,8 +24,9 @@ const MAXPX = 16e6, byId = Object.fromEntries(LOOKS.map(l => [l.i, l]));
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("fujix." + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem("fujix." + k, JSON.stringify(v)); } catch { } } };
 let fav = new Set(store.get("fav", [])), filt = store.get("filt", "all"), tab = "look", band = 0;
 let S = null, st = null, hist = [], hi = 0, eng, te, P = null, fixes = {}, exif = null, fname = "photo";
+let gopen = false, gbusy = false, gpast = [], gref = null;
 let cmp = false, split = .5, hold = false, zoom = { s: 1, x: 0, y: 0 }, box = { x: 0, y: 0, w: 1, h: 1 }, thumbBase = null, gen = 0;
-const fresh = () => ({ look: "", str: 1, u: neutral(), c: { r: 0, rot: 0, flip: 0, ang: 0, x: 0, y: 0 } });
+const fresh = () => ({ look: "", str: 1, er: 0, u: neutral(), c: { r: 0, rot: 0, flip: 0, ang: 0, x: 0, y: 0 } });
 const copy = o => JSON.parse(JSON.stringify(o));
 
 const toast = t => { const e = $("#toast"); e.textContent = L(t); e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 1900); };
@@ -61,11 +62,11 @@ async function openFile(file, saved) {
     const q = 130 / Math.max(S.width, S.height), s = canvas(Math.max(1, Math.round(S.width * q)), Math.max(1, Math.round(S.height * q))), sx = s.getContext("2d", { willReadFrequently: true }); sx.imageSmoothingQuality = "high"; sx.drawImage(S, 0, 0, s.width, s.height);
     P = smartPrep(sx.getImageData(0, 0, s.width, s.height).data, s.width, s.height); fixes = {};
     const m = Math.min(S.width, S.height); thumbBase = canvas(136, 136); const tx = thumbBase.getContext("2d"); tx.imageSmoothingQuality = "high"; tx.drawImage(S, (S.width - m) / 2, (S.height - m) / 2, m, m, 0, 0, 136, 136);
-    st = saved || fresh(); if (st.look && !byId[st.look]) st.look = ""; hist = [copy(st)]; hi = 0; zoom = { s: 1, x: 0, y: 0 }; gen++;
+    st = saved || fresh(); if (st.look && !byId[st.look]) st.look = ""; hist = [copy(st)]; hi = 0; zoom = { s: 1, x: 0, y: 0 }; gen++; patches = []; drawn = 0; gchatReset();
     $("#empty").hidden = true; $("#view").hidden = $("#panel").hidden = false; $("#toast").classList.remove("on");
     if (raw) toast("RAW: dùng ảnh JPEG máy ảnh lưu trong tệp");
-    te?.source(thumbBase); build(); rebase(); ensureFix(); panel(); btns();
-    if (!saved) db("put", b, fname).then(keep).catch(() => { });
+    if (st.er) { const g = gen; await loadPatches(); if (g !== gen) return; } te?.source(thumbBase); build(); rebase(); ensureFix(); panel(); btns();
+    if (!saved) { st.er = 0; db("put", { blob: b, name: fname }, "cur").then(() => db("put", [], "er")).then(keep).catch(() => { }); }
   } catch (e) { console.error(e); toast("Không mở được ảnh này"); }
 }
 function geo(c = st.c) {              // khung cắt lớn nhất, không lộ góc trống khi xoay
@@ -76,6 +77,16 @@ function paint(ctx, g, k, ox, oy) {   // vẽ ảnh nguồn (đã cắt/xoay) v�
   const c = st.c; ctx.setTransform(k, 0, 0, k, -ox, -oy); ctx.imageSmoothingQuality = "high";
   ctx.translate(g.w / 2, g.h / 2); ctx.rotate(c.ang * Math.PI / 180); ctx.translate(-c.x * g.sx, -c.y * g.sy); if (c.flip) ctx.scale(-1, 1); ctx.rotate(c.rot * Math.PI / 2); ctx.drawImage(S, -S.width / 2, -S.height / 2); ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
+// Mảnh vá khi xoá vật: giữ cả trước và sau để hoàn tác được
+let patches = [], drawn = 0;
+function syncPatches() {
+  const n = Math.min(st.er || 0, patches.length), x = S.getContext("2d"); if (n === drawn) return false;
+  while (drawn < n) { const p = patches[drawn++]; if (!p.old) { p.old = canvas(p.w, p.h); p.old.getContext("2d").drawImage(S, -p.x, -p.y); } x.drawImage(p.cv, p.x, p.y); }
+  while (drawn > n) { const p = patches[--drawn]; x.clearRect(p.x, p.y, p.w, p.h); x.drawImage(p.old, p.x, p.y); } return true;
+}
+function addPatch(p) { patches.length = Math.min(patches.length, st.er || 0); patches.push(p); st.er = patches.length; syncPatches(); }
+async function savePatches() { try { const g = gen, o = []; for (const p of patches) o.push({ x: p.x, y: p.y, w: p.w, h: p.h, blob: await new Promise(r => p.cv.toBlob(r)) }); if (g === gen) await db("put", o, "er"); } catch (e) { console.error(e); } }
+async function loadPatches() { const g = gen, a = []; try { for (const p of (await db("get", 0, "er")) || []) { const i = new Image(), u = URL.createObjectURL(p.blob); i.src = u; await i.decode(); URL.revokeObjectURL(u); const c = canvas(p.w, p.h); c.getContext("2d").drawImage(i, 0, 0); a.push({ x: p.x, y: p.y, w: p.w, h: p.h, cv: c }); } } catch (e) { console.error(e); } if (g !== gen) return; patches = a; st.er = Math.min(st.er, a.length); hist[0].er = st.er; syncPatches(); }
 let pv = null;
 function rebase() {
   const g = geo(), k = Math.min(1, 2048 / Math.max(g.w, g.h)), w = Math.max(1, Math.round(g.w * k)), h = Math.max(1, Math.round(g.h * k));
@@ -108,8 +119,8 @@ function overlay() {
 // ——— Lịch sử ———
 function commit() { const s = JSON.stringify(st); if (s === JSON.stringify(hist[hi])) return; hist = hist.slice(0, hi + 1); hist.push(JSON.parse(s)); if (hist.length > 60) hist.shift(); hi = hist.length - 1; btns(); keep(); }
 function keep() { store.set("st", st); }
-function go(d) { const n = hi + d; if (n < 0 || n >= hist.length) return; const c = JSON.stringify(st.c); hi = n; st = copy(hist[hi]); if (JSON.stringify(st.c) !== c) rebase(); ensureFix(); panel(true); draw(); btns(); keep(); }
-function btns() { const n = !S; $("#undo").disabled = n || hi === 0; $("#redo").disabled = n || hi >= hist.length - 1; $("#reset").disabled = n || JSON.stringify(st) === JSON.stringify(fresh()); $("#cmp").disabled = $("#save").disabled = n; $("#save").style.opacity = n ? .3 : 1; $("#cmp").classList.toggle("on", cmp); $("#open").style.visibility = n ? "hidden" : ""; }
+function go(d) { const n = hi + d; if (n < 0 || n >= hist.length) return; const c = JSON.stringify(st.c); hi = n; st = copy(hist[hi]); if (syncPatches() | JSON.stringify(st.c) !== c) rebase(); ensureFix(); panel(true); draw(); btns(); keep(); }
+function btns() { const n = !S; $("#undo").disabled = n || hi === 0; $("#redo").disabled = n || hi >= hist.length - 1; $("#reset").disabled = n || JSON.stringify(st) === JSON.stringify(fresh()); $("#cmp").disabled = $("#save").disabled = n; $("#save").style.opacity = n ? .3 : 1; $("#cmp").classList.toggle("on", cmp); $("#open").style.visibility = n ? "hidden" : ""; $("#gb").hidden = n || gopen; }
 
 // ——— Bảng dưới ———
 function build() {
@@ -214,12 +225,12 @@ $("#oshare").onclick = async () => { if (navigator.canShare?.({ files: [outFile]
 $("#oclose").onclick = () => { $("#out").hidden = true; };
 
 // ——— Nhớ ảnh đang chỉnh trên máy ———
-function db(op, blob, name) {
-  return new Promise((ok, no) => { const r = indexedDB.open("fujix", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onerror = () => no(r.error); r.onsuccess = () => { const t = r.result.transaction("f", op === "put" ? "readwrite" : "readonly"), s = t.objectStore("f"), q = op === "put" ? s.put({ blob, name }, "cur") : s.get("cur"); t.oncomplete = () => { ok(q.result); r.result.close(); }; t.onerror = () => no(t.error); }; });
+function db(op, val, key = "cur") {
+  return new Promise((ok, no) => { const r = indexedDB.open("fujix", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onerror = () => no(r.error); r.onsuccess = () => { const t = r.result.transaction("f", op === "put" ? "readwrite" : "readonly"), s = t.objectStore("f"), q = op === "put" ? s.put(val, key) : s.get(key); t.oncomplete = () => { ok(q.result); r.result.close(); }; t.onerror = () => no(t.error); }; });
 }
 const file = $("#file"); $("#open").onclick = $("#pick").onclick = () => file.click(); file.onchange = () => { const f = file.files[0]; file.value = ""; if (f) openFile(f); };
 $("#undo").onclick = () => go(-1); $("#redo").onclick = () => go(1); $("#cmp").onclick = () => { cmp = !cmp; split = .5; btns(); draw(); };
-$("#reset").onclick = () => { const c = JSON.stringify(st.c); st = fresh(); if (c !== JSON.stringify(st.c)) { zoom = { s: 1, x: 0, y: 0 }; rebase(); } draw(); commit(); panel(); toast("Đã về ảnh gốc, bấm ↶ để lấy lại"); };
+$("#reset").onclick = () => { const c = JSON.stringify(st.c); st = fresh(); if (syncPatches() | c !== JSON.stringify(st.c)) { zoom = { s: 1, x: 0, y: 0 }; rebase(); } draw(); commit(); panel(); toast("Đã về ảnh gốc, bấm ↶ để lấy lại"); };
 addEventListener("dragover", e => e.preventDefault()); addEventListener("drop", e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) openFile(f); });
 addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key === "z") { e.preventDefault(); go(e.shiftKey ? 1 : -1); } });
 new ResizeObserver(() => fit()).observe(stage);
@@ -235,10 +246,64 @@ function applyLang() {
   document.documentElement.lang = en ? "en" : "vi"; $("#sw").checked = en;
   for (const e of document.querySelectorAll("[data-l]")) e.textContent = L(e.dataset.l ||= e.textContent);
   for (const e of document.querySelectorAll("[data-la]")) e.setAttribute("aria-label", L(e.dataset.la));
-  if (S) panel(true);
+  if (S) panel(true); gchatLang();
 }
 const menu = o => { $("#mn").hidden = !o; $("#menu").setAttribute("aria-expanded", o); };
 $("#menu").onclick = () => menu($("#mn").hidden); $("#mopen").onclick = () => { menu(false); file.click(); };
 $("#sw").onchange = e => { en = e.target.checked; try { localStorage.setItem("fujix.lang", en ? "en" : "vi"); } catch { } applyLang(); };
 document.addEventListener("pointerdown", e => { if (!$("#mn").hidden && !e.target.closest("#mn,#menu")) menu(false); });
+// ——— Khung chat Gemini ———
+I.spark = I.fx; $("#gb").innerHTML = ic("spark"); $("#gx").innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'; $("#gs").innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>'; $("#gp").innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const QUICK = ["Da trong, tự nhiên", "Bớt ám màu", "Giống phim Kodak", "Trong trẻo kiểu Nhật", "Cứu ảnh tối", "Sáng mà không cháy", "Trời xanh hơn", "Màu điện ảnh", "Xoá dây điện", "Xoá người phía sau", "Xoá rác dưới đất", "Xoá biển, chữ thừa"];
+function gshow(o) { gopen = o; $("#panel").classList.toggle("chat", o); $("#gm").hidden = !o; btns(); if (!o) $("#gi").blur(); requestAnimationFrame(fit); }
+function gsay(cls, text, sub) { const e = el("div", cls); e.textContent = text; if (sub) { const s = el("small"); s.textContent = sub; e.append(s); } $("#gl").append(e); $("#gl").hidden = false; $("#gl").scrollTop = 1e6; return e; }
+function gchatReset() { gpast = []; gref = null; $("#gl").innerHTML = ""; $("#gl").hidden = true; $("#gr").hidden = true; }
+function gchatLang() {
+  $("#gi").placeholder = L("Bạn muốn chỉnh gì?"); $("#gin").placeholder = L("Dán khoá Gemini"); $("#mgem").textContent = L(G.key ? "Gemini: đã kết nối" : "Kết nối Gemini"); $("#gq").innerHTML = "";
+  for (const q of QUICK) { const b = el("button", "chip"); b.textContent = L(q); b.onclick = () => gsend(L(q)); $("#gq").append(b); }
+}
+$("#gb").onclick = () => { gshow(true); if (!G.key) gkey(true); }; $("#gx").onclick = () => gshow(false);
+$("#gf").onsubmit = e => { e.preventDefault(); const t = $("#gi").value.trim(); if (t || gref) { if (gsend(t || L("Khớp màu theo ảnh mẫu"))) $("#gi").value = ""; } };
+$("#gp").onclick = () => $("#gfile").click(); $("#gfile").onchange = async () => {
+  const f = $("#gfile").files[0]; $("#gfile").value = ""; if (!f) return; const u = URL.createObjectURL(f), i = new Image(); i.src = u;
+  try { await i.decode(); const k = Math.min(1, 768 / Math.max(i.naturalWidth, i.naturalHeight)), c = canvas(Math.round(i.naturalWidth * k), Math.round(i.naturalHeight * k)); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); gref = b64(c); $("#gr").src = "data:image/jpeg;base64," + gref; $("#gr").hidden = false; } catch { toast("Không mở được ảnh này"); } URL.revokeObjectURL(u);
+};
+$("#gr").onclick = () => { gref = null; $("#gr").hidden = true; };
+function gsend(ask) {
+  if (gbusy || !S) return false; if (!G.key) { gkey(true); return false; }
+  const ref = gref, g = gen; gref = null; $("#gr").hidden = true; gbusy = true; $("#gs").disabled = true; $("#gb").classList.add("work"); gsay("me", ask); const w = gsay("ai wait", L("Gemini đang xem ảnh…")), say = t => { w.textContent = t; };
+  (async () => {
+    const before = copy(st), jpg = gsnap(before, 1024); const p = await G.ask(gprompt(ask, before, gpast.slice(-4), ref), ref ? [jpg, ref] : [jpg]); if (g !== gen) return;
+    let reply = String(p.reply || ""), s = gguard(gapply(p, before), before), moved = JSON.stringify(s) !== JSON.stringify(before);
+    const use = n => { const c = st.c, er = st.er; st = copy(n); st.c = c; st.er = er; draw(); };
+    if (moved) {
+      use(s); say(L("Gemini đang xem lại kết quả…"));
+      try { const c = await G.ask(gcheck(ask, s), [gsnap(before, 768), gsnap(s, 768)]); if (g !== gen) return; if (c && c.ok === false) { delete c.look; const n = gguard(gapply(c, s), before); if (JSON.stringify(n) !== JSON.stringify(s)) { s = n; use(s); if (c.reply) reply += (reply ? " " : "") + c.reply; } } } catch (e) { console.warn(e.message); }
+    }
+    const sub = moved ? gchanges(before, s) : ""; if (typeof p.remove === "string" && p.remove.trim()) { const n = await gerase(p.remove.trim(), say); if (g !== gen) return; if (n) { rebase(); } reply = (moved && reply ? reply + " " : "") + L(n ? "Đã xoá xong. Bấm ↶ nếu chưa ưng." : "Không thấy vật cần xoá trong ảnh."); }
+    commit(); panel(true); for (const d of (Array.isArray(p.do) ? p.do : []).slice(0, 6)) gdo(d); w.remove(); gsay("ai", reply || L("Xong"), sub); gpast.push(ask);
+  })().catch(e => { w.remove(); if (g === gen) { commit(); panel(true); const m = gsay("ai err", e.message || L("Chưa làm được, bạn thử lại")); if (e.key) m.onclick = () => gkey(true); } }).finally(() => { gbusy = false; $("#gs").disabled = false; $("#gb").classList.remove("work"); });
+  return true;
+}
+function gdo(d) {
+  const R = { original: 0, "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3, "9:16": 9 / 16, "3:2": 3 / 2, "4:3": 4 / 3, "16:9": 16 / 9 }, z = () => Object.assign(st.c, { x: 0, y: 0 });
+  switch (d?.do) {
+    case "crop": if (d.ratio in R) { st.c.r = R[d.ratio]; z(); crop(); } break; case "straighten": if (num(d.deg) != null) { st.c.ang = clamp(num(d.deg), -15, 15); crop(); } break;
+    case "rotate": st.c.rot = (st.c.rot + 1) % 4; if (st.c.r) st.c.r = 1 / st.c.r; z(); crop(); break; case "flip": st.c.flip ^= 1; z(); crop(); break;
+    case "original": $("#reset").click(); break; case "undo": go(-1); break; case "redo": go(1); break; case "compare": cmp = d.on !== false; split = .5; btns(); draw(); break;
+    case "favorite": if (st.look) { fav.add(st.look); store.set("fav", [...fav]); } break; case "save": $("#save").click(); break; case "lang": if ((d.to !== "vi") !== en) $("#sw").click(); break;
+    case "remember": if (d.text) store.set("gnote", [...store.get("gnote", []), String(d.text).slice(0, 120)].slice(-20)); break;
+  }
+  panel(true);
+}
+// ——— Khoá Gemini ———
+function gkey(o) { const k = G.key; $("#gk").hidden = !o; if (!o) return; menu(false); $("#gin").value = ""; $("#gerr").textContent = ""; $("#gin").hidden = $("#gok").hidden = $("#gget").hidden = !!k; $("#goff").hidden = !k; const u = G.used(); $("#guse").textContent = k ? (en ? `Connected. ${u[0]} requests today, ${u[1]} this month on this device.` : `Đã kết nối. Hôm nay ${u[0]} lượt, tháng này ${u[1]} lượt trên máy này.`) : ""; $("#guse").hidden = !k; }
+$("#mgem").onclick = () => gkey(true); $("#gkx").onclick = () => gkey(false);
+$("#gkf").onsubmit = async e => {
+  e.preventDefault(); const v = $("#gin").value.trim(); if (!v) return; $("#gok").disabled = true; $("#gerr").textContent = L("Đang thử khoá…"); G.key = v; const [s] = await G.call("models?pageSize=1", null, 20000); $("#gok").disabled = false;
+  if (s === 200) { gkey(false); gchatLang(); toast("Đã kết nối Gemini"); if (S) gshow(true); } else { G.key = ""; $("#gerr").textContent = L(s === 0 || s === 504 ? "Không có mạng" : "Khoá Gemini không hợp lệ"); }
+};
+$("#goff").onclick = () => { G.key = ""; gkey(true); gchatLang(); };
+// Bàn phím iPhone che nửa dưới: thu khung app theo phần màn hình còn thấy
+const vv = window.visualViewport; if (vv) { const f = () => { const o = innerHeight - vv.height > 120 && vv.scale < 1.01, a = $("#app"); document.body.classList.toggle("kb", o); a.style.top = o ? vv.offsetTop + "px" : ""; a.style.bottom = o ? "auto" : ""; a.style.height = o ? vv.height + "px" : ""; $("#gl").scrollTop = 1e6; }; vv.addEventListener("resize", f); vv.addEventListener("scroll", f); }
 build(); applyLang(); start();
