@@ -1,5 +1,15 @@
 // Tiếng Anh là mặc định; chữ gốc trong mã viết tiếng Việt, tra bảng này khi dùng tiếng Anh.
 const EN = {
+  "Máy ảnh qua cáp": "Camera by cable", "Đọc lại": "Read again", "Đọc C1–C7": "Read C1–C7", "Tải bản sao lưu": "Download backup", "Cách nối": "How to connect",
+  "Trên máy ảnh: MENU → NETWORK/USB SETTING → CONNECTION MODE → USB RAW CONV./BACKUP RESTORE.": "On the camera: MENU → NETWORK/USB SETTING → CONNECTION MODE → USB RAW CONV./BACKUP RESTORE.",
+  "Thoát Photos, Image Capture và X RAW Studio.": "Quit Photos, Image Capture and X RAW Studio.", "Cắm cáp USB‑C loại truyền được dữ liệu, bật máy ảnh.": "Plug in a USB‑C data cable and turn the camera on.", "Bấm Đọc C1–C7 rồi chọn máy ảnh.": "Press Read C1–C7, then pick the camera.",
+  "Nếu vẫn bị giữ, chạy lệnh này trong Terminal, cắm lại cáp, đọc xong thì đóng Terminal:": "Still busy? Run this in Terminal, replug the cable, and close Terminal after reading:",
+  "Chỉ đọc, không đổi công thức trong máy. Dữ liệu ở lại trên thiết bị này.": "Read only: recipes in the camera are not changed. Data stays on this device.",
+  "Chương trình khác đang giữ máy ảnh. Thoát Photos, Image Capture, X RAW Studio rồi rút cáp cắm lại.": "Another program is holding the camera. Quit Photos, Image Capture and X RAW Studio, then replug the cable.",
+  "Máy ảnh chưa ở đúng chế độ. Chọn USB RAW CONV./BACKUP RESTORE, rút cáp cắm lại.": "The camera isn't in the right mode. Choose USB RAW CONV./BACKUP RESTORE, then replug the cable.",
+  "Máy ảnh không chuyển đúng ô. Rút cáp cắm lại rồi đọc lại.": "The camera didn't switch slots. Replug the cable and read again.", "Máy ảnh không trả lời. Tắt bật máy ảnh, cắm lại cáp.": "The camera isn't answering. Turn it off and on, then replug the cable.", "Mất kết nối với máy ảnh. Cắm lại cáp rồi thử lại.": "Lost the camera. Replug the cable and try again.",
+  "Đã đọc xong nhưng chưa trả được ô đang chọn về như cũ. Tắt bật lại máy ảnh.": "Read finished, but the selected slot wasn't put back. Turn the camera off and on.",
+  "Trình duyệt này không đọc được cáp USB. Mở trang bằng Chrome hoặc Edge trên máy tính, hoặc Chrome trên Android.": "This browser can't use a USB cable. Open this page in Chrome or Edge on a computer, or Chrome on Android.",
   "Hiện biểu đồ trên ảnh": "Show scopes on photo", "Chỉ hiện ảnh": "Photo only",
   "Chọn ảnh khác": "Choose another photo", "Hoàn tác": "Undo", "Làm lại": "Redo", "So sánh trước và sau": "Compare before and after", "Về ảnh gốc": "Back to original", "Lưu": "Save", "Gốc": "Original", "Sau": "After", "Chọn ảnh": "Choose photo",
   "Ảnh đã chỉnh": "Edited photo", "Đóng": "Close", "Lưu vào Ảnh": "Save to Photos", "Tải ảnh về": "Download",
