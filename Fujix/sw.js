@@ -1,5 +1,5 @@
 // Fujix: mở được khi mất mạng. Ưu tiên bản mới trên mạng, mất mạng thì dùng bản đã lưu. Chỉ phụ trách thư mục /Fujix/.
-const C = "fujix-9", F = ["./", "lang.js", "core.js", "looks.js", "recipes.js", "tone.js", "smart.js", "gl.js", "erase.js", "gemini.js", "scene.js", "local.js", "app.js", "scope.js", "usb.js", "zoom.js", "kit.js", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
+const C = "fujix-10", F = ["./", "lang.js", "core.js", "looks.js", "recipes.js", "tone.js", "smart.js", "gl.js", "erase.js", "gemini.js", "scene.js", "local.js", "app.js", "scope.js", "usb.js", "zoom.js", "kit.js", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(C).then(c => c.addAll(F)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("fujix-") && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {

@@ -69,7 +69,8 @@ function less(a, l, s) {
   const h = both(g("Highlight"), s.hl), q = both(g("Shadow"), s.sh); if (h < 0) a.highlights -= h * 14; else { a.highlights -= h * 9; a.whites -= h * 2; a.contrast -= h * 3; }
   if (q < 0) a.shadows += q * 8; else { a.shadows += q * 9; a.blacks += q * 4; a.contrast -= q * 3; } a.saturation -= both(g("Color"), s.col) * 6;
   if (/DR400/.test(t)) { a.highlights += 20; a.shadows -= 3; } else if (/DR200|DRAuto|DR Auto/i.test(t)) { a.highlights += 10; a.shadows -= 3; }
-  if (m && /WB Auto/.test(t)) { const r = both(+m[1], s.r), b = both(+m[2], s.b); a.temp -= r * 2.4 - b * 2.2; a.tint -= r * 2.5 + b * 1.4; }
+  if (m && /WB Auto/.test(t) && !(P.wb ??= wbComp(P)).some(Boolean)) {   // đã bù ám màu thì Shift lúc chụp cũng về trung tính
+    const r = both(+m[1], s.r), b = both(+m[2], s.b); a.temp -= r * 2.4 - b * 2.2; a.tint -= r * 2.5 + b * 1.4; }
 }
 function lookA(l) {
   const a = full(l.a); if (P && P.shot && l.k === "fuji") less(a, l, P.shot);
@@ -87,20 +88,14 @@ function keepBlack(P, look, f, room) {
   for (let k = 0; k < 7 && den(q) > d0 + 2; k++) { const c = full(f); c.blacks += 8; c.shadows += 5; const y = smartRender(P, add(look, c)), x = measure(y); if (x.clip > room || x.q[5] > g0) break; f = c; q = y; }
   return f;
 }
-/// RAW Fuji: máy đã đo sáng và cân trắng đúng, chỉ chặn cháy thêm và bết đen thêm.
-function keepCamera(P, look) {
-  const f = neutral(), M = x => measure(smartRender(P, add(look, x))); P.base ??= measure(P.src); const room = Math.max(P.base.clip, .3) + .8;
-  for (let k = 0; k < 8 && M(f).clip > room; k++) if (f.whites > -30) f.whites -= 8; else f.highlights -= 8;
-  return keepBlack(P, look, f, room);
-}
 /// Phần bù cộng thêm khi áp màu `look` lên ảnh P.
 function smartFix(P, look) {
-  if (P.cam) return keepCamera(P, look);
   const f = neutral(), M = x => measure(smartRender(P, add(look, x))); P.base ??= measure(P.src); P.wb ??= wbComp(P);
-  const src = P.base; [f.temp, f.tint] = P.wb;
+  const src = P.base; [f.temp, f.tint] = P.cam ? P.wb.map(v => v * .5) : P.wb;
   let o = M(f); const mid = o.q[5];
   if (mid < .30) f.exposure = clamp(Math.min(Math.log2(.36 / Math.max(.03, mid)) * .75, Math.max(.1, Math.log2(.95 / Math.max(.05, o.q[9])) * 2.2 + .15)), 0, 1.2);
-  else if (mid > .68) f.exposure = Math.max(-.6, Math.log2(.6 / mid) * .75);
+  if (P.cam && f.exposure > 0) { const w = f.exposure; f.exposure = Math.min(w * .5, .5, Math.max(0, Math.log2(.86 / Math.max(.05, o.q[9])) * 2.2)); f.shadows += Math.min(24, (w - f.exposure) * 30); }   // RAW Fuji: máy đã đo sáng, chỉ bù nửa phần thiếu, còn lại nâng vùng tối
+  if (mid > .68) f.exposure = Math.max(-.6, Math.log2(.6 / mid) * .75);
   const mono = look.mono > .5 || look.saturation <= -90, limit = Math.max(src.clip, .3) + .5;
   for (let k = 0; k < 5; k++) {
     o = M(f); let ch = false;
