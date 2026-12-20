@@ -1,0 +1,233 @@
+"use strict";
+const $ = q => document.querySelector(q), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+setWB(WB_TABLE);
+const I = {
+  open: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 16l5-5 4 4 3-3 6 5"/><circle cx="15.5" cy="9" r="1.3"/>', undo: '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 010 11h-3"/>', redo: '<path d="M16 5l4 4-4 4"/><path d="M20 9H10a5.5 5.5 0 000 11h3"/>',
+  cmp: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 3v18"/><path d="M6 9v6M9 8v8" opacity=".6"/>', reset: '<path d="M4 12a8 8 0 108-8 8.5 8.5 0 00-6.5 3"/><path d="M5 3v4.5h4.5"/>',
+  look: '<circle cx="9" cy="9.5" r="5.5"/><circle cx="15" cy="9.5" r="5.5"/><circle cx="12" cy="15" r="5.5"/>', light: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+  color: '<path d="M12 3.5s6.5 6.7 6.5 11a6.5 6.5 0 01-13 0c0-4.300 6.500-11 6.500-11z"/><path d="M8.500 15a3.500 3.500 0 003.500 3.500"/>', hsl: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3"/><path d="M12 3.500V9M12 15v5.500M3.500 12H9M15 12h5.500"/>',
+  fx: '<path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800z"/><path d="M18.500 16v4M16.500 18h4"/>', crop: '<path d="M7 2.500V17h14.500M2.500 7H17v14.500"/>',
+  heart: '<path d="M12 20S4 15 4 9.200A4.200 4.200 0 0112 7.500a4.200 4.200 0 018 1.700C20 15 12 20 12 20z"/>', none: '<circle cx="12" cy="12" r="8"/><path d="M6.500 17.500l11-11"/>', rot: '<path d="M4 12a8 8 0 018-8 8 8 0 016 2.700"/><path d="M18.500 3v4h-4"/><rect x="8" y="11" width="9" height="9" rx="1.500"/>', flip: '<path d="M12 3v18"/><path d="M9 7L3.500 17H9zM15 7l5.500 10H15z"/>',
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+for (const k of ["open", "undo", "redo", "cmp", "reset"]) $("#" + k).innerHTML = ic(k);
+
+const SL = {
+  light: [["exposure", "Phơi sáng", -3, 3, .05], ["contrast", "Tương phản"], ["highlights", "Vùng sáng"], ["shadows", "Vùng tối"], ["whites", "Trắng"], ["blacks", "Đen"]],
+  color: [["temp", "Nhiệt độ", -100, 100, 1, "linear-gradient(90deg,#3f7fd6,#8a8a8e,#e8b23c)"], ["tint", "Sắc độ", -100, 100, 1, "linear-gradient(90deg,#4fae58,#8a8a8e,#c65fb8)"], ["vibrance", "Tươi màu"], ["saturation", "Bão hoà"]],
+  fx: [["clarity", "Rõ nét"], ["texture", "Kết cấu"], ["dehaze", "Khử mờ"], ["fade", "Phai màu", 0], ["glow", "Toả sáng", 0], ["grain", "Hạt phim", 0], ["vignette", "Viền tối"], ["sharpen", "Làm nét", 0], ["noise", "Giảm nhiễu", 0]],
+};
+const HN = ["Đỏ", "Cam", "Vàng", "Lục", "Ngọc", "Lam", "Tím", "Hồng"], HC = ["#e5484d", "#ee8a3a", "#e6c73c", "#4cb05a", "#3fb8b0", "#4a86e0", "#8d63d8", "#d960ac"];
+const TABS = [["look", "Bộ lọc"], ["light", "Ánh sáng"], ["color", "Màu sắc"], ["hsl", "Dải màu"], ["fx", "Hiệu ứng"], ["crop", "Cắt"]];
+const RATIO = [[0, "Gốc"], [1, "1:1"], [4 / 5, "4:5"], [3 / 4, "3:4"], [2 / 3, "2:3"], [9 / 16, "9:16"], [3 / 2, "3:2"], [4 / 3, "4:3"], [16 / 9, "16:9"]];
+const MAXPX = 16e6, byId = Object.fromEntries(LOOKS.map(l => [l.i, l]));
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("fujixe." + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem("fujixe." + k, JSON.stringify(v)); } catch { } } };
+let fav = new Set(store.get("fav", [])), filt = store.get("filt", "all"), tab = "look", band = 0;
+let S = null, st = null, hist = [], hi = 0, eng, te, P = null, fixes = {}, exif = null, fname = "anh";
+let cmp = false, split = .5, hold = false, zoom = { s: 1, x: 0, y: 0 }, box = { x: 0, y: 0, w: 1, h: 1 }, thumbBase = null, gen = 0;
+const fresh = () => ({ look: "", str: 1, u: neutral(), c: { r: 0, rot: 0, flip: 0, ang: 0, x: 0, y: 0 } });
+const copy = o => JSON.parse(JSON.stringify(o));
+
+const toast = t => { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 1900); };
+
+// ——— Ảnh: mở, cắt, vẽ ———
+function canvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+async function rafJpeg(f) {           // RAW Fuji: lấy ảnh JPEG máy ảnh lưu sẵn trong tệp RAF
+  const h = new DataView(await f.slice(0, 160).arrayBuffer()); let m = ""; for (let i = 0; i < 8; i++) m += String.fromCharCode(h.getUint8(i));
+  if (m !== "FUJIFILM") return null; const o = h.getUint32(84), n = h.getUint32(88); return n > 0 && o + n <= f.size ? new Blob([await f.slice(o, o + n).arrayBuffer()], { type: "image/jpeg" }) : null;
+}
+async function readExif(b) {
+  try {
+    const d = new DataView(await b.slice(0, 262144).arrayBuffer()); if (d.getUint16(0) !== 0xFFD8) return null;
+    for (let p = 2; p + 4 < d.byteLength;) {
+      const m = d.getUint16(p), n = d.getUint16(p + 2); if ((m & 0xFF00) !== 0xFF00 || m === 0xFFDA) return null;
+      if (m === 0xFFE1 && d.getUint32(p + 4) === 0x45786966 && p + 2 + n <= d.byteLength) {
+        const u = new Uint8Array(d.buffer.slice(p, p + 2 + n)), v = new DataView(u.buffer), t = 10, le = v.getUint16(t) === 0x4949, ifd = t + v.getUint32(t + 4, le), c = v.getUint16(ifd, le);
+        for (let i = 0; i < c; i++) { const e = ifd + 2 + i * 12; if (v.getUint16(e, le) === 0x112) v.setUint16(e + 8, 1, le); } return u;      // ảnh lưu ra đã xoay đúng chiều
+      }
+      p += 2 + n;
+    }
+  } catch { } return null;
+}
+async function openFile(file, saved) {
+  toast("Đang mở ảnh…");
+  try {
+    const raw = /\.raf$/i.test(file.name || ""), b = raw || !file.type ? (await rafJpeg(file)) || file : file;
+    const url = URL.createObjectURL(b), im = new Image(); im.src = url; await im.decode();
+    const k = Math.min(1, Math.sqrt(MAXPX / (im.naturalWidth * im.naturalHeight)), 8192 / Math.max(im.naturalWidth, im.naturalHeight));
+    if (S) S.width = S.height = 0;
+    S = canvas(Math.max(1, Math.round(im.naturalWidth * k)), Math.max(1, Math.round(im.naturalHeight * k))); const x = S.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, S.width, S.height); URL.revokeObjectURL(url); im.src = "";
+    exif = await readExif(b); fname = (file.name || "anh").replace(/\.[^.]+$/, "");
+    const q = 130 / Math.max(S.width, S.height), s = canvas(Math.max(1, Math.round(S.width * q)), Math.max(1, Math.round(S.height * q))), sx = s.getContext("2d", { willReadFrequently: true }); sx.imageSmoothingQuality = "high"; sx.drawImage(S, 0, 0, s.width, s.height);
+    P = smartPrep(sx.getImageData(0, 0, s.width, s.height).data, s.width, s.height); fixes = {};
+    const m = Math.min(S.width, S.height); thumbBase = canvas(136, 136); const tx = thumbBase.getContext("2d"); tx.imageSmoothingQuality = "high"; tx.drawImage(S, (S.width - m) / 2, (S.height - m) / 2, m, m, 0, 0, 136, 136);
+    st = saved || fresh(); if (st.look && !byId[st.look]) st.look = ""; hist = [copy(st)]; hi = 0; zoom = { s: 1, x: 0, y: 0 }; gen++;
+    $("#empty").hidden = true; $("#view").hidden = $("#panel").hidden = false; $("#toast").classList.remove("on");
+    if (raw) toast("RAW: dùng ảnh JPEG máy ảnh lưu trong tệp");
+    te?.source(thumbBase); build(); rebase(); ensureFix(); panel(); btns();
+    if (!saved) db("put", b, fname).then(keep).catch(() => { });
+  } catch (e) { console.error(e); toast("Không mở được ảnh này"); }
+}
+function geo(c = st.c) {              // khung cắt lớn nhất, không lộ góc trống khi xoay
+  const odd = c.rot % 2, W = odd ? S.height : S.width, H = odd ? S.width : S.height, r = c.r || W / H, a = Math.abs(c.ang) * Math.PI / 180, C = Math.cos(a), N = Math.sin(a);
+  const h = Math.min(W / (r * C + N), H / (r * N + C)), w = h * r; return { W, H, w, h, sx: Math.max(0, W - w * C - h * N) / 2, sy: Math.max(0, H - w * N - h * C) / 2 };
+}
+function paint(ctx, g, k, ox, oy) {   // vẽ ảnh nguồn (đã cắt/xoay) vào ctx, phóng k, dời (ox,oy)
+  const c = st.c; ctx.setTransform(k, 0, 0, k, -ox, -oy); ctx.imageSmoothingQuality = "high";
+  ctx.translate(g.w / 2, g.h / 2); ctx.rotate(c.ang * Math.PI / 180); ctx.translate(-c.x * g.sx, -c.y * g.sy); if (c.flip) ctx.scale(-1, 1); ctx.rotate(c.rot * Math.PI / 2); ctx.drawImage(S, -S.width / 2, -S.height / 2); ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+let pv = null;
+function rebase() {
+  const g = geo(), k = Math.min(1, 2048 / Math.max(g.w, g.h)), w = Math.max(1, Math.round(g.w * k)), h = Math.max(1, Math.round(g.h * k));
+  if (!pv || pv.width !== w || pv.height !== h) pv = canvas(w, h); paint(pv.getContext("2d"), g, w / g.w, 0, 0); eng.source(pv); fit(); draw();
+}
+function final() {
+  let a = st.u; const l = byId[st.look];
+  if (l) { const b = full(l.a), f = fixes[st.look]; a = add(scaled(b, st.str), a); if (f) a = add(a, scaled(f, st.str)); }
+  return a;
+}
+let raf = 0;
+function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!S || busy) return; eng.render(final(), { show: cmp || hold, split: hold ? 1 : cmp ? split : 0, n: dragging ? 25 : 33 }); overlay(); }); }
+let dragging = false, busy = false;
+function ensureFix() {
+  const id = st.look; if (!id || fixes[id]) return; const g = gen;
+  setTimeout(() => { if (g !== gen || st.look !== id || fixes[id]) return; fixes[id] = smartFix(P, full(byId[id].a)); draw(); }, 20);
+}
+function fit() {
+  const r = $("#stage").getBoundingClientRect(), v = $("#view"); if (!pv || !r.width) return;
+  const k = Math.min(r.width / pv.width, r.height / pv.height), w = pv.width * k * zoom.s, h = pv.height * k * zoom.s;
+  const lx = Math.max(0, (w - r.width) / 2), ly = Math.max(0, (h - r.height) / 2); zoom.x = clamp(zoom.x, -lx, lx); zoom.y = clamp(zoom.y, -ly, ly);
+  box = { x: (r.width - w) / 2 + zoom.x, y: (r.height - h) / 2 + zoom.y, w, h, W: r.width, H: r.height }; Object.assign(v.style, { left: box.x + "px", top: box.y + "px", width: w + "px", height: h + "px" }); overlay();
+}
+function overlay() {
+  const on = cmp && !hold && !!S, x0 = Math.max(0, box.x), y0 = Math.max(0, box.y); $("#line").hidden = $("#ts").hidden = !on; $("#tg").hidden = !(on || hold);
+  Object.assign($("#line").style, { left: box.x + split * box.w + "px", top: y0 + "px", bottom: Math.max(0, box.H - box.y - box.h) + "px" });
+  Object.assign($("#tg").style, { left: x0 + 8 + "px", top: y0 + 8 + "px" }); Object.assign($("#ts").style, { right: Math.max(0, box.W - box.x - box.w) + 8 + "px", top: y0 + 8 + "px" });
+}
+
+// ——— Lịch sử ———
+function commit() { const s = JSON.stringify(st); if (s === JSON.stringify(hist[hi])) return; hist = hist.slice(0, hi + 1); hist.push(JSON.parse(s)); if (hist.length > 60) hist.shift(); hi = hist.length - 1; btns(); keep(); }
+function keep() { store.set("st", st); }
+function go(d) { const n = hi + d; if (n < 0 || n >= hist.length) return; const c = JSON.stringify(st.c); hi = n; st = copy(hist[hi]); if (JSON.stringify(st.c) !== c) rebase(); ensureFix(); panel(true); draw(); btns(); keep(); }
+function btns() { const n = !S; $("#undo").disabled = n || hi === 0; $("#redo").disabled = n || hi >= hist.length - 1; $("#reset").disabled = n || JSON.stringify(st) === JSON.stringify(fresh()); $("#cmp").disabled = $("#save").disabled = n; $("#save").style.opacity = n ? .3 : 1; $("#cmp").classList.toggle("on", cmp); $("#open").style.visibility = n ? "hidden" : ""; }
+
+// ——— Bảng dưới ———
+function build() {
+  if ($("#nav").children.length) return;
+  for (const [k, n] of TABS) { const b = el("button", "", ic(k) + n); b.dataset.k = k; b.onclick = () => { tab = k; panel(); }; $("#nav").append(b); }
+}
+function slider(name, get, set, mn = -100, mx = 100, stp = 1, tr, lab) {
+  const r = el("div", "sl"), l = el("label", "", name), i = el("input"), o = el("output"); i.type = "range"; i.min = mn; i.max = mx; i.step = stp; i.setAttribute("aria-label", name); if (tr) i.style.setProperty("--tr", tr);
+  const show = () => { const v = get(), z = (0 - mn) / (mx - mn) * 100, p = (v - mn) / (mx - mn) * 100; i.value = v; i.style.setProperty("--a0", Math.min(z, p) + "%"); i.style.setProperty("--a1", Math.max(z, p) + "%"); o.textContent = lab ? lab(v) : (v > 0 && mn < 0 ? "+" : "") + (stp < 1 ? v.toFixed(2).replace(/\.?0+$/, "") || "0" : Math.round(v)); };
+  i.oninput = () => { let v = +i.value; if (mn < 0 && Math.abs(v) < (mx - mn) * .012) v = 0; dragging = true; set(v); show(); };
+  i.onchange = () => { dragging = false; draw(); commit(); };
+  const zero = () => { set(lab ? 1 : 0); show(); draw(); commit(); }; r.ondblclick = zero; show(); r.append(l, i, o); return r;
+}
+let io = null, queue = [];
+function pump() {
+  const t = performance.now(); while (queue.length && performance.now() - t < 12) { const [c, l, g] = queue.shift(); if (g !== gen || !c.isConnected) continue; te.render(full(l.a), { n: 17 }); c.getContext("2d").drawImage(te.cv, 0, 0); c.dataset.g = g; }
+  if (queue.length) requestAnimationFrame(pump);
+}
+const shown = () => filt === "fav" ? LOOKS.filter(l => fav.has(l.i)) : filt === "lr" ? LOOKS.filter(l => l.k === "lr") : filt === "all" ? LOOKS : LOOKS.filter(l => l.f === filt);
+function panel(keepScroll) {
+  const b = $("#body"), q0 = b.querySelector(".strip"), old = q0 ? [q0.scrollLeft, q0.scrollTop] : [0, 0]; for (const n of $("#nav").children) n.classList.toggle("on", n.dataset.k === tab); b.innerHTML = "";
+  if (tab === "look") {
+    const c = el("div", "row"), s = el("div", "strip"); let cur;
+    for (const [k, n] of [["fav", "Yêu thích"], ["all", "Tất cả"], ...FILMS.map(f => [f, f]), ["lr", "Lightroom, VSCO…"]]) { const q = el("button", "chip" + (filt === k ? " on" : ""), (k === "fav" ? ic("heart") : "") + n); q.onclick = () => { filt = k; store.set("filt", k); panel(); }; c.append(q); if (filt === k) cur = q; }
+    const item = (l, inner) => { const e = el("button", "lk" + ((st.look || "") === (l ? l.i : "") ? " on" : "")); e.append(inner, el("span", "", "")); e.lastChild.textContent = l ? l.n.replace(/ · (Iro|Fxw|Ctm|Gtf|Osan|Tcf)$/, "") : "Gốc"; if (l && fav.has(l.i)) e.append(el("i", "", "♥")); e.onclick = () => { st.look = l ? l.i : ""; st.str = 1; ensureFix(); draw(); commit(); panel(true); }; s.append(e); return e; };
+    item(null, el("div", "no", ic("none")));
+    io?.disconnect(); io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); queue.push([e.target, e.target.l, gen]); if (queue.length === 1) requestAnimationFrame(pump); } }, { root: null, rootMargin: "150px" });
+    const ls = shown(); for (const l of ls) { const k = cache(l); item(l, k); if (k.dataset.g != gen) { k.l = l; io.observe(k); } }
+    if (!ls.length) s.append(el("p", "", "Chọn một màu rồi bấm ♥ để lưu vào đây.")), s.lastChild.style.cssText = "color:var(--m);align-self:center;padding-left:8px";
+    b.append(c, s); const l = byId[st.look];
+    if (l) {
+      const r = slider("Độ mạnh", () => st.str, v => { st.str = v; draw(); }, 0, 1.5, .01, null, v => Math.round(v * 100) + "%"), h = el("button", "ic" + (fav.has(l.i) ? " on" : ""), ic("heart")); h.setAttribute("aria-label", "Yêu thích"); if (fav.has(l.i)) h.firstChild.style.fill = "currentColor";
+      h.onclick = () => { fav.has(l.i) ? fav.delete(l.i) : fav.add(l.i); store.set("fav", [...fav]); panel(true); }; r.querySelector("label").style.width = "62px"; r.append(h); b.append(r);
+      if (l.l) { const i = el("div"); i.id = "info"; i.textContent = l.l; b.append(i); }
+    }
+    cur?.scrollIntoView({ block: "nearest", inline: "center" }); if (keepScroll) { s.scrollLeft = old[0]; s.scrollTop = old[1]; } else s.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "center" });
+  } else if (tab === "hsl") {
+    const d = el("div", "dots"); HN.forEach((n, i) => { const x = el("button", i === band ? "on" : "", `<b style="background:${HC[i]}"></b>`); x.setAttribute("aria-label", n); x.onclick = () => { band = i; panel(); }; d.append(x); }); b.append(d);
+    const c = HC[band], L = HC[(band + 7) % 8], R = HC[(band + 1) % 8];
+    ["Sắc màu", "Độ đậm", "Độ sáng"].forEach((n, j) => b.append(slider(n, () => st.u.hsl[band][j], v => { st.u.hsl[band][j] = v; draw(); }, -100, 100, 1, [`linear-gradient(90deg,${L},${c},${R})`, `linear-gradient(90deg,#77777b,${c})`, `linear-gradient(90deg,#222,${c},#eee)`][j])));
+  } else if (tab === "crop") {
+    const c = el("div", "row"); for (const [r, n] of RATIO) { const q = el("button", "chip" + (Math.abs(st.c.r - r) < 1e-6 ? " on" : ""), n); q.onclick = () => { Object.assign(st.c, { r, x: 0, y: 0 }); crop(); panel(); }; c.append(q); }
+    const r = slider("Cân thẳng", () => st.c.ang, v => { st.c.ang = v; rebase(); }, -15, 15, .1); r.querySelector("label").style.width = "62px";
+    for (const [k, n, f] of [["rot", "Xoay 90°", () => { st.c.rot = (st.c.rot + 1) % 4; if (st.c.r) st.c.r = 1 / st.c.r; }], ["flip", "Lật ngang", () => { st.c.flip ^= 1; }]]) { const q = el("button", "ic", ic(k)); q.setAttribute("aria-label", n); q.onclick = () => { f(); Object.assign(st.c, { x: 0, y: 0 }); crop(); panel(); }; r.append(q); }
+    b.append(c, r);
+  } else {
+    const w = tab === "fx" ? el("div", "two") : b; for (const [k, n, mn, mx, s, t] of SL[tab]) w.append(slider(n, () => st.u[k], v => { st.u[k] = v; draw(); }, mn, mx, s, t)); if (w !== b) b.append(w);
+  }
+  fit(); btns();
+}
+const tc = {}; const cache = l => tc[l.i] ??= canvas(136, 136);
+function crop() { zoom = { s: 1, x: 0, y: 0 }; rebase(); commit(); }
+
+// ——— Chạm trên ảnh: giữ = gốc, kéo = so sánh, chụm = phóng ———
+const pts = new Map(); let g0 = null, ht = 0, tap = 0;
+const stage = $("#stage"), rel = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+stage.addEventListener("pointerdown", e => {
+  if (!S || e.target.closest("button")) return; try { stage.setPointerCapture(e.pointerId); } catch { } pts.set(e.pointerId, rel(e)); clearTimeout(ht);
+  const [x, y] = rel(e);
+  if (pts.size === 2) { hold = false; const [a, b] = [...pts.values()]; g0 = { k: "pinch", d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: { ...zoom }, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; draw(); return; }
+  const near = Math.abs(x - box.x - split * box.w) < 44; g0 = { k: cmp && (zoom.s <= 1 || near) ? "split" : zoom.s > 1 ? "pan" : tab === "crop" ? "crop" : "none", x, y, z: { ...zoom }, c: { ...st.c }, s: split, mv: false, t: Date.now() };
+  if (g0.k !== "split") ht = setTimeout(() => { if (g0 && !g0.mv && pts.size === 1) { hold = true; g0.k = "hold"; draw(); } }, 220);
+});
+stage.addEventListener("pointermove", e => {
+  if (!pts.has(e.pointerId) || !g0) return; pts.set(e.pointerId, rel(e)); const [x, y] = rel(e);
+  if (g0.k === "pinch" && pts.size === 2) { const [a, b] = [...pts.values()], s = clamp(g0.z.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.max(1, g0.d), 1, 6), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], q = s / g0.z.s; zoom = { s, x: (g0.z.x - g0.m[0] + box.W / 2) * q + m[0] - box.W / 2, y: (g0.z.y - g0.m[1] + box.H / 2) * q + m[1] - box.H / 2 }; fit(); return; }
+  const dx = x - g0.x, dy = y - g0.y; if (!g0.mv && Math.hypot(dx, dy) < 6) return; g0.mv = true; if (g0.k !== "hold") clearTimeout(ht);
+  if (g0.k === "split") { split = clamp(g0.s + dx / box.w, .01, .99); draw(); } else if (g0.k === "pan") { zoom.x = g0.z.x + dx; zoom.y = g0.z.y + dy; fit(); }
+  else if (g0.k === "crop") { const g = geo(), k = g.w / box.w; st.c.x = g.sx > .5 ? clamp(g0.c.x - dx * k / g.sx, -1, 1) : 0; st.c.y = g.sy > .5 ? clamp(g0.c.y - dy * k / g.sy, -1, 1) : 0; rebase(); }
+});
+const up = e => {
+  if (!pts.delete(e.pointerId)) return; clearTimeout(ht); const g = g0, [x, y] = rel(e); if (hold) { hold = false; draw(); }
+  if (g?.k === "crop" && g.mv) commit();
+  if (g && !g.mv && g.k !== "pinch" && g.k !== "hold" && e.type === "pointerup") { const n = Date.now(); if (n - tap < 320) { tap = 0; if (zoom.s > 1) zoom = { s: 1, x: 0, y: 0 }; else { const s = 2.5; zoom = { s, x: (box.W / 2 - x) * (s - 1), y: (box.H / 2 - y) * (s - 1) }; } fit(); } else tap = n; }
+  g0 = null;
+};
+stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+stage.addEventListener("wheel", e => { if (!S) return; e.preventDefault(); const [x, y] = rel(e), s = clamp(zoom.s * Math.exp(-e.deltaY * .004), 1, 6), q = s / zoom.s; zoom = { s, x: (zoom.x - x + box.W / 2) * q + x - box.W / 2, y: (zoom.y - y + box.H / 2) * q + y - box.H / 2 }; fit(); }, { passive: false });
+document.addEventListener("gesturestart", e => e.preventDefault());
+
+// ——— Lưu: dựng từng ô để không quá bộ nhớ iPhone ———
+async function exportImage() {
+  const g = geo(), w = Math.round(g.w), h = Math.round(g.h), k = Math.max(w, h) / 1200, a = final(), T = 1024, M = Math.ceil((a.glow > 0 ? 66 : a.clarity ? 50 : 12) * k) + 8, out = canvas(w, h), ox = out.getContext("2d"), t = canvas(1, 1);
+  for (let y = 0; y < h; y += T) for (let x = 0; x < w; x += T) {
+    const x0 = Math.max(0, x - M), y0 = Math.max(0, y - M), x1 = Math.min(w, x + T + M), y1 = Math.min(h, y + T + M), tw = Math.min(T, w - x), th = Math.min(T, h - y);
+    t.width = x1 - x0; t.height = y1 - y0; paint(t.getContext("2d"), g, w / g.w, x0, y0); eng.source(t); eng.render(a, { full: [w, h], org: [x0, h - y1] });
+    ox.drawImage(eng.cv, x - x0, y - y0, tw, th, x, y, tw, th); await new Promise(r => setTimeout(r));
+  }
+  let b = await new Promise(r => out.toBlob(r, "image/jpeg", .95)); out.width = out.height = t.width = 0; if (!b) throw new Error("toBlob");
+  if (exif) b = new Blob([b.slice(0, 2), exif, b.slice(2)], { type: "image/jpeg" }); return [b, w, h];
+}
+let outFile = null, outUrl = "";
+$("#save").onclick = async () => {
+  if (busy || !S) return; busy = true; $("#view").style.visibility = "hidden"; toast("Đang lưu ảnh đủ nét…"); clearTimeout(toast.t);
+  try {
+    await new Promise(r => setTimeout(r, 30)); const [b, w, h] = await exportImage(); outFile = new File([b], fname + "_Fujixe.jpg", { type: "image/jpeg" }); URL.revokeObjectURL(outUrl); outUrl = URL.createObjectURL(b); $("#oimg").src = outUrl;
+    const can = navigator.canShare?.({ files: [outFile] }); $("#oshare").textContent = can ? "Lưu vào Ảnh" : "Tải ảnh về"; $("#otx").textContent = `${w} × ${h} · ${(b.size / 1e6).toFixed(1)} MB` + (can ? ". Bấm nút rồi chọn “Lưu hình ảnh”." : ""); $("#out").hidden = false;
+  } catch (e) { console.error(e); toast("Chưa lưu được, bạn thử lại"); }
+  $("#view").style.visibility = ""; $("#toast").classList.remove("on"); busy = false; rebase();
+};
+$("#oshare").onclick = async () => { if (navigator.canShare?.({ files: [outFile] })) { try { await navigator.share({ files: [outFile] }); $("#out").hidden = true; } catch (e) { if (e.name !== "AbortError") toast("Nhấn giữ ảnh để lưu"); } } else { const a = el("a"); a.href = outUrl; a.download = outFile.name; a.click(); } };
+$("#oclose").onclick = () => { $("#out").hidden = true; };
+
+// ——— Nhớ ảnh đang chỉnh trên máy ———
+function db(op, blob, name) {
+  return new Promise((ok, no) => { const r = indexedDB.open("fujixe", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onerror = () => no(r.error); r.onsuccess = () => { const t = r.result.transaction("f", op === "put" ? "readwrite" : "readonly"), s = t.objectStore("f"), q = op === "put" ? s.put({ blob, name }, "cur") : s.get("cur"); t.oncomplete = () => { ok(q.result); r.result.close(); }; t.onerror = () => no(t.error); }; });
+}
+const file = $("#file"); $("#open").onclick = $("#pick").onclick = () => file.click(); file.onchange = () => { const f = file.files[0]; file.value = ""; if (f) openFile(f); };
+$("#undo").onclick = () => go(-1); $("#redo").onclick = () => go(1); $("#cmp").onclick = () => { cmp = !cmp; split = .5; btns(); draw(); };
+$("#reset").onclick = () => { const c = JSON.stringify(st.c); st = fresh(); if (c !== JSON.stringify(st.c)) { zoom = { s: 1, x: 0, y: 0 }; rebase(); } draw(); commit(); panel(); toast("Đã về ảnh gốc, bấm ↶ để lấy lại"); };
+addEventListener("dragover", e => e.preventDefault()); addEventListener("drop", e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) openFile(f); });
+addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key === "z") { e.preventDefault(); go(e.shiftKey ? 1 : -1); } });
+new ResizeObserver(() => fit()).observe(stage);
+
+function start() {
+  try { eng = new Engine($("#view")); te = new Engine(canvas(136, 136)); } catch (e) { console.error(e); $("#empty p").textContent = "Trình duyệt này chưa hỗ trợ. Bạn mở bằng Safari bản mới nhé."; $("#pick").hidden = true; return; }
+  $("#view").addEventListener("webglcontextlost", e => { e.preventDefault(); }); $("#view").addEventListener("webglcontextrestored", () => location.reload());
+  btns(); db("get").then(r => { const s = store.get("st"); if (r?.blob && !S) openFile(new File([r.blob], r.name || "anh", { type: r.blob.type || "image/jpeg" }), s && s.u?.hsl && s.c ? s : fresh()); }).catch(() => { });
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => { });
+}
+start();
