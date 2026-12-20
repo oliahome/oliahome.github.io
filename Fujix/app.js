@@ -7,6 +7,7 @@ const I = {
   look: '<circle cx="9" cy="9.5" r="5.5"/><circle cx="15" cy="9.5" r="5.5"/><circle cx="12" cy="15" r="5.5"/>', light: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
   color: '<path d="M12 3.5s6.5 6.7 6.5 11a6.5 6.5 0 01-13 0c0-4.300 6.500-11 6.500-11z"/><path d="M8.500 15a3.500 3.500 0 003.500 3.500"/>', hsl: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3"/><path d="M12 3.500V9M12 15v5.500M3.500 12H9M15 12h5.500"/>',
   fx: '<path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800z"/><path d="M18.500 16v4M16.500 18h4"/>', crop: '<path d="M7 2.500V17h14.500M2.500 7H17v14.500"/>',
+  shot: '<rect x="3" y="7" width="18" height="12.5" rx="2.5"/><path d="M8 7l1.500-2.500h5L16 7"/><circle cx="12" cy="13" r="3.500"/>', ok: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
   heart: '<path d="M12 20S4 15 4 9.200A4.200 4.200 0 0112 7.500a4.200 4.200 0 018 1.700C20 15 12 20 12 20z"/>', none: '<circle cx="12" cy="12" r="8"/><path d="M6.500 17.500l11-11"/>', rot: '<path d="M4 12a8 8 0 018-8 8 8 0 016 2.700"/><path d="M18.500 3v4h-4"/><rect x="8" y="11" width="9" height="9" rx="1.500"/>', flip: '<path d="M12 3v18"/><path d="M9 7L3.500 17H9zM15 7l5.500 10H15z"/>',
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
@@ -24,6 +25,7 @@ const MAXPX = 16e6, byId = Object.fromEntries(LOOKS.map(l => [l.i, l]));
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("fujix." + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem("fujix." + k, JSON.stringify(v)); } catch { } } };
 let fav = new Set(store.get("fav", [])), filt = store.get("filt", "all"), tab = "look", band = 0;
 let S = null, st = null, hist = [], hi = 0, eng, te, P = null, fixes = {}, exif = null, fname = "photo";
+byId[RAWL.i] = RAWL;
 let gopen = false, gbusy = false, gpast = [], gref = null;
 let cmp = false, split = .5, hold = false, zoom = { s: 1, x: 0, y: 0 }, box = { x: 0, y: 0, w: 1, h: 1 }, thumbBase = null, gen = 0;
 const fresh = () => ({ look: "", str: 1, er: 0, u: neutral(), c: { r: 0, rot: 0, flip: 0, ang: 0, x: 0, y: 0 } });
@@ -60,13 +62,13 @@ async function openFile(file, saved, rawd) {
     S = canvas(Math.max(1, Math.round(im.naturalWidth * k)), Math.max(1, Math.round(im.naturalHeight * k))); const x = S.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, S.width, S.height); URL.revokeObjectURL(url); im.src = "";
     exif = await readExif(b); fname = (file.name || "photo").replace(/\.[^.]+$/, "");
     const q = 130 / Math.max(S.width, S.height), s = canvas(Math.max(1, Math.round(S.width * q)), Math.max(1, Math.round(S.height * q))), sx = s.getContext("2d", { willReadFrequently: true }); sx.imageSmoothingQuality = "high"; sx.drawImage(S, 0, 0, s.width, s.height);
-    P = smartPrep(sx.getImageData(0, 0, s.width, s.height).data, s.width, s.height); fixes = {}; if (raw || saved && rawd) { const p = P; p.cam = true; p.shot = await rafShot(b); }
+    P = smartPrep(sx.getImageData(0, 0, s.width, s.height).data, s.width, s.height); fixes = {}; if (raw || saved && rawd) { const p = P; p.cam = true; p.shot = await rafShot(b); p.shot.wb = raw ? await rafGains(file) : rawd.wb || null; }
     const m = Math.min(S.width, S.height); thumbBase = canvas(136, 136); const tx = thumbBase.getContext("2d"); tx.imageSmoothingQuality = "high"; tx.drawImage(S, (S.width - m) / 2, (S.height - m) / 2, m, m, 0, 0, 136, 136);
     st = saved || fresh(); if (st.look && !byId[st.look]) st.look = ""; hist = [copy(st)]; hi = 0; zoom = { s: 1, x: 0, y: 0 }; gen++; patches = []; drawn = 0; gchatReset();
     $("#empty").hidden = true; $("#view").hidden = $("#panel").hidden = false; $("#toast").classList.remove("on");
     if (raw) toast("RAW: dùng ảnh JPEG máy ảnh lưu trong tệp");
     if (st.er) { const g = gen; await loadPatches(); if (g !== gen) return; } te?.source(thumbBase); build(); rebase(); ensureFix(); panel(); btns();
-    if (!saved) { st.er = 0; db("put", { blob: b, name: fname, raw }, "cur").then(() => db("put", [], "er")).then(keep).catch(() => { }); }
+    if (!saved) { st.er = 0; db("put", { blob: b, name: fname, raw: raw && { wb: P.shot.wb } }, "cur").then(() => db("put", [], "er")).then(keep).catch(() => { }); }
   } catch (e) { console.error(e); toast("Không mở được ảnh này"); }
 }
 function geo(c = st.c) {              // khung cắt lớn nhất, không lộ góc trống khi xoay
@@ -94,15 +96,15 @@ function rebase() {
 }
 function final() {
   let a = st.u; const l = byId[st.look];
-  if (l) { const b = lookA(l), f = fixes[st.look]; a = add(scaled(b, st.str), a); if (f) a = add(a, scaled(f, st.str)); }
+  if (l) { const b = lookA(l, rxOf(l)), f = fixes[fkey(st)]; a = add(scaled(b, st.str), a); if (f) a = add(a, scaled(f, st.str)); }
   return a;
 }
 let raf = 0;
 function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!S || busy) return; eng.render(final(), { show: cmp || hold, split: hold ? 1 : cmp ? split : 0, n: dragging ? 25 : 33 }); overlay(); hdOff(); scope(); }); }
 let dragging = false, busy = false;
 function ensureFix() {
-  const id = st.look; if (!id || fixes[id]) return; const g = gen;
-  setTimeout(() => { if (g !== gen || st.look !== id || fixes[id]) return; fixes[id] = smartFix(P, lookA(byId[id])); draw(); }, 20);
+  const id = fkey(st); if (!st.look || fixes[id]) return; const g = gen;
+  setTimeout(() => { if (g !== gen || fkey(st) !== id || fixes[id]) return; const l = byId[st.look]; fixes[id] = smartFix(P, lookA(l, rxOf(l)), rxOf(l), lookA(l)); draw(); }, 20);
 }
 function fit() {
   const r = $("#stage").getBoundingClientRect(), v = $("#view"); if (!pv || !r.width) return;
@@ -137,14 +139,15 @@ function slider(name, get, set, mn = -100, mx = 100, stp = 1, tr, lab) {
 }
 let io = null, queue = [];
 function pump() {
-  const t = performance.now(); while (queue.length && performance.now() - t < 12) { const [c, l, g] = queue.shift(); if (g !== gen || !c.isConnected) continue; te.render(lookA(l), { n: 17 }); c.getContext("2d").drawImage(te.cv, 0, 0); c.dataset.g = g; }
+  const t = performance.now(); while (queue.length && performance.now() - t < 12) { const [c, l, g] = queue.shift(); if (g !== gen || !c.isConnected) continue; te.render(lookT(l), { n: 17 }); c.getContext("2d").drawImage(te.cv, 0, 0); c.dataset.g = g; }
   if (queue.length) requestAnimationFrame(pump);
 }
 const shown = () => filt === "fav" ? LOOKS.filter(l => fav.has(l.i)) : filt === "lr" ? LOOKS.filter(l => l.k === "lr") : filt === "all" ? LOOKS : LOOKS.filter(l => l.f === filt);
 function panel(keepScroll) {
   const b = $("#body"), q0 = b.querySelector(".strip"), old = q0 ? [q0.scrollLeft, q0.scrollTop] : [0, 0]; for (const n of $("#nav").children) n.classList.toggle("on", n.dataset.k === tab); b.innerHTML = "";
-  if (tab === "look") {
-    const c = el("div", "row"), s = el("div", "strip"); let cur;
+  if (tab === "look" && rxOpen && P.cam) rxPanel(b);
+  else if (tab === "look") {
+    const c = el("div", "row"), s = el("div", "strip"); let cur; if (P.cam) { const q = el("button", "chip rw", ic("shot") + "RAW"); q.setAttribute("aria-label", "RAW Conversion"); q.onclick = () => { rxOpen = true; panel(); }; c.append(q); }
     for (const [k, n] of [["fav", "Yêu thích"], ["all", "Tất cả"], ...FILMS.map(f => [f, f]), ["lr", "Lightroom, VSCO…"]]) { const q = el("button", "chip" + (filt === k ? " on" : ""), (k === "fav" ? ic("heart") : "") + L(n)); q.onclick = () => { filt = k; store.set("filt", k); panel(); }; c.append(q); if (filt === k) cur = q; }
     const item = (l, inner) => { const e = el("button", "lk" + ((st.look || "") === (l ? l.i : "") ? " on" : "")); e.append(inner, el("span", "", "")); e.lastChild.textContent = l ? (en && l.e || L(l.n)) : L("Gốc"); if (l && fav.has(l.i)) e.append(el("i", "", "♥")); e.onclick = () => { st.look = l ? l.i : ""; st.str = 1; ensureFix(); draw(); commit(); panel(true); }; s.append(e); return e; };
     item(null, el("div", "no", ic("none")));
@@ -155,7 +158,7 @@ function panel(keepScroll) {
     if (l) {
       const r = slider("Độ mạnh", () => st.str, v => { st.str = v; draw(); }, 0, 1.5, .01, null, v => Math.round(v * 100) + "%"), h = el("button", "ic" + (fav.has(l.i) ? " on" : ""), ic("heart")); h.setAttribute("aria-label", L("Yêu thích")); if (fav.has(l.i)) h.firstChild.style.fill = "currentColor";
       h.onclick = () => { fav.has(l.i) ? fav.delete(l.i) : fav.add(l.i); store.set("fav", [...fav]); panel(true); }; r.querySelector("label").style.width = "62px"; r.append(h); b.append(r);
-      if (l.l) { const i = el("div"); i.id = "info"; i.textContent = l.l; b.append(i); }
+      if (l.l) { const i = el("div"); i.id = "info"; i.textContent = rxOf(l) ? rxLine(rxOf(l)) : l.l; b.append(i); }
     }
     cur?.scrollIntoView({ block: "nearest", inline: "center" }); if (keepScroll) { s.scrollLeft = old[0]; s.scrollTop = old[1]; } else s.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "center" });
   } else if (tab === "hsl") {
@@ -286,8 +289,15 @@ function gsend(ask) {
   })().catch(e => { w.remove(); if (g === gen && lcovers(e) && !ref) { commit(); glocal(ask, e.message); } else if (g === gen) { commit(); panel(true); const m = gsay("ai err", e.message || L("Chưa làm được, bạn thử lại")); if (e.key) m.onclick = () => gkey(true); } }).finally(() => { gbusy = false; $("#gs").disabled = false; $("#gb").classList.remove("work"); });
   return true;
 }
+let gtone = null;                      // các lời "đưa về một kiểu" gần nhất: hỏi lại hay hỏi xen kẽ đều tính lại từ ảnh trước đó, không cộng dồn
+const gkeyOf = s => JSON.stringify([s.u, fkey(s), s.str]);
 function glocal(ask, why) {            // chỉnh ngay trên máy, không gửi ảnh đi đâu
-  try { const a = copy(st), [s, say, todo] = lrun(ask, a), c = st.c, er = st.er, moved = JSON.stringify(s.u) !== JSON.stringify(a.u) || s.look !== a.look; if (moved) { st = copy(s); st.c = c; st.er = er; draw(); commit(); } panel(true); for (const d of todo) gdo(d); gsay("ai", say, [moved ? gchanges(a, s) : "", why].filter(Boolean).join(" · ")); gpast.push(ask); }
+  try {
+    const a = copy(st), goal = ltarget(ask), on = goal && gtone && gtone.out === gkeyOf(a), before = on ? copy(gtone.before) : a, parts = on ? { ...gtone.parts } : {}; let s = before, say = "", todo = [];
+    if (goal) { parts[goal] = ask; for (const k of ["tone", "skin"]) if (parts[k]) { const r = lrun(parts[k], s); s = r[0]; if (k === goal) [, say, todo] = r; } gtone = { before: copy(before), parts, out: gkeyOf(s) }; }
+    else { [s, say, todo] = lrun(ask, a); gtone = null; }
+    if (on && gkeyOf(s) === gkeyOf(a)) { panel(true); gsay("ai", L("Ảnh đã đúng kiểu này rồi."), why); gpast.push(ask); return; }
+    const c = st.c, er = st.er, moved = JSON.stringify(s.u) !== JSON.stringify(a.u) || s.look !== a.look; if (moved) { st = copy(s); st.c = c; st.er = er; draw(); commit(); } panel(true); for (const d of todo) gdo(d); gsay("ai", say, [moved ? gchanges(a, s) : "", why].filter(Boolean).join(" · ")); gpast.push(ask); }
   catch (e) { console.error(e); gsay("ai err", L("Chưa làm được, bạn thử lại")); }
 }
 function gdo(d) {

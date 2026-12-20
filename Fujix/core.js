@@ -16,6 +16,7 @@ function scaled(a, t) {
   const o = full(a); for (const k of SCALARS) o[k] *= t;
   for (const h of o.hsl) { h[0] *= t; h[1] *= t; h[2] *= t; }
   for (const k of ["gs", "gm", "gh"]) o[k][1] *= t;
+  if (a.gain) o.gain = a.gain.map(v => v * t);
   return o;
 }
 function add(a, b) {
@@ -23,6 +24,7 @@ function add(a, b) {
   o.mono = clamp(o.mono);
   for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) o.hsl[i][j] += b.hsl[i][j];
   if (b.cv) o.cv = b.cv;
+  if (b.gain) o.gain = (a.gain || [0, 0]).map((v, i) => v + b.gain[i]);      // cân trắng như máy Fuji
   for (const k of ["gs", "gm", "gh"]) { const x = a[k], y = b[k]; o[k] = y[1] <= 0 ? x.slice() : x[1] <= 0 ? y.slice() : [y[0], x[1] + y[1]]; }
   return o;
 }
@@ -108,7 +110,9 @@ const tintColor = h => { const [r, g, b] = hsl2rgb(h, 1, .5), y = .2126 * r + .7
 function partA(a) {
   const M = a.temp || a.tint ? wbMatrix(a.temp, a.tint) : null, ev = a.exposure < 0 ? Math.pow(2, a.exposure) : 1;
   const hi = Math.min(0, a.highlights) / 100, sh = a.shadows / 100, T = curveTable(a), d = a.dehaze / 100, K = a.cv && curveLUT(a.cv), kv = v => { v = clamp(v) * 256; const i = Math.min(255, v | 0); return K[i] + (K[i + 1] - K[i]) * (v - i); };
+  const F = a.gain && Math.abs(a.gain[0]) + Math.abs(a.gain[1]) > .004 ? gainFn(a.gain) : null;
   return (r, g, b) => {
+    if (F) [r, g, b] = F(r, g, b);
     if (M || ev !== 1) {
       let R = dec(r), G = dec(g), B = dec(b);
       if (M) [R, G, B] = [M[0] * R + M[3] * G + M[6] * B, M[1] * R + M[4] * G + M[7] * B, M[2] * R + M[5] * G + M[8] * B];

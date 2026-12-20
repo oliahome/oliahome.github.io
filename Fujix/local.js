@@ -28,7 +28,6 @@ const LRULE = [
   [["tươi màu", "màu tươi", "tươi hơn", "thêm màu", "nhạt màu", "colorful", "colourful"], { vibrance: 20, saturation: 3 }, "màu tươi hơn"],
   [["bớt màu", "dịu màu", "màu gắt", "gắt quá", "quá đậm", "màu chói", "chói màu", "muted"], { vibrance: -22, saturation: -4, highlights: -8 }, "màu dịu lại", 1],
   [["mịn da", "da mịn", "làm mịn", "smooth skin"], { texture: -14, clarity: -5 }, "ảnh mịn hơn", 1],
-  [["da", "skin", "khuôn mặt", "mặt người", "face"], { shadows: 10, exposure: .08 }, "da sáng và sạch màu", 1, { 1: [0, -4, 10] }],
   [["lá cây", "cây", "cỏ xanh", "rừng", "greens", "leaves"], {}, "lá dịu, ngả ngọc kiểu phim", 1, { 3: [8, -12, -4], 2: [5, -8, 0] }],
   [["trời xanh", "bầu trời", "trời", "mây", "sky", "bluer sky"], { highlights: -10 }, "trời xanh sâu hơn", 1, { 5: [0, 18, -10], 4: [4, 10, -5] }],
   [["nét hơn", "sắc nét", "làm nét", "sharper", "rõ nét"], { sharpen: 30, texture: 8 }, "nét hơn"],
@@ -71,11 +70,36 @@ function laim(s0, id, m, amt) {
     u.shadows = lim(u.shadows + (lo - g.lo) * 130, u0.shadows, -40, 45); u.blacks = lim(u.blacks + (lo - g.lo) * 90, u0.blacks, -25, 25);
     u.highlights = lim(u.highlights + (hi - g.hi) * 130, u0.highlights, -45, 15); u.whites = lim(u.whites + (hi - g.hi) * 110, u0.whites, -20, 25);
     if (g.c > .004) u.vibrance = lim(u.vibrance + Math.log(c / g.c) * 70, u0.vibrance, glow ? -10 : -25, id === "scene" && m[0] === "chân dung" ? 8 : 30);
+    for (const [k2, lo2, hi2] of [["exposure", -1.5, 1.7], ["shadows", -40, 55], ["blacks", -30, 25], ["highlights", -70, 25], ["whites", -40, 35], ["vibrance", -30, 35]]) u[k2] = clamp(u[k2], Math.min(lo2, u0[k2]), Math.max(hi2, u0[k2]));
     for (const [z, v, w, key, cap, gain] of [[g.sh, m[6], a, "gs", 16, 700], [g.li, m[7], b, "gh", 14, 600]]) {
       if (z && v) { w[0] += (v[0] - z[0]) * k; w[1] += (v[1] - z[1]) * k; } if (u0[key][1] < 1) u[key] = [wheel(w[0], w[1]), Math.min(cap, Math.hypot(w[0], w[1]) * gain)];
     }
   }
   return s;
+}
+/// Da trong ảnh: sắc, độ đậm, độ sáng. Chuẩn "da trong hồng" đo từ 428 khuôn mặt mẫu: sắc 34–46°, đậm .045–.066, sáng .70–.82.
+function lskin(s) {
+  // vùng da chọn một lần trên ảnh gốc: sắc da và thuộc nửa sáng hơn, để gỗ nâu, tường cam không bị tính là da
+  if (P.sk === undefined) {
+    const c0 = []; for (let i = 0; i < P.n; i++) { const [l, p, q] = oklab(P.src[i * 3], P.src[i * 3 + 1], P.src[i * 3 + 2]), c = Math.hypot(p, q), h = Math.atan2(q, p) * 180 / Math.PI; if (l > .3 && l < .95 && h > 15 && h < 78 && c / l > .04 && c / l < .2) c0.push([l, i]); }
+    c0.sort((m, n) => n[0] - m[0]); P.sk = c0.length < P.n * .03 ? null : c0.slice(0, Math.max(40, c0.length >> 1)).map(x => x[1]);
+  }
+  if (!P.sk) return null; const o = smartRender(P, gfinal(s)), y = []; let a = 0, b = 0;
+  for (const i of P.sk) { const [l, p, q] = oklab(o[i * 3], o[i * 3 + 1], o[i * 3 + 2]); y.push(l); a += p; b += q; }
+  y.sort((m, n) => m - n); return { hue: Math.atan2(b, a) * 180 / Math.PI, c: Math.hypot(a, b) / y.length, l: y[y.length >> 1] };
+}
+/// Đưa dải da về chuẩn. `top`: sắc vàng nhất được phép. Đã đạt thì không đổi gì, nên bấm lại bao nhiêu lần cũng như nhau.
+function ltoskin(s0, top, light, keep = 0) {           // keep: độ đậm da trước khi chỉnh, sáng lên thì không được nhạt đi
+  const s = copy(s0), u = s.u, u0 = s0.u, h = u.hsl[1], lim = (v, a, d) => Math.max(a - d, Math.min(a + d, v));
+  const lo = Math.min(.056, Math.max(light ? .047 : 0, keep * .92));
+  for (let i = 0; i < 9; i++) {
+    const g = lskin(s); if (!g) return s; let ch = false;
+    if (g.hue > top + .7) { h[0] = clamp(h[0] - (g.hue - top) * 1.2, -30, 30); ch = true; }
+    if (light && g.c > .068) { h[1] = Math.max(-30, h[1] - (g.c - .064) * 500); ch = true; } else if (g.c < lo - .003 && (h[1] < 24 || u.saturation < u0.saturation + 16)) { if (h[1] < 24) h[1] = Math.min(24, h[1] + (lo - g.c) * 600); u.saturation = Math.min(u0.saturation + 16, u.saturation + (lo - g.c) * 350); ch = true; }
+    if (light && g.l < .70) { const d = (.73 - g.l); u.exposure = lim(u.exposure + d * 1.4, u0.exposure, .3); u.shadows = Math.min(55, lim(u.shadows + d * 60, u0.shadows, 15)); ch = true; }
+    else if (light && g.l > .79) { u.exposure = lim(u.exposure - (g.l - .76) * 1.4, u0.exposure, .3); ch = true; }      // sáng quá là da bệch
+    if (!ch) break;
+  } return s;
 }
 /// Trả về [bản chỉnh, lời đáp, việc cần làm]. Không hiểu thì nói rõ làm được gì, không đoán bừa.
 function lrun(ask, s0) {
@@ -114,12 +138,20 @@ function lrun(ask, s0) {
     if (Math.abs(w[0]) < 2 && Math.abs(w[1]) < 2) said.push(T("vùng xám đã trung tính, giữ nguyên"));
     else { const b0 = gauge(o).li, x = copy(s0); let t = clamp(w[0] * 1.2, -15, 15); x.u.temp += t; const b1 = lgauge(x).li; if (b0 && b1 && Math.hypot(...b1) > Math.hypot(...b0) + .002) t *= .5; put({ temp: t, tint: clamp(w[1] * 1.2, -10, 10) }, 1); said.push(T("trả vùng xám về trung tính")); }
   }
-  if (!did) return [s0, T("Chưa có Gemini nên tôi dùng kỹ năng sẵn trong máy. Thử nói: trong trẻo, nắng ấm, điện ảnh, hoài cổ, da sáng, trời xanh, khử ám, Classic Neg…"), []];
+  const face = q.first(["da", "skin", "khuôn mặt", "mặt người", "face"]) >= 0 && !q.any(["mịn da", "da mịn", "smooth skin"]), tone = did && !fk;
+  if (!did && !face) return [s0, T("Chưa có Gemini nên tôi dùng kỹ năng sẵn trong máy. Thử nói: trong trẻo, nắng ấm, điện ảnh, hoài cổ, da sáng, trời xanh, khử ám, Classic Neg…"), []];
   const o = { set: {}, hsl: {} }; for (const k in set) o.set[k] = s.u[k] + set[k]; for (const b in hs) { const h = s.u.hsl[b]; o.hsl[GBAND[b]] = { hue: h[0] + hs[b][0], sat: h[1] + hs[b][1], lum: h[2] + hs[b][2] }; }
   s = gguard(gapply(o, s), s0);
+  if (face) { did = true; const k = lskin(s); if (k) { s = ltoskin(s, 43, true, (lskin(s0) || k).c); said.push(T("da trong và hồng")); } else said.push(T("không thấy da người trong ảnh")); }
+  else if (tone && !said.includes(T("ấm hơn"))) { const k0 = lskin(s0); if (k0) s = ltoskin(s, Math.max(44, k0.hue + 1), false, k0.c); }      // chỉnh sáng không được làm da ngả vàng
   if (!fk) { const top = Math.max(.3, measure(smartRender(P, gfinal(s0))).clipHi) + .5; for (let i = 0; i < 8 && measure(smartRender(P, gfinal(s))).clipHi > top; i++) { s.u.whites = Math.max(-45, s.u.whites - 6); s.u.highlights = Math.max(-75, s.u.highlights - 6); } }   // đổi màu cũng không được làm cháy thêm
   const r = said.join(" · "); return [s, r[0].toUpperCase() + r.slice(1) + ".", []];
 }
 function lpx(s) { const o = smartRender(P, gfinal(s)), d = new Uint8ClampedArray(P.n * 4); for (let i = 0; i < P.n; i++) { for (let c = 0; c < 3; c++) d[i * 4 + c] = o[i * 3 + c] * 255; d[i * 4 + 3] = 255; } return d; }
 /// Lỗi nào thì chuyển sang tự làm: mất mạng, quá giờ, hết lượt, máy chủ bận.
 const lcovers = e => e && !e.key;
+/// Câu xin "đưa về một kiểu": "tone" (tự động, trong trẻo…) hoặc "skin" (da đẹp). Câu xin thêm (sáng hơn, ấm hơn) trả về "".
+function ltarget(ask) {
+  const q = Ask(ask); if (Object.values(MOODS).some(m => q.first(m[1]) >= 0) || q.any(["đẹp hơn", "làm đẹp", "đẹp theo cảnh", "cho đẹp", "tự động", "tự chỉnh", "cân chỉnh", "tối ưu", "chỉnh giúp", "auto", "enhance", "better", "improve"])) return "tone";
+  return q.any(["da", "skin", "khuôn mặt", "mặt người", "face"]) && !LRULE.some(r => q.first(r[0]) >= 0) ? "skin" : "";
+}
