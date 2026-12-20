@@ -44,7 +44,7 @@ const G = {
 // ——— Gemini cầm thanh chỉnh: cùng tên thanh và khoảng an toàn với app ———
 const GKEY = { exposure: [-1.5, 1.5, "phơi sáng EV"], contrast: [-50, 45, "tương phản"], highlights: [-80, 45, "vùng sáng"], shadows: [-50, 70, "vùng tối"], whites: [-50, 40, "trắng"], blacks: [-50, 40, "đen"], temp: [-60, 60, "+ấm/-lạnh"], tint: [-40, 40, "+hồng/-lục"], vibrance: [-60, 45, "tươi màu"], saturation: [-100, 30, "bão hoà"], mono: [0, 1, "đen trắng"], dehaze: [-25, 25, "khử mờ"], clarity: [-35, 25, "rõ nét"], texture: [-40, 30, "kết cấu; âm = da mịn"], sharpen: [0, 80, "làm nét"], noise: [0, 80, "giảm nhiễu"], glow: [0, 60, "toả sáng mềm"], vignette: [-60, 40, "âm = viền tối"], grain: [0, 70, "hạt phim"], fade: [0, 60, "nâng đen kiểu phim"], gradeBalance: [-100, 100, "cân bằng tách tông"] };
 const GBAND = ["red", "orange", "yellow", "green", "aqua", "blue", "purple", "magenta"], GZONE = { shadowTone: "gs", midTone: "gm", highTone: "gh" }, r2 = v => Math.round(v * 100) / 100, num = v => { v = typeof v === "string" ? parseFloat(v) : v; return Number.isFinite(v) ? v : null; };
-const gfinal = s => { let a = s.u; const l = byId[s.look]; if (l) { a = add(scaled(full(l.a), s.str), a); const f = fixes[s.look] ||= smartFix(P, full(l.a)); a = add(a, scaled(f, s.str)); } return a; };
+const gfinal = s => { let a = s.u; const l = byId[s.look]; if (l) { a = add(scaled(lookA(l), s.str), a); const f = fixes[s.look] ||= smartFix(P, lookA(l)); a = add(a, scaled(f, s.str)); } return a; };
 function gnow(s) {
   const o = Object.keys(GKEY).filter(k => Math.abs(s.u[k]) > .004).map(k => `${k}=${r2(s.u[k])}`); s.u.hsl.forEach((h, i) => { if (h.some(v => v)) o.push(`hsl.${GBAND[i]}={hue:${r2(h[0])},sat:${r2(h[1])},lum:${r2(h[2])}}`); }); for (const k in GZONE) { const z = s.u[GZONE[k]]; if (z[1] > 0) o.push(`${k}={hue:${r2(z[0])},sat:${r2(z[1])}}`); }
   const l = byId[s.look]; return `Màu mẫu đang dùng: ${l ? l.n + (l.l ? " — " + l.l : "") : "không"}, mức ${r2(s.str)}. Thanh khác 0: ${o.join(", ") || "không có"}.`;
@@ -59,6 +59,19 @@ const GRULE = `Cách chỉnh: ánh sáng trước (phơi sáng, tương phản, 
 - Da người: trong, sắc cam đào, không hồng đỏ, không vàng xanh, không tái. Chỉnh da bằng hsl orange/red, không kéo nhiệt độ cả ảnh vì da.
 - Trời xanh hơi ngả lơ, không tím; mây còn chi tiết; hoàng hôn giữ ấm nhưng không cam cháy; sương giữ lại chiều sâu.
 - Ấm lạnh vừa đủ, vùng sáng gần trung tính, không phủ một lớp vàng hay xanh lên cả ảnh. Ánh đèn ấm thì giữ ấm. Ảnh đêm giữ đen chắc.`;
+/// Cùng bài học màu Fuji với app (FujiLight.swift): số đo trên ảnh mẫu, quy luật đã đối chiếu chéo.
+const GFUJI = `MÀU FUJI VÀ ÁNH SÁNG:
+- Phim (độ đậm so với Provia): Classic Chrome 0.83, lam ngả ngọc, lá ngả vàng. Classic Neg 0.72, tối ngả lục, sáng hồng ấm, lá ngả ngọc. Nostalgic Neg 0.99, sáng vàng hổ phách. Reala Ace gần như Provia. Velvia 1.32, đen sâu, lam ngả tím, tránh da. Eterna 0.71, đen nâng, tương phản thấp. Astia 1.13, đỏ ngả cam, da mịn. Độ sáng giữa các phim gần như không khác nhau, đừng lấy tên phim làm lý do làm ảnh tối hay sáng.
+- Trời xanh đậm, hoàng hôn, đèn vàng là ba cảnh mà cùng một màu mẫu cho kết quả lệch nhất: xem lại sau khi áp.
+- Độ ấm còn lại = mired(ánh sáng) − mired(WB đặt) + Shift + màu phim, mired = 1000000/K. Đèn 3000K chụp WB 5500K rất ấm; bóng râm 7500K chụp 5500K lạnh. Shift R+ đỏ hồng, R− ngả ngọc, B+ lam, B− vàng. Cùng chiều thì cộng hưởng nên giảm một bên, ngược chiều thì triệt nhau.
+- WB ghi trong tệp là số máy đặt, không phải màu của đèn: nhìn nguồn sáng và vật đáng lẽ trung tính.
+- Trời mây, bóng râm làm tường và mây ngả lam rõ thì temp +8…+18, trừ khi ảnh cố ý lạnh. Đèn vàng chỉ khử một phần. Hoàng hôn giữ vàng, hạ highlights −45…−65 trước. Lá làm da ngả lục thì tint +5…+10.
+- Ảnh tối có chủ ý: exposure +0.3…+0.6, shadows +30…+45, đen gần giữ nguyên. Trời sáng chiếm mảng lớn thì hạ highlights, whites trước rồi mới nâng phơi sáng.
+- Không chồng nhiều bước cùng chiều: phim cá tính hoặc WB đã đổi nhiều thì temp, tint, vibrance thêm không quá 10.
+- Công thức chỉ quyết định khoảng một nửa màu ảnh, nửa kia là cảnh và ánh sáng: áp xong phải nắn lại phơi sáng, WB và vùng sáng.
+- Da thật: độ sáng Oklab 0.70–0.80, sắc 38–49°. Màu đậm nhất ở vùng giữa, hai đầu nhạt hơn thì ảnh trong.
+THEO CHÍNH FUJIFILM (bài viết kỹ thuật trên fujifilm-x.com): tệp RAW chưa có màu phim, phim do chip trong máy áp; mỗi phim là một hệ màu riêng, từng màu chủ đạo được nắn riêng chứ không chỉ đậm hay nhạt đều. Velvia: màu theo trí nhớ, lam thêm chút magenta, lá đậm; cảnh vốn đã rực thì đổi sang Pro Neg Std hoặc Eterna. Astia: da mềm, vùng sáng không bay, vùng tối hơi cứng, màu vẫn tươi. Classic Chrome: ít đậm, rút magenta khỏi trời, nắn riêng đỏ và lục. Classic Neg (theo phim SUPERIA): mỗi màu một độ tương phản theo độ sáng, hợp ánh sáng phẳng, đẹp nhất khi dư sáng nhẹ. Pro Neg Std cho đèn studio, Pro Neg Hi cho người đang di chuyển. Eterna: dải rộng, lam ngả cyan. Color Chrome giữ chi tiết trong mảng đỏ, cam, vàng, lục rất đậm; FX Blue làm việc đó cho lam.
+MỞ RAW FUJI (đo 34 cặp RAW + JPEG máy từ 12 đời máy, 15 cặp của X-E5): ảnh trong tệp đã đúng độ sáng và cân bằng trắng của máy; phim có sẵn đã được trừ ra khi áp màu khác. Với RAW Fuji đừng tự cân trắng hay bù sáng thêm nếu người dùng không yêu cầu: làm vậy khiến màu phim lệch gần gấp đôi.`;
 const gschema = () => `Các mục (chỉ ghi mục cần đổi; số là giá trị ĐÍCH của thanh, không phải cộng thêm):
 "set": {${Object.entries(GKEY).map(([k, v]) => `${k} ${v[0]}..${v[1]} (${v[2]})`).join(", ")}}
 "hsl": {${GBAND.join("|")}: {"hue" -40..40, "sat" -70..40, "lum" -40..40}}
@@ -71,6 +84,7 @@ YÊU CẦU: ${ask}
 Số đo: ${gmeasure(s)}.
 Làm đủ tay để thấy rõ kết quả, nhưng ảnh phải trong trẻo: không cháy, không đục, không bệt. Chỉ đổi thứ liên quan đến yêu cầu.
 ${GRULE}
+${GFUJI}
 ${store.get("gnote", []).length ? "Người dùng dặn nhớ: " + store.get("gnote", []).join("; ") : ""}
 Trả về JSON:
 "do": [lệnh app làm thay người dùng, theo thứ tự]; bỏ mục này nếu chỉ cần chỉnh màu. Yêu cầu chỉ là thao tác thì chỉ ghi "do" và "reply". Các lệnh: {"do":"crop","ratio":"original|1:1|4:5|3:4|2:3|9:16|3:2|4:3|16:9"}, {"do":"straighten","deg":-15..15}, {"do":"rotate"}, {"do":"flip"}, {"do":"original"} (về ảnh gốc), {"do":"undo"}, {"do":"redo"}, {"do":"compare","on":true|false}, {"do":"favorite"} (lưu màu đang dùng vào Yêu thích), {"do":"save"} (mở màn lưu ảnh), {"do":"lang","to":"vi|en"}, {"do":"remember","text":"điều cần nhớ"}
