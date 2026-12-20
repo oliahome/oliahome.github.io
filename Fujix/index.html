@@ -79,6 +79,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 #toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#000b;padding:7px 14px;border-radius:16px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
 #toast.on{opacity:1}
 #gb{position:absolute;right:8px;bottom:8px;width:38px;height:38px;border-radius:50%;background:#0005;color:#fffc;display:grid;place-items:center}
+#eye{position:absolute;left:6px;bottom:8px;width:38px;height:38px;border-radius:50%;color:#fffc;display:grid;place-items:center;filter:drop-shadow(0 0 2px #000a)}#eye svg{width:19px;height:19px}.bare #eye{opacity:.55}.bare #gb{display:none}
+#sc{position:absolute;left:45px;bottom:5px;width:136px;height:50px;pointer-events:none}.kb #sc,.kb #eye{display:none}
 #gb.work,.wait{animation:pu 1.2s ease-in-out infinite alternate}@keyframes pu{to{opacity:.45}}
 #panel.chat>#body,#panel.chat>nav{display:none!important}#gm{padding-top:8px}
 #gl{max-height:132px;overflow-y:auto;padding:0 12px 4px;display:flex;flex-direction:column;gap:5px;font-size:14px;line-height:1.35}
@@ -118,6 +120,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
  <div id="mn" hidden><button id="mopen" data-l>Chọn ảnh</button><button id="mgem"></button><label><span>English</span><input type="checkbox" role="switch" id="sw"></label></div>
  <div id="stage"><canvas id="view" hidden></canvas><div id="line" hidden></div><span class="tag" id="tg" hidden data-l>Gốc</span><span class="tag" id="ts" hidden data-l>Sau</span>
   <div id="empty"><svg class="logo" viewBox="-12 44 414 216" aria-hidden="true"><use href="#lg"/></svg><button class="big" id="pick" data-l>Chọn ảnh</button><p data-l>Ảnh được xử lý ngay trên máy này. Chỉ khi bạn dùng Gemini, ảnh thu nhỏ mới được gửi cho Google.</p></div>
+  <canvas id="sc" hidden aria-hidden="true"></canvas><button id="eye" hidden></button>
   <button id="gb" data-la="Chỉnh bằng Gemini" aria-label="Chỉnh bằng Gemini" hidden></button><div id="toast" role="status"></div></div>
  <div id="panel" hidden><div id="body"></div><nav id="nav"></nav>
   <div id="gm" hidden><div id="gl" role="log" hidden></div><div class="row" id="gq"></div>
@@ -126,6 +129,6 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 <div id="out" hidden><img id="oimg" alt="Ảnh đã chỉnh"><p id="otx"></p><div><button class="big sec" id="oclose" data-l>Đóng</button><button class="big" id="oshare" data-l>Lưu vào Ảnh</button></div></div>
 <div id="gk" hidden><form id="gkf"><b>Gemini</b><p id="guse"></p><p data-l>Khoá lưu trên máy này và chỉ gửi tới Google. Mỗi lần nhắn, ảnh thu nhỏ được gửi cho Google. Với khoá miễn phí, Google có thể dùng ảnh để cải thiện dịch vụ.</p><input id="gin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><a id="gget" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" data-l>Lấy khoá miễn phí ở Google AI Studio</a><p id="gerr" role="status"></p><div><button type="button" class="big sec" id="gkx" data-l>Đóng</button><button class="big" id="gok" data-l>Kết nối</button><button type="button" class="big sec" id="goff" data-l>Ngắt kết nối</button></div></form></div>
 <input type="file" id="gfile" accept="image/*" hidden><input type="file" id="file" accept="image/*,.raf" hidden>
-<script src="lang.js"></script><script src="core.js"></script><script src="looks.js"></script><script src="smart.js"></script><script src="gl.js"></script><script src="erase.js"></script><script src="gemini.js"></script><script src="app.js"></script>
+<script src="lang.js"></script><script src="core.js"></script><script src="looks.js"></script><script src="smart.js"></script><script src="gl.js"></script><script src="erase.js"></script><script src="gemini.js"></script><script src="app.js"></script><script src="scope.js"></script>
 </body>
 </html>

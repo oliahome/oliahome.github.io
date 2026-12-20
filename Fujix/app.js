@@ -98,7 +98,7 @@ function final() {
   return a;
 }
 let raf = 0;
-function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!S || busy) return; eng.render(final(), { show: cmp || hold, split: hold ? 1 : cmp ? split : 0, n: dragging ? 25 : 33 }); overlay(); }); }
+function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!S || busy) return; eng.render(final(), { show: cmp || hold, split: hold ? 1 : cmp ? split : 0, n: dragging ? 25 : 33 }); overlay(); scope(); }); }
 let dragging = false, busy = false;
 function ensureFix() {
   const id = st.look; if (!id || fixes[id]) return; const g = gen;
@@ -120,7 +120,7 @@ function overlay() {
 function commit() { const s = JSON.stringify(st); if (s === JSON.stringify(hist[hi])) return; hist = hist.slice(0, hi + 1); hist.push(JSON.parse(s)); if (hist.length > 60) hist.shift(); hi = hist.length - 1; btns(); keep(); }
 function keep() { store.set("st", st); }
 function go(d) { const n = hi + d; if (n < 0 || n >= hist.length) return; const c = JSON.stringify(st.c); hi = n; st = copy(hist[hi]); if (syncPatches() | JSON.stringify(st.c) !== c) rebase(); ensureFix(); panel(true); draw(); btns(); keep(); }
-function btns() { const n = !S; $("#undo").disabled = n || hi === 0; $("#redo").disabled = n || hi >= hist.length - 1; $("#reset").disabled = n || JSON.stringify(st) === JSON.stringify(fresh()); $("#cmp").disabled = $("#save").disabled = n; $("#save").style.opacity = n ? .3 : 1; $("#cmp").classList.toggle("on", cmp); $("#open").style.visibility = n ? "hidden" : ""; $("#gb").hidden = n || gopen; }
+function btns() { const n = !S; $("#undo").disabled = n || hi === 0; $("#redo").disabled = n || hi >= hist.length - 1; $("#reset").disabled = n || JSON.stringify(st) === JSON.stringify(fresh()); $("#cmp").disabled = $("#save").disabled = n; $("#save").style.opacity = n ? .3 : 1; $("#cmp").classList.toggle("on", cmp); $("#open").style.visibility = n ? "hidden" : ""; $("#gb").hidden = n || gopen; scopeUI(); }
 
 // ——— Bảng dưới ———
 function build() {
@@ -306,4 +306,4 @@ $("#gkf").onsubmit = async e => {
 $("#goff").onclick = () => { G.key = ""; gkey(true); gchatLang(); };
 // Bàn phím iPhone che nửa dưới: thu khung app theo phần màn hình còn thấy
 const vv = window.visualViewport; if (vv) { const f = () => { const o = innerHeight - vv.height > 120 && vv.scale < 1.01, a = $("#app"); document.body.classList.toggle("kb", o); a.style.top = o ? vv.offsetTop + "px" : ""; a.style.bottom = o ? "auto" : ""; a.style.height = o ? vv.height + "px" : ""; $("#gl").scrollTop = 1e6; }; vv.addEventListener("resize", f); vv.addEventListener("scroll", f); }
-build(); applyLang(); start();
+
