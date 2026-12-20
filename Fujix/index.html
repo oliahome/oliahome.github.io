@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
@@ -22,11 +22,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--a);outline-offs
 [hidden]{display:none!important}
 svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-header{display:flex;align-items:center;height:44px;padding:0 6px 0 12px;flex:none}
-header .logo{height:19px;margin-right:auto}
+header{display:flex;align-items:center;height:44px;padding:0 6px 0 6px;flex:none}
+header .logo{height:18px;margin:0 auto 0 4px}
 header button{width:40px;height:40px;display:grid;place-items:center;border-radius:10px}
 header button:disabled{opacity:.28}
 header button.on{color:var(--a)}
+#menu svg{width:29px;height:21px}
+#mn{position:absolute;z-index:4;top:calc(env(safe-area-inset-top) + 44px);left:calc(env(safe-area-inset-left) + 8px);width:210px;background:#2c2c2f;border-radius:13px;box-shadow:0 6px 24px #0009;overflow:hidden;font-size:15px}
+#mn>*{display:flex;align-items:center;justify-content:space-between;width:100%;height:46px;padding:0 14px;text-align:left}#mn>*+*{border-top:1px solid #ffffff14}
+#sw{-webkit-appearance:none;appearance:none;width:48px;height:29px;border-radius:15px;background:#5a5a5f;position:relative;transition:background .18s;margin:0;cursor:pointer}#sw::after{content:"";position:absolute;left:2px;top:2px;width:25px;height:25px;border-radius:50%;background:#fff;transition:transform .18s}#sw:checked{background:#34c759}#sw:checked::after{transform:translateX(19px)}
 #save{width:auto;height:30px;padding:0 13px;margin-left:5px;background:var(--a);color:#1c1c1e;font-weight:600;border-radius:15px}
 #stage{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none}
 #view{position:absolute;transform-origin:0 0}
@@ -82,7 +86,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 @media (orientation:landscape) and (min-width:560px){
  #app{display:grid;grid-template:44px 1fr/1fr minmax(290px,34%);padding-left:max(8px,calc(env(safe-area-inset-left) - 12px));padding-right:0}
  #stage{grid-row:1/3;grid-column:1}header{grid-column:2;grid-row:1;background:var(--p);padding-right:max(6px,calc(env(safe-area-inset-right) - 20px))}
- header .logo{height:15px}header button{width:34px}
+ header .logo{visibility:hidden;width:0}header button{width:36px}#mn{left:auto;right:calc(34% - 218px)}
  #panel{grid-column:2;grid-row:2;border-radius:0;display:flex;flex-direction:column;min-height:0;padding-right:max(0px,calc(env(safe-area-inset-right) - 26px))}
  #body{flex:1;min-height:0;display:flex;flex-direction:column}#body>*{flex:none}
  #body>.strip{flex:1;min-height:0;overflow:hidden auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));align-content:start;padding-top:4px}
@@ -92,20 +96,22 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="lg"><g fill="none" stroke="#f2f2f4" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M72 62H0V200M0 130H58M104 106V160A40 40 0 0 0 184 160V106M226 106V212Q226 246 194 246M274 106V200M316 106L390 200M390 106L316 200"/></g><circle cx="226" cy="62" r="15" fill="#f0a04b"/><circle cx="274" cy="62" r="15" fill="#f0a04b"/></g></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="cam"><path d="M3.800 5.600H11.800C12.500 5.600 12.500 4.200 13.300 4.200H23.800C25 4.200 26 5.200 26 6.400V15.800C26 17 25 18 23.800 18H4.200C3 18 2 17 2 15.800V7.400C2 6.400 2.800 5.600 3.800 5.600Z"/><path d="M4.400 5.600V4.100H6.600V5.600M8.100 5.600V2.600H11.200V5.600"/><circle cx="15.400" cy="11.700" r="4.700"/><circle cx="15.400" cy="11.700" r="1.800"/><circle cx="22.800" cy="7.400" r=".5"/></g><g id="lg"><g fill="none" stroke="#f2f2f4" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M72 62H0V200M0 130H58M104 106V160A40 40 0 0 0 184 160V106M226 106V212Q226 246 194 246M274 106V200M316 106L390 200M390 106L316 200"/></g><circle cx="226" cy="62" r="15" fill="#f0a04b"/><circle cx="274" cy="62" r="15" fill="#f0a04b"/></g></defs></svg>
 <div id="app">
  <header>
+  <button id="menu" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#cam"/></svg></button>
   <svg class="logo" viewBox="-12 44 414 216" role="img" aria-label="Fujix"><use href="#lg"/></svg>
-  <button id="open" aria-label="Chọn ảnh khác"></button><button id="undo" aria-label="Hoàn tác"></button><button id="redo" aria-label="Làm lại"></button><button id="cmp" aria-label="So sánh trước và sau"></button><button id="reset" aria-label="Về ảnh gốc"></button>
-  <button id="save">Lưu</button>
+  <button id="open" data-la="Chọn ảnh khác" aria-label="Chọn ảnh khác"></button><button id="undo" data-la="Hoàn tác" aria-label="Hoàn tác"></button><button id="redo" data-la="Làm lại" aria-label="Làm lại"></button><button id="cmp" data-la="So sánh trước và sau" aria-label="So sánh trước và sau"></button><button id="reset" data-la="Về ảnh gốc" aria-label="Về ảnh gốc"></button>
+  <button id="save" data-l>Lưu</button>
  </header>
- <div id="stage"><canvas id="view" hidden></canvas><div id="line" hidden></div><span class="tag" id="tg" hidden>Gốc</span><span class="tag" id="ts" hidden>Sau</span>
-  <div id="empty"><svg class="logo" viewBox="-12 44 414 216" aria-hidden="true"><use href="#lg"/></svg><button class="big" id="pick">Chọn ảnh</button><p>Ảnh được xử lý ngay trên máy này, không tải lên mạng.</p></div>
+ <div id="mn" hidden><button id="mopen" data-l>Chọn ảnh</button><label><span>English</span><input type="checkbox" role="switch" id="sw"></label></div>
+ <div id="stage"><canvas id="view" hidden></canvas><div id="line" hidden></div><span class="tag" id="tg" hidden data-l>Gốc</span><span class="tag" id="ts" hidden data-l>Sau</span>
+  <div id="empty"><svg class="logo" viewBox="-12 44 414 216" aria-hidden="true"><use href="#lg"/></svg><button class="big" id="pick" data-l>Chọn ảnh</button><p data-l>Ảnh được xử lý ngay trên máy này, không tải lên mạng.</p></div>
   <div id="toast" role="status"></div></div>
  <div id="panel" hidden><div id="body"></div><nav id="nav"></nav></div>
 </div>
-<div id="out" hidden><img id="oimg" alt="Ảnh đã chỉnh"><p id="otx"></p><div><button class="big sec" id="oclose">Đóng</button><button class="big" id="oshare">Lưu vào Ảnh</button></div></div>
+<div id="out" hidden><img id="oimg" alt="Ảnh đã chỉnh"><p id="otx"></p><div><button class="big sec" id="oclose" data-l>Đóng</button><button class="big" id="oshare" data-l>Lưu vào Ảnh</button></div></div>
 <input type="file" id="file" accept="image/*,.raf" hidden>
-<script src="core.js"></script><script src="looks.js"></script><script src="smart.js"></script><script src="gl.js"></script><script src="app.js"></script>
+<script src="lang.js"></script><script src="core.js"></script><script src="looks.js"></script><script src="smart.js"></script><script src="gl.js"></script><script src="app.js"></script>
 </body>
 </html>

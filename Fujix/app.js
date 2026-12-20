@@ -23,12 +23,12 @@ const RATIO = [[0, "Gốc"], [1, "1:1"], [4 / 5, "4:5"], [3 / 4, "3:4"], [2 / 3,
 const MAXPX = 16e6, byId = Object.fromEntries(LOOKS.map(l => [l.i, l]));
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("fujix." + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem("fujix." + k, JSON.stringify(v)); } catch { } } };
 let fav = new Set(store.get("fav", [])), filt = store.get("filt", "all"), tab = "look", band = 0;
-let S = null, st = null, hist = [], hi = 0, eng, te, P = null, fixes = {}, exif = null, fname = "anh";
+let S = null, st = null, hist = [], hi = 0, eng, te, P = null, fixes = {}, exif = null, fname = "photo";
 let cmp = false, split = .5, hold = false, zoom = { s: 1, x: 0, y: 0 }, box = { x: 0, y: 0, w: 1, h: 1 }, thumbBase = null, gen = 0;
 const fresh = () => ({ look: "", str: 1, u: neutral(), c: { r: 0, rot: 0, flip: 0, ang: 0, x: 0, y: 0 } });
 const copy = o => JSON.parse(JSON.stringify(o));
 
-const toast = t => { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 1900); };
+const toast = t => { const e = $("#toast"); e.textContent = L(t); e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 1900); };
 
 // ——— Ảnh: mở, cắt, vẽ ———
 function canvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
@@ -57,7 +57,7 @@ async function openFile(file, saved) {
     const k = Math.min(1, Math.sqrt(MAXPX / (im.naturalWidth * im.naturalHeight)), 8192 / Math.max(im.naturalWidth, im.naturalHeight));
     if (S) S.width = S.height = 0;
     S = canvas(Math.max(1, Math.round(im.naturalWidth * k)), Math.max(1, Math.round(im.naturalHeight * k))); const x = S.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, S.width, S.height); URL.revokeObjectURL(url); im.src = "";
-    exif = await readExif(b); fname = (file.name || "anh").replace(/\.[^.]+$/, "");
+    exif = await readExif(b); fname = (file.name || "photo").replace(/\.[^.]+$/, "");
     const q = 130 / Math.max(S.width, S.height), s = canvas(Math.max(1, Math.round(S.width * q)), Math.max(1, Math.round(S.height * q))), sx = s.getContext("2d", { willReadFrequently: true }); sx.imageSmoothingQuality = "high"; sx.drawImage(S, 0, 0, s.width, s.height);
     P = smartPrep(sx.getImageData(0, 0, s.width, s.height).data, s.width, s.height); fixes = {};
     const m = Math.min(S.width, S.height); thumbBase = canvas(136, 136); const tx = thumbBase.getContext("2d"); tx.imageSmoothingQuality = "high"; tx.drawImage(S, (S.width - m) / 2, (S.height - m) / 2, m, m, 0, 0, 136, 136);
@@ -114,10 +114,10 @@ function btns() { const n = !S; $("#undo").disabled = n || hi === 0; $("#redo").
 // ——— Bảng dưới ———
 function build() {
   if ($("#nav").children.length) return;
-  for (const [k, n] of TABS) { const b = el("button", "", ic(k) + n); b.dataset.k = k; b.onclick = () => { tab = k; panel(); }; $("#nav").append(b); }
+  for (const [k, n] of TABS) { const b = el("button", "", ic(k) + `<span data-l>${n}</span>`); b.dataset.k = k; b.onclick = () => { tab = k; panel(); }; $("#nav").append(b); }
 }
 function slider(name, get, set, mn = -100, mx = 100, stp = 1, tr, lab) {
-  const r = el("div", "sl"), l = el("label", "", name), i = el("input"), o = el("output"); i.type = "range"; i.min = mn; i.max = mx; i.step = stp; i.setAttribute("aria-label", name); if (tr) i.style.setProperty("--tr", tr);
+  const r = el("div", "sl"), l = el("label", "", L(name)), i = el("input"), o = el("output"); i.type = "range"; i.min = mn; i.max = mx; i.step = stp; i.setAttribute("aria-label", L(name)); if (tr) i.style.setProperty("--tr", tr);
   const show = () => { const v = get(), z = (0 - mn) / (mx - mn) * 100, p = (v - mn) / (mx - mn) * 100; i.value = v; i.style.setProperty("--a0", Math.min(z, p) + "%"); i.style.setProperty("--a1", Math.max(z, p) + "%"); o.textContent = lab ? lab(v) : (v > 0 && mn < 0 ? "+" : "") + (stp < 1 ? v.toFixed(2).replace(/\.?0+$/, "") || "0" : Math.round(v)); };
   i.oninput = () => { let v = +i.value; if (mn < 0 && Math.abs(v) < (mx - mn) * .012) v = 0; dragging = true; set(v); show(); };
   i.onchange = () => { dragging = false; draw(); commit(); };
@@ -133,27 +133,27 @@ function panel(keepScroll) {
   const b = $("#body"), q0 = b.querySelector(".strip"), old = q0 ? [q0.scrollLeft, q0.scrollTop] : [0, 0]; for (const n of $("#nav").children) n.classList.toggle("on", n.dataset.k === tab); b.innerHTML = "";
   if (tab === "look") {
     const c = el("div", "row"), s = el("div", "strip"); let cur;
-    for (const [k, n] of [["fav", "Yêu thích"], ["all", "Tất cả"], ...FILMS.map(f => [f, f]), ["lr", "Lightroom, VSCO…"]]) { const q = el("button", "chip" + (filt === k ? " on" : ""), (k === "fav" ? ic("heart") : "") + n); q.onclick = () => { filt = k; store.set("filt", k); panel(); }; c.append(q); if (filt === k) cur = q; }
-    const item = (l, inner) => { const e = el("button", "lk" + ((st.look || "") === (l ? l.i : "") ? " on" : "")); e.append(inner, el("span", "", "")); e.lastChild.textContent = l ? l.n.replace(/ · (Iro|Fxw|Ctm|Gtf|Osan|Tcf)$/, "") : "Gốc"; if (l && fav.has(l.i)) e.append(el("i", "", "♥")); e.onclick = () => { st.look = l ? l.i : ""; st.str = 1; ensureFix(); draw(); commit(); panel(true); }; s.append(e); return e; };
+    for (const [k, n] of [["fav", "Yêu thích"], ["all", "Tất cả"], ...FILMS.map(f => [f, f]), ["lr", "Lightroom, VSCO…"]]) { const q = el("button", "chip" + (filt === k ? " on" : ""), (k === "fav" ? ic("heart") : "") + L(n)); q.onclick = () => { filt = k; store.set("filt", k); panel(); }; c.append(q); if (filt === k) cur = q; }
+    const item = (l, inner) => { const e = el("button", "lk" + ((st.look || "") === (l ? l.i : "") ? " on" : "")); e.append(inner, el("span", "", "")); e.lastChild.textContent = l ? (en && l.e || L(l.n)) : L("Gốc"); if (l && fav.has(l.i)) e.append(el("i", "", "♥")); e.onclick = () => { st.look = l ? l.i : ""; st.str = 1; ensureFix(); draw(); commit(); panel(true); }; s.append(e); return e; };
     item(null, el("div", "no", ic("none")));
     io?.disconnect(); io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); queue.push([e.target, e.target.l, gen]); if (queue.length === 1) requestAnimationFrame(pump); } }, { root: null, rootMargin: "150px" });
     const ls = shown(); for (const l of ls) { const k = cache(l); item(l, k); if (k.dataset.g != gen) { k.l = l; io.observe(k); } }
-    if (!ls.length) s.append(el("p", "", "Chọn một màu rồi bấm ♥ để lưu vào đây.")), s.lastChild.style.cssText = "color:var(--m);align-self:center;padding-left:8px";
+    if (!ls.length) s.append(el("p", "", L("Chọn một màu rồi bấm ♥ để lưu vào đây."))), s.lastChild.style.cssText = "color:var(--m);align-self:center;padding-left:8px";
     b.append(c, s); const l = byId[st.look];
     if (l) {
-      const r = slider("Độ mạnh", () => st.str, v => { st.str = v; draw(); }, 0, 1.5, .01, null, v => Math.round(v * 100) + "%"), h = el("button", "ic" + (fav.has(l.i) ? " on" : ""), ic("heart")); h.setAttribute("aria-label", "Yêu thích"); if (fav.has(l.i)) h.firstChild.style.fill = "currentColor";
+      const r = slider("Độ mạnh", () => st.str, v => { st.str = v; draw(); }, 0, 1.5, .01, null, v => Math.round(v * 100) + "%"), h = el("button", "ic" + (fav.has(l.i) ? " on" : ""), ic("heart")); h.setAttribute("aria-label", L("Yêu thích")); if (fav.has(l.i)) h.firstChild.style.fill = "currentColor";
       h.onclick = () => { fav.has(l.i) ? fav.delete(l.i) : fav.add(l.i); store.set("fav", [...fav]); panel(true); }; r.querySelector("label").style.width = "62px"; r.append(h); b.append(r);
       if (l.l) { const i = el("div"); i.id = "info"; i.textContent = l.l; b.append(i); }
     }
     cur?.scrollIntoView({ block: "nearest", inline: "center" }); if (keepScroll) { s.scrollLeft = old[0]; s.scrollTop = old[1]; } else s.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "center" });
   } else if (tab === "hsl") {
-    const d = el("div", "dots"); HN.forEach((n, i) => { const x = el("button", i === band ? "on" : "", `<b style="background:${HC[i]}"></b>`); x.setAttribute("aria-label", n); x.onclick = () => { band = i; panel(); }; d.append(x); }); b.append(d);
-    const c = HC[band], L = HC[(band + 7) % 8], R = HC[(band + 1) % 8];
-    ["Sắc màu", "Độ đậm", "Độ sáng"].forEach((n, j) => b.append(slider(n, () => st.u.hsl[band][j], v => { st.u.hsl[band][j] = v; draw(); }, -100, 100, 1, [`linear-gradient(90deg,${L},${c},${R})`, `linear-gradient(90deg,#77777b,${c})`, `linear-gradient(90deg,#222,${c},#eee)`][j])));
+    const d = el("div", "dots"); HN.forEach((n, i) => { const x = el("button", i === band ? "on" : "", `<b style="background:${HC[i]}"></b>`); x.setAttribute("aria-label", L(n)); x.onclick = () => { band = i; panel(); }; d.append(x); }); b.append(d);
+    const c = HC[band], Lf = HC[(band + 7) % 8], R = HC[(band + 1) % 8];
+    ["Sắc màu", "Độ đậm", "Độ sáng"].forEach((n, j) => b.append(slider(n, () => st.u.hsl[band][j], v => { st.u.hsl[band][j] = v; draw(); }, -100, 100, 1, [`linear-gradient(90deg,${Lf},${c},${R})`, `linear-gradient(90deg,#77777b,${c})`, `linear-gradient(90deg,#222,${c},#eee)`][j])));
   } else if (tab === "crop") {
-    const c = el("div", "row"); for (const [r, n] of RATIO) { const q = el("button", "chip" + (Math.abs(st.c.r - r) < 1e-6 ? " on" : ""), n); q.onclick = () => { Object.assign(st.c, { r, x: 0, y: 0 }); crop(); panel(); }; c.append(q); }
+    const c = el("div", "row"); for (const [r, n] of RATIO) { const q = el("button", "chip" + (Math.abs(st.c.r - r) < 1e-6 ? " on" : ""), L(n)); q.onclick = () => { Object.assign(st.c, { r, x: 0, y: 0 }); crop(); panel(); }; c.append(q); }
     const r = slider("Cân thẳng", () => st.c.ang, v => { st.c.ang = v; rebase(); }, -15, 15, .1); r.querySelector("label").style.width = "62px";
-    for (const [k, n, f] of [["rot", "Xoay 90°", () => { st.c.rot = (st.c.rot + 1) % 4; if (st.c.r) st.c.r = 1 / st.c.r; }], ["flip", "Lật ngang", () => { st.c.flip ^= 1; }]]) { const q = el("button", "ic", ic(k)); q.setAttribute("aria-label", n); q.onclick = () => { f(); Object.assign(st.c, { x: 0, y: 0 }); crop(); panel(); }; r.append(q); }
+    for (const [k, n, f] of [["rot", "Xoay 90°", () => { st.c.rot = (st.c.rot + 1) % 4; if (st.c.r) st.c.r = 1 / st.c.r; }], ["flip", "Lật ngang", () => { st.c.flip ^= 1; }]]) { const q = el("button", "ic", ic(k)); q.setAttribute("aria-label", L(n)); q.onclick = () => { f(); Object.assign(st.c, { x: 0, y: 0 }); crop(); panel(); }; r.append(q); }
     b.append(c, r);
   } else {
     const w = tab === "fx" ? el("div", "two") : b; for (const [k, n, mn, mx, s, t] of SL[tab]) w.append(slider(n, () => st.u[k], v => { st.u[k] = v; draw(); }, mn, mx, s, t)); if (w !== b) b.append(w);
@@ -206,7 +206,7 @@ $("#save").onclick = async () => {
   if (busy || !S) return; busy = true; $("#view").style.visibility = "hidden"; toast("Đang lưu ảnh đủ nét…"); clearTimeout(toast.t);
   try {
     await new Promise(r => setTimeout(r, 30)); const [b, w, h] = await exportImage(); outFile = new File([b], fname + "_Fujix.jpg", { type: "image/jpeg" }); URL.revokeObjectURL(outUrl); outUrl = URL.createObjectURL(b); $("#oimg").src = outUrl;
-    const can = navigator.canShare?.({ files: [outFile] }); $("#oshare").textContent = can ? "Lưu vào Ảnh" : "Tải ảnh về"; $("#otx").textContent = `${w} × ${h} · ${(b.size / 1e6).toFixed(1)} MB` + (can ? ". Bấm nút rồi chọn “Lưu hình ảnh”." : ""); $("#out").hidden = false;
+    const can = navigator.canShare?.({ files: [outFile] }); $("#oshare").textContent = L(can ? "Lưu vào Ảnh" : "Tải ảnh về"); $("#otx").textContent = `${w} × ${h} · ${(b.size / 1e6).toFixed(1)} MB` + (can ? L(". Bấm nút rồi chọn “Lưu hình ảnh”.") : ""); $("#out").hidden = false;
   } catch (e) { console.error(e); toast("Chưa lưu được, bạn thử lại"); }
   $("#view").style.visibility = ""; $("#toast").classList.remove("on"); busy = false; rebase();
 };
@@ -225,9 +225,20 @@ addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key === "z"
 new ResizeObserver(() => fit()).observe(stage);
 
 function start() {
-  try { eng = new Engine($("#view")); te = new Engine(canvas(136, 136)); } catch (e) { console.error(e); $("#empty p").textContent = "Trình duyệt này chưa hỗ trợ. Bạn mở bằng Safari bản mới nhé."; $("#pick").hidden = true; return; }
+  try { eng = new Engine($("#view")); te = new Engine(canvas(136, 136)); } catch (e) { console.error(e); $("#empty p").textContent = L("Trình duyệt này chưa hỗ trợ. Bạn mở bằng Safari bản mới nhé."); $("#pick").hidden = true; return; }
   $("#view").addEventListener("webglcontextlost", e => { e.preventDefault(); }); $("#view").addEventListener("webglcontextrestored", () => location.reload());
-  btns(); db("get").then(r => { const s = store.get("st"); if (r?.blob && !S) openFile(new File([r.blob], r.name || "anh", { type: r.blob.type || "image/jpeg" }), s && s.u?.hsl && s.c ? s : fresh()); }).catch(() => { });
+  btns(); db("get").then(r => { const s = store.get("st"); if (r?.blob && !S) openFile(new File([r.blob], r.name || "photo", { type: r.blob.type || "image/jpeg" }), s && s.u?.hsl && s.c ? s : fresh()); }).catch(() => { });
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => { });
 }
-start();
+// ——— Menu và ngôn ngữ ———
+function applyLang() {
+  document.documentElement.lang = en ? "en" : "vi"; $("#sw").checked = en;
+  for (const e of document.querySelectorAll("[data-l]")) e.textContent = L(e.dataset.l ||= e.textContent);
+  for (const e of document.querySelectorAll("[data-la]")) e.setAttribute("aria-label", L(e.dataset.la));
+  if (S) panel(true);
+}
+const menu = o => { $("#mn").hidden = !o; $("#menu").setAttribute("aria-expanded", o); };
+$("#menu").onclick = () => menu($("#mn").hidden); $("#mopen").onclick = () => { menu(false); file.click(); };
+$("#sw").onchange = e => { en = e.target.checked; try { localStorage.setItem("fujix.lang", en ? "en" : "vi"); } catch { } applyLang(); };
+document.addEventListener("pointerdown", e => { if (!$("#mn").hidden && !e.target.closest("#mn,#menu")) menu(false); });
+build(); applyLang(); start();
