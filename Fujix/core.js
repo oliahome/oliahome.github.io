@@ -1,4 +1,4 @@
-// Bộ màu Fujixe — cùng công thức với app iOS (Renderer.swift, ColorCube.swift).
+// Bộ màu Fujix — cùng công thức với app iOS (Renderer.swift, ColorCube.swift).
 const SCALARS = ["exposure","contrast","highlights","shadows","whites","blacks","temp","tint","vibrance","saturation","clarity","texture","dehaze","fade","vignette","grain","glow","sharpen","noise","mono","gradeBalance"];
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 const enc = l => l <= 0.0031308 ? 12.92 * l : 1.055 * Math.pow(l, 1 / 2.4) - 0.055;

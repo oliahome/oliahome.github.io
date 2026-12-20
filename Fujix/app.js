@@ -21,7 +21,7 @@ const HN = ["Đỏ", "Cam", "Vàng", "Lục", "Ngọc", "Lam", "Tím", "Hồng"]
 const TABS = [["look", "Bộ lọc"], ["light", "Ánh sáng"], ["color", "Màu sắc"], ["hsl", "Dải màu"], ["fx", "Hiệu ứng"], ["crop", "Cắt"]];
 const RATIO = [[0, "Gốc"], [1, "1:1"], [4 / 5, "4:5"], [3 / 4, "3:4"], [2 / 3, "2:3"], [9 / 16, "9:16"], [3 / 2, "3:2"], [4 / 3, "4:3"], [16 / 9, "16:9"]];
 const MAXPX = 16e6, byId = Object.fromEntries(LOOKS.map(l => [l.i, l]));
-const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("fujixe." + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem("fujixe." + k, JSON.stringify(v)); } catch { } } };
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("fujix." + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem("fujix." + k, JSON.stringify(v)); } catch { } } };
 let fav = new Set(store.get("fav", [])), filt = store.get("filt", "all"), tab = "look", band = 0;
 let S = null, st = null, hist = [], hi = 0, eng, te, P = null, fixes = {}, exif = null, fname = "anh";
 let cmp = false, split = .5, hold = false, zoom = { s: 1, x: 0, y: 0 }, box = { x: 0, y: 0, w: 1, h: 1 }, thumbBase = null, gen = 0;
@@ -205,7 +205,7 @@ let outFile = null, outUrl = "";
 $("#save").onclick = async () => {
   if (busy || !S) return; busy = true; $("#view").style.visibility = "hidden"; toast("Đang lưu ảnh đủ nét…"); clearTimeout(toast.t);
   try {
-    await new Promise(r => setTimeout(r, 30)); const [b, w, h] = await exportImage(); outFile = new File([b], fname + "_Fujixe.jpg", { type: "image/jpeg" }); URL.revokeObjectURL(outUrl); outUrl = URL.createObjectURL(b); $("#oimg").src = outUrl;
+    await new Promise(r => setTimeout(r, 30)); const [b, w, h] = await exportImage(); outFile = new File([b], fname + "_Fujix.jpg", { type: "image/jpeg" }); URL.revokeObjectURL(outUrl); outUrl = URL.createObjectURL(b); $("#oimg").src = outUrl;
     const can = navigator.canShare?.({ files: [outFile] }); $("#oshare").textContent = can ? "Lưu vào Ảnh" : "Tải ảnh về"; $("#otx").textContent = `${w} × ${h} · ${(b.size / 1e6).toFixed(1)} MB` + (can ? ". Bấm nút rồi chọn “Lưu hình ảnh”." : ""); $("#out").hidden = false;
   } catch (e) { console.error(e); toast("Chưa lưu được, bạn thử lại"); }
   $("#view").style.visibility = ""; $("#toast").classList.remove("on"); busy = false; rebase();
@@ -215,7 +215,7 @@ $("#oclose").onclick = () => { $("#out").hidden = true; };
 
 // ——— Nhớ ảnh đang chỉnh trên máy ———
 function db(op, blob, name) {
-  return new Promise((ok, no) => { const r = indexedDB.open("fujixe", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onerror = () => no(r.error); r.onsuccess = () => { const t = r.result.transaction("f", op === "put" ? "readwrite" : "readonly"), s = t.objectStore("f"), q = op === "put" ? s.put({ blob, name }, "cur") : s.get("cur"); t.oncomplete = () => { ok(q.result); r.result.close(); }; t.onerror = () => no(t.error); }; });
+  return new Promise((ok, no) => { const r = indexedDB.open("fujix", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onerror = () => no(r.error); r.onsuccess = () => { const t = r.result.transaction("f", op === "put" ? "readwrite" : "readonly"), s = t.objectStore("f"), q = op === "put" ? s.put({ blob, name }, "cur") : s.get("cur"); t.oncomplete = () => { ok(q.result); r.result.close(); }; t.onerror = () => no(t.error); }; });
 }
 const file = $("#file"); $("#open").onclick = $("#pick").onclick = () => file.click(); file.onchange = () => { const f = file.files[0]; file.value = ""; if (f) openFile(f); };
 $("#undo").onclick = () => go(-1); $("#redo").onclick = () => go(1); $("#cmp").onclick = () => { cmp = !cmp; split = .5; btns(); draw(); };
