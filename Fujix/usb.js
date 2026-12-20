@@ -129,5 +129,5 @@ function usave() {
 // Điện thoại không có WebUSB (iPhone) thì không hiện mục này
 $("#musb").hidden = !navigator.usb && (matchMedia("(pointer:coarse)").matches || /iPhone|iPad|Android/.test(navigator.userAgent));
 $("#musb").onclick = () => ushow(true); $("#ux").onclick = () => ushow(false); $("#ugo").onclick = uget; $("#uget").onclick = usave;
-$("#uc").onclick = e => { if (e.target.id === "uc") ushow(false); }; addEventListener("keydown", e => { if (e.key === "Escape" && !$("#uc").hidden) ushow(false); });
+
 const ulang = applyLang; applyLang = function () { ulang(); if (!$("#uc").hidden) udraw(); };

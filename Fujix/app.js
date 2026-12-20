@@ -98,7 +98,7 @@ function final() {
   return a;
 }
 let raf = 0;
-function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!S || busy) return; eng.render(final(), { show: cmp || hold, split: hold ? 1 : cmp ? split : 0, n: dragging ? 25 : 33 }); overlay(); scope(); }); }
+function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!S || busy) return; eng.render(final(), { show: cmp || hold, split: hold ? 1 : cmp ? split : 0, n: dragging ? 25 : 33 }); overlay(); hdOff(); scope(); }); }
 let dragging = false, busy = false;
 function ensureFix() {
   const id = st.look; if (!id || fixes[id]) return; const g = gen;
@@ -106,9 +106,10 @@ function ensureFix() {
 }
 function fit() {
   const r = $("#stage").getBoundingClientRect(), v = $("#view"); if (!pv || !r.width) return;
+  if (zoom.m === "fill") zoom.s = Math.max(r.width / pv.width, r.height / pv.height) / Math.min(r.width / pv.width, r.height / pv.height);
   const k = Math.min(r.width / pv.width, r.height / pv.height), w = pv.width * k * zoom.s, h = pv.height * k * zoom.s;
   const lx = Math.max(0, (w - r.width) / 2), ly = Math.max(0, (h - r.height) / 2); zoom.x = clamp(zoom.x, -lx, lx); zoom.y = clamp(zoom.y, -ly, ly);
-  box = { x: (r.width - w) / 2 + zoom.x, y: (r.height - h) / 2 + zoom.y, w, h, W: r.width, H: r.height }; Object.assign(v.style, { left: box.x + "px", top: box.y + "px", width: w + "px", height: h + "px" }); overlay();
+  box = { x: (r.width - w) / 2 + zoom.x, y: (r.height - h) / 2 + zoom.y, w, h, W: r.width, H: r.height }; Object.assign(v.style, { left: box.x + "px", top: box.y + "px", width: w + "px", height: h + "px" }); overlay(); hdOff(); zoomUI();
 }
 function overlay() {
   const on = cmp && !hold && !!S, x0 = Math.max(0, box.x), y0 = Math.max(0, box.y); $("#line").hidden = $("#ts").hidden = !on; $("#tg").hidden = !(on || hold);
@@ -181,12 +182,12 @@ stage.addEventListener("pointerdown", e => {
   if (!S || e.target.closest("button")) return; try { stage.setPointerCapture(e.pointerId); } catch { } pts.set(e.pointerId, rel(e)); clearTimeout(ht);
   const [x, y] = rel(e);
   if (pts.size === 2) { hold = false; const [a, b] = [...pts.values()]; g0 = { k: "pinch", d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: { ...zoom }, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; draw(); return; }
-  const near = Math.abs(x - box.x - split * box.w) < 44; g0 = { k: cmp && (zoom.s <= 1 || near) ? "split" : zoom.s > 1 ? "pan" : tab === "crop" ? "crop" : "none", x, y, z: { ...zoom }, c: { ...st.c }, s: split, mv: false, t: Date.now() };
+  const near = Math.abs(x - box.x - split * box.w) < 44; g0 = { k: cmp && (zoom.s <= 1 || near) ? "split" : box.w > box.W + 1 || box.h > box.H + 1 ? "pan" : tab === "crop" ? "crop" : "none", x, y, z: { ...zoom }, c: { ...st.c }, s: split, mv: false, t: Date.now() };
   if (g0.k !== "split") ht = setTimeout(() => { if (g0 && !g0.mv && pts.size === 1) { hold = true; g0.k = "hold"; draw(); } }, 220);
 });
 stage.addEventListener("pointermove", e => {
   if (!pts.has(e.pointerId) || !g0) return; pts.set(e.pointerId, rel(e)); const [x, y] = rel(e);
-  if (g0.k === "pinch" && pts.size === 2) { const [a, b] = [...pts.values()], s = clamp(g0.z.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.max(1, g0.d), 1, 6), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], q = s / g0.z.s; zoom = { s, x: (g0.z.x - g0.m[0] + box.W / 2) * q + m[0] - box.W / 2, y: (g0.z.y - g0.m[1] + box.H / 2) * q + m[1] - box.H / 2 }; fit(); return; }
+  if (g0.k === "pinch" && pts.size === 2) { const [a, b] = [...pts.values()], s = clamp(g0.z.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.max(1, g0.d), Z0, zmax()), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], q = s / g0.z.s; zoom = { s, x: (g0.z.x - g0.m[0] + box.W / 2) * q + m[0] - box.W / 2, y: (g0.z.y - g0.m[1] + box.H / 2) * q + m[1] - box.H / 2 }; fit(); return; }
   const dx = x - g0.x, dy = y - g0.y; if (!g0.mv && Math.hypot(dx, dy) < 6) return; g0.mv = true; if (g0.k !== "hold") clearTimeout(ht);
   if (g0.k === "split") { split = clamp(g0.s + dx / box.w, .01, .99); draw(); } else if (g0.k === "pan") { zoom.x = g0.z.x + dx; zoom.y = g0.z.y + dy; fit(); }
   else if (g0.k === "crop") { const g = geo(), k = g.w / box.w; st.c.x = g.sx > .5 ? clamp(g0.c.x - dx * k / g.sx, -1, 1) : 0; st.c.y = g.sy > .5 ? clamp(g0.c.y - dy * k / g.sy, -1, 1) : 0; rebase(); }
@@ -194,11 +195,11 @@ stage.addEventListener("pointermove", e => {
 const up = e => {
   if (!pts.delete(e.pointerId)) return; clearTimeout(ht); const g = g0, [x, y] = rel(e); if (hold) { hold = false; draw(); }
   if (g?.k === "crop" && g.mv) commit();
-  if (g && !g.mv && g.k !== "pinch" && g.k !== "hold" && e.type === "pointerup") { const n = Date.now(); if (n - tap < 320) { tap = 0; if (zoom.s > 1) zoom = { s: 1, x: 0, y: 0 }; else { const s = 2.5; zoom = { s, x: (box.W / 2 - x) * (s - 1), y: (box.H / 2 - y) * (s - 1) }; } fit(); } else tap = n; }
-  g0 = null;
+  if (g && !g.mv && g.k !== "pinch" && g.k !== "hold" && e.type === "pointerup") { const n = Date.now(); if (n - tap < 320) { tap = 0; if (Math.abs(zoom.s - 1) > .01) zoomTo("fit"); else zoomAt(2.5, x, y); } else tap = n; }
+  g0 = null; if (!pts.size) hdOff();
 };
 stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
-stage.addEventListener("wheel", e => { if (!S) return; e.preventDefault(); const [x, y] = rel(e), s = clamp(zoom.s * Math.exp(-e.deltaY * .004), 1, 6), q = s / zoom.s; zoom = { s, x: (zoom.x - x + box.W / 2) * q + x - box.W / 2, y: (zoom.y - y + box.H / 2) * q + y - box.H / 2 }; fit(); }, { passive: false });
+stage.addEventListener("wheel", e => { if (!S) return; e.preventDefault(); zoomAt(zoom.s * Math.exp(-clamp(e.deltaY * (e.deltaMode ? 16 : 1), -80, 80) * (e.ctrlKey ? .012 : .004)), ...rel(e)); }, { passive: false });
 document.addEventListener("gesturestart", e => e.preventDefault());
 
 // ——— Lưu: dựng từng ô để không quá bộ nhớ iPhone ———
