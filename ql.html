@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <script>if(location.protocol==="http:"&&/oliadalat\.com$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
-<meta name="olia-ban" content="47a6b885bd">
+<meta name="olia-ban" content="66661a13b8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* điện thoại cầm dọc: phóng ĐỀU cả trang quản lý 12% (chữ, nút, lịch, popup) bằng khung nhìn hẹp hơn, nên toạ độ không lệch */(function(){var m=document.querySelector("meta[name=viewport]"),g=m.content,w=Math.min(screen.width,screen.height);if(!w||w>480)return;function d(){var n=matchMedia("(orientation:landscape)").matches,c=n?g:"width="+Math.max(320,Math.round(w/1.12))+", viewport-fit=cover";if(m.content!==c)m.content=c}d();addEventListener("orientationchange",function(){setTimeout(d,60)})})()</script><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -1967,6 +1967,12 @@ html:not(.toi) body #nhapTop [data-act="nhThem"]{color:#2e2c29!important}
 html:not(.toi) body #app .nh-dt .mo-info svg{color:#a39a88!important}
 /* điện thoại: cụm nút phụ (Thuế · Chờ cọc · Thu chi · Biểu đồ) gọn lại để không che chuông */
 @media(max-width:700px){html body header.top:has(>.tabs2:not([hidden]))>.top-in.top-in{flex:0 0 auto!important;padding-right:0!important;padding-left:12px!important;gap:5px!important}html body header.top:has(>.tabs2:not([hidden]))>.top-in .tb-chuong.tb-chuong{margin-left:0!important}html body header.top:has(>.tabs2:not([hidden]))>.top-in .tim{margin:0!important}html body header.top>.tabs2.tabs2{margin:0 8px 0 auto!important;gap:0!important}html body header.top>.tabs2.tabs2 button{padding:6px 6px!important}}
+html body #app .tx-s .tag-moi.tx-luc{display:inline-flex!important;float:none!important;margin:0!important;flex:0 0 auto}html body #app .tx-s .tag-moi.tx-luc .tm-g{flex-direction:row!important;align-items:baseline;gap:4px}html body #app .tx-s .tag-moi.tx-luc-cu{padding:2px 8px!important;background:none!important;opacity:.75}html body #app .tx-s .tag-moi.tx-luc-tra{opacity:1;padding-right:3px!important}.tx-luc-ok{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#2f9e5b;flex:none}   /* bảng Thuế: nhãn giờ nhập */
+@media (max-width:820px),(max-height:500px){html body.gon.o-thue header.top.top,html body.gon.o-thue header.top.top>.top-in.top-in{display:contents!important}html body.gon.o-thue header.top.top>*:not(.top-in),html body.gon.o-thue header.top.top>.top-in.top-in>*:not(.tabs){display:none!important}body.gon.o-thue #app>.bar,body.gon.o-thue #thSheetO>.sm.muted{display:none!important}html body.gon.o-thue #app .nh-cuon{margin:0!important;border-radius:0!important;border-left:0!important;border-right:0!important}html body.gon.o-thue main#app{padding-left:0!important;padding-right:0!important}}   /* bảng Thuế toàn trang: ẩn thanh tìm + thanh công cụ, bấm ⌃ ở góc dưới để hiện lại */
+html body #tabs.tabs.tabs>button .badge{left:auto!important;right:0!important;top:-1px!important;min-width:14px!important;height:14px!important;padding:0 3px!important;margin:0!important;font-size:9px!important;line-height:14px!important;border-radius:7px!important}
+/* 8 icon trên thanh menu: điện thoại dọc thu cụm nút phải cho icon đủ rộng; cầm ngang cột icon tự chia đều chiều cao */
+@media(max-width:700px){html body #tabs.tabs.tabs.tabs.tabs.tabs.tabs{padding-left:2px!important;padding-right:98px!important}html body #tabs.tabs.tabs.tabs.tabs.tabs.tabs::before{right:96px!important}html body button.nut-gon.nut-gon.nut-gon.nut-gon.nut-gon.nut-gon.nut-gon,html body button.nut-rail.nut-rail.nut-rail.nut-rail.nut-rail.nut-rail.nut-rail,html body button.nut-xoay.nut-xoay.nut-xoay.nut-xoay.nut-xoay.nut-xoay.nut-xoay{width:30px!important}html body button.nut-gon.nut-gon.nut-gon.nut-gon.nut-gon.nut-gon.nut-gon{right:64px!important}html body button.nut-rail.nut-rail.nut-rail.nut-rail.nut-rail.nut-rail.nut-rail{right:34px!important}html body button.nut-xoay.nut-xoay.nut-xoay.nut-xoay.nut-xoay.nut-xoay.nut-xoay{right:4px!important}}
+@media(orientation:landscape) and (max-height:500px){html body #tabs.tabs.tabs{gap:0!important;margin:0!important;padding-top:4px!important;padding-bottom:0!important;bottom:auto!important;height:calc(100dvh - 96px - env(safe-area-inset-bottom,0px))!important;border:0!important}html body #tabs.tabs.tabs>button{flex:1 1 0!important;min-height:0!important;max-height:46px!important;padding:0!important}html body #tabs.tabs.tabs>button .badge{right:6px!important;top:1px!important}html body button.nut-gon.nut-gon.nut-gon.nut-gon.nut-gon.nut-gon.nut-gon.nut-gon,html body button.nut-xoay.nut-xoay.nut-xoay.nut-xoay.nut-xoay.nut-xoay.nut-xoay.nut-xoay,html body button.nut-rail.nut-rail.nut-rail.nut-rail.nut-rail.nut-rail.nut-rail.nut-rail{width:40px!important;height:30px!important;min-height:0!important;left:calc(8px + env(safe-area-inset-left,0px))!important;right:auto!important;top:auto!important;border:0!important;background:none!important}html body button.nut-gon.nut-gon.nut-gon.nut-gon.nut-gon.nut-gon.nut-gon.nut-gon{bottom:calc(2px + env(safe-area-inset-bottom,0px))!important}html body button.nut-xoay.nut-xoay.nut-xoay.nut-xoay.nut-xoay.nut-xoay.nut-xoay.nut-xoay{bottom:calc(32px + env(safe-area-inset-bottom,0px))!important}html body button.nut-rail.nut-rail.nut-rail.nut-rail.nut-rail.nut-rail.nut-rail.nut-rail{bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}}
 /* đơn vừa sửa: bút chì cạnh giờ */
 html body #app .tag-moi .tm-but{display:inline-flex!important;align-items:center;flex:0 0 auto;margin:0!important;color:#e6b877}html body #app .tag-moi .tm-but svg{width:13px!important;height:13px!important;display:block}html:not(.toi) body #app .tag-moi .tm-but{color:#a5691f}html body #app .tag-moi .tm-but:first-child{margin-left:6px!important}
 /* dòng vừa vẽ lại: chưa chỉnh xong thì không được đẩy rộng cột của cả bảng (vài phần trăm giây) */
@@ -2897,14 +2903,16 @@ var IC_TAB = {   // icon tab chính: cùng cỡ 25px, cùng nét mảnh 1.4
   don: '<svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16.8 3.2l-4.3 8M8.6 10.6l7.6 4M8.6 10.6c-1.4 2.7-3 4.4-5.1 5.6 2.6 2.4 5.7 3.9 9.4 4.5 1.5-1.6 2.6-3.6 3.3-6.1M8.3 19.2c.9-.9 1.6-1.9 2.1-3"/></g></svg>'
 };
 function veTabs() {
+  if (window.gonTheoTab) gonTheoTab();
+  if (!IC_TAB.thue) [["thue", "thue2"], ["cho", "choCoc"], ["thuchi", "thuchi"], ["chart", "bieudo"]].forEach(function(x) { IC_TAB[x[0]] = icn(x[1], 25).replace('stroke-width="1.8"', 'stroke-width="1.4"'); });
   var nhom = TAB_NHOM[Q.tab] || Q.tab;
-  var ds = laChu() ? [["tl", "Lịch"], ["don", "Lịch dọn phòng"], ["so", "Sổ booking"], ["tien", "Tiền", Q.d.cho.length], ["chat", "Chat", CH.chuaDoc]] : [["don", "Dọn phòng"]];
+  var ds = laChu() ? [["tl", "Lịch"], ["don", "Lịch dọn phòng"], ["so", "Sổ booking"], ["thue", "Thuế"], ["cho", "Chờ cọc", Q.d.cho.length], ["thuchi", "Thu chi"], ["chart", "Biểu đồ"], ["chat", "Chat", CH.chuaDoc]] : [["don", "Dọn phòng"]];
   var lkq = Q.d.lk ? Q.d.lk.quyen : null, co = function(m) { return !lkq || lkq.indexOf(m) >= 0; };   // link 1 thiết bị: chỉ hiện mục được cấp
-  if (lkq) ds = ds.filter(function(t) { return t[0] === "tl" ? co("tl") : t[0] === "don" ? co("don") : t[0] === "so" ? co("so") : t[0] === "tien" ? co("cho") || co("thue") || co("thuchi") : t[0] === "chat" ? co("chat") : true; });
+  if (lkq) ds = ds.filter(function(t) { return t[0] === "tl" ? co("tl") : t[0] === "don" ? co("don") : t[0] === "so" ? co("so") : co(t[0]); });   // Thuế · Chờ cọc · Thu chi · Biểu đồ: mỗi mục 1 icon riêng (20/12/2026)
   $("#tabs").innerHTML = ds.map(function(t) {
-    return '<button role="tab" class="tab-ic" data-act="tabNhom" data-v="' + t[0] + '" title="' + t[1] + '" aria-label="' + t[1] + '" aria-selected="' + (nhom === t[0] || Q.tab === t[0]) + '">' + (IC_TAB[t[0]] || "") + (t[2] ? '<span class="badge">' + t[2] + "</span>" : "") + "</button>";
+    return '<button role="tab" class="tab-ic" data-act="' + (TAB_NHOM[t[0]] === "tien" ? "tab" : "tabNhom") + '" data-v="' + t[0] + '" title="' + t[1] + '" aria-label="' + t[1] + '" aria-selected="' + (nhom === t[0] || Q.tab === t[0]) + '">' + (IC_TAB[t[0]] || "") + (t[2] ? '<span class="badge">' + t[2] + "</span>" : "") + "</button>";
   }).join("");
-  var con = nhom === "tien" ? [["thue", "Thuế", 0, "thue2"], ["cho", "Chờ cọc", Q.d.cho.length, "choCoc"], ["thuchi", "Thu chi", 0, "thuchi"], ["chart", "Biểu đồ", 0, "bieudo"]] : [];
+  var con = [];
   if (lkq) con = con.filter(function(t) { return co(t[0]); });
   var t2 = $("#tabs2"); if (!t2) return;
   t2.hidden = !con.length;
@@ -5234,8 +5242,8 @@ function vachDon(cua, abP, n, colW, hn) {
 (function() {   // nút thu gọn / hiện đầu trang (nhớ lựa chọn)
   var gan = function() {
     if (document.querySelector(".nut-gon")) return;
-    var mq = matchMedia("(orientation:landscape) and (max-height:500px)"), khoa = function() { return mq.matches ? "olia_gon_ngang" : "olia_gon"; };   // cầm ngang: mặc định ẩn thanh tìm + thanh công cụ, cầm dọc: mặc định hiện; mỗi chiều nhớ riêng
-    var apDung = function() { var v = null; try { v = localStorage.getItem(khoa()); } catch (e) {} document.body.classList.toggle("gon", v === null ? mq.matches : v === "1"); };
+    var mq = matchMedia("(orientation:landscape) and (max-height:500px)"), oThue = function() { return !!(window.Q && Q.d && Q.tab === "thue"); }, khoa = function() { return oThue() ? "olia_gon_thue" : mq.matches ? "olia_gon_ngang" : "olia_gon"; };   // cầm ngang: mặc định ẩn thanh tìm + thanh công cụ, cầm dọc: mặc định hiện; mỗi chiều nhớ riêng
+    var apDung = function() { var v = null; try { v = localStorage.getItem(khoa()); } catch (e) {} document.body.classList.toggle("gon", v === null ? mq.matches || oThue() : v === "1"); document.body.classList.toggle("o-thue", oThue()); };   // bảng Thuế: mặc định mở toàn trang, nhớ riêng
     apDung();
     var n = document.createElement("button"); n.type = "button"; n.className = "nut-gon";
     var dat = function() { var g = document.body.classList.contains("gon"); n.title = g ? "Hiện thanh trên" : "Thu gọn: ẩn thanh trên để xem rộng hơn"; n.setAttribute("aria-label", n.title); };
@@ -5243,6 +5251,7 @@ function vachDon(cua, abP, n, colW, hn) {
     n.addEventListener("click", function() { var g = document.body.classList.toggle("gon"); try { localStorage.setItem(khoa(), g ? "1" : "0"); } catch (e) {} dat(); if (Q.tab === "tl" && Q.lich) veTimeline(); });
     var doi = function() { apDung(); dat(); try { if (Q.tab === "tl" && Q.lich) veTimeline(); } catch (e) {} }; if (mq.addEventListener) mq.addEventListener("change", doi); else if (mq.addListener) mq.addListener(doi);
     dat(); document.body.appendChild(n);
+    window.gonTheoTab = function() { if (document.body.classList.contains("o-thue") === oThue()) return; apDung(); dat(); };   // vào / rời bảng Thuế
     // 📱 cầm ngang: bảng tự cuộn trong khung cao vừa màn hình -> cột menu trái đứng yên, dòng tiêu đề bảng luôn dính trên cùng
     var capCuon = function() { var c = document.querySelector("#app .nh-cuon"); if (!c) return; if (!mq.matches) { if (c.style.maxHeight) c.style.removeProperty("max-height"); c.classList.remove("cuon-ngang-k"); var m0 = document.getElementById("app"); if (m0) m0.style.removeProperty("padding-bottom"); return; }
       var m = document.getElementById("app"); if (m) m.style.setProperty("padding-bottom", "0px", "important");
@@ -6501,9 +6510,20 @@ function veThueSheet(th, sauGhi) {
       var td = e.target.closest("td.sua"); if (td && !td.querySelector("input")) suaOThue(td); });
   }, function(e) { var o = $("#thSheetO"); if (o) o.innerHTML = '<div class="err">' + esc(e) + "</div>"; }, sauGhi);
 }
+/** 🕐 Nhãn thời gian nhập (cột O sổ thuế) như Sổ booking: ① 20/12 14h05 — 7 ngày gần nhất có số thứ tự, cũ hơn chỉ ghi giờ. Chỉ đọc, không ghi gì */
+function tagNhapThue(r) {
+  if (!r.tg || !r.tgMs) return "";
+  var moi7 = function(v) { return v > 0 && Date.now() - v <= 7 * 864e5; }, d = TH.sh || {}, co = {}, them = function(x) { if (moi7(x.tgMs)) co[x.tgMs] = 1; };
+  (d.ds || []).forEach(them); Object.keys(d.lanMa || {}).forEach(function(k) { d.lanMa[k].forEach(them); });
+  var so = moi7(r.tgMs) ? Object.keys(co).map(Number).sort(function(a, b) { return b - a; }).indexOf(r.tgMs) + 1 : 0;
+  var ma = String(r.o[8] || "").trim(), bk = ma ? timMaKhach(ma, ngayDongThue(r.hang)) : null, n = new Date(r.tgMs), z = function(v) { return ("0" + v).slice(-2); };
+  var dungTra = !!bk && bk.ra === n.getFullYear() + "-" + z(n.getMonth() + 1) + "-" + z(n.getDate());   // ngày nhập = ngày trả phòng -> ✓ xanh (chỉ hiển thị)
+  return '<span class="tag-moi tx-luc' + (dungTra ? " tx-luc-tra" : "") + (so ? "" : " tx-luc-cu") + '" title="' + esc((so ? "Thứ " + so + " (1 = nhập gần nhất) · " : "") + "Nhập sổ thuế " + r.tgNgay + " lúc " + r.tg + (dungTra ? " · đúng ngày khách trả phòng" : "")) + '">' + (so ? '<i class="tm-so">' + so + "</i>" : "") + '<span class="tm-g"><b>' + esc(r.tgNgay) + "</b><small>" + esc(r.tg) + "</small></span>" + (dungTra ? '<i class="tx-luc-ok" aria-label="Đúng ngày trả phòng"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>' : "") + "</span>";
+}
 function oGiaoDich(x, tag, r) { var t = String(x || ""), m = t.match(/^(\s*khách đặt phòng\s*-\s*)(.*)$/i), ma = r ? String(r.o[8] || "").trim() : "";
   var ten = function(v) { return ma && v ? '<button type="button" class="tx-ten" data-lanthue="' + esc(ma) + '" data-ng="' + ngayDongThue(r.hang) + '" title="Xem các lần nhập thuế của khách">' + esc(v) + "</button>" : esc(v); };
-  return '<div class="tx-gd">' + (m ? '<span class="tx-pre">' + esc(m[1]) + "</span>" + ten(m[2]) : ten(t)) + "</div>" + (tag ? '<div class="tx-gd2">' + tag + "</div>" : ""); }
+  var tg = r && TH.anTg ? tagNhapThue(r) : "";   // đang mở cột Thời gian nhập thì khỏi lặp
+  return '<div class="tx-gd">' + (m ? '<span class="tx-pre">' + esc(m[1]) + "</span>" + ten(m[2]) : ten(t)) + "</div>" + (tag || tg ? '<div class="tx-gd2">' + tg + tag + "</div>" : ""); }
 var LICH_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 function lichNut(h) { return '<button type="button" class="tx-lich" data-lich="' + h + '" title="Chọn ngày trên lịch" aria-label="Chọn ngày trên lịch"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>'; }
 /** Ghi chữ vào ô sổ thuế, ô ngày giữ icon lịch */
