@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <script>if(location.protocol==="http:"&&/oliadalat\.com$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
-<meta name="olia-ban" content="117d48355a">
+<meta name="olia-ban" content="3bcfc9787b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* điện thoại cầm dọc: phóng ĐỀU cả trang quản lý 12% (chữ, nút, lịch, popup) bằng khung nhìn hẹp hơn, nên toạ độ không lệch */(function(){var m=document.querySelector("meta[name=viewport]"),g=m.content,w=Math.min(screen.width,screen.height);if(!w||w>480)return;function d(){var n=matchMedia("(orientation:landscape)").matches,c=n?g:"width="+Math.max(320,Math.round(w/1.12))+", viewport-fit=cover";if(m.content!==c)m.content=c}d();addEventListener("orientationchange",function(){setTimeout(d,60)})})()</script><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
@@ -936,7 +936,7 @@ body.an-moi .tag-moi{display:none!important}.bt-anmoi .am-i{display:inline-grid;
 @media (max-width:699px){.nh-dt .tn-nhom .tn-dot{display:none!important}.nh-dt .tn-nhom .tn-so{white-space:normal!important}.nh-dt td.o-ten-nhom,.nh-dt td:has(>div[data-j="13"]){max-width:125px!important;width:125px!important}.nh-dt tbody td.o-thue .t-ck:not(.mini){min-width:0!important;width:auto!important}.nh-dt tbody td.o-thue{width:auto!important}.nh-dt .t-ck small.t-tien{display:none}}
 @media (max-width:699px){.nh-dt td.o-thue .t-ng,.nh-dt td.o-thue .t-tien,.nh-dt td.o-thue small{display:none!important}.nh-dt td.o-thue .t-ck{padding:0!important;gap:1px!important}.nh-dt .tg-gon .tg-d span{font-size:9px}.nh-dt .tg-gon{min-width:0!important}.nh-dt td.dt-x,.nh-dt th:first-child{width:10px!important;padding:0!important}
 .top-in>button,.top-in .menu-b,.top-in .tim-nut,.top-in .tai-app{width:34px!important;height:34px!important;min-width:34px}.top-in .logo img{width:34px;height:34px}.nh>.nh-bar .btn{height:32px!important;min-height:32px!important;padding:0 6px!important}.nh>.nh-bar .btn svg{width:15px;height:15px}
-html,body{overflow-x:hidden;max-width:100%}}
+html,body{overflow-x:clip;max-width:100%}}
 @media (max-width:699px){.nh-dt th:first-child,.nh-dt td.dt-x{width:16px!important;min-width:16px!important;max-width:16px!important;padding:0!important}.nh-dt td.dt-x .dt-mo{width:16px;padding:0}
 .nh-dt td.o-thue,.nh-dt td.o-thue-nhom{width:70px!important;max-width:70px!important;min-width:0!important}.nh-dt td.o-thue .t-ck,.nh-dt td.o-thue-nhom .t-ck{display:inline-flex!important;width:auto!important;min-width:0!important;margin:1px!important}.nh-dt td.o-thue .t-ck>span{font-size:11px}
 .nh-dt td.o-thue-nhom .tn-ph{display:flex!important;flex-direction:column;gap:2px}.nh-dt td.o-thue-nhom .tn-p{display:flex!important;gap:1px;align-items:center}.nh-dt td.o-thue-nhom .tn-p small{display:none!important}
@@ -1982,6 +1982,22 @@ html body #app .tag-moi .tm-but{display:inline-flex!important;align-items:center
 @media(max-width:700px){html body #app table.nh-dt tbody tr.dong-moi>td{max-width:0!important;overflow:hidden!important}html body #app table.nh-dt tbody tr.dong-moi{height:var(--caoCu)}}
 html body #app .nh-cuon:has(tr.dong-moi){overflow-x:clip!important}html.dang-xep body #app .nh-cuon.vk{opacity:0!important;pointer-events:none!important}html body #app table.nh-dt:has(td.co-ag) tbody tr.dong-moi.dong-moi.dong-moi.dong-moi>td.agc{display:none!important}
 @media(max-width:700px){html body #app table.nh-dt tbody tr.dong-moi.dong-moi.dong-moi.dong-moi>td.o-thue,html body #app table.nh-dt tbody tr.dong-moi.dong-moi.dong-moi.dong-moi>td.o-ten-nhom,html body #app table.nh-dt tbody tr.dong-moi.dong-moi.dong-moi.dong-moi>td:not(.o-phng):has(>[data-j="13"]){display:none!important}}
+/* ===== 22/12 · thanh đầu ghim cứng trên cùng (điện thoại dọc) =====
+   Trước: thanh dính (sticky) nằm trong body tự cuộn + vùng giờ/pin tính 2 lần -> trôi xuống giữa trang; mở app iOS còn kẹt vị trí cuộn âm nên Lịch trôi thêm.
+   Nay: thanh đầu + khung Lịch đều position:fixed nên không phụ thuộc vị trí cuộn; --cao-dau = chiều cao thật của thanh (JS đo, đã gồm vùng giờ/pin). */
+@media(orientation:portrait) and (max-width:699px){
+/* --gio: vùng giờ/pin đã bớt 8px (iOS báo dư so với đảo Dynamic Island / tai thỏ); máy có vùng này nhỏ (<=40px) giữ nguyên */
+html{--gio:max(min(env(safe-area-inset-top,0px),40px),calc(env(safe-area-inset-top,0px) - 8px))}
+html:not(.khung-ngang) body::before{height:var(--gio);background:var(--card);transition:background-color .22s ease}
+html.an-dau:not(.khung-ngang) body::before,html:not(.khung-ngang) body.gon::before{background:var(--bg)}
+html:not(.khung-ngang) body header.top>.top-in.top-in{padding-top:max(0px,min(6px,calc(44px - env(safe-area-inset-top,0px))))!important;padding-bottom:6px!important}
+html:not(.khung-ngang) body header.top{position:fixed!important;top:0;left:0;right:0;padding-top:var(--gio);transition:top .22s ease}
+html:not(.khung-ngang) body{padding-top:max(var(--gio),var(--cao-dau,calc(41px + var(--gio))))!important}
+html.an-dau:not(.khung-ngang) body header.top{transform:none;top:calc(0px - var(--cao-dau,120px))}
+html body #menu.menu{top:calc(var(--cao-dau,calc(41px + var(--gio))) + 4px);max-height:calc(100dvh - var(--cao-dau,95px) - 48px - env(safe-area-inset-bottom,0px))}
+html:not(.khung-ngang) body main#app:has(>#tl){position:fixed!important;top:max(var(--gio),var(--cao-dau,calc(41px + var(--gio))));left:0;right:0;bottom:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:none}
+}
+@media(orientation:landscape) and (max-height:500px){body:has(.cuon-ngang-k) header.top,body:has(#app .tl) header.top{top:0!important}}
 </style>
 </head>
 <body>
@@ -2000,6 +2016,21 @@ try { window.OLIA_TRONG_KHUNG = window.top !== window; if (window.OLIA_TRONG_KHU
   <button class="gd-nut" id="gdNut" data-act="doiGD" aria-label="Giao diện sáng / tối" title="Giao diện"></button>
   <button class="tb-chuong" id="chuong" data-act="tbMo" aria-label="Thông báo" title="Thông báo">🔔<i id="tbSo" hidden></i></button>
 </div><nav class="tabs2 seg2" id="tabs2" hidden></nav></header>
+<script>
+/* thanh đầu: báo chiều cao thật cho CSS + gỡ kẹt cuộn âm khi mở lại app trên iPhone */
+(function() {
+  var H = document.documentElement, h = document.querySelector("header.top"), cham = false, hen = 0;
+  function cao() { var c = getComputedStyle(h).display === "contents" ? 0 : h.offsetHeight; H.style.setProperty("--cao-dau", c + "px"); }
+  cao(); try { new ResizeObserver(cao).observe(h); } catch (e) {} try { new MutationObserver(cao).observe(document.body, { attributes: true, attributeFilter: ["class"] }); } catch (e) {} addEventListener("resize", cao);
+  function go() { if (cham || !(window.scrollY < 0)) return; window.scrollTo(window.scrollX, 0); if (typeof tlDayCao === "function") try { tlDayCao(); } catch (e) {} }   // chỉ khi vị trí cuộn < 0 và không chạm tay
+  function goSau() { clearTimeout(hen); hen = setTimeout(go, 250); }
+  addEventListener("touchstart", function() { cham = true; }, { passive: true, capture: true });
+  ["touchend", "touchcancel"].forEach(function(n) { addEventListener(n, function(e) { cham = !!(e.touches && e.touches.length); goSau(); }, { passive: true, capture: true }); });
+  ["scroll", "resize", "focus", "pageshow", "load"].forEach(function(n) { addEventListener(n, goSau, { passive: true }); });
+  document.addEventListener("visibilitychange", function() { cham = false; if (!document.hidden) { goSau(); setTimeout(go, 1200); } });
+  [600, 1500, 3000].forEach(function(t) { setTimeout(go, t); });
+})();
+</script>
 <script>try { if (localStorage.getItem("olia_an_moi") === "1") document.body.classList.add("an-moi"); } catch (e) {}</script><main id="app"><div class="loading">Đang tải…</div></main>
 <div id="tip" class="tip" hidden></div>
 <div id="drawer" class="drawer" hidden></div>
@@ -7979,7 +8010,7 @@ function thayIcon(goc) {
   var truoc = scrollY, H = document.documentElement;
   function canh() { var c = [].filter.call(document.querySelectorAll(".nh-cuon"), function(x) { return x.offsetWidth > 0; })[0], q = c && c.getBoundingClientRect(), ok = q && q.width > 480 && innerWidth > 760; H.classList.toggle("kh-can", !!ok); if (ok) { H.style.setProperty("--khL", Math.max(0, q.left) + "px"); H.style.setProperty("--khR", Math.max(0, innerWidth - q.right) + "px"); } }
   var hc; new MutationObserver(function() { clearTimeout(hc); hc = setTimeout(canh, 120); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
-  function dat() { canh(); var h = document.querySelector("header.top"); if (!h) return; var st = getComputedStyle(h).position === "sticky" || getComputedStyle(h).position === "fixed"; var hb = st && !H.classList.contains("an-dau") ? h.offsetHeight : 0; H.style.setProperty("--dauH", hb + "px"); }
+  function dat() { canh(); var h = document.querySelector("header.top"); if (!h) return; var st = getComputedStyle(h).position === "sticky" || getComputedStyle(h).position === "fixed"; var gio = parseFloat(getComputedStyle(document.body, "::before").height) || 0, hb = st && !H.classList.contains("an-dau") ? h.offsetHeight + (getComputedStyle(h).position === "fixed" ? 0 : gio) : gio; H.style.setProperty("--dauH", hb + "px"); }
   var rq = 0; addEventListener("scroll", function() { if (!rq) rq = requestAnimationFrame(function() { rq = 0; dat(); }); }, { passive: true, capture: true });
   addEventListener("scroll", function() { var y = scrollY, d = y - truoc; if (Math.abs(d) < 6) return; var an = d > 0 && y > 160 && !document.querySelector("header.top .menu:not([hidden]), #menu.mo, #menu:not([hidden]).on"); if (y < 80) an = false; if (H.classList.contains("an-dau") !== an) { H.classList.toggle("an-dau", an); dat(); } truoc = y; }, { passive: true });
   addEventListener("resize", dat); setTimeout(dat, 300); setTimeout(dat, 3000);
