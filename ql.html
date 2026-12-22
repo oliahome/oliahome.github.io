@@ -2,8 +2,8 @@
 <html lang="vi">
 <head>
 <script>if(location.protocol==="http:"&&/oliadalat\.com$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
-<meta name="olia-ban" content="3bcfc9787b">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* điện thoại cầm dọc: phóng ĐỀU cả trang quản lý 12% (chữ, nút, lịch, popup) bằng khung nhìn hẹp hơn, nên toạ độ không lệch */(function(){var m=document.querySelector("meta[name=viewport]"),g=m.content,w=Math.min(screen.width,screen.height);if(!w||w>480)return;function d(){var n=matchMedia("(orientation:landscape)").matches,c=n?g:"width="+Math.max(320,Math.round(w/1.12))+", viewport-fit=cover";if(m.content!==c)m.content=c}d();addEventListener("orientationchange",function(){setTimeout(d,60)})})()</script><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f1d1b">
+<meta name="olia-ban" content="16b091280d">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* điện thoại cầm dọc: phóng ĐỀU cả trang quản lý 12% (chữ, nút, lịch, popup) bằng khung nhìn hẹp hơn, nên toạ độ không lệch */(function(){var m=document.querySelector("meta[name=viewport]"),g=m.content,w=Math.min(screen.width,screen.height);if(!w||w>480)return;function d(){var n=matchMedia("(orientation:landscape)").matches,c=n?g:"width="+Math.max(320,Math.round(w/1.12))+", viewport-fit=cover";if(m.content!==c)m.content=c}d();addEventListener("orientationchange",function(){setTimeout(d,60)})})()</script><meta name="robots" content="noindex"><title>Quản lý · Olia Home</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f5d3_fe0f/72.png"><link rel="manifest" href="ql.webmanifest"><link rel="apple-touch-icon" href="ql-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olia QL"><!-- "default": iOS 26+ không phủ mờ lên thanh đầu; kiểu trong suốt luôn bị phủ mờ. Icon đã gắn từ trước phải gắn lại mới nhận. --><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#1f1d1b">
 <base target="_top">
 <script>(function(){try{var m=localStorage.getItem("olia_gd")||"auto";if(m==="toi"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("toi")}catch(e){}})()</script>
 <meta charset="utf-8">
@@ -7008,6 +7008,7 @@ function goiYKhach(h, loc) {
   return ds.sort(function(a, b) { return a.diem - b.diem; }).slice(0, 8);
 }
 function moGoiYKhach(td, o, h, chon) {
+  [].forEach.call(document.querySelectorAll(".gy-ds"), function(x) { x.remove(); });   // chỉ 1 khung gợi ý, không để khung cũ sót lại
   var w = document.createElement("div"); w.className = "gy-ds"; document.body.appendChild(w);
   var api2 = { i: -1, ds: [], dangChon: false };
   var dat = function() { var r = td.getBoundingClientRect(); w.style.left = Math.max(8, Math.min(innerWidth - 330, r.left)) + "px"; w.style.top = (r.bottom + 4) + "px"; };
@@ -7019,7 +7020,9 @@ function moGoiYKhach(td, o, h, chon) {
   td.dataset.cu = o.value; ve2();
   o.addEventListener("input", function() { api2.i = -1; ve2(); });
   w.addEventListener("mousedown", function(e) { var m = e.target.closest(".gy-mu"); if (!m) return; e.preventDefault(); api2.dangChon = true; var x = api2.ds[Number(m.dataset.i)]; api2.dong(); chon(x.b); });
-  api2.dong = function() { if (w.parentNode) w.remove(); };
+  /* bảng vẽ lại / đổi mục khi ô đang mở -> ô nhập biến mất mà không báo: khung phải tự đóng, không treo giữa trang */
+  var canh = setInterval(function() { if (!w.isConnected || !o.isConnected || !o.offsetParent) api2.dong(); else dat(); }, 250);
+  api2.dong = function() { clearInterval(canh); if (w.parentNode) w.remove(); };
   api2.phim = function(e) {
     if (!api2.ds.length) return false;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); api2.i = (api2.i + (e.key === "ArrowDown" ? 1 : -1) + api2.ds.length) % api2.ds.length; ve2(); return true; }
