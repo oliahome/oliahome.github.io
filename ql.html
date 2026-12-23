@@ -2071,6 +2071,11 @@ html.nut-mo body button:is(.nut-gon,.nut-rail,.nut-xoay,#_):is(.nut-gon,.nut-rai
 .mn-dau>button{flex:0 0 auto}.mn-dau>button:first-child{flex:1 1 0;white-space:normal;text-align:left;line-height:1.25}
 </style>
 <style>@media (min-width:1200px){#thSheetO table.tx-s:not([data-zk]){visibility:hidden;animation:mocHien 0s .8s forwards}}@keyframes mocHien{to{visibility:visible}}</style>
+<style>/* thông báo nổi: dưới thanh đầu, ngoài vùng iPhone phủ mờ (khoảng 100pt) */
+html body #tbMac:not(.tbMo){top:calc(12px + env(safe-area-inset-top,0px)*1.7)}html body #tbMac:not(.tbMo) .tbThe{touch-action:none}
+@media(max-width:700px){html body #tbMac:not(.tbMo){top:calc(56px + env(safe-area-inset-top,0px));left:10px;right:10px;width:auto!important;max-width:none}html body #tbMac.tbMo{padding-top:calc(12px + env(safe-area-inset-top,0px)*1.6)!important}html body #tbMac.tbMo{right:0!important;width:auto!important;max-width:none!important}}
+@media(pointer:coarse){html body #tbMac:not(.tbMo) .tbThe .tbDong{position:relative;top:auto;left:auto;order:9;flex:none;align-self:center;width:34px;height:34px;margin:0;opacity:1;border-radius:10px;box-shadow:none;background:rgba(120,120,128,.18);color:#3c3c43;font-size:15px}html body #tbMac:not(.tbMo) .tbThe .tbDong::after{content:"";position:absolute;inset:-12px -10px -12px -6px}html body #tbMac:not(.tbMo) .tbThe .tbND{flex:1 1 0;min-width:0}}
+</style>
 </head>
 <body>
 <script>/* Xoay khung: máy khoá dọc mà muốn xem ngang -> mở trang trong một khung xoay 90° (ql_xoay.html), bên trong khung là màn ngang thật nên dùng đúng bố cục ngang, vừa khít chiều cao */
@@ -2892,14 +2897,16 @@ function tbThe(t, giu) {
   var hop = tbHop(), el = document.createElement("div"); el.className = "tbThe tb-" + t.loai;
   el.innerHTML = tbIcon(t) + '<div class="tbND"><div class="tbDau">' + tbAgNho(t) + (tbNgay(t) ? tbVien(tbNgay(t)) : "<b>OLIA</b>") + '<button class="tbXem">Xem</button>' + (tbPhongDong(t) ? "" : (t.dem && t.het ? ' <span class="tb-dem" data-het="' + t.het + '">' + tbDem(t.het) + "</span>" : "")) + '<span>' + tbLuc(t.luc) + '</span></div><div class="tbTieu' + (/^\s*Tin nhắn\s*·/i.test(tbGon(t.tieu, 1)) ? " tb-tin" : "") + '">' + esc(tbGon(t.tieu, 1).replace(/^\s*Tin nhắn\s*·\s*/i, "")) + '</div>' + (function() { var pd = tbPhongDong(t); return pd ? '<div class="tbCT tb-dong' + (t.dem && t.het ? " co-dem" : "") + '">' + pd.map(function(x) { var psH = '<span class="tb-ps">' + x.ps.map(function(id) { var m = mauPhong(id); return '<span class="tb-p" title="' + esc(id) + '" style="background:' + m[0] + ";border-color:" + m[1] + ";color:" + m[1] + '">' + esc(id.slice(0, 3)) + "</span>"; }).join("") + "</span>"; return '<div class="tb-k" style="background:' + mauPhong(x.ps[0])[0] + '"><div class="tb-k1">' + (function() { var ps = x.d.split(" · "), ic = "", con = ps.filter(function(o, i) { if (i && !ic && /facebook|^fb|messenger|air\s*bnb|^ab$|instagram|^ig$|website|^web|booking|agoda|tiktok/i.test(o.trim())) { ic = '<span class="tb-ag">' + iconAgent(o.trim()) + "</span>"; return false; } return true; }); return ic + '<span class="tb-ten">' + esc(con.join(" · ")) + "</span>"; })() + '</div><div class="tb-k2">' + psH + (t.dem && t.het ? '<span class="tb-dem" data-het="' + t.het + '">' + tbDem(t.het) + "</span>" : "") + (/nhận phòng/i.test(t.tieu || "") ? '<button type="button" class="tb-nhan' + (tbDaNhan(t, x.d) ? " on" : "") + '" data-nk="' + esc(tbNhanKhoa(t, x.d)) + '" title="Đã nhận phòng" aria-label="Đánh dấu đã nhận phòng">✓</button>' : "") + "</div></div>"; }).join("") + "</div>" : '<div class="tbCT">' + esc(tbBoNgay(tbGon(tbBoAg(t.ct)))) + "</div>"; })() + (t.chiTiet ? '<div class="tbCT2">' + esc(tbBoPhong(tbBoNgay(tbGon(t.chiTiet)))) + "</div>" : "") + '</div><button class="tbMoRong" title="Hiện / ẩn chi tiết" aria-label="Chi tiết">' + icn("xo", 14) + '</button><button class="tbDong" title="Đóng">✕</button>';
   if (TB.moHet) el.classList.add("tbRong");
-  var bo = function() { el.classList.add("di"); setTimeout(function() { el.remove(); }, 280); }, hen = giu ? 0 : setTimeout(bo, 9000);
-  el.onmouseenter = function() { clearTimeout(hen); }; el.onmouseleave = function() { if (!hop.classList.contains("tbMo")) hen = setTimeout(bo, 4000); };
+  var bo = function() { clearTimeout(hen); el.classList.add("di"); setTimeout(function() { el.remove(); }, 280); }, hen = giu ? 0 : setTimeout(bo, 9000), noi = function() { return !giu && !hop.classList.contains("tbMo"); };
+  el.onpointerenter = function(e) { if (e.pointerType === "mouse") clearTimeout(hen); }; el.onpointerleave = function(e) { if (e.pointerType === "mouse" && noi()) { clearTimeout(hen); hen = setTimeout(bo, 4000); } };
   el.querySelector(".tbMoRong").onclick = function(e) { e.stopPropagation(); el.classList.toggle("tbRong"); clearTimeout(hen); var ti = el.querySelector(".tbTieu"); if (ti && ti.dataset.g) ti.textContent = ti.dataset.g; tbVuaTieu(el); };
-  el.querySelector(".tbDong").onclick = function(e) { e.stopPropagation(); TB.ds = TB.ds.filter(function(x) { return x.id !== t.id; }); luuTB(); bo(); };
-  var x0 = null, dx = 0, t0 = 0;   // vuốt trái / phải để tắt · vuốt trái (nhanh hoặc xa) = bỏ hẳn thông báo
-  el.addEventListener("pointerdown", function(e) { if (e.target.closest("button")) return; x0 = e.clientX; dx = 0; t0 = Date.now(); el.style.transition = "none"; });
-  el.addEventListener("pointermove", function(e) { if (x0 === null) return; dx = e.clientX - x0; if (Math.abs(dx) > 4) { el.style.transform = "translateX(" + dx + "px)"; el.style.opacity = String(Math.max(.2, 1 - Math.abs(dx) / 260)); } });
-  var tha = function() { if (x0 === null) return; el.style.transition = ""; var nhanh = dx < -30 && dx / Math.max(1, Date.now() - t0) < -0.45;
+  el.querySelector(".tbDong").onclick = function(e) { e.stopPropagation(); if (noi() && matchMedia("(pointer:coarse)").matches) { t.doc = 1; luuTB(); return bo(); } TB.ds = TB.ds.filter(function(x) { return x.id !== t.id; }); luuTB(); bo(); };
+  var x0 = null, dx = 0, t0 = 0, y0 = 0, dy = 0;   // vuốt trái / phải để tắt · vuốt trái (nhanh hoặc xa) = bỏ hẳn thông báo
+  el.addEventListener("pointerdown", function(e) { if (e.target.closest("button")) return; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; t0 = Date.now(); if (e.pointerType !== "mouse") clearTimeout(hen); el.style.transition = "none"; try { if (noi()) el.setPointerCapture(e.pointerId); } catch (e2) {} });
+  el.addEventListener("pointermove", function(e) { if (x0 === null) return; dx = e.clientX - x0; dy = e.clientY - y0; if (noi() && dy < -4 && -dy > Math.abs(dx)) { el.style.transform = "translateY(" + dy + "px)"; el.style.opacity = String(Math.max(.2, 1 + dy / 120)); } else if (Math.abs(dx) > 4) { el.style.transform = "translateX(" + dx + "px)"; el.style.opacity = String(Math.max(.2, 1 - Math.abs(dx) / 260)); } });
+  var tha = function() { if (x0 === null) return; el.style.transition = "";
+    if (noi() && dy < -24 && -dy > Math.abs(dx)) { el._vuot = 1; x0 = null; clearTimeout(hen); el.style.transition = "transform .18s,opacity .18s"; el.style.transform = "translateY(-160%)"; el.style.opacity = "0"; setTimeout(function() { el.remove(); }, 190); return; }
+    if (noi()) { clearTimeout(hen); hen = setTimeout(bo, 6000); } var nhanh = dx < -30 && dx / Math.max(1, Date.now() - t0) < -0.45;
     if (dx < -90 || nhanh) { el._vuot = 1; el.style.transform = "translateX(-115%)"; el.style.opacity = "0"; TB.ds = TB.ds.filter(function(x) { return x.id !== t.id; }); luuTB(); setTimeout(bo, 160); }
     else if (dx > 90) { el._vuot = 1; t.doc = 1; luuTB(); bo(); } else { el.style.transform = ""; el.style.opacity = ""; } x0 = null; setTimeout(function() { el._vuot = 0; }, 50); };
   el.addEventListener("pointerup", tha); el.addEventListener("pointercancel", tha); el.addEventListener("pointerleave", tha);
@@ -2910,8 +2917,9 @@ function tbThe(t, giu) {
     b.onclick = function(e) { e.stopPropagation(); e.preventDefault(); var ds = tbNhanDs(), on = !b.classList.contains("on"); if (on) ds[b.dataset.nk] = Date.now(); else delete ds[b.dataset.nk];
       try { localStorage.setItem("tbNhanPhong", JSON.stringify(ds)); } catch (e2) {} b.classList.toggle("on", on); if (k) k.classList.toggle("da-nhan", on); clearTimeout(hen);
       if (on && [].every.call(el.querySelectorAll(".tb-nhan"), function(x) { return x.classList.contains("on"); })) toast("Đã nhận phòng đủ khách"); }; });
-  el.querySelector(".tbXem").onclick = el.querySelector(".tbND").onclick = function(e) { e.stopPropagation(); if (el._vuot || dx > 8) return; t.doc = 1; luuTB(); bo(); tbDongHet(); tbMoCho(t); };
-  hop.appendChild(el); return el;
+  el.querySelector(".tbXem").onclick = el.querySelector(".tbND").onclick = function(e) { e.stopPropagation(); if (el._vuot || dx > 8 || dy < -8) return; t.doc = 1; luuTB(); bo(); tbDongHet(); tbMoCho(t); };
+  hop.appendChild(el); if (noi() && innerWidth <= 700) { var cu = [].slice.call(hop.querySelectorAll(".tbThe:not(.di)")); cu.slice(0, Math.max(0, cu.length - 2)).forEach(function(x) { x.remove(); }); }
+  return el;
 }
 var TAB_DAU = (location.hash.match(/^#tab=(\w+)/) || [])[1] || "";
 /* 📲 bấm thông báo iPhone → mở bảng thông báo trên trang, sáng đúng thẻ đó (tìm theo tên khách / loại) */
