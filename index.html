@@ -6,6 +6,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base target="_top">
   <meta charset="utf-8">
+<script>
+/* google.script.run giả: gọi máy chủ Apps Script qua cổng JSON (doPost) */
+(function() {
+  var API = "https://script.google.com/macros/s/AKfycbygGmVkODZFun3jXnDih-udYXSusG9xUb_QrvV-MPG40OR8qh0qD5gvh95rD1IxfoyIAw/exec", may = "";
+  try { may = localStorage.getItem("olia_may") || ""; if (!may) { may = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("olia_may", may); } } catch (e) {}
+  function chay(ok, loi) {
+    return new Proxy({}, { get: function(_, ten) {
+      if (ten === "withSuccessHandler") return function(f) { return chay(f, loi); };
+      if (ten === "withFailureHandler") return function(f) { return chay(ok, f); };
+      return function() {
+        var args = [].slice.call(arguments);
+        fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ham: ten, args: args, may: may }) })
+          .then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function(x) { ok && ok(x); })
+          .catch(function(e) { loi && loi(e); });
+      };
+    } });
+  }
+  window.google = { script: { run: chay(null, null) } };
+})();
+</script>
+<script>
+(function() { try {
+  var p = localStorage.getItem("olia_phien") || localStorage.getItem("olia_phien_khach") || ""; if (p && sessionStorage.getItem("olia_nhu_khach") === "1") p = "";
+  var x = { p: p, x: null, f: null }, tra = function(ok) { return function(r) { x.x = [ok, r]; if (x.f) x.f(); }; }, r = google.script.run.withSuccessHandler(tra(1)).withFailureHandler(tra(0));
+  if (p) r.trangKhach(p); else r.khoiDong(); window.KD0 = x;
+} catch (e) {} })();
+</script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,500&family=Sacramento&family=Ms+Madi&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,500&family=Sacramento&family=Ms+Madi&display=swap"></noscript>
   <style>
@@ -1368,6 +1397,17 @@ html body .co-yt .yt-lop .yt-tieng:hover::before,html body .co-yt .yt-lop .yt-ti
 @keyframes khoaSang{0%,100%{border-color:#e8d8c0;box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.05),0 0 0 0 rgba(236,178,96,0)}50%{border-color:#e9bd7c;box-shadow:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04),0 0 12px 2px rgba(236,178,96,.5)}}
 html.kin-dat body .top .pill{animation:khoaSang 5s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){html.kin-dat body .top .pill{animation:none;border-color:#e9bd7c}}
+/* mở trang nhanh (23/12): ô chờ giá · khung chờ lịch · thanh báo chưa cập nhật được */
+.g-cho{font-style:normal;color:transparent!important;background:#e9dcc7;border-radius:6px;-webkit-user-select:none;user-select:none;animation:gCho 1s ease-in-out infinite alternate}
+@keyframes gCho{from{opacity:.4}to{opacity:.85}}
+@media (prefers-reduced-motion:reduce){.g-cho{animation:none;opacity:.7}}html.cho-loi .g-cho{animation:none;opacity:.5}
+.spin.nho{display:block;width:20px;height:20px;border-width:2.5px}.xem-bao .spin.nho{margin:0 5px}
+.lich-cho{min-height:438px;display:grid;place-items:center;align-content:center;gap:12px;border-radius:18px;background:#fdf7ea;color:#5f564c;font-size:14.5px}
+.cho-bao{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:7px 7px 7px 18px;border:1px solid #ecd9b4;border-radius:99px;background:#fffaf2;color:#3a2a1a;box-shadow:0 8px 26px rgba(80,50,20,.2);font-size:14px;line-height:1.3}
+.cho-bao button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:#4a2c17;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+@media (max-width:700px){.lich-cho{min-height:506px}}
+@media (max-width:349px){html[lang=vi] body .xem-bao.cho2{min-height:101px}}   /* màn rất hẹp: "Tạm khoá đặt qua web" xuống 2 dòng, giữ chỗ sẵn */
+@media (max-width:960px){body.has-mbar .cho-bao{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 </style>
 
 </head>
@@ -1548,7 +1588,7 @@ function apDungNgonNgu() {
 
 /* bảng cụm từ giao diện (cụm dài được thay trước) */
 var DICH = [
-  ["Olia đang mở cửa…", "Olia is opening the door…"], ["Chọn ngày", "Add dates"], ["Tra cứu đơn đặt phòng", "Find your booking"], ["Tra cứu đơn đã đặt", "Find my booking"],
+  ["Olia đang mở cửa…", "Olia is opening the door…"], ["Không gian ở Olia", "Around Olia"], ["Chọn ngày", "Add dates"], ["Tra cứu đơn đặt phòng", "Find your booking"], ["Tra cứu đơn đã đặt", "Find my booking"],
   ["Tra cứu đơn của bạn", "Find your booking"], ["Tra cứu đơn", "My booking"], ["Tra cứu", "Search"],
   ["Cách chợ Đà Lạt 1,9 km · Chỉ đường", "1.9 km from Da Lat market · Directions"], ["Cách chợ 1,9 km, nhìn ra ruộng rau xanh", "1.9 km from Da Lat market, overlooking green vegetable fields."],
   ["1,9 km tới chợ", "1.9 km to market"], ["Không thú cưng", "No pets"], ["Em bé dưới 2 tuổi miễn phí.", "Infants under 2 stay free."], ["Giá ngày lễ, Tết có thể cao hơn; giá chính xác hiện khi chọn ngày.", "Holiday and Tet rates may be higher; exact prices show when you pick dates."],
@@ -1672,27 +1712,7 @@ function veNutNgonNgu() {
 </script>
 
   <script>var MO_DAU = /[?&]v=tc\b/.test(location.search) ? "tracuu" : "";</script>
-  <script>
-/* google.script.run giả: gọi máy chủ Apps Script qua cổng JSON (doPost) */
-(function() {
-  var API = "https://script.google.com/macros/s/AKfycbygGmVkODZFun3jXnDih-udYXSusG9xUb_QrvV-MPG40OR8qh0qD5gvh95rD1IxfoyIAw/exec", may = "";
-  try { may = localStorage.getItem("olia_may") || ""; if (!may) { may = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("olia_may", may); } } catch (e) {}
-  function chay(ok, loi) {
-    return new Proxy({}, { get: function(_, ten) {
-      if (ten === "withSuccessHandler") return function(f) { return chay(f, loi); };
-      if (ten === "withFailureHandler") return function(f) { return chay(ok, f); };
-      return function() {
-        var args = [].slice.call(arguments);
-        fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ham: ten, args: args, may: may }) })
-          .then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-          .then(function(x) { ok && ok(x); })
-          .catch(function(e) { loi && loi(e); });
-      };
-    } });
-  }
-  window.google = { script: { run: chay(null, null) } };
-})();
-</script>
+  <script>window.DAU = {"b":"7f9e19bc","d":{"cd":{"ten":"Olia Home","diaChi":"85 Kim Đồng, P. Lâm Viên, Đà Lạt, Lâm Đồng","banDo":"https://www.google.com/maps/dir/?api=1&destination=Olia+Home%2C+85+Kim+%C4%90%E1%BB%93ng%2C+%C4%90%C3%A0+L%E1%BA%A1t","sdt":"0906 232 394","gioHoTro":"7h30 – 21h","tcKhoa":true,"linkQL":"https://oliadalat.com/ql","ggClient":"153403688896-hv372ha4ce3rppp7skeco3d4ca4i5ud3.apps.googleusercontent.com","facebook":"https://www.facebook.com/oliagohome","airbnb":"https://www.airbnb.com/users/show/374696822","youtube":"https://youtu.be/yWGvKFyW1Ks","tiktok":"https://www.tiktok.com/@oliahomedalat","instagram":"https://www.instagram.com/oliagohome/","archdaily":"https://www.archdaily.com/971159/olia-home-a-plus-studio-plus-lav-design-studio","luuYChay":"Olia là nhà gỗ, xin chú ý an toàn cháy nổ: không hút thuốc trong toàn bộ nhà (phòng ngủ, nhà vệ sinh, không gian chung), không đốt nến, nhang hay đun nấu trong phòng. Dùng máy sấy tóc, sạc điện thoại cẩn thận, rút điện và tắt đèn khi ra ngoài. Bình chữa cháy đặt ở khu vực chung.","luuYOn":"Nhà gỗ cách âm có hạn, bạn có thể nghe tiếng sinh hoạt từ phòng bên hoặc ngoài đường. Mong bạn nói chuyện nhỏ, đi lại nhẹ nhàng; không phát ra tiếng động trước 9h sáng và không làm ồn sau 21h.","luuYThuCung":"Olia không nhận thú cưng. Mong bạn thông cảm.","luuYBep":"Bếp chung có không gian nấu ăn đủ dụng cụ. Bạn dọn dẹp, rửa chén và lau bếp sau khi dùng; tắt bếp từ, ấm siêu tốc ngay khi nấu xong và không để bếp chạy khi vắng người.","luuYGiay":"Không mang giày dép vào trong nhà. Home có chuẩn bị dép đi trong nhà cho bạn.","luuYGiat":"Máy giặt và máy sấy đặt ở bếp, bạn cứ tự nhiên sử dụng. Nước giặt để dưới bồn rửa chén.","luuYTienIch":"Bàn ủi hơi nước để ở không gian chung, bạn cứ sử dụng. Home có chuẩn bị mì gói ở bếp.","luuYTapHoa":"Tạp hoá cách nhà khoảng 100 m: ra cổng rẽ trái.","luuYHoTro":"Trong trường hợp bạn cần dọn phòng hay có sự cố, vui lòng liên hệ page Facebook hoặc hotline của home.","luuYTrungKenh":"Olia nhận đặt phòng trên nhiều kênh (Airbnb, Facebook…) nên phòng có thể vừa được đặt ở kênh khác. Trong trường hợp này, home xin hoàn lại cọc cho bạn, hoặc bạn liên hệ fanpage để đổi ngày và phòng, hoặc đặt lại trên trang này.","linkTraCuu":"https://oliadalat.com/?v=tc","chatFB":"https://m.me/oliagohome","chatIG":"https://ig.me/m/oliagohome","coc":50,"cocLe":100,"gioGiu":2,"nhanPhong":"14:00","traPhong":"12:00","emBeToiDa":2,"phuThu":{"nlThuong":100000,"teThuong":75000,"nlLe":150000,"teLe":100000},"datTruoc":300,"gioiThieu":"Olia là ngôi nhà nhỏ ngập nắng giữa thung lũng, cách chợ Đà Lạt 1,9 km. Cửa lớn mở ra làn sương sớm, giữa nhà có tán đào để bạn nhâm nhi cà phê cả những ngày mưa. Mỗi phòng một mã khoá riêng, bạn ra vào tự do.","tienNghiChung":["Khoá cửa thông minh, tự nhận phòng","Wi-Fi miễn phí","Bếp chung đủ dụng cụ","Mì gói có sẵn ở bếp","Máy giặt & máy sấy ở bếp","Nước nóng","Khăn tắm, dầu gội, sữa tắm, máy sấy tóc","Bàn ủi hơi nước ở không gian chung","Chỗ để xe máy trong sân","Góc cà phê trước sân","Phòng khách chung","Ra vào tự do, không giờ giới nghiêm"],"quanViTri":"sau_phong"},"quan":[{"tt":1,"ten":"Túi Nướng Lavender","loai":"Ăn uống","moTa":"Nướng túi đặc biệt, không gian ấm cúng · quán nhà Olia","diaChi":"17/6 Nguyễn Trãi, P. Lâm Viên, Đà Lạt","map":"https://www.google.com/maps/place/T%C3%BAi+N%C6%B0%E1%BB%9Bng+Lavender/@11.9430746,108.4532686,17z/data=!4m6!3m5!1s0x317113af86ddecd3:0x312a734d47eac03b!8m2!3d11.9430746!4d108.4532686","anh":"","logo":"https://hmk-vn.github.io/Datban/app_icon/logo_khach_192.png","fb":"https://www.facebook.com/tuinuonglavender","tt2":"","ig":"","td":[11.94327,108.45358],"diem":0,"soDG":0,"ve":"","gio":"14:00–23:00"},{"tt":2,"ten":"Lẩu gà rau lỗ bình","loai":"Ăn uống","moTa":"Lẩu gà nấu rau lỗ bình — món Olia ưu tiên giới thiệu","diaChi":"Hẻm 86 Khe Sanh, Xuân Hương, Đà Lạt","map":"https://www.google.com/maps/place/L%E1%BA%A9u+G%C3%A0+Rau+L%E1%BB%97+B%C3%ACnh/@11.930932,108.4555979,17z/data=!4m6!3m5!1s0x317113891855a239:0xbf03bdedabb86fb!8m2!3d11.930932!4d108.4555979","anh":"https://scontent-ord5-1.xx.fbcdn.net/v/t39.30808-1/777801136_122108545059418202_4016708180838449508_n.jpg?stp=cp6_dst-jpg_tt6&cstp=mx1320x1320&ctp=s720x720&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=3ab345&_nc_ohc=1bvmeLT7l2UQ7kNvwFy6XFM&_nc_oc=AdquYucOTNY8y92ACIG3ukZis-TEGtFyFUZG2aLg3HL0p4AA9Ci7i3SO0_tD7_kb9Ck&_nc_zt=24&_nc_ht=scontent-ord5-1.xx&_nc_gid=V3fL4mYzftBg0MFRDsyNGA&_nc_ss=7c30f&oh=00_AQXxsiGM0upcRXo3BTYtbD-rDThZ6PVNPFEoEFANbDO23A&oe=6B24599B","logo":"https://oliahome.github.io/quan/laugalb.jpg","fb":"https://www.facebook.com/profile.php?id=61592546076185","tt2":"","ig":"","td":[11.930932,108.4555979],"diem":0,"soDG":0,"ve":"","gio":"10:00–22:00"},{"tt":3,"ten":"Quyền Cafe · Phan Đình Phùng","loai":"Cafe","moTa":"Góc nhỏ bình yên, cà phê ngon","diaChi":"Phan Đình Phùng, Đà Lạt","map":"","anh":"","logo":"https://oliahome.github.io/quan/quyen.jpg","fb":"https://www.facebook.com/nguoibancaphedao/","tt2":"","ig":"","td":[11.9475,108.436],"diem":0,"soDG":0,"ve":"Olia, Túi Nướng, Lẩu","gio":""},{"tt":4,"ten":"Quyền Cafe · Cô Giang","loai":"Cafe","moTa":"Góc nhỏ bình yên giữa lòng Đà Lạt","diaChi":"7 Cô Giang, P. Lâm Viên, Đà Lạt","map":"","anh":"","logo":"https://oliahome.github.io/quan/quyen.jpg","fb":"https://www.facebook.com/nguoibancaphedao/","tt2":"","ig":"","td":[11.9405,108.456],"diem":0,"soDG":0,"ve":"","gio":""},{"tt":5,"ten":"Nhà có 2 người","loai":"Cafe","moTa":"","diaChi":"6A Cô Giang, Đà Lạt","map":"","anh":"","logo":"","fb":"https://www.facebook.com/hainguoi.dalatcoffee/","tt2":"","ig":"","td":[11.9485,108.4586],"diem":0,"soDG":0,"ve":"Túi Nướng, Lẩu","gio":""},{"tt":10,"ten":"Lẩu gà lá é Ò Ó O","loai":"Ăn uống","moTa":"Lẩu gà lá é ngay đầu đường Kim Đồng, gần Olia","diaChi":"9 Kim Đồng, Đà Lạt","map":"","anh":"","logo":"https://oliahome.github.io/quan/ooo.jpg","fb":"https://www.facebook.com/ooodalat/","tt2":"","ig":"","td":[11.95,108.429],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":11,"ten":"Lẩu gà lá é Tao Ngộ","loai":"Ăn uống","moTa":"Lẩu gà lá é nổi tiếng bậc nhất Đà Lạt","diaChi":"10Bis Ba Tháng Tư, P.3, Đà Lạt","map":"","anh":"","logo":"https://oliahome.github.io/quan/taongo.jpg","fb":"https://www.facebook.com/Laugalaetaongoquandalat0987845268/","tt2":"","ig":"","td":[11.9365,108.444],"diem":0,"soDG":0,"ve":"","gio":""},{"tt":12,"ten":"Lẩu gà lá é Tư Béo","loai":"Ăn uống","moTa":"Lẩu gà lá é, gà nướng cơm lam","diaChi":"89 Hai Bà Trưng, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.9483,108.4336],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":13,"ten":"Nem nướng Bà Hùng","loai":"Ăn uống","moTa":"Nem nướng cuốn bánh tráng, nước chấm đặc trưng","diaChi":"328 Phan Đình Phùng, Đà Lạt","map":"","anh":"","logo":"https://oliahome.github.io/quan/bahung.jpg","fb":"https://www.facebook.com/nemnuongbahungdalat/","tt2":"","ig":"","td":[11.9516986,108.4333264],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":14,"ten":"Bánh căn Lệ","loai":"Ăn vặt","moTa":"Bánh căn nóng giòn, ăn kèm xíu mại","diaChi":"27/44 Yersin, P.10, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.9402,108.4491],"diem":0,"soDG":0,"ve":"Túi Nướng, Lẩu","gio":""},{"tt":15,"ten":"Bánh tráng nướng Dì Đinh","loai":"Ăn vặt","moTa":"Bánh tráng nướng giòn, nướng liên tục","diaChi":"26 Hoàng Diệu, P.5, Đà Lạt","map":"","anh":"","logo":"","fb":"https://www.facebook.com/banhtrangHoangDieu/","tt2":"","ig":"","td":[11.9415,108.431],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":16,"ten":"Kem bơ Thanh Thảo","loai":"Ăn vặt","moTa":"Kem bơ dầm sầu riêng nổi tiếng","diaChi":"76 Nguyễn Văn Trỗi, P.2, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.9468,108.437],"diem":0,"soDG":0,"ve":"Olia, Túi Nướng, Lẩu","gio":""},{"tt":17,"ten":"Sữa đậu nành Hoa Sữa","loai":"Ăn đêm","moTa":"Sữa đậu nành nóng và bánh, quán lâu năm","diaChi":"3F Tăng Bạt Hổ, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.9441,108.4352],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":18,"ten":"Sữa đậu nành Dung Béo","loai":"Ăn đêm","moTa":"Sữa đậu nành nguyên chất, thơm béo","diaChi":"2 Nguyễn Văn Cừ, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.9393,108.4362],"diem":0,"soDG":0,"ve":"","gio":""},{"tt":19,"ten":"Chợ đêm Đà Lạt","loai":"Ăn đêm","moTa":"Bắp nướng, bánh tráng, sữa nóng… dạo chợ buổi tối","diaChi":"Nguyễn Thị Minh Khai, P.1, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.9434,108.4372],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":20,"ten":"Tiệm cà phê Túi Mơ To","loai":"Cafe","moTa":"Vườn cúc hoạ mi, view thung lũng","diaChi":"36 Tự Phước, P. Xuân Trường, Đà Lạt","map":"","anh":"","logo":"https://oliahome.github.io/quan/tuimoto.jpg","fb":"https://www.facebook.com/tiemcaphe.tuimoto/","tt2":"","ig":"","td":[11.9462,108.5013],"diem":0,"soDG":0,"ve":"Túi Nướng, Lẩu","gio":""},{"tt":21,"ten":"Still Cafe","loai":"Cafe","moTa":"Phong cách Nhật, yên tĩnh, gần ga Đà Lạt","diaChi":"59 Nguyễn Trãi, P.9, Đà Lạt","map":"","anh":"","logo":"https://oliahome.github.io/quan/still.jpg","fb":"https://www.facebook.com/still.dalat/","tt2":"","ig":"","td":[11.9409,108.4521],"diem":0,"soDG":0,"ve":"","gio":""},{"tt":22,"ten":"Mê Linh Coffee Garden","loai":"Cafe","moTa":"Đồi cà phê view thung lũng Tà Nung","diaChi":"Tổ 20, Thôn 4, Tà Nung, Đà Lạt","map":"","anh":"","logo":"https://oliahome.github.io/quan/melinh.jpg","fb":"https://www.facebook.com/melinhcoffeegarden/","tt2":"","ig":"","td":[11.9182,108.3475],"diem":0,"soDG":0,"ve":"","gio":""},{"tt":30,"ten":"Đồi chè Cầu Đất","loai":"Săn mây · Cảnh","moTa":"Săn mây bình minh giữa đồi chè, nên đi 4h30–5h sáng","diaChi":"Cầu Đất, Xuân Trường, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.867,108.5625],"diem":0,"soDG":0,"ve":"","gio":""},{"tt":31,"ten":"Đồi Đa Phú","loai":"Săn mây · Cảnh","moTa":"Biển mây sáng sớm gần trung tâm","diaChi":"Đa Phú, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.97,108.395],"diem":0,"soDG":0,"ve":"","gio":""},{"tt":32,"ten":"Đỉnh Langbiang","loai":"Săn mây · Cảnh","moTa":"Nóc nhà Đà Lạt, ngắm toàn cảnh","diaChi":"Lạc Dương, Lâm Đồng","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[12.047,108.44],"diem":0,"soDG":0,"ve":"","gio":""},{"tt":33,"ten":"Hồ Tuyền Lâm","loai":"Săn mây · Cảnh","moTa":"Hồ rừng thông, sương sớm, chèo SUP","diaChi":"Hồ Tuyền Lâm, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.896,108.43],"diem":0,"soDG":0,"ve":"","gio":""},{"tt":34,"ten":"Đồi Robin · cáp treo","loai":"Săn mây · Cảnh","moTa":"Cáp treo xuyên rừng thông xuống Thiền viện Trúc Lâm","diaChi":"Đống Đa, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.923,108.437],"diem":0,"soDG":0,"ve":"","gio":""},{"tt":35,"ten":"Hồ Xuân Hương","loai":"Săn mây · Cảnh","moTa":"Dạo hồ, đạp vịt, cà phê ven hồ","diaChi":"Trung tâm Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.9451,108.4487],"diem":0,"soDG":0,"ve":"","gio":""},{"tt":36,"ten":"Quảng trường Lâm Viên","loai":"Săn mây · Cảnh","moTa":"Nụ Atiso khổng lồ, nhìn ra hồ","diaChi":"Trần Quốc Toản, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.9395,108.4445],"diem":0,"soDG":0,"ve":"","gio":""},{"tt":40,"ten":"Đợi Một Người · Yersin","loai":"Cafe","moTa":"Gần Túi Nướng · Lẩu gà rau lỗ bình","diaChi":"24 Yersin, P.10, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.9429817,108.4522943],"diem":0,"soDG":0,"ve":"Túi Nướng, Lẩu","gio":""},{"tt":41,"ten":"LeeJ Cafe","loai":"Cafe","moTa":"Gần Túi Nướng · Lẩu gà rau lỗ bình","diaChi":"Hẻm 51 Yersin, P.10, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"https://instagram.com/lejcafe","td":[11.94226,108.45165],"diem":0,"soDG":0,"ve":"Túi Nướng, Lẩu","gio":""},{"tt":42,"ten":"Lam Chiều","loai":"Cafe","moTa":"Cafe mới mở · cổng sau khu nghỉ dưỡng Minh Tâm","diaChi":"Cổng sau KND Minh Tâm, 20 Khe Sanh, P.10, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.9326357,108.4565394],"diem":0,"soDG":0,"ve":"Túi Nướng, Lẩu","gio":""},{"tt":43,"ten":"In the Forest","loai":"Cafe","moTa":"Gần Túi Nướng · Lẩu gà rau lỗ bình","diaChi":"86/7 Khe Sanh, P.10, Đà Lạt","map":"","anh":"","logo":"","fb":"https://www.facebook.com/intheforestdalat","tt2":"","ig":"","td":[11.92816,108.4554],"diem":0,"soDG":0,"ve":"Túi Nướng, Lẩu","gio":""},{"tt":44,"ten":"Cây Cam Ngọt","loai":"Cafe","moTa":"Gần Túi Nướng · Lẩu gà rau lỗ bình","diaChi":"Hẻm 57 Khe Sanh, P.10, Đà Lạt","map":"","anh":"","logo":"","fb":"https://www.facebook.com/caycamngot.dalat","tt2":"","ig":"","td":[11.92748,108.46188],"diem":0,"soDG":0,"ve":"Túi Nướng, Lẩu","gio":""},{"tt":45,"ten":"Cafe Vợt","loai":"Cafe","moTa":"Cafe vợt trong khu nghỉ dưỡng Minh Tâm (cổng chính)","diaChi":"Cổng chính KND Minh Tâm, 20 Khe Sanh, P.10, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.9333554,108.4568619],"diem":0,"soDG":0,"ve":"Túi Nướng, Lẩu","gio":""},{"tt":46,"ten":"Chạm · Hoà Bình","loai":"Ăn vặt","moTa":"Cafe & kem bơ · khu Hoà Bình, trung tâm","diaChi":"8 Khu Hoà Bình, P.1, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.94408,108.43581],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":46,"ten":"Chạm · Dốc Ga","loai":"Ăn vặt","moTa":"Cafe & kem bơ · dốc ga Đà Lạt, gần Túi Nướng","diaChi":"27 Nguyễn Trãi, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.9425,108.4525],"diem":0,"soDG":0,"ve":"Túi Nướng, Lẩu","gio":""},{"tt":50,"ten":"The Wider-Nest · hoa anh đào","loai":"Cafe","moTa":"Cafe hoa anh đào gần Hồ Tuyền Lâm","diaChi":"","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[],"diem":0,"soDG":0,"ve":"","gio":""},{"tt":51,"ten":"Cinephile Film Lab · thuê máy film","loai":"Dịch vụ","moTa":"Thuê máy ảnh film","diaChi":"66 An Bình, Đà Lạt","map":"","anh":"","logo":"","fb":"https://www.facebook.com/cinephilefilmlabdalat/","tt2":"https://www.tiktok.com/@cinephilefilmlab","ig":"","td":[11.923,108.4367],"diem":0,"soDG":0,"ve":"","gio":""},{"tt":52,"ten":"Cafe Tùng","loai":"Cafe","moTa":"Quán cà phê xưa từ thập niên 1950, nhạc Trịnh, ghế nhung đỏ","diaChi":"6 Khu Hoà Bình, P.1, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.9439,108.436],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":53,"ten":"Bánh mì xíu mại bò Hoàng Diệu","loai":"Ăn uống","moTa":"Bánh mì chấm xíu mại bò, món ăn sáng đặc trưng Đà Lạt","diaChi":"Hoàng Diệu, P.5, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.9418,108.4305],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":54,"ten":"Sữa đậu nành ngã ba Việt Anh","loai":"Ăn đêm","moTa":"Sữa đậu nành nóng vỉa hè, ăn kèm bánh buổi tối","diaChi":"Ngã ba Việt Anh, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":60,"ten":"Nhà thờ Domaine de Marie","loai":"Check-in","moTa":"Nhà thờ hồng kiến trúc Pháp trên đồi, gần Olia","diaChi":"1 Ngô Quyền, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.9506,108.4282],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":61,"ten":"Sân vận động Đà Lạt","loai":"Check-in","moTa":"Sân cỏ nhìn ra Hồ Xuân Hương, chụp ảnh hoàng hôn","diaChi":"Trần Quốc Toản, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.9425,108.4448],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":62,"ten":"Mì quảng Hội An · Yersin","loai":"Ăn uống","moTa":"Mì quảng nhiều topping, gần Hồ Xuân Hương · bán buổi chiều tối","diaChi":"14 Yersin, Đà Lạt","map":"https://www.google.com/maps/place/M%C3%AC+qu%E1%BA%A3ng+H%E1%BB%99i+An/@11.9400682,108.4493418,17z/data=!4m6!3m5!1s0x317113188398c95f:0xdf166700ef8274e9!8m2!3d11.9400682!4d108.4493418","anh":"https://maps.google.com/maps/api/staticmap?center=11.9400682%2C108.4493418&zoom=17&size=900x900&language=en&sensor=false&key=AIzaSyBoYjeRtfVI0Jd8Q_9mnflo9i4sOYpShB0&signature=DpEyXiqZmVrrZgLmAp-Y3f-r22Y","logo":"https://maps.google.com/maps/api/staticmap?center=11.9400682%2C108.4493418&zoom=17&size=900x900&language=en&sensor=false&key=AIzaSyBoYjeRtfVI0Jd8Q_9mnflo9i4sOYpShB0&signature=DpEyXiqZmVrrZgLmAp-Y3f-r22Y","fb":"","tt2":"","ig":"","td":[11.9400682,108.4493418],"diem":0,"soDG":0,"ve":"Túi Nướng, Lẩu","gio":""},{"tt":63,"ten":"Phở Thưng","loai":"Ăn sáng","moTa":"Phở bò ăn sáng đường La Sơn Phu Tử","diaChi":"11/1 La Sơn Phu Tử, Đà Lạt","map":"https://www.google.com/maps/place/Ph%E1%BB%9F+Th%C6%B0ng/@11.9552282,108.4315291,17z/data=!4m6!3m5!1s0x317112d388f8201b:0x78a56d01804c9349!8m2!3d11.9552282!4d108.4315291","anh":"https://maps.google.com/maps/api/staticmap?center=11.9552282%2C108.4315291&zoom=17&size=900x900&language=en&sensor=false&key=AIzaSyBoYjeRtfVI0Jd8Q_9mnflo9i4sOYpShB0&signature=qwkgXrqAHCAfWTMsc5kCNT5I7Cw","logo":"https://maps.google.com/maps/api/staticmap?center=11.9552282%2C108.4315291&zoom=17&size=900x900&language=en&sensor=false&key=AIzaSyBoYjeRtfVI0Jd8Q_9mnflo9i4sOYpShB0&signature=qwkgXrqAHCAfWTMsc5kCNT5I7Cw","fb":"","tt2":"","ig":"","td":[11.9552282,108.4315291],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":64,"ten":"Bánh bèo Bà Hường","loai":"Ăn uống","moTa":"Bánh bèo nóng đường Phan Đình Phùng","diaChi":"402 Phan Đình Phùng, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.9541174,108.4321136],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":65,"ten":"Ngói Đỏ Coffee","loai":"Cafe","moTa":"Cafe gần Olia","diaChi":"Đà Lạt","map":"https://www.google.com/maps/place/Ng%C3%B3i+%C4%90%E1%BB%8F+Coffee+-+%C4%90%C3%A0+L%E1%BA%A1t/@11.9489301,108.4255335,17z/data=!4m6!3m5!1s0x31716db5d7f4acbb:0xe56d5f8c9ed4370b!8m2!3d11.9489301!4d108.4255335","anh":"https://maps.google.com/maps/api/staticmap?center=11.9489301%2C108.4255335&zoom=17&size=900x900&language=en&sensor=false&key=AIzaSyBoYjeRtfVI0Jd8Q_9mnflo9i4sOYpShB0&signature=36sjuRmw_bzYOB-JJcwLCgBayaU","logo":"https://maps.google.com/maps/api/staticmap?center=11.9489301%2C108.4255335&zoom=17&size=900x900&language=en&sensor=false&key=AIzaSyBoYjeRtfVI0Jd8Q_9mnflo9i4sOYpShB0&signature=36sjuRmw_bzYOB-JJcwLCgBayaU","fb":"","tt2":"","ig":"","td":[11.9489301,108.4255335],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":66,"ten":"Chữ Đà Lạt · Hồ Xuân Hương","loai":"Check-in","moTa":"Chụp ảnh với chữ Đà Lạt bên bờ hồ","diaChi":"Hồ Xuân Hương, Đà Lạt","map":"","anh":"","logo":"","fb":"","tt2":"","ig":"","td":[11.9407361,108.4415404],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":99,"ten":"Chạm Kem bơ","loai":"Ăn vặt","moTa":"","diaChi":"","map":"https://maps.app.goo.gl/sdcifBLbnannmher6?g_st=ic","anh":"https://maps.google.com/maps/api/staticmap?center=37.0625%2C-95.677068&zoom=4&size=900x900&language=en&sensor=false&key=AIzaSyBoYjeRtfVI0Jd8Q_9mnflo9i4sOYpShB0&signature=bhDRZQvDkRDlhzWj6J7pTMYyH5k","logo":"https://maps.google.com/maps/api/staticmap?center=37.0625%2C-95.677068&zoom=4&size=900x900&language=en&sensor=false&key=AIzaSyBoYjeRtfVI0Jd8Q_9mnflo9i4sOYpShB0&signature=bhDRZQvDkRDlhzWj6J7pTMYyH5k","fb":"","tt2":"","ig":"","td":[],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":99,"ten":"Cộng cafe","loai":"Cafe","moTa":"","diaChi":"","map":"https://maps.google.com/?ftid=0x3171139f72a4c753:0xe63c642e35438b3&entry=gps&shh=CAE&lucs=,94231188,100821559,100809208,100849095,100838877,121816461,100798797&g_st=ic","anh":"https://maps.google.com/maps/api/staticmap?center=37.0625%2C-95.677068&zoom=4&size=900x900&language=en&sensor=false&key=AIzaSyBoYjeRtfVI0Jd8Q_9mnflo9i4sOYpShB0&signature=bhDRZQvDkRDlhzWj6J7pTMYyH5k","logo":"https://maps.google.com/maps/api/staticmap?center=37.0625%2C-95.677068&zoom=4&size=900x900&language=en&sensor=false&key=AIzaSyBoYjeRtfVI0Jd8Q_9mnflo9i4sOYpShB0&signature=bhDRZQvDkRDlhzWj6J7pTMYyH5k","fb":"","tt2":"","ig":"","td":[],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":99,"ten":"Bánh ướt lòng gà","loai":"Ăn uống","moTa":"","diaChi":"","map":"https://maps.app.goo.gl/MJtG1cuMTNtuF7ks6?g_st=ic","anh":"https://maps.google.com/maps/api/staticmap?center=37.0625%2C-95.677068&zoom=4&size=900x900&language=en&sensor=false&key=AIzaSyBoYjeRtfVI0Jd8Q_9mnflo9i4sOYpShB0&signature=bhDRZQvDkRDlhzWj6J7pTMYyH5k","logo":"https://maps.google.com/maps/api/staticmap?center=37.0625%2C-95.677068&zoom=4&size=900x900&language=en&sensor=false&key=AIzaSyBoYjeRtfVI0Jd8Q_9mnflo9i4sOYpShB0&signature=bhDRZQvDkRDlhzWj6J7pTMYyH5k","fb":"","tt2":"","ig":"","td":[],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":99,"ten":"Bánh mỳ xíu mại","loai":"Ăn vặt","moTa":"","diaChi":"","map":"https://maps.app.goo.gl/HiQ34qshQV12fUUq7?g_st=ic","anh":"https://maps.google.com/maps/api/staticmap?center=37.0625%2C-95.677068&zoom=4&size=900x900&language=en&sensor=false&key=AIzaSyBoYjeRtfVI0Jd8Q_9mnflo9i4sOYpShB0&signature=bhDRZQvDkRDlhzWj6J7pTMYyH5k","logo":"https://maps.google.com/maps/api/staticmap?center=37.0625%2C-95.677068&zoom=4&size=900x900&language=en&sensor=false&key=AIzaSyBoYjeRtfVI0Jd8Q_9mnflo9i4sOYpShB0&signature=bhDRZQvDkRDlhzWj6J7pTMYyH5k","fb":"","tt2":"","ig":"","td":[],"diem":0,"soDG":0,"ve":"Olia","gio":""},{"tt":99,"ten":"Tiệm mỳ Ramen","loai":"Ăn uống","moTa":"","diaChi":"","map":"https://maps.app.goo.gl/bv1Y8XCtZaYW9yXS8?g_st=ic","anh":"https://maps.google.com/maps/api/staticmap?center=37.0625%2C-95.677068&zoom=4&size=900x900&language=en&sensor=false&key=AIzaSyBoYjeRtfVI0Jd8Q_9mnflo9i4sOYpShB0&signature=bhDRZQvDkRDlhzWj6J7pTMYyH5k","logo":"https://maps.google.com/maps/api/staticmap?center=37.0625%2C-95.677068&zoom=4&size=900x900&language=en&sensor=false&key=AIzaSyBoYjeRtfVI0Jd8Q_9mnflo9i4sOYpShB0&signature=bhDRZQvDkRDlhzWj6J7pTMYyH5k","fb":"","tt2":"","ig":"","td":[],"diem":0,"soDG":0,"ve":"Olia","gio":""}],"danhGia":[],"homNay":"2026-12-23","phong":[{"id":"Olive","ten":"B1 Olive","khu":"B1","icon":"🌱","nhom":"Tiêu chuẩn 2 người · WC riêng trong phòng","khachChuan":2,"khachToiDa":3,"giuong":"Nệm lớn (dài 2,4 m)","moTa":"Qua hành lang gỗ dẫn tới gian nhà sau bạn sẽ gặp phòng Olive với kệ sách thấp và một băng ghế hoà mình vào khoảng sân trong. Cửa phòng là những mảng kính lớn xuyên suốt, để bạn có thể hoà mình giữa những không gian của Olia và khung cảnh ruộng rau ngát xanh bên ngoài.","tienNghi":["WC riêng trong phòng","View ruộng rau & thung lũng","Cửa kính lớn","Kệ sách","Góc làm việc"],"airbnb":"https://www.airbnb.com/rooms/46487357","diem":4.42,"soDanhGia":19,"phuThuGoi":0,"anh":[{"id":"1T79Nl7G5ZFpTchzLQHpgDZWTkoPfq-Fm","u":""},{"id":"1m3KMEpjPuWe3NZlLbqeVwRfj4N3yLXly","u":""},{"id":"1AY4S44qFooDFWNBA8ORx7ReBQ2-Erd33","u":""},{"id":"1koV047OksH4MbV7hsk1LXrjiIjrkjRwX","u":""},{"id":"1yHG0xMDVYROd8uvv35k8cci7x_n0RE8l","u":""},{"id":"1IH3CYa2P_WwIbyIYxBvLyX3wxYb0BXMK","u":""},{"id":"1quBanMsThi_UuFIU-8lzeEFwQYxzaFr6","u":""},{"id":"1GYK1hpLUFvW75sZvzWsIj-ohCqNrMdFM","u":""},{"id":"1dpUXg3WD4Lq2_UoF4u9b7dGW6A-s4wHn","u":""},{"id":"1xWU6MVJynm84hdlPSuexfAtJhAkXEsyk","u":""},{"id":"1O1hrAGJxyD_d0o3_ZugQmvZs0p5UltDo","u":""},{"id":"1BL5klAP_-Ti1aVye7ItGOfkTnnQbcvUb","u":""}]},{"id":"Purple","ten":"B2 Purple","khu":"B2","icon":"🌳","nhom":"Tiêu chuẩn 2 người · WC riêng trong phòng","khachChuan":2,"khachToiDa":3,"giuong":"1 giường đôi 1m6","moTa":"Bước xuống cầu thang từ gian Bếp là căn phòng khép kín riêng biệt, làm cho bạn có cảm giác của một đứa trẻ thích tạo ra một căn phòng trú ẩn cho riêng mình. Đầy đủ tiện nghi cho 2 người, với một basewindow dài hết chiều ngang của phòng và ô cửa sổ lớn nhìn ra mây trời. Trước cửa phòng là một mảng xanh nhỏ, nơi nắng ghé đến đều đặn mỗi sáng!","tienNghi":["WC riêng trong phòng","Bệ cửa sổ dài","Cửa sổ lớn nhìn ra mây trời"],"airbnb":"https://www.airbnb.com/rooms/46487207","diem":4,"soDanhGia":3,"phuThuGoi":0,"anh":[{"id":"1wsEn1v64Uev-BVqXZyLi2Fo9aagq275c","u":""},{"id":"1jTeQIsKyTO5OLilwKZBdNCcqSDIzi62R","u":""},{"id":"1hdxmsd7PwgqGcNz5mt4DBtdz0ZVF77E2","u":""},{"id":"1EsW6xfejVuf1tjK67CEbgT7vv2_iHYL_","u":""},{"id":"1Pi3TMueOhXv4jCRxR2lLxBsi9E-u3bIm","u":""},{"id":"1-hmCuwUf1LIoxXGjq2WkhoiUSQskaUBk","u":""},{"id":"1MhE0mecZSNWijnlwrecxHPJPeAqhU9Ey","u":""},{"id":"1wfNG_13S7q34MFu9404h50lYBtiNhlNi","u":""},{"id":"1vhDtqfy3yeqA-p4TIcuH77i23jBs6vdx","u":""},{"id":"15zIobz72pvtoqMpUMC9cZYKMWKD2USBO","u":""},{"id":"1R7bVxEJdu6jrEoFon-ixsf3qNxH9nUHr","u":""},{"id":"1Aj-1pXdM6bR_37Olrwb4fnHHEwWtPAls","u":""},{"id":"1FwspgXg9jtITXA_1-7eYzv_WVFXtXDMG","u":""},{"id":"1B81rPhIfuyJOQfs7agxp3W-AyWM212v8","u":""},{"id":"1afylknjq02M6AVva26ECJqZaVKw-ZYOl","u":""},{"id":"16lqLEjduKxyTeB7EugFStqoMHw6noyD_","u":""},{"id":"1SXW_tt3epqgQCCIT7p1Cu1neVOvdwDzo","u":""},{"id":"1NYl6e6KUVlueDAJLFYIjOtr-YaoM0L06","u":""},{"id":"1WJixYBmrDzIeNcPAwlTfCWBZ2xnhVmBC","u":""},{"id":"1_07zGmyHxEB3jNLbolTJbeQ1hm_PvRO5","u":""}]},{"id":"Beige","ten":"B4 Beige","khu":"B4","icon":"🌿","nhom":"Tiêu chuẩn 2 người · tối đa 4–6 người · WC riêng trong phòng","khachChuan":2,"khachToiDa":4,"giuong":"1 giường đôi 1m6 + gác nhỏ có nệm","moTa":"Cạnh Bếp là Beige nhẹ nhàng có cho mình một căn gác nhỏ, bạn có thể đi một nhóm hay gia đình hoà mình với những ô cửa sổ mở ra ruộng rau ngát xanh. Đầy đủ tiện nghi cho 2 người, với một basewindow dài hết chiều ngang của phòng và ô cửa sổ lớn nhìn ra mây trời. Trước cửa phòng là một mảng xanh nhỏ, nơi nắng ghé đến đều đặn mỗi sáng!","tienNghi":["WC riêng trong phòng","Gác lửng","Bệ cửa sổ dài","View ruộng rau"],"airbnb":"https://www.airbnb.com/rooms/46483870","diem":5,"soDanhGia":3,"phuThuGoi":230000,"anh":[{"id":"1PKdZ80Tr5kJv1oWTB7X158N7FKbN5BWh","u":""},{"id":"1RpDfV3thF1SKy0bSw0n3Xa4yeb5Om4za","u":""},{"id":"11nZqErqhhBGwpP6mbh3usFahux6zD46t","u":""},{"id":"1SB3R0zTpm_Hk7oIpn3_xEf08z0i6ralI","u":""},{"id":"1SgmA8ySqzA1f7VK4OKbMtCj216h7Y2eM","u":""},{"id":"1n4ZX5_MTXByVFSGaF9bCU_zv6QvtWdl9","u":""},{"id":"16__7z5YGyQhBMHEssAfafw9CwUilhFgt","u":""},{"id":"1Op5X-VRo1NOQUEnmJBZHPi-9osENdmGS","u":""},{"id":"10HHIgXD2DpDKMP_LVSNvgk64rQ7Xz9LV","u":""},{"id":"1zZDUItESR1tqgtE5oQDhdM3d_bPaFdIO","u":""},{"id":"1yLTPdxmZWI9hasLDaWiocpb1nYvmq0dn","u":""},{"id":"13_UP3SpV_-xLjkQ5kNd75x4IUsl5kSic","u":""},{"id":"1gLNOCVns2ETL6aNvvIT-kj6aLbIxEsMK","u":""},{"id":"1RniVox7ntZ_fYz1NYHlKXLIdbnmyvESO","u":""},{"id":"13U-fq3g6vf9xx1s0e7hZ6pPjxgGB6RIr","u":""},{"id":"1IYWZhdSK4G-QajXM5W2VBYLo8evp6eaP","u":""},{"id":"1NHim5vzM3jEuhRT5qgR0cmbz3LCrIANf","u":""}]},{"id":"Indigo","ten":"B3 Indigo","khu":"B3","icon":"🎄","nhom":"Tiêu chuẩn 4 người · WC riêng trong phòng","khachChuan":4,"khachToiDa":5,"giuong":"2 giường đôi 1m6 + gác nhỏ","moTa":"Căn phòng phóng khoáng chẳng theo khuôn khổ nào cả, nơi mà bạn có hẳn một không gian riêng, khi bạn chỉ muốn ở Olia thôi chẳng nghĩ đến chuyện đi đâu. Căn phòng có khoảng cây sân trong xanh mát. Có một căn gác nhỏ nơi bạn có thể dành cho mình một không gian riêng để nhâm nhi tách trà khi đi cùng bạn nè, hay cùng nhau thư giãn. Indigo có 3 không gian cho các bạn sử dụng để rửa tay, tắm hay WC 3 người cùng lúc mà không ngượng ngùng.","tienNghi":["WC riêng (rửa tay, tắm, vệ sinh tách 3 khu)","Sân cây trong phòng","Gác nhỏ"],"airbnb":"https://www.airbnb.com/rooms/46486994","diem":4,"soDanhGia":3,"phuThuGoi":0,"anh":[{"id":"1LkbOy6WLj4LgteUGH0QA1f5AGfvxj6HL","u":""},{"id":"13YHhEFcNLPrmksQ7CxATFRINz9nQCZxA","u":""},{"id":"1h8zdHhMBwzPun-m9Bvp9s7R_HA44SZer","u":""},{"id":"1bArcFmdXkNtqYaaE8ouYGUeQG4jZ2VC7","u":""},{"id":"1NIR0n1JakJJIKOKDsjnxB5IvK351vJFe","u":""},{"id":"1UP0HhA4Dfq2dX_siIo1kgfE8rd6TCIEX","u":""},{"id":"1dilYOUZPRMOq_OvmKMrsa56KXFQhoBll","u":""},{"id":"1FBvp0GOIVLr8uMLgmdvGUo-spJUuTR-D","u":""},{"id":"1UFgCb2bJdcy3OGKG8We3obYywAWtKBOG","u":""},{"id":"1-DpDnlUlYIn-0rQBM78Ltve_9WBs-ami","u":""},{"id":"1vpnekNua5MbIQgkI4JgXeLLeoQjaChs4","u":""},{"id":"11laXotT0_wTQfEWRSxRIg5GkEF4wnImG","u":""},{"id":"1uu5onFTn3OK1miU7zCKZq7cBiT_Oyone","u":""},{"id":"1TrSzo1HDrGZnQbycMOddCwyoN4-z9FIF","u":""},{"id":"1vWorUNRKNmuqoIdSzyMQjr6uZPuKnyJt","u":""},{"id":"102skasOgtxI75fk8K2IAhYIgRZtFxUS_","u":""}]},{"id":"Tan","ten":"A2 Tan","khu":"A2","icon":"🌾","nhom":"Tiêu chuẩn 2 người · WC chung bên ngoài phòng","khachChuan":2,"khachToiDa":2,"giuong":"Nệm lớn (dài 2,4 m)","moTa":"Trên gác là phòng Tan nơi bạn có thể tìm cho mình cảm giác của một căn gác mái với view nhìn về khoảng sân trong và những lam gỗ nơi nắng đi vào nhà, cả một mảng cửa sổ rộng rãi hoà mình cùng khung cảnh ruộng rau ngát xanh sau nhà.","tienNghi":["WC chung bên ngoài phòng","Gác mái gỗ","Cửa sổ rộng nhìn ruộng rau","Góc làm việc"],"airbnb":"https://www.airbnb.com/rooms/46281829","diem":4.7,"soDanhGia":10,"phuThuGoi":0,"anh":[{"id":"1MRy2BqhhCuTHSrtsQuOQ_NyiQ5XcB4Wh","u":""},{"id":"1xBmgneQKn4yaT35vOVwwZK6ve0go_HRo","u":""},{"id":"1smjE6knwlVl60IlT4dZJ10485adEbl_I","u":""},{"id":"1r_09tutHJY2xFLKm4YkbUqdi7juy-Ylc","u":""},{"id":"1-1zPMzp4HGKeZ3ab14StAtE2-cI4KLwv","u":""},{"id":"1cE5Z32z8kF0KT8ybkUdjxWTL1L-QtQ1T","u":""},{"id":"1ziXS1ppf4_6umyb_u5YghutNWsI0H9Qk","u":""},{"id":"1WObPaFFXV2OEQKw0ShIUCTSMkOr_NU9Y","u":""}]},{"id":"Blue","ten":"A1 Blue","khu":"A1","icon":"🌾","nhom":"Tiêu chuẩn 2 người · WC chung bên ngoài phòng","khachChuan":2,"khachToiDa":2,"giuong":"Nệm lớn","moTa":"Căn phòng gác lửng lọt giữa khoảng sân xanh mát và sân trong nơi nắng chơi đùa với những tán cây, có những kệ sách lớn nhỏ và cả những bức tường cũng là kệ sách, bạn có thể ngồi thư giãn với một ly cafe, hoàn thành công việc còn dang dở một cách nhẹ nhàng.","tienNghi":["WC chung bên ngoài phòng","Gác lửng","Tường kệ sách","Nhìn ra sân trong"],"airbnb":"","diem":0,"soDanhGia":0,"phuThuGoi":0,"anh":[{"id":"1-n9nBL4SOpuaJnq23yqIbgWOx_Qi0jBX","u":""},{"id":"1abusmxWwfVxmTXabSf5b4oydoC-xec8S","u":""},{"id":"1Gu7KkmjddU7tSDd7leCd_LetoYRW9Iu7","u":""},{"id":"1d7MrtNtHzp1nQntHMH3O7t7xoHhqyicY","u":""}]}],"anhChung":[{"id":"1F-6Zqe6ELXM-pUYKh2THXxJM6ldofYyB","u":"","k":"Sân vườn & giếng trời"},{"id":"1lIdm7tH6U7gef2JeG9t5br1HHd7p1vI4","u":"","k":"Sân vườn & giếng trời"},{"id":"1BgGUa285uSoaZIRLJTQx06P8mPuJcUjg","u":"","k":"Sân vườn & giếng trời"},{"id":"1nxuyJizGnIDNleYwwNbJGLzVnTCn7WK1","u":"","k":"Sân vườn & giếng trời"},{"id":"1_bPcfVhdoGTU_M08pP7RajZTWinYzAJZ","u":"","k":"Sân vườn & giếng trời"},{"id":"1JzwHy7RUKe2-SR0SxzvoFFzeKEIKSNzy","u":"","k":"Sân vườn & giếng trời"},{"id":"11Dgqg46-qYX_mEj1lkiJDqDBceDSYd1H","u":"","k":"Sân vườn & giếng trời"},{"id":"1BG8h5tgnw8WpH2RHyuXNkK3IidAkuNFf","u":"","k":"Sân vườn & giếng trời"},{"id":"1XG8BCTLYC_7RZgVziIxFmEVao0oSkFJZ","u":"","k":"Sân vườn & giếng trời"},{"id":"1__UkepFovBabWE4_WJJc4JF5SHIWRDeY","u":"","k":"Sân vườn & giếng trời"},{"id":"1SvJ--SSYur8fTUsV1IaZY1Vg6e6dJUwI","u":"","k":"Bếp & phòng ăn"},{"id":"1NronR0eiY3Fox_oYtvshvvnMNqzkGoNx","u":"","k":"Bếp & phòng ăn"},{"id":"1DbkDUSBuHi_4YD4IhOOu5pe5LHYAYJSz","u":"","k":"Bếp & phòng ăn"},{"id":"1XpjU1vU_aibHeO3pcVzN930IUtD_QAqe","u":"","k":"Bếp & phòng ăn"},{"id":"1DkbigJw59XuJZWGSjCzi7rE__aWZlzX1","u":"","k":"Bếp & phòng ăn"},{"id":"1w-PR3GVRGf-VJKMWvqMKiwTUi5FPoota","u":"","k":"Bếp & phòng ăn"},{"id":"1H1Bh2nzkdQOABaQL68NqxJULwVakKsl3","u":"","k":"Bếp & phòng ăn"},{"id":"1KA4YphEfpXWR9Fqe_cDLmEqPnNSQgNAg","u":"","k":"Bếp & phòng ăn"},{"id":"1HdzJZmrGHBu5CnQ-RsnNW4HFsHJLJbxx","u":"","k":"Bếp & phòng ăn"},{"id":"1t99GVBGkDOINJxjDlEnQy2zaZahk_Wql","u":"","k":"Bếp & phòng ăn"},{"id":"1NDYgYedkNbfSbyq7hVJLHHEkBp0_-fXG","u":"","k":"Bếp & phòng ăn"},{"id":"1aNE5t0Y9pT8lRgjeBKI1DKuMzSsN8-O0","u":"","k":"Cầu thang & lối đi"},{"id":"1ZvK1_99X-Cs2jvgj_iV-EqmRXNSsS0uC","u":"","k":"Cầu thang & lối đi"},{"id":"1ygr_zQPLliPmonnVfAD_W4fajmaVu_bu","u":"","k":"Cầu thang & lối đi"},{"id":"10ZqJT-GgNux51CNZzVsjX9Uv2yrcOfZf","u":"","k":"Cầu thang & lối đi"},{"id":"1uZ_5wb4eN6YaIV9iEfsYX8IYUFMMA1PS","u":"","k":"Cầu thang & lối đi"},{"id":"1MBw944ABN7Y7wdCiDp7p75kvVl58Q9DG","u":"","k":"Cầu thang & lối đi"},{"id":"1YgWPSQo6aLba0twTUqFJRrlwQMR9nIu6","u":"","k":"Cầu thang & lối đi"},{"id":"1KfC0fBQQr3sB6QdqFQ8XE2VByx3ryKst","u":"","k":"Cầu thang & lối đi"},{"id":"11nBeHQqGxKMK_pFEJnTDIL2UZ0FRo-lu","u":"","k":"Cầu thang & lối đi"},{"id":"1G42Ym7LDdz2gj03O77OFoviqvgCXbkSV","u":"","k":"Cầu thang & lối đi"},{"id":"1y9OokYNo340JKXBXyvJ9sMtNH72zozoa","u":"","k":"Cầu thang & lối đi"},{"id":"1O6_xzc2km-mgn2iMfh7vmI25rm1P0LFd","u":"","k":"Cầu thang & lối đi"},{"id":"1u0AgDNPWdbJB53Ac8gcolNVdxz1hrLLZ","u":"","k":"Cầu thang & lối đi"},{"id":"1balTQxNfma8iwEWwIpoH-JD9ABdYNDoT","u":"","k":"Cầu thang & lối đi"},{"id":"1TBJOkJ1CDwjv3l1m-8vfUxK3pQNgXYsN","u":"","k":"Cầu thang & lối đi"},{"id":"1Pb6-KQLehKhgFnFLcBkOtku8-BAO8eHu","u":"","k":"Cầu thang & lối đi"},{"id":"15AHQ3fsGLZY0vDnKE2-BmuCQ0srKZoek","u":"","k":"Cầu thang & lối đi"},{"id":"15jmBOtE2FYqSJmoCwjL1jD7fKrdS4tpT","u":"","k":"Cầu thang & lối đi"},{"id":"14HC4pLW01wsCh5Qc6U4ncZc4z-xb1vWX","u":"","k":"Cầu thang & lối đi"},{"id":"1_orlacbGLApYJZWXsFVCmIUdrv4vn5gY","u":"","k":"Góc nhỏ & chi tiết"},{"id":"1wgzNgBq30CnopNAv2IeT5RPUQyJrn-jQ","u":"","k":"Góc nhỏ & chi tiết"},{"id":"1bDUL3B0Q8B7O2ZQirCNNtByzYZSGWGvM","u":"","k":"Góc nhỏ & chi tiết"},{"id":"16e7VyEjpd6KmggMd9-mBqzPNGNImzNrB","u":"","k":"Góc nhỏ & chi tiết"},{"id":"12O0sYxKx-yMaJ2YdCSrclnrHG-kpl_z9","u":"","k":"Góc nhỏ & chi tiết"},{"id":"1OG5vszwOHRMHioaETi1e3Q982c32IkJC","u":"","k":"Góc nhỏ & chi tiết"},{"id":"1t-2uc9P7D3u4IzianNyHCYuGUK7WnXyl","u":"","k":"Góc nhỏ & chi tiết"},{"id":"1cQDFxd7wxz7pLFKTyTzNU_9Bf7T2hg8z","u":"","k":"Góc nhỏ & chi tiết"},{"id":"1PjdWUO_Pfn6ODEzN5G9fQO287cYg_31u","u":"","k":"Góc nhỏ & chi tiết"},{"id":"1cbIoxIQg4YzN8tUCjo33O1fm1WaGcnBt","u":"","k":"Góc nhỏ & chi tiết"},{"id":"1y_bfEVYovW4phyyacrVozWrSHLFuxBrG","u":"","k":"Góc nhỏ & chi tiết"}],"khoaDat":[{"vao":"2026-12-01","ra":"2028-01-01"}],"chiXem":false,"gia":{"tu":"2026-12-23","gia":{"Blue":[[390000,6],[400000,2],[390000,1],[470000,3],[390000,4],[400000,2],[390000,25],[490000,7],[390000,78],[470000,2],[430000,2],[390000,242]],"Tan":[[450000,3],[500000,1],[450000,5],[540000,3],[450000,31],[565000,7],[450000,78],[540000,2],[495000,2],[450000,242]],"Olive":[[680000,9],[815000,3],[680000,31],[850000,7],[680000,78],[815000,2],[750000,2],[680000,242]],"Purple":[[660000,9],[790000,3],[660000,31],[825000,7],[660000,78],[790000,2],[725000,2],[660000,242]],"Beige":[[720000,9],[865000,3],[720000,31],[900000,7],[720000,78],[865000,2],[790000,2],[720000,242]],"Indigo":[[1100000,9],[1320000,3],[1100000,31],[1375000,7],[1100000,78],[1320000,2],[1210000,2],[1100000,242]]},"giuong":[[150000,9],[180000,3],[150000,31],[190000,7],[150000,78],[180000,2],[165000,2],[150000,242]],"giuongTE":[[75000,9],[90000,3],[75000,31],[95000,7],[75000,78],[90000,2],[85000,2],[75000,242]],"le":[[0,9],[1,3],[0,31],[1,7],[0,78],[1,4]]}}};</script>
 <script>
 /* trang khách: thêm 2 icon nét nâu (không đổi trang quản lý) */
 OI_EMO["💳"] = "the"; OI_EMO["🕛"] = "trua"; OI_RE = new RegExp(OI_RE.source.replace("(", "(💳|🕛|"), "g");
@@ -1740,7 +1760,7 @@ function khoangNgay() {
 }
 function chuKhach() { return S.nl + S.te + " khách" + (S.eb ? ", " + S.eb + " em bé" : ""); }
 function chuKhachDu(nl, te, eb) { return nl + " người lớn" + (te ? ", " + te + " trẻ em" : "") + (eb ? ", " + eb + " em bé" : ""); }
-function toast(t) { var e = $("#toast"); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function() { e.hidden = true; }, 2600); }
+function toast(t, lau) { var e = $("#toast"); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function() { e.hidden = true; }, lau || 2600); }
 function sao() { return '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M15.1 1.6l-4.3 8.8-9.6 1.4c-.8.1-1.2 1.1-.6 1.7l7 6.8-1.6 9.6c-.1.8.7 1.4 1.5 1L16 26.4l8.6 4.5c.7.4 1.6-.2 1.5-1l-1.6-9.6 7-6.8c.6-.6.2-1.6-.6-1.7l-9.6-1.4-4.3-8.8c-.4-.7-1.5-.7-1.8 0z"/></svg>'; }
 
 /* ảnh Drive: thumbnailLink + cỡ; lỗi thì thử link thumbnail công khai */
@@ -1804,10 +1824,15 @@ function giaHienThi(p) {
 }
 
 /* ---------- khởi động ---------- */
-function goi(ten, args, ok, loi) {
-  if (!window.google || !google.script) { loi && loi("Không kết nối được máy chủ."); return; }
+/* trình duyệt báo lỗi mạng bằng tiếng Anh ("Failed to fetch", "Load failed"…): đổi sang câu khách hiểu */
+function loiMang(e) {
+  var t = e && e.message ? String(e.message) : "";
+  return !t || /fetch|load failed|network|HTTP \d|json|token|unexpected/i.test(t) ? (laEN() ? "Connection lost, please try again." : "Mất kết nối, vui lòng thử lại.") : t;
+}
+function goi(ten, args, ok, loi) {   /* loi(câu báo, lỗi mạng?) */
+  if (!window.google || !google.script) { loi && loi("Không kết nối được máy chủ.", true); return; }
   var r = google.script.run.withSuccessHandler(function(x) { x && x.ok ? ok(x.data) : (loi && loi((x && x.loi) || "Có lỗi, vui lòng thử lại.")); })
-    .withFailureHandler(function(e) { loi && loi(e && e.message ? e.message : "Mất kết nối, vui lòng thử lại."); });
+    .withFailureHandler(function(e) { loi && loi(loiMang(e), true); });
   r[ten].apply(r, args || []);
 }
 /* 🔑 quản lý đã đăng nhập trên máy này (mã phiên của /ql): xem lịch trống thật và chọn phòng dù web đang khoá khách */
@@ -1817,26 +1842,183 @@ function doiNhuKhach() { try { if (nhuKhach()) sessionStorage.removeItem("olia_n
 /* 🔎 chủ tạm khoá tra cứu đơn với khách thường */
 function tcKhoa() { return !!(S.d && S.d.cd && S.d.cd.tcKhoa && !S.d.ql); }
 function baoQL() {
+  if (S.cho && S.choQL) return S.d.qlCho ? '<div class="wrap"><div class="ql-bao" role="status"><span>🔑 Quản lý · đang mở lịch…</span><button type="button" onclick="doiNhuKhach()">Xem như khách</button></div></div>' : "";
   var kh = S.qlKhach, ql = S.d && S.d.ql; if (!kh && !(ql && ql.khoa)) return "";
   return '<div class="wrap"><div class="ql-bao" role="status"><span>' + (kh ? "👁 Đang xem như khách" : "🔑 Quản lý · khách đang bị khoá") + '</span><button type="button" onclick="doiNhuKhach()">' + (kh ? "Về quản lý" : "Xem như khách") + "</button></div></div>";
 }
+/* ---------- mở trang nhanh (Claude 23/12) ----------
+   Máy chủ Google trả lời mất 2–9 giây. Vẽ ngay phòng + ảnh từ bản nhớ lần trước trên máy khách, chưa có thì từ bản gắn sẵn trong trang (window.DAU, build_github.py),
+   máy chủ trả lời xong chỉ thay mảnh nào đổi, chỗ khách đang xem đứng yên.
+   S.cho: 0 = máy chủ đã xác nhận · 1 = đang hỏi · 2 = hỏi không được. Còn S.cho thì KHÔNG mở lịch, KHÔNG cho đặt, KHÔNG nói "tạm khoá" / "còn phòng".
+   S.anGia: giá gắn sẵn, hoặc nhớ quá 1 ngày -> hiện ô chờ thay số cũ. Dữ liệu của quản lý (trangKhach) không bao giờ ghi vào máy. */
+var NHO_WEB = "olia_web_nho", CHO_HTML = $("#app") ? $("#app").innerHTML : "";
+function homNayVN() { return new Date(Date.now() + 252e5).toISOString().slice(0, 10); }
+function chuCho() { return S.cho === 2 ? (laEN() ? "Dates not loaded" : "Chưa xem được lịch") : laEN() ? "Checking dates…" : "Đang xem lịch trống…"; }
+function giaCho(t) { return S.anGia ? '<i class="g-cho" aria-label="' + (laEN() ? "updating" : "đang cập nhật") + '">' + t.replace(/\d/g, "0") + "</i>" : t; }
+/* bản gắn sẵn ghi giá kiểu [[giá, số ngày], …] tính từ ngày g.tu cho nhẹ: trải lại thành từng ngày */
+function traiGia(g) {
+  var ngay = [], k = g.tu, ra = { gia: {}, giuong: {}, giuongTE: {}, le: {} };
+  var trai = function(ds, o) { var i = 0; ds.forEach(function(x) { for (var j = 0; j < x[1]; j++, i++) { while (ngay.length <= i) { ngay.push(k); k = cong(k, 1); } if (x[0]) o[ngay[i]] = x[0]; } }); return o; };
+  Object.keys(g.gia).forEach(function(id) { ra.gia[id] = trai(g.gia[id], {}); });
+  trai(g.giuong, ra.giuong); trai(g.giuongTE, ra.giuongTE); trai(g.le, ra.le);
+  return ra;
+}
+function nhoMay() {   /* bản nhớ lần trước, chỉ dùng khi cùng bản trang */
+  var n = window.DAU ? JSON.parse(localStorage.getItem(NHO_WEB) || "null") : null, d = n && n.b === DAU.b && n.d;
+  return d && d.cd && d.gia && d.gia.gia && d.phong && d.phong.length ? { d: d, moi: n.t <= Date.now() && Date.now() - n.t < 864e5 } : null;
+}
+function banSan() {
+  if (!window.DAU || !DAU.d) return null;
+  var d = JSON.parse(JSON.stringify(DAU.d)); d.gia = traiGia(d.gia); return { d: d, moi: false };
+}
+function luuNho(d) {   /* bỏ lịch bận: chưa hỏi máy chủ thì không mở lịch nên không cần nhớ */
+  if (!window.DAU) return;
+  try { var x = {}; Object.keys(d).forEach(function(k) { if (k !== "ban" && k !== "ql") x[k] = d[k]; }); localStorage.setItem(NHO_WEB, JSON.stringify({ b: DAU.b, t: Date.now(), d: x })); }
+  catch (e) { try { localStorage.removeItem(NHO_WEB); } catch (e2) {} }
+}
+/* chờ phông chữ (tối đa 0,5 giây) rồi mới vẽ: khỏi nhảy dòng lúc đổi phông */
+function choPhong(lam) {
+  var xong = 0, l = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis.com"]'), chay = function() { if (!xong) { xong = 1; lam(); } };
+  if (!l || !document.fonts || !document.fonts.load) return chay();
+  var nap = function() { Promise.all([400, 500, 600, 700].map(function(w) { return document.fonts.load(w + ' 16px "Be Vietnam Pro"', "aạ"); })).then(chay, chay); };
+  setTimeout(chay, 500);
+  if (l.media === "print") l.addEventListener("load", function() { setTimeout(nap, 0); }); else nap();
+}
+/* vẽ nháp từ bản nhớ / bản gắn sẵn trong lúc chờ máy chủ */
+function veNhap() {
+  if (S.d) return;
+  [nhoMay, banSan].some(function(lay) {
+    try {
+      var x = lay(); if (!x) return false;
+      var d = x.d, h = homNayVN(); if (h < d.homNay || h > cong(d.homNay, 200)) h = d.homNay;   /* đồng hồ máy khách sai thì theo ngày của bản nhớ */
+      [d.gia.giuong, d.gia.giuongTE, d.gia.le].concat(Object.keys(d.gia.gia).map(function(id) { return d.gia.gia[id]; })).forEach(function(o) { for (var k in o || {}) if (k < h) delete o[k]; });
+      d.homNay = h; d.ban = {};
+      if (S.choQL) { d.qlCho = !!(d.chiXem || (d.khoaDat || []).length); d.khoaDat = []; d.chiXem = false; d.cd.tcKhoa = false; }   /* quản lý luôn được mở: vẽ sẵn đúng khung đó */
+      S.cho = 1; S.anGia = !x.moi;
+      if (window.MO_DAU === "tracuu") S.view = "tracuu";
+      nhanDL(d); ve(); return true;
+    } catch (e) {
+      S.d = null; S.cho = 0; S.anGia = false; S.view = "list"; $("#app").innerHTML = CHO_HTML;
+      if (lay === nhoMay) try { localStorage.removeItem(NHO_WEB); } catch (e2) {}
+      return false;
+    }
+  });
+}
 function batDau(boQL) {
   var pQL = boQL ? "" : phienQL(); S.qlKhach = !!(pQL && nhuKhach()); if (S.qlKhach) pQL = "";
-  goi(pQL ? "trangKhach" : "khoiDong", pQL ? [pQL] : [], function(d) {
-    S.d = d; document.documentElement.classList.toggle("tc-khoa", tcKhoa());
-    var tr = $("#topR");
-    tr.innerHTML = '<button class="ghost" data-act="traCuu">🔎 Tra cứu đơn</button>' +
-      '<a class="ghost" href="tel:' + esc(String(d.cd.sdt).replace(/\s/g, "")) + '">📞 ' + esc(d.cd.sdt) + "</a>";
-    apDungNgonNgu(); capNhatNgonNgu(); veNutNgonNgu();
-    if (laEN()) document.documentElement.lang = "en";
-    capNhatPill();
-    veNutChat();
-    if (window.MO_DAU === "tracuu") { S.view = "tracuu"; }
-    ve();
-  }, function(e) {
-    if (pQL) return batDau(true);   /* phiên hết hạn / lỗi: mở như khách bình thường */
-    $("#app").innerHTML = '<div class="loading"><p>😥 ' + esc(e) + '</p><button class="btn dark" style="width:auto" onclick="location.reload()">Tải lại</button></div>';
-  });
+  S.choQL = !!pQL;
+  if (boQL) { S.d = null; S.cho = 0; baoCho(false); veNhap(); } else choPhong(veNhap);   /* boQL: phiên quản lý hết hạn -> mở như khách bình thường */
+  hoiMayChu(pQL, 0);
+}
+/* hỏi máy chủ; lỗi mạng tự hỏi lại 2 lần. window.KD0: lượt hỏi đã gửi sẵn từ đầu trang */
+function hoiMayChu(pQL, lan) {
+  var k0 = window.KD0, dong = false, conCho = function() { return (S.cho || !S.d) && !!pQL === S.choQL; };
+  var duoc = function(d) { dong = true; clearTimeout(het); if (conCho()) coDuLieu(d, pQL); };
+  var hong = function(e, mang) {
+    if (dong) return; dong = true; clearTimeout(het); if (!conCho()) return;
+    if (pQL && !mang) return batDau(true);
+    if (lan < 2) setTimeout(function() { if (conCho() && S.cho !== 2) hoiMayChu(pQL, lan + 1); }, lan ? 4000 : 1500); else thuaMayChu(e);
+  };
+  var het = setTimeout(function() { hong(loiMang(), true); }, pQL ? 45000 : 20000);   /* trả lời muộn vẫn nhận */
+  window.KD0 = null;
+  if (k0 && k0.p === pQL) {
+    k0.f = function() { var x = k0.x[1]; if (!k0.x[0]) hong(loiMang(x), true); else if (x && x.ok) duoc(x.data); else hong((x && x.loi) || "Có lỗi, vui lòng thử lại."); };
+    if (k0.x) k0.f();
+  } else goi(pQL ? "trangKhach" : "khoiDong", pQL ? [pQL] : [], duoc, hong);
+}
+/* những phần theo dữ liệu nằm ngoài khung nội dung */
+function nhanDL(d) {
+  S.d = d; demBan.c = {}; giaNen.c = {};
+  document.documentElement.classList.toggle("tc-khoa", tcKhoa());
+  $("#topR").innerHTML = '<button class="ghost" data-act="traCuu">🔎 Tra cứu đơn</button>' +
+    '<a class="ghost" href="tel:' + esc(String(d.cd.sdt).replace(/\s/g, "")) + '">📞 ' + esc(d.cd.sdt) + "</a>";
+  apDungNgonNgu(); capNhatNgonNgu(); veNutNgonNgu();
+  if (laEN()) document.documentElement.lang = "en";
+  capNhatPill();
+  if (!$("#chatP")) veNutChat();
+}
+function coDuLieu(d, pQL) {
+  if (!pQL) luuNho(d);   /* ghi trước khi đổi ngôn ngữ */
+  if (!S.d) {
+    S.cho = 0; S.anGia = false; nhanDL(d);
+    if (window.MO_DAU === "tracuu") S.view = "tracuu";
+    ve(); return;
+  }
+  var xem = S.view === "list" || S.view === "room", cu = xem ? veHTML() : "", tc = tcKhoa(), o = $("#tcQ");
+  if (JSON.stringify(d.anhChung) !== JSON.stringify(S.d.anhChung)) S.kgTron = null;
+  S.cho = 0; S.anGia = false; nhanDL(d); baoCho(false);
+  if (S.view === "room" && !phongTheoId(S.phong)) chuyen("list");
+  else if (xem) giuCho(function() { vaMoi($("#app"), cu, veHTML()); sauVe(); });
+  else if (S.view === "tracuu" && tc) veTraCuu();
+  else if (S.view === "tracuu" && tcKhoa()) { if (o) TC.q = o.value; veTraCuu(); }
+  var h = S.hen; S.hen = null; if (!h) return;   /* khách đã bấm lúc còn chờ: mở luôn */
+  clearTimeout(toast.t); $("#toast").hidden = true;
+  if (h.view !== S.view || h.phong !== S.phong || !$("#sheet").hidden || !$("#gallery").hidden || CHAT.mo) return;
+  if (h.a === "openGuest") moKhach(); else if (h.a === "openWc") moWc(); else if (h.a === "email") moEmail(); else moLich();
+}
+function thuaMayChu(e) {
+  if (!S.d) { $("#app").innerHTML = '<div class="loading"><p>😥 ' + esc(e) + '</p><button class="btn dark" style="width:auto" onclick="location.reload()">Tải lại</button></div>'; return; }
+  datCho(2); if (S.hen) { S.hen = null; toast(chuCho()); }
+}
+function datCho(n) {   /* đổi câu chờ, không vẽ lại cả trang */
+  var xem = S.view === "list" || S.view === "room", cu = xem ? veHTML() : "";
+  S.cho = n; document.documentElement.classList.toggle("cho-loi", n === 2); capNhatPill(); baoCho(n === 2);
+  if (xem) { vaMoi($("#app"), cu, veHTML()); sauVe(); } else if (S.view === "tracuu" && tcKhoa()) veTraCuu();
+}
+function baoCho(hien) {
+  var b = $("#choBao"), en = laEN();
+  if (!hien) { document.documentElement.classList.remove("cho-loi"); if (b) b.remove(); return; }
+  if (!b) { b = document.createElement("div"); b.id = "choBao"; b.className = "cho-bao"; b.setAttribute("role", "status"); document.body.appendChild(b); }
+  b.innerHTML = "<span>" + (en ? "Prices and dates not updated yet" : "Chưa cập nhật được giá và lịch") + '</span><button type="button" data-act="thuLai">' + (en ? "Try again" : "Thử lại") + "</button>";
+}
+function hoiLai() {
+  if (S.cho !== 2) return;
+  var p = S.choQL ? phienQL() : ""; if (S.choQL && !p) return batDau(true);   /* đã đăng xuất quản lý ở thẻ khác -> mở như khách */
+  datCho(1); hoiMayChu(p, 0);
+}
+window.addEventListener("online", hoiLai);
+document.addEventListener("visibilitychange", function() { if (!document.hidden) hoiLai(); });
+function choLich(a) {   /* bấm chọn ngày / số khách lúc lịch chưa về: nhớ lại, lịch về thì mở ngay */
+  S.hen = { a: a, view: S.view, phong: S.phong }; hoiLai();
+  toast(laEN() ? "Checking availability, opening in a moment" : "Đang xem lịch trống, xong Olia mở ngay", 60000);
+}
+/* thay mảnh: cu / moi = hai bản vẽ (chuỗi HTML) của cùng một màn hình. Nhánh nào hai bản giống nhau thì không đụng tới: ảnh đang lướt, clip, ô đang mở giữ nguyên */
+function vaMoi(goc, cu, moi) {
+  if (cu === moi) return;
+  var khuon = function(t) { var x = document.createElement("template"); x.innerHTML = t; return x.content; };
+  var lop = function(x) { return String(x.getAttribute("class") || "").split(" ")[0]; };
+  var cung = function(x, y) { return x.nodeName === y.nodeName && (x.nodeType !== 1 || (x.id === y.id && lop(x) === lop(y) && x.getAttribute("data-v") === y.getAttribute("data-v"))); };
+  var nut = function(s, c, m) {
+    if (c.isEqualNode(m)) return;
+    if (c.nodeType !== 1) { s.parentNode.replaceChild(document.importNode(m, true), s); return; }
+    [].slice.call(c.attributes).forEach(function(x) { if (!m.hasAttribute(x.name)) s.removeAttribute(x.name); });
+    [].slice.call(m.attributes).forEach(function(x) { if (c.getAttribute(x.name) !== x.value) s.setAttribute(x.name, /^(placeholder|aria-label|title|alt)$/.test(x.name) ? dichChuoi(x.value) : x.value); });
+    con(s, c, m);
+  };
+  var con = function(s, c, m) {
+    var ss = [].slice.call(s.childNodes), cc = [].slice.call(c.childNodes), mm = [].slice.call(m.childNodes), i = 0, a = cc.length, b = mm.length;
+    if (ss.length !== a || cc.some(function(x, j) { return x.nodeName !== ss[j].nodeName; })) {   /* chỗ đang hiện đã khác bản vẽ (emoji đã đổi thành icon…): thay cả nhánh */
+      s.textContent = ""; mm.forEach(function(x) { s.appendChild(document.importNode(x, true)); }); return;
+    }
+    while (i < a && i < b && cung(cc[i], mm[i])) { nut(ss[i], cc[i], mm[i]); i++; }
+    while (a > i && b > i && cung(cc[a - 1], mm[b - 1])) { a--; b--; nut(ss[a], cc[a], mm[b]); }
+    var sau = a < ss.length ? s.childNodes[a] : null;
+    for (var j = i; j < a; j++) s.removeChild(ss[j]);
+    for (j = i; j < b; j++) s.insertBefore(document.importNode(mm[j], true), sau);
+  };
+  con(goc, khuon(cu), khuon(moi));
+}
+/* phần phía trên cao thấp khác đi thì cuộn bù lại, chỗ khách đang đọc đứng yên */
+function giuCho(lam) {
+  var moc = [], H = window.innerHeight;
+  if (window.pageYOffset > 4) [].some.call(document.querySelectorAll("#app section, #app .khung1, #app .chips, #app .card, #app .d-head, #app .mosaic, #app .d-main > *, #app footer"), function(e) {
+    var r = e.getBoundingClientRect(); if (r.height && r.bottom > 80 && r.top < H) moc.push([e, r.top]); return moc.length > 7; });
+  moc.sort(function(a, b) { return (a[1] < 60) - (b[1] < 60) || a[1] - b[1]; });   /* ưu tiên mảnh thấy trọn mép trên */
+  lam();
+  moc.some(function(m) {
+    if (!m[0].isConnected) return false;
+    var l = m[0].getBoundingClientRect().top - m[1]; if (Math.abs(l) > 1) window.scrollTo(0, window.pageYOffset + l);
+    return true; });
 }
 function ngNgan(k) { return Number(k.slice(8)) + "/" + Number(k.slice(5, 7)); }
 function capNhatPill() { var kin = khoaKin(); document.documentElement.classList.toggle("kin-dat", kin);
@@ -1846,7 +2028,7 @@ function capNhatPill() { var kin = khoaKin(); document.documentElement.classList
   if (gc) gc.textContent = !n0 ? (S.vao ? (e0 ? "Now pick check-out" : "Chọn tiếp ngày trả phòng") : (e0 ? "then guests → room ideas" : "rồi số khách → gợi ý phòng"))
     : S.chonKhach ? n0 + (e0 ? (n0 > 1 ? " nights" : " night") + " · see ideas" : " đêm · đã gợi ý phòng") : (e0 ? "Pick guests → room ideas" : "Chọn khách → gợi ý phòng");
   if (gc && hep && !kin) gc.textContent = !n0 ? (S.vao ? (e0 ? "pick check-out" : "chọn ngày trả") : (e0 ? "then guests" : "rồi số khách")) : S.chonKhach ? n0 + (e0 ? (n0 > 1 ? " nights" : " night") : " đêm") : (e0 ? "pick guests" : "chọn số khách");
-  if (kin) { $("#pillDate").textContent = hep ? (e0 ? "Booking closed" : "Tạm khoá web") : e0 ? "Web booking closed" : "Tạm khoá đặt qua web"; if (gc) gc.textContent = e0 ? "please contact our page" : "vui lòng liên hệ fanpage"; }
+  if (kin) { $("#pillDate").textContent = S.cho ? (hep ? (S.cho === 2 ? (e0 ? "Not loaded" : "Chưa xem được") : e0 ? "Checking…" : "Đang xem lịch…") : chuCho()) : hep ? (e0 ? "Booking closed" : "Tạm khoá web") : e0 ? "Web booking closed" : "Tạm khoá đặt qua web"; if (gc) gc.textContent = S.cho ? (S.cho === 2 ? (e0 ? "tap to try again" : "chạm để thử lại") : e0 ? "one moment" : "chờ một chút nhé") : e0 ? "please contact our page" : "vui lòng liên hệ fanpage"; }
   var nk = S.nl + S.te; $("#pillGuest").innerHTML = (laEN() ? nk + (nk > 1 ? " guests" : " guest") : nk + " khách") + (S.eb ? "<small>+ " + S.eb + (laEN() ? " infant" : " em bé") + "</small>" : "");
   var w = $("#pillWc"), en = laEN(), t = S.gyWc === "rieng" ? (en ? "Private" : "Riêng") : S.gyWc === "chung" ? (en ? "Shared" : "Chung") : (en ? "Any" : "Tất cả");
   if (w) { w.innerHTML = S.gyWc || S.wcXong ? "<small>" + (en ? "Bath" : "WC") + "</small><span>" + t + "</span>" : "<span>" + (en ? "Bath" : "WC") + "</span>"; w.setAttribute("aria-label", (en ? "Bathroom: " : "Chọn loại WC: ") + t); w.classList.toggle("co-chon", !!(S.gyWc || S.wcXong)); } }
@@ -1860,15 +2042,21 @@ function moWc() {
       return '<button type="button" data-act="chonWc" data-v="' + x[0] + '" aria-pressed="' + ((S.gyWc || "") === x[0]) + '"><b>' + x[1] + "</b><small>" + x[2] + "</small></button>"; }).join("") + "</div>");
 }
 function ve() {
+  if (!S.d) return;
   capNhatPill();
   document.body.classList.toggle("has-mbar", S.view === "room");
-  if (S.view === "list") veDanhSach();
-  else if (S.view === "room") veChiTiet();
-  else if (S.view === "checkout") veXacNhan();
+  if (S.view === "list" || S.view === "room") { $("#app").innerHTML = veHTML(); return sauVe(); }
+  if (S.view === "checkout") veXacNhan();
   else if (S.view === "done") veXong();
   else if (S.view === "tracuu") veTraCuu();
   ytNapSan();
   var bq = S.view === "done" || S.view === "tracuu" ? "" : baoQL(); if (bq) $("#app").insertAdjacentHTML("afterbegin", bq);
+}
+function veHTML() { var h = S.view === "room" ? htmlPhong() : htmlDanhSach(); return baoQL() + h; }
+function sauVe() {
+  if (S.view === "room") { if (S.cho && $("#calInline")) $("#calInline").innerHTML = '<div class="lich-cho">' + (S.cho === 1 ? '<i class="spin"></i>' : "") + "<span>" + chuCho() + "</span></div>"; else veLich($("#calInline"), S.phong); }
+  else { ganCarousel(); canCaoQuan(); }
+  ytNapSan();
 }
 /* 🔎 chủ bật "chỉ xem phòng trống" (15/12): xem lịch + giá bình thường, mọi nút đặt thành nhắn Olia */
 function chiXem() { return !!(S.d && S.d.chiXem); }
@@ -1876,14 +2064,15 @@ function chiXem() { return !!(S.d && S.d.chiXem); }
 function khoaKin() { if (!S.d || !S.d.khoaDat) return false; var hn = S.d.homNay, max = cong(hn, S.d.cd.datTruoc || 300); return S.d.khoaDat.some(function(k) { return k.vao <= hn && k.ra > max; }); }
 /* kỳ ở chạm ngày chủ khoá nhận đặt: ảnh phòng giữ rõ, chỉ gắn nhãn hết phòng */
 function biKhoa(vao, ra) { return !!(vao && ra && (S.d.khoaDat || []).some(function(k) { return k.vao < ra && k.ra > vao; })); }
-function chuKin() { return laEN() ? "Web booking is closed. Please contact our Facebook page" : "Tạm khoá đặt phòng qua web. Vui lòng liên hệ fanpage"; }
+function chuKin() { return S.cho ? chuCho() : laEN() ? "Web booking is closed. Please contact our Facebook page" : "Tạm khoá đặt phòng qua web. Vui lòng liên hệ fanpage"; }
 function nutFP(gon, chat) {   // 2 nút cạnh nhau: Messenger + Instagram của Olia; gon = chỉ icon
   var c = S.d.cd, m = function(url, ic, ten) { return url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener" title="' + ten + '" aria-label="' + (laEN() ? "Message Olia on " : "Nhắn Olia qua ") + ten + '">' + oi(ic) + (gon ? "" : "<span>" + ten + "</span>") + "</a>" : ""; };
   return '<div class="fp2' + (gon ? " gon" : "") + '">' + m(c.chatFB || c.facebook, "fb", "Messenger") + m(c.chatIG || c.instagram, "ig", "Instagram") +
     (chat ? '<button class="fp-chat" data-act="chatMo" title="' + (laEN() ? "Chat with Olia" : "Chat với Olia") + '" aria-label="' + (laEN() ? "Chat with Olia" : "Chat với Olia") + '">' + oi("chat") + "</button>" : "") + "</div>";
 }
-function khungBao(ic, ten, chu) { return '<div class="wrap"><div class="xem-bao" role="status"><span class="ic">' + ic + "</span><div><b>" + ten + "</b><p>" + chu + "</p></div>" + nutFP(true) + "</div></div>"; }
+function khungBao(ic, ten, chu, lop) { return '<div class="wrap"><div class="xem-bao' + (lop || "") + '" role="status"><span class="ic">' + ic + "</span><div><b>" + ten + "</b><p>" + chu + "</p></div>" + nutFP(true) + "</div></div>"; }
 function baoXem() {
+  if (S.cho) return khoaKin() || chiXem() ? khungBao(S.cho === 1 ? '<i class="spin nho"></i>' : "🔎", chuCho(), laEN() ? "In a hurry? Message us" : "Cần gấp nhắn fanpage Olia", khoaKin() ? " cho2" : "") : "";
   if (khoaKin()) return khungBao("🔐", laEN() ? "Web booking closed" : "Tạm khoá đặt qua web", laEN() ? "Book via our fanpage" : "Đặt phòng qua fanpage Olia");
   return chiXem() ? khungBao("🔎", laEN() ? "Viewing only for now" : "Chỉ xem phòng trống", laEN() ? "Book via our fanpage" : "Đặt phòng qua fanpage Olia") : "";
 }
@@ -1938,7 +2127,7 @@ function goiYHtml() {
       '</span><span class="gyp-g"><b>' + tien(x.g) + "</b><small>" + (nh ? "<i>" + nh + "</i> " : "") + (co ? (en ? dem + (dem > 1 ? " nights" : " night") : dem + " đêm") : (en ? "/ night" : "/ đêm")) + "</small></span></div>"; }).join("") + "</div>";
 }
 function veGoiY() { ["#gypSheet", "#gypList"].forEach(function(q) { var e = $(q); if (e) e.innerHTML = goiYHtml(); }); }
-function veDanhSach() {
+function htmlDanhSach() {
   if (S.doan) { S.nl = S.doan[0]; S.te = S.doan[1]; S.doan = null; capNhatPill(); }
   var d = S.d, chung = [].concat.apply([], d.phong.map(function(p) { return p.anh.slice(0, 1); }));
   var yt = (/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/.exec(d.cd.youtube || "") || [])[1];
@@ -1967,9 +2156,7 @@ function veDanhSach() {
   h += danhGiaHtml();
   if (d.cd.quanViTri !== "dau" && d.cd.quanViTri !== "an") h += anGi();
   h += khongGian();
-  h += chanTrang();
-  $("#app").innerHTML = h;
-  ganCarousel(); canCaoQuan();
+  return h + chanTrang();
 }
 /* Bảng giá như tin nhắn Olia gửi khách: giá thường = giá xuất hiện nhiều nhất trong Daily Price */
 function giaThuong(id) {
@@ -2007,7 +2194,7 @@ function bangGia() {
     ["Phòng 4 người · WC riêng", ds.filter(function(p) { return p.khachChuan >= 4 || p.phuThuGoi > 0; }), true]
   ];
   var dong = function(p, bon) {
-    var t = bon && p.khachChuan < 4 ? p.phuThuGoi : 0, o = function(g) { return g ? nganK(g + t) : "–"; };
+    var t = bon && p.khachChuan < 4 ? p.phuThuGoi : 0, o = function(g) { return g ? giaCho(nganK(g + t)) : "–"; };
     return '<button class="bg-row" data-act="room" data-v="' + esc(p.id) + '"><span><i class="bg-ic">' + esc(p.icon) + "</i><b>" + esc(p.ten) + '</b></span><span class="num">' + o(giaThuong(p.id)) + (le.length ? "" : "/đêm") + "</span>" + le.map(function(d) { return '<span class="num bg-le">' + o(giaLe(p.id, d)) + "</span>"; }).join("") + "</button>";
   };
   return '<section class="wrap bg"><div class="bg-dau"><h2 class="sec-t">💰 Bảng giá phòng</h2><button type="button" class="tc-nhe" data-act="traCuu">🔎 Tra cứu đơn đã đặt</button></div><div class="bg-g' + (le.length ? " co-le\" style=\"--cot:" + le.map(function(d) { return d.ten.length > 7 ? "61px" : "48px"; }).join(" ") : "") + '">' + nhom.filter(function(x) { return x[1].length; }).map(function(x) {
@@ -2046,7 +2233,7 @@ function theThe(p) {
     "</div>" +
     '<div><div class="c-row"><span class="c-name">' + esc(p.icon) + " " + esc(p.ten) + "</span>" +
     '<span class="c-price c-gia">' + (gia ? "<b>" + tien(gia.tong) + "</b> <span class=\"muted\">" + (laEN() ? "for " + gia.dem + (gia.dem > 1 ? " nights" : " night") : "cho " + gia.dem + " đêm") + "</span>"
-      : "<b>" + tien(giaHienThi(p)) + "</b> <span class=\"muted\">/ đêm</span>") + "</span>" +
+      : "<b>" + giaCho(tien(giaHienThi(p))) + "</b> <span class=\"muted\">/ đêm</span>") + "</span>" +
     (p.diem ? '<span class="star">' + sao() + " " + p.diem.toFixed(2).replace(/\.?0+$/, "").replace(".", ",") + "</span>" : '<span class="star sm muted">Mới</span>') + "</div>" +
     dongPhong(p) + "</div></article>";
 }
@@ -2094,6 +2281,7 @@ var DUNG_ANH = {};
 })();
 function ganCarousel() {
   Array.prototype.forEach.call(document.querySelectorAll(".car-track"), function(t) {
+    if (t._gan) return; t._gan = 1;
     t.addEventListener("scroll", function() {
       var i = Math.round(t.scrollLeft / t.clientWidth), dots = t.parentNode.querySelectorAll(".dots i");
       Array.prototype.forEach.call(dots, function(d, j) { d.className = j === i ? "on" : ""; });
@@ -2129,7 +2317,7 @@ var ICON = [[/wc|tắm|vệ sinh|bathroom/i, "🛁"], [/view|field/i, "🌄"], [
   [/giặt|sấy/i, "🧺"], [/nước nóng/i, "🚿"], [/khăn|dầu gội/i, "🧴"], [/ủi/i, "👔"], [/mì/i, "🍜"], [/xe/i, "🛵"], [/cà phê|cafe/i, "☕"],
   [/phòng khách/i, "🛋️"], [/giới nghiêm|ra vào/i, "🕊️"]];
 function iconCho(t) { for (var i = 0; i < ICON.length; i++) if (ICON[i][0].test(t)) return ICON[i][1]; return "✔️"; }
-function veChiTiet() {
+function htmlPhong() {
   var p = phongTheoId(S.phong), c = S.d.cd, a = p.anh;
   var mo = a.length ? '<div class="mosaic">' + a.slice(0, 5).map(function(x, i) {
     return '<button data-act="gal" data-v="' + i + '" aria-label="Xem ảnh ' + (i + 1) + '">' + imgTag(x, i ? 600 : 1200, p.ten) + "</button>";
@@ -2176,19 +2364,17 @@ function veChiTiet() {
     '<div><span class="ic">📍</span><span><a href="' + esc(c.banDo) + '" target="_blank" rel="noopener">' + esc(c.diaChi) + "</a></span></div></div>" +
     "</div>" + khungDat(p, true) + "</div></div>";
   var t = S.vao && S.ra && trong(p, S.vao, S.ra) ? tinh(p, S.vao, S.ra) : null;
-  if (khoaKin()) h += '<div class="mbar"><div><b>' + esc(p.ten) + '</b> <span class="mb-gia">' + nganK(giaHienThi(p)) + '/đêm</span></div>' + nutFP(true, true) + "</div>";
+  if (khoaKin()) h += '<div class="mbar"><div><b>' + esc(p.ten) + '</b> <span class="mb-gia">' + giaCho(nganK(giaHienThi(p))) + '/đêm</span></div>' + nutFP(true, true) + "</div>";
   else h += '<div class="mbar"><div>' + (t ? "<b>" + esc(p.ten) + " · " + tien(t.tong) + '</b><div class="sm"><button class="u" data-act="openCal">' + khoangNgay() + "</button></div>"
-    : "<b>" + esc(p.ten) + '</b> <span class="mb-gia">' + nganK(giaHienThi(p)) + "/đêm</span>") +
+    : "<b>" + esc(p.ten) + '</b> <span class="mb-gia">' + giaCho(nganK(giaHienThi(p))) + "/đêm</span>") +
     "</div>" + (t && chiXem() ? nutFP(true) : '<button class="btn" data-act="' + (t ? "checkout" : "openCal") + '">' + (t ? "Đặt phòng" : "Chọn ngày") + "</button>") + "</div>";
-  h += chanTrang();
-  $("#app").innerHTML = h;
-  veLich($("#calInline"), p.id);
+  return h + chanTrang();
 }
 function khungDat(p, side) {
-  if (khoaKin()) return '<aside class="book' + (side ? " side" : "") + '"><div class="book-p">' + tien(giaHienThi(p)) + ' <span>/ đêm</span></div><p class="note">' + chuKin() + '</p>' + nutFP() + "</aside>";
+  if (khoaKin()) return '<aside class="book' + (side ? " side" : "") + '"><div class="book-p">' + giaCho(tien(giaHienThi(p))) + ' <span>/ đêm</span></div><p class="note">' + chuKin() + '</p>' + nutFP() + "</aside>";
   var coNgay = S.vao && S.ra, ok = trong(p, S.vao, S.ra), du = vuaKhach(p);
   var t = coNgay && ok && du ? tinh(p, S.vao, S.ra) : null;
-  var h = '<aside class="book' + (side ? " side" : "") + '"><div class="book-p">' + (t ? tien(t.tb) : tien(giaHienThi(p))) + " <span>/ đêm</span></div>" +
+  var h = '<aside class="book' + (side ? " side" : "") + '"><div class="book-p">' + (t ? tien(t.tb) : giaCho(tien(giaHienThi(p)))) + " <span>/ đêm</span></div>" +
     '<div class="bx"><div class="bx-row"><button class="bx-cell" data-act="openCal"><small>Nhận phòng</small><span>' + (S.vao ? ngayDu(S.vao) : "Thêm ngày") + "</span></button>" +
     '<button class="bx-cell" data-act="openCal"><small>Trả phòng</small><span>' + (S.ra ? ngayDu(S.ra) : "Thêm ngày") + "</span></button></div>" +
     '<button class="bx-cell wide" data-act="openGuest"><small>Khách</small><span>' + S.nl + " người lớn" + (S.te ? ", " + S.te + " trẻ em" : "") + "</span></button></div>";
@@ -3083,7 +3269,7 @@ var TC = { q: "", kq: null, dang: false, loi: "" };
 var TT_TC = { chococ: ["⏳ Chờ cọc", "keep"], giucho: ["📝 Đã nhận, đang giữ chỗ", "keep"], xacnhan: ["✅ Đã xác nhận", "ok"], xong: ["🏁 Hoàn tất", "done"], huy: ["✖️ Đã huỷ", "huy"] };
 function veTraCuu() {
   if (tcKhoa()) { var e1 = laEN();
-    $("#app").innerHTML = '<div class="wrap tc"><h1>🔎 ' + (e1 ? "Find my booking" : "Tra cứu đơn đặt phòng") + '</h1><p class="muted">' + (e1 ? "Booking lookup is paused for now. Message our page and we will check it for you." : "Tra cứu đơn đang tạm khoá. Bạn nhắn fanpage, Olia xem đơn giúp bạn nhé.") + "</p>" + nutFP() +
+    $("#app").innerHTML = '<div class="wrap tc"><h1>🔎 ' + (e1 ? "Find my booking" : "Tra cứu đơn đặt phòng") + '</h1><p class="muted">' + (S.cho ? (e1 ? "One moment, opening the lookup…" : "Chờ một chút, Olia đang mở phần tra cứu…") : e1 ? "Booking lookup is paused for now. Message our page and we will check it for you." : "Tra cứu đơn đang tạm khoá. Bạn nhắn fanpage, Olia xem đơn giúp bạn nhé.") + "</p>" + nutFP() +
       '<button class="u" data-act="home" style="align-self:flex-start">‹ ' + (e1 ? "Back to home" : "Về trang chính") + "</button></div>" + chanTrang(); return; }
   if (TC.toi && !KE.e) TC.toi = false;
   var en = laEN(), h = TC.toi ? '<div class="wrap tc"><h1>' + oi("thu") + (en ? " Your bookings" : " Đơn của bạn") + '</h1><div class="em-ai"><span>' + esc(KE.e) + '</span><button type="button" class="u" data-act="emailRa">' + (en ? "Sign out" : "Đăng xuất") + "</button></div>" +
@@ -3132,7 +3318,7 @@ var KE = { e: "" };
 try { var ke0 = JSON.parse(localStorage.getItem("olia_khach") || "null"); if (ke0 && ke0.e) KE.e = String(ke0.e); } catch (e) {}
 function veNutEmail() {   /* đăng nhập rồi: biểu tượng thư đổi thành logo Olia */
   var b = $("#nutEmail"); if (!b) return;
-  var en = laEN(), ql = !!(S.d && (S.d.ql || S.qlKhach)), em = S.d && S.d.ql && S.d.ql.email || (ql ? "" : KE.e), lg = $("#logoImg");
+  var en = laEN(), ql = !!(S.d && (S.d.ql || S.qlKhach || (S.cho && S.choQL))), em = S.d && S.d.ql && S.d.ql.email || (ql ? "" : KE.e), lg = $("#logoImg");
   b.innerHTML = ((ql || KE.e) && lg ? '<img class="ne-logo" src="' + lg.src + '" alt="" width="26" height="26">' : oi("thu")) + "<small>" + (ql || KE.e ? "Sign out" : "Login") + "</small>";
   b.classList.toggle("da-vao", ql || !!KE.e);
   var tm = $("#nutTim"); if (tm) { tm.innerHTML = oi("tim") + "<small>" + (en ? "Search" : "Tìm") + "</small>"; tm.title = en ? "Find a room" : "Tìm phòng"; tm.setAttribute("aria-label", tm.title); }
@@ -3398,7 +3584,9 @@ document.addEventListener("click", function(e) {
   var el = e.target.closest("[data-act]");
   if (!el) return;
   var a = el.dataset.act, v = el.dataset.v;
-  if (!S.d && /^(openSearch|openCal|openGuest|openWc|email)$/.test(a)) return;
+  if (!S.d && /^(openSearch|openCal|openGuest|openWc|email|home|traCuu|chatMo)$/.test(a)) { e.preventDefault(); return; }
+  if (S.cho && (/^(openSearch|openCal|openGuest|openWc|checkout)$/.test(a) || (a === "email" && S.choQL))) return choLich(a);
+  if (a === "thuLai") return hoiLai();
   if (a === "maMo") { var k = $("#maKhung"); FORM.moMa = !!(k && k.hidden); if (k) k.hidden = !FORM.moMa; el.classList.toggle("on", FORM.moMa); el.setAttribute("aria-expanded", FORM.moMa); if (FORM.moMa) $("#maNhap").focus(); return; }
   if (a === "ghiMo") { FORM.moGhi = !($("#f-ghi") && !$("#f-ghi").hidden); var g = $("#f-ghi"); if (g) g.hidden = !FORM.moGhi; el.classList.toggle("on", FORM.moGhi); el.setAttribute("aria-expanded", FORM.moGhi); if (FORM.moGhi) $("#ghiChu").focus(); return; }
   if (a === "mxhNt") {   // chọn Facebook / Instagram cho ô liên hệ
@@ -3503,7 +3691,7 @@ batDau();
 
 <script>
 (function() {
-  var BAN = "16e1b9237f5b", luc = 0, an = 0;
+  var BAN = "c5c49114eced", luc = 0, an = 0;
   function ranh() {   /* chỉ tải lại khi khách không làm dở: đang ở danh sách, không mở khung, không mở chat, không gõ; đã chọn ngày thì chỉ khi rời app trên 30 phút */
     var sh = document.getElementById("sheet"), ga = document.getElementById("gallery"), f = document.activeElement;
     if (S.view !== "list" || (sh && !sh.hidden) || (ga && !ga.hidden) || (typeof CHAT !== "undefined" && CHAT.mo)) return false;
