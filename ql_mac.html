@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Đăng nhập app Olia</title>
+<!-- Trang đăng nhập cho app Olia trên Mac. Không đụng tới ql.html, không cần sửa máy chủ:
+     app mở /ql_mac#k=<khoá công khai dùng 1 lần>&s=<mã phiên mở> trên trình duyệt mặc định -> chủ đăng nhập Google như thường
+     -> gọi dangNhapGoogle có sẵn -> mã hoá mã phiên bằng khoá của app -> trả về olia-mac://dang-nhap. Trình duyệt không lưu gì. -->
+<style>
+:root{--bg:#f3f1ec;--card:#fbfaf7;--fg:#2e2c29;--muted:#746f67;--line:#e2ddd3;--loi:#b3402c}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1e21;--card:#26272b;--fg:#eceae6;--muted:#a5a19a;--line:#3a3b40;--loi:#f0907f}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,system-ui,"Segoe UI",sans-serif}
+main{width:min(380px,100%);padding:30px 26px 26px;border:1px solid var(--line);border-radius:20px;background:var(--card);text-align:center}
+img{width:72px;height:72px;border-radius:17px}
+h1{margin:14px 0 6px;font-size:20px;line-height:1.3}p{margin:0;color:var(--muted);font-size:14px}
+#nut{display:flex;justify-content:center;min-height:44px;margin-top:20px;color-scheme:light}
+#ve{display:block;margin-top:20px;padding:12px 16px;border-radius:12px;background:#b0561b;color:#fff;font-weight:600;text-decoration:none}
+#tt{min-height:22px;margin-top:14px;font-size:14px}#tt.loi{color:var(--loi)}
+</style>
+</head>
+<body>
+<main>
+  <img src="ql-icon-180.png" alt="" width="72" height="72">
+  <h1 id="tieu">Đăng nhập app Olia</h1>
+  <p id="mota">Dùng tài khoản Google được cấp quyền quản trị. Xong thì cửa sổ này tự đóng và quay lại app.</p>
+  <div id="nut"></div>
+  <a id="ve" hidden>Quay lại app Olia</a>
+  <p id="tt" role="status"></p>
+</main>
+<script>
+(function() {
+  var API = "https://script.google.com/macros/s/AKfycbygGmVkODZFun3jXnDih-udYXSusG9xUb_QrvV-MPG40OR8qh0qD5gvh95rD1IxfoyIAw/exec",   // cùng cổng với ql.html, đổi thì đổi cả hai
+      GG_ID = "153403688896-hv372ha4ce3rppp7skeco3d4ca4i5ud3.apps.googleusercontent.com";
+  var $ = function(i) { return document.getElementById(i); };
+  function bao(chu, loi) { $("tt").textContent = chu || ""; $("tt").className = loi ? "loi" : ""; }
+  function ra(b) { var s = ""; new Uint8Array(b).forEach(function(x) { s += String.fromCharCode(x); }); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function vao(s) { return Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), function(c) { return c.charCodeAt(0); }); }
+  var q = new URLSearchParams(location.hash.slice(1)), k = q.get("k") || "", dau = q.get("s") || "", khoaApp = null;
+  try { history.replaceState(null, "", location.pathname); } catch (e) {}
+
+  async function maHoa(chu) {
+    var e = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
+    var chung = await crypto.subtle.deriveBits({ name: "ECDH", public: khoaApp }, e.privateKey, 256), m = new TextEncoder();
+    var goc = await crypto.subtle.importKey("raw", chung, "HKDF", false, ["deriveKey"]);
+    var aes = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: m.encode(dau), info: m.encode("olia-mac-1") }, goc, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+    var iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, aes, m.encode(chu)));
+    var g = new Uint8Array(12 + c.length); g.set(iv); g.set(c, 12);
+    return "olia-mac://dang-nhap#s=" + encodeURIComponent(dau) + "&e=" + ra(await crypto.subtle.exportKey("raw", e.publicKey)) + "&d=" + ra(g);
+  }
+  async function xong(r) {
+    bao("Đang kiểm tra tài khoản…");
+    try {
+      var p = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ham: "dangNhapGoogle", args: [r.credential] }) });
+      var x = await p.json(); if (!x || !x.ok) return bao((x && x.loi) || "Không đăng nhập được.", true);
+      var u = await maHoa(x.data.phien);
+      $("nut").hidden = true; $("tieu").textContent = "Đã đăng nhập"; $("mota").textContent = "Đang quay lại app Olia…"; $("ve").href = u; $("ve").hidden = false; bao("");
+      location.href = u;
+    } catch (e) { bao("Mất kết nối, bấm đăng nhập lại.", true); }
+  }
+  async function dau_() {
+    try { if (dau.length < 16) throw 0; khoaApp = await crypto.subtle.importKey("raw", vao(k), { name: "ECDH", namedCurve: "P-256" }, false, []); }
+    catch (e) { $("tieu").textContent = "Mở từ app Olia"; $("mota").textContent = "Trang này chỉ dùng khi bấm Đăng nhập bằng Google trong app Olia trên Mac."; return; }
+    var s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+    s.onerror = function() { bao("Không tải được nút Google. Kiểm tra mạng rồi mở lại.", true); };
+    s.onload = function() {
+      google.accounts.id.initialize({ client_id: GG_ID, callback: xong });
+      google.accounts.id.renderButton($("nut"), { theme: "outline", size: "large", text: "signin_with", shape: "pill", locale: "vi" });
+    };
+    document.head.appendChild(s);
+  }
+  dau_();
+})();
+</script>
+</body>
+</html>
