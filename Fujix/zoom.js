@@ -5,12 +5,14 @@ const fillS = () => pv ? Math.max(box.W / pv.width, box.H / pv.height) / Math.mi
 function zoomAt(s, x = box.W / 2, y = box.H / 2) { s = clamp(s, Z0, zmax()); const q = s / zoom.s; zoom = { s, x: (zoom.x - x + box.W / 2) * q + x - box.W / 2, y: (zoom.y - y + box.H / 2) * q + y - box.H / 2 }; fit(); }
 function zoomTo(k) { if (!S) return; if (k === "fit") zoom = { s: 1, x: 0, y: 0 }; else if (k === "fill") zoom = { s: fillS(), x: 0, y: 0, m: "fill" }; else return zoomAt(zoom.s / realZ() * k); fit(); }
 let hdE = null, hdT = 0, areaOn = false;
-function hdOff() { clearTimeout(hdT); $("#hd").hidden = true; if (S && pv && !cmp && !hold && !dragging && box.w * dprZ() > pv.width * 1.1 && geo().w > pv.width * 1.02) hdT = setTimeout(hdDraw, 260); }
+// Thu về vừa khung, sắp lưu hay xuất loạt thì trả bộ nhớ của khung vẽ nét (ảnh lớn giữ tới 340 MB)
+function hdFree() { if (!hdE) return; hdE.free(); hdE.cv.width = hdE.cv.height = 8; }
+function hdOff() { clearTimeout(hdT); $("#hd").hidden = true; if (zoom.s <= 1) hdFree(); if (S && pv && !dragging && box.w * dprZ() > pv.width * 1.1 && geo().w > pv.width * 1.02) hdT = setTimeout(hdDraw, 260); }
 function hdDraw() {
-  if (!S || busy || cmp || hold || pts.size) return; const g = geo(), k = Math.min(1, realZ()), a = final(), M = Math.ceil((a.glow > 0 ? 66 : a.clarity ? 50 : 12) * Math.max(g.w, g.h) * k / 1200) + 8, W = Math.round(g.w * k), H = Math.round(g.h * k), q = W / box.w;
+  if (!S || busy || pts.size && !hold) return; const g = geo(), k = Math.min(1, realZ()), a = final(), M = Math.ceil((a.glow > 0 ? 66 : a.clarity || ktSoft(a) ? 50 : 12) * Math.max(g.w, g.h) * k / 1200) + 8, W = Math.round(g.w * k), H = Math.round(g.h * k), q = W / box.w;
   const x = Math.max(0, Math.floor(-box.x * q)), y = Math.max(0, Math.floor(-box.y * q)), r = Math.min(W, Math.ceil((box.W - box.x) * q)), b = Math.min(H, Math.ceil((box.H - box.y) * q)), x0 = Math.max(0, x - M), y0 = Math.max(0, y - M), x1 = Math.min(W, r + M), y1 = Math.min(H, b + M); if (r <= x || b <= y) return;
   try {
-    hdE ||= new Engine(canvas(8, 8)); const t = canvas(x1 - x0, y1 - y0), c = $("#hd"); paint(t.getContext("2d"), g, W / g.w, x0, y0); hdE.source(t); hdE.render(a, { full: [W, H], org: [x0, H - y1] });
+    hdE ||= new Engine(canvas(8, 8)); const t = canvas(x1 - x0, y1 - y0), c = $("#hd"); paint(t.getContext("2d", { willReadFrequently: true }), g, W / g.w, x0, y0); hdE.source(t); hdE.render(a, { full: [W, H], org: [x0, H - y1], show: cmp || hold, split: hold ? 1 : cmp ? clamp((split * W - x0) / (x1 - x0), 0, 1) : 0 });
     c.width = r - x; c.height = b - y; c.getContext("2d").drawImage(hdE.cv, x - x0, y - y0, r - x, b - y, 0, 0, r - x, b - y); t.width = 0; Object.assign(c.style, { left: box.x + x / q + "px", top: box.y + y / q + "px", width: (r - x) / q + "px", height: (b - y) / q + "px" }); c.hidden = false;
   } catch (e) { console.error(e); }
 }
@@ -28,7 +30,7 @@ stage.addEventListener("pointerdown", e => { if (!$("#zp").hidden && !e.target.c
 stage.addEventListener("pointermove", e => { if (!ar || ar.id !== e.pointerId) return; e.stopImmediatePropagation(); ar.q = rel(e); const [a, b] = ar.p, [c, d] = ar.q; abox.hidden = false; Object.assign(abox.style, { left: Math.min(a, c) + "px", top: Math.min(b, d) + "px", width: Math.abs(a - c) + "px", height: Math.abs(b - d) + "px" }); }, true);
 const arEnd = e => { if (!ar || ar.id !== e.pointerId) return; e.stopImmediatePropagation(); const [a, b] = ar.p, [c, d] = ar.q, w = Math.abs(a - c), h = Math.abs(b - d); ar = null; abox.hidden = true; if (e.type !== "pointerup" || w < 12 || h < 12) return; const X = (a + c) / 2, Y = (b + d) / 2, s = clamp(zoom.s * Math.min(box.W / w, box.H / h), Z0, zmax()), q = s / zoom.s; zoom = { s, x: (zoom.x - X + box.W / 2) * q, y: (zoom.y - Y + box.H / 2) * q }; fit(); zopen(false); };
 stage.addEventListener("pointerup", arEnd, true); stage.addEventListener("pointercancel", arEnd, true);
-addEventListener("keydown", e => { if (!S || e.metaKey || e.ctrlKey || e.altKey || e.target.matches("input:not([type=range])") || document.querySelector(".dlg:not([hidden]),#out:not([hidden]),#gk:not([hidden])")) return; const k = e.key; if (k === "+" || k === "=") zoomAt(zoom.s * 1.25); else if (k === "-") zoomAt(zoom.s / 1.25); else if (k === "0") zoomTo("fit"); else if (k === "1") zoomTo(1); else if (k === "Escape") zopen(false); });
+addEventListener("keydown", e => { if (!S || e.metaKey || e.ctrlKey || e.altKey || e.target.matches("select,input:not([type=range])") || document.querySelector(".dlg:not([hidden]),#out:not([hidden]),#gk:not([hidden])")) return; const k = e.key; if (k === "+" || k === "=") zoomAt(zoom.s * 1.25); else if (k === "-") zoomAt(zoom.s / 1.25); else if (k === "0") zoomTo("fit"); else if (k === "1") zoomTo(1); else if (k === "Escape") zopen(false); });
 // Kéo vạch giữa ảnh và bảng chỉnh (khổ ngang) để đổi cỡ khung; nhấn đúp về mặc định
 const bar = $("#bar"), setPw = v => { v ? $("#app").style.setProperty("--pw", `max(290px,${v}%)`) : $("#app").style.removeProperty("--pw"); bar.setAttribute("aria-valuenow", Math.round(v || 34)); }; let pw = +store.get("pw", 0) || 0; setPw(pw);
 const pwTo = x => { const r = $("#app").getBoundingClientRect(); pw = clamp((r.right - x) / r.width * 100, 15, 60); setPw(pw); };

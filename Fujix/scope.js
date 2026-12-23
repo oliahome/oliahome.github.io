@@ -8,8 +8,17 @@ function scopeUI() {
   const on = !!S; $("#eye").hidden = !on || gopen && bare; $("#scb").hidden = !on || bare || !scOn.length; document.body.classList.toggle("bare", bare);
   $("#eye").innerHTML = svg(EYE + (bare ? "" : '<path d="M4.500 3.500l15 17"/>')); const t = bare ? "Hiện biểu đồ trên ảnh" : "Chỉ hiện ảnh"; $("#eye").dataset.la = t; $("#eye").setAttribute("aria-label", L(t));
 }
-// Gộp nhiều lần kéo thanh; đang so sánh hoặc xem ảnh gốc thì giữ số liệu của ảnh đã chỉnh
-function scope() { if (!S || cmp || hold || scT || bare && $("#an").hidden) return; scT = setTimeout(() => { scT = 0; if (S && !cmp && !hold && !busy) { if (!bare) scopeDraw(); if (!$("#an").hidden) anDraw(); } }, 140); }
+// Gộp nhiều lần kéo thanh. Nhấn giữ xem ảnh gốc thì biểu đồ đổi ngay theo ảnh gốc, thả tay thì về ngay ảnh đã chỉnh; đang chia đôi so sánh thì giữ số liệu của ảnh đã chỉnh.
+let scEd = null, scHeld = false, scKey = "";
+const scNow = () => gen + "|" + JSON.stringify(st);
+/// Đang chia đôi so sánh mà chỉnh tiếp: vẽ riêng ảnh đã chỉnh để đo rồi trả lại khung chia đôi ngay trong cùng một nhịp nên không thấy nháy.
+function scSplit() { eng.render(final(), { n: 33 }); const d = grab(); eng.render(final(), { show: true, split, n: 33 }); scEd = d; scKey = scNow(); scRun(d); }
+function scRun(d = grab()) { if (!d) return; if (!hold && !cmp) { scEd = d; scKey = scNow(); } if (!bare) scopeDraw(d); if (!$("#an").hidden) anDraw(d); }
+function scope() {
+  if (!S || bare && $("#an").hidden) return;
+  if (hold !== scHeld) { scHeld = hold; clearTimeout(scT); scT = 0; if (hold || !cmp) scRun(); else if (scEd && scKey === scNow()) scRun(scEd); else scSplit(); return; }
+  if (!hold && !scT && (!cmp || scKey !== scNow())) scT = setTimeout(() => { scT = 0; if (!S || hold || busy) return; if (!cmp) scRun(); else if (scKey !== scNow()) scSplit(); }, 140);
+}
 function grab(src = $("#view")) {
   if (!src.width) return null; const A = scA.getContext("2d"); A.imageSmoothingQuality = "high"; A.drawImage(src, 0, 0, 256, 256); scX.imageSmoothingQuality = "high"; scX.drawImage(scA, 0, 0, 120, 120); return scX.getImageData(0, 0, 120, 120).data;
 }
@@ -38,8 +47,8 @@ function drawWave(x, X, Y, W, T, d, parade) {
   t.putImageData(o, 0, 0); x.fillStyle = "#000"; x.fillRect(X, Y, W, T); x.imageSmoothingQuality = "high"; x.drawImage(scW, X, Y + 1, W, T - 2); x.strokeStyle = "#ffffff1f"; x.lineWidth = .5; for (const f of [.25, .5, .75]) { x.beginPath(); x.moveTo(X, Y + T * f); x.lineTo(X + W, Y + T * f); x.stroke(); }
 }
 const chart = (k, x, X, Y, W, T, d) => k === "hist" ? drawHist(x, X, Y, W, T, d) : k === "vec" ? drawVec(x, X + W / 2, Y + T / 2, Math.min(W, T) / 2 - 5, d) : drawWave(x, X, Y, W, T, d, k === "rgb");
-function scopeDraw() {
-  const d = grab(); if (!d || !scOn.length) return; const c = $("#sc"), k = 3, x = c.getContext("2d"), bw = scOn.length > 2 ? 62 : 82, ls = ["vec", "hist", "wave", "rgb"].filter(s => scOn.includes(s)), W = ls.reduce((a, s) => a + (s === "vec" ? 50 : bw) + 4, -4);
+function scopeDraw(d = grab()) {
+  if (!d || !scOn.length) return; const c = $("#sc"), k = 3, x = c.getContext("2d"), bw = scOn.length > 2 ? 62 : 82, ls = ["vec", "hist", "wave", "rgb"].filter(s => scOn.includes(s)), W = ls.reduce((a, s) => a + (s === "vec" ? 50 : bw) + 4, -4);
   c.width = W * k; c.height = 50 * k; c.style.width = W + "px"; x.setTransform(k, 0, 0, k, 0, 0); let X = 0;
   for (const s of ls) { if (s === "vec") { drawVec(x, X + 25, 25, 20.5, d); X += 54; } else { x.save(); x.beginPath(); x.roundRect(X, 7, bw, 40, 6); x.clip(); chart(s, x, X, 7, bw, 40, d); x.restore(); X += bw + 4; } }
 }
@@ -63,8 +72,8 @@ function dlg(id, o) { const e = $(id); e.hidden = !o; if (o) { menu(false); e.qu
 for (const e of document.querySelectorAll(".dlg")) { e.addEventListener("click", v => { if (v.target === e) e.querySelector(".x").click(); }); }
 addEventListener("keydown", e => { if (e.key === "Escape") { const d = [...document.querySelectorAll(".dlg:not([hidden])")].pop(); d?.querySelector(".x").click(); } });
 const palBar = p => { const b = el("div", "pal"); for (const t of p.tones) { const s = el("span"); s.style.cssText = `flex:${t.s * 100};background:${t.c};color:${t.L > .62 ? "#111" : "#fff"}`; s.textContent = `${L(hname(t.h))} ${Math.round(t.s * 100)}%`; b.append(s); } if (!p.tones.length) b.append(el("span", "no", L("Gần như không màu"))); return b; };
-function anDraw() {
-  const d = S && grab(), b = $("#anb"), sy = b.scrollTop; b.innerHTML = ""; if (!d) { b.append(el("p", "mut", L("Chọn một ảnh trước đã."))); return; }
+function anDraw(d = S && grab()) {
+  const b = $("#anb"), sy = b.scrollTop; b.innerHTML = ""; if (!d) { b.append(el("p", "mut", L("Chọn một ảnh trước đã."))); return; }
   const tg = el("div", "tgs"); for (const [k, n, p] of SCOPES) { const on = scOn.includes(k), q = el("button", on ? "on" : "", svg(p)); q.append(el("span", "", n)); q.setAttribute("aria-pressed", on); q.onclick = () => { scOn = on ? scOn.filter(x => x !== k) : [...scOn, k]; store.set("scope", scOn); scopeUI(); if (!bare) scopeDraw(); anDraw(); $("#anb .tgs").children[SCOPES.findIndex(s => s[0] === k)].focus({ preventScroll: true }); }; tg.append(q); } b.append(tg);
   const g = el("div", "chs"); for (const [k, n] of SCOPES) if (scOn.includes(k)) { const f = el("figure"), c = canvas(k === "vec" ? 480 : 900, 480), x = c.getContext("2d"); x.scale(3, 3); chart(k, x, 0, 0, c.width / 3, 160, d); c.setAttribute("role", "img"); c.setAttribute("aria-label", n); f.append(c); g.append(f); } b.append(g);
   const t = toneRead(d), p = palette(d), cols = [["Ảnh này", [t.p1, t.p50, t.p99]], ...(anRef ? [["Ảnh mẫu", [anRef.t.p1, anRef.t.p50, anRef.t.p99]]] : []), ["Trong trẻo", [.06, .5, .94]], ["Đậm khối", [.03, .33, .89]]], T = el("table"), h = T.insertRow(); h.append(el("th"), ...["Đen", "Giữa", "Trắng"].map(n => el("th", "", L(n))));

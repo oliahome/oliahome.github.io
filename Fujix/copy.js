@@ -11,7 +11,7 @@ const CPARTS = [            // icon lấy từ thanh dưới cho đồng bộ tr
 ];
 const CKEYS = {
   light: ["exposure", "contrast", "highlights", "shadows", "whites", "blacks"], wb: ["temp", "tint"],
-  color: ["vibrance", "saturation", "mono", "gradeBalance", "hsl", "gs", "gm", "gh"],
+  color: ["vibrance", "saturation", "mono", "gradeBalance", "hsl", "gs", "gm", "gh", "kt"],
   fx: ["clarity", "texture", "dehaze", "fade", "vignette", "grain", "glow"], detail: ["sharpen", "noise"], curve: ["cv", "cvk"],
 };
 let cOn = new Set(store.get("cparts", CPARTS.map(p => p[0])));
@@ -45,7 +45,7 @@ $("#cpgo").onclick = () => {
 $("#mpaste").onclick = () => {
   menu(false); const c = store.get("clip", null); if (!c) return toast("Chưa sao chép chỉnh sửa nào"); if (!S) return toast("Mở một ảnh trước");
   const n = cpApply(st, c, new Set(c.on)); if (JSON.stringify(n) === JSON.stringify(st)) return toast("Ảnh này đã giống bản chép");
-  st = n; ensureFix(); draw(); commit(); panel(); toast("Đã dán chỉnh sửa");
+  st = n; if (st.u.kt) ktAgain(st); ensureFix(); draw(); commit(); panel(); toast("Đã dán chỉnh sửa");
 };
 function cpMenu() { $("#mpaste").disabled = !store.get("clip", null); }
 cpMenu();
@@ -54,30 +54,31 @@ cpMenu();
 let bFiles = [];
 $("#mbatch").onclick = () => { menu(false); if (!S) return toast("Mở và chỉnh một ảnh trước, rồi xuất nhiều ảnh theo chỉnh sửa đó"); $("#bfile").click(); };
 $("#bfile").onchange = async () => {
-  const fs = [...$("#bfile").files]; $("#bfile").value = ""; if (!fs.length || busy) return;
+  const fs = [...$("#bfile").files]; $("#bfile").value = ""; if (!fs.length || busy || opening) return;
   const src = { look: st.look, str: st.str, rx: st.rx || null, u: copy(st.u) }, all = new Set(CPARTS.map(p => p[0])), out = [];
-  for (let i = 0; i < fs.length; i++) {
+  opening++; $("#app").inert = true; hdFree(); try { for (let i = 0; i < fs.length; i++) {
     $("#bprog").hidden = false; $("#bprog").textContent = L("Đang xuất") + ` ${i + 1}/${fs.length}…`;
     try {
-      await openFile(fs[i]); if (!S) continue;
+      const s0 = S; await openFile(fs[i], 0, 0, 1); if (S === s0) continue;
       st = cpApply(fresh(), src, all); const l = byId[st.look];
       if (l && !fixes[fkey(st)]) fixes[fkey(st)] = smartFix(P, lookA(l, rxOf(l)), rxOf(l), lookA(l));
+      if (st.u.kt) ktAgain(st);      // đo lại cho riêng từng ảnh
       hist = [copy(st)]; hi = 0; keep(); draw(); panel(); btns();
-      busy = true; await new Promise(r => setTimeout(r, 30)); const [b] = await exportImage(); busy = false;
+      busy = true; await new Promise(r => setTimeout(r, 30)); const [b] = await saveImage(); busy = false;
       out.push(new File([b], fname + "_Fujix.jpg", { type: "image/jpeg" }));
     } catch (e) { console.error(e); busy = false; }
     rebase();
-  }
+  } } finally { opening--; $("#app").inert = false; setMP(store.get("mp", 0)); }
   $("#bprog").hidden = true; bFiles = out;
   if (!out.length) return toast("Chưa lưu được, bạn thử lại");
   const can = navigator.canShare?.({ files: out });
-  $("#oimg").src = URL.createObjectURL(out[out.length - 1]); outFile = null;
+  URL.revokeObjectURL(outUrl); outUrl = URL.createObjectURL(out[out.length - 1]); $("#oimg").src = outUrl; outFile = null;
   $("#oshare").textContent = L(can ? "Lưu vào Ảnh" : "Tải ảnh về"); $("#otx").textContent = out.length + " " + L("ảnh") + (can ? L(". Bấm nút rồi chọn “Lưu hình ảnh”.") : ""); $("#out").hidden = false;
 };
 // nút Lưu của hộp kết quả: xuất nhiều ảnh thì lưu cả loạt
 $("#oshare").addEventListener("click", async e => {
   if (outFile || !bFiles.length) return; e.stopImmediatePropagation();
   if (navigator.canShare?.({ files: bFiles })) { try { await navigator.share({ files: bFiles }); $("#out").hidden = true; } catch (er) { if (er.name !== "AbortError") toast("Chưa lưu được, bạn thử lại"); } }
-  else { for (const f of bFiles) { const a = el("a"); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); await new Promise(r => setTimeout(r, 300)); } $("#out").hidden = true; }
+  else { for (const f of bFiles) { const a = el("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); await new Promise(r => setTimeout(r, 300)); } $("#out").hidden = true; }
 }, true);
 $("#save").addEventListener("click", () => { bFiles = []; }, true);

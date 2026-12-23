@@ -87,7 +87,7 @@ ${GRULE}
 ${GFUJI}
 ${store.get("gnote", []).length ? "Người dùng dặn nhớ: " + store.get("gnote", []).join("; ") : ""}
 Trả về JSON:
-"do": [lệnh app làm thay người dùng, theo thứ tự]; bỏ mục này nếu chỉ cần chỉnh màu. Yêu cầu chỉ là thao tác thì chỉ ghi "do" và "reply". Các lệnh: {"do":"crop","ratio":"original|1:1|4:5|3:4|2:3|9:16|3:2|4:3|16:9"}, {"do":"straighten","deg":-15..15}, {"do":"rotate"}, {"do":"flip"}, {"do":"original"} (về ảnh gốc), {"do":"undo"}, {"do":"redo"}, {"do":"compare","on":true|false}, {"do":"favorite"} (lưu màu đang dùng vào Yêu thích), {"do":"save"} (mở màn lưu ảnh), {"do":"lang","to":"vi|en"}, {"do":"remember","text":"điều cần nhớ"}
+"do": [lệnh app làm thay người dùng, theo thứ tự]; bỏ mục này nếu chỉ cần chỉnh màu. Yêu cầu chỉ là thao tác thì chỉ ghi "do" và "reply". Các lệnh: {"do":"crop","ratio":"original|1:1|4:5|3:4|2:3|9:16|3:2|4:3|16:9"}, {"do":"straighten","deg":-15..15}, {"do":"rotate"}, {"do":"flip"}, {"do":"original"} (về ảnh gốc), {"do":"undo"}, {"do":"redo"}, {"do":"compare","on":true|false}, {"do":"favorite"} (lưu màu đang dùng vào Yêu thích), {"do":"save"} (mở màn lưu ảnh), {"do":"lang","to":"vi|en"}, {"do":"remember","text":"điều cần nhớ"}, {"do":"calm"} (màu quá rực, sặc sỡ, da đỏ gắt: app tự dịu màu gắt rồi cân lại sáng tối; đừng tự giảm bão hoà cả ảnh), {"do":"korean"} (kiểu Hàn Quốc: khử ám xanh lá, sáng thoáng, ấm nhẹ, đen mềm)
 "remove": chỉ khi yêu cầu có XOÁ vật thì ghi lại riêng phần đó bằng lời, không thì "". App này không vẽ thêm vật, không thêm chữ, không chỉnh riêng từng vùng; nếu được yêu cầu thì nói thật trong "reply".
 "look": số thứ tự màu mẫu trong danh sách dưới khi yêu cầu muốn một kiểu phim / phong cách (chọn giống nhất), -1 để bỏ màu mẫu, không có mục này = giữ nguyên
 "look_strength": 0..1.3
@@ -111,7 +111,7 @@ function gapply(o, s0) {
 /// Chốt histogram: phần Gemini vừa thêm không được làm cháy hơn ảnh gốc.
 function gguard(s, s0) {
   const same = ["exposure", "contrast", "highlights", "shadows", "whites", "blacks", "dehaze", "clarity"].every(k => Math.abs(s.u[k] - s0.u[k]) < .001) && s.look === s0.look && s.str === s0.str; if (same) return s;
-  P.base ??= measure(P.src); const top = Math.max(P.base.clip, .3) + .3, peak = Math.max(P.base.p99, .93) + .01, hot = measure(smartRender(P, gfinal(s0))).hot + 1.5, o = copy(s);
+  P.base ??= measure(P.src); const m0 = measure(smartRender(P, gfinal(s0))), top = Math.max(Math.max(P.base.clip, .3) + .3, m0.clip + .02), peak = Math.max(Math.max(P.base.p99, .93) + .01, m0.p99 + .002), hot = m0.hot + 1.5, o = copy(s);      // ảnh đang sáng hơn gốc thì không kéo tối lại
   for (let i = 0; i < 26; i++) { const m = measure(smartRender(P, gfinal(o))); if (m.clip <= top && m.p99 <= peak && m.hot <= hot) break; if (i < 3) o.u.whites -= 10; else if (i < 8) o.u.highlights -= 10; else o.u.exposure -= .12; } return o;
 }
 let ge = null; const b64 = c => c.toDataURL("image/jpeg", .9).split(",")[1];
@@ -120,7 +120,7 @@ function gsnap(s, long) {               // ảnh thu nhỏ đúng như đang hi�
 }
 function gchanges(a, b) {
   const o = [], N = Object.fromEntries(Object.values(SL).flat().map(x => [x[0], x[1]])); N.mono = "Đen trắng"; N.gradeBalance = "Tách tông"; if (a.look !== b.look) { const l = byId[b.look]; o.push(l ? (en && l.e || L(l.n)) : L("Gốc")); }
-  for (const k in GKEY) if (Math.abs(a.u[k] - b.u[k]) > .009) o.push(L(N[k]) + " " + (b.u[k] > 0 ? "+" : "") + (k === "exposure" || k === "mono" ? r2(b.u[k]) : Math.round(b.u[k]))); b.u.hsl.forEach((h, i) => { if (String(h) !== String(a.u.hsl[i])) o.push(L(HN[i])); }); if (Object.values(GZONE).some(k => String(a.u[k]) !== String(b.u[k]))) o.push(L("Tách tông")); return o.join(" · ");
+  for (const k in GKEY) if (Math.abs(a.u[k] - b.u[k]) > .009) o.push(L(N[k]) + " " + (b.u[k] > 0 ? "+" : "") + (k === "exposure" || k === "mono" ? r2(b.u[k]) : Math.round(b.u[k]))); b.u.hsl.forEach((h, i) => { if (String(h) !== String(a.u.hsl[i])) o.push(L(HN[i])); }); if (Object.values(GZONE).some(k => String(a.u[k]) !== String(b.u[k]))) o.push(L("Tách tông")); for (const k in KTS) if ((a.u.kt?.[k]?.v || 0) !== (b.u.kt?.[k]?.v || 0)) o.push(L(KTS[k][0])); return o.join(" · ");
 }
 /// Nhờ Gemini khoanh vật cần xoá trên ảnh gốc, rồi lấp ngay trên máy.
 async function gerase(what, say) {

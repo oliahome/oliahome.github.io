@@ -42,6 +42,8 @@ void main(){ vec2 px=uv*size; if(show>0.&&uv.x<split){ o=vec4(texture(src,uv).rg
  o=vec4(s+(h(px+3.)-.5)/255.,1); }`);
     this.set = (p, n, v, int) => { const P = this.prog[p], l = P.u[n] ??= g.getUniformLocation(P.p, n); Array.isArray(v) ? g.uniform2f(l, v[0], v[1]) : int ? g.uniform1i(l, v) : g.uniform1f(l, v); };
   }
+  /// Trả hết khung nhớ trên chip đồ hoạ; lần dựng sau tự tạo lại.
+  free() { const g = this.gl; for (const k in this.pool) g.deleteTexture(this.pool[k].t); this.pool = {}; if (this.src) { g.deleteTexture(this.src.t); this.src = null; } }
   tex(k, w, h, mip) {
     const g = this.gl, e = this.pool[k]; if (e && e.w === w && e.h === h) return e;
     if (e) g.deleteTexture(e.t);
@@ -55,6 +57,16 @@ void main(){ vec2 px=uv*size; if(show>0.&&uv.x<split){ o=vec4(texture(src,uv).rg
     const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true);
     g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, g.RGBA, g.UNSIGNED_BYTE, cv); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false); this.par(g.TEXTURE_2D);
     this.src = { t, w: cv.width, h: cv.height };
+  }
+  /// Đọc điểm ảnh vừa vẽ mà không bắt trang đứng chờ chip đồ hoạ. Trả hàm lấy kết quả, hàng đầu là hàng trên cùng.
+  read(x, y, w, h) {
+    const g = this.gl, n = w * h * 4, B = g.createBuffer(); g.bindFramebuffer(g.FRAMEBUFFER, null); g.bindBuffer(g.PIXEL_PACK_BUFFER, B); g.bufferData(g.PIXEL_PACK_BUFFER, n, g.STREAM_READ);
+    g.readPixels(x, y, w, h, g.RGBA, g.UNSIGNED_BYTE, 0); g.bindBuffer(g.PIXEL_PACK_BUFFER, null); const f = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush();
+    return async () => {
+      while (!g.isContextLost() && g.clientWaitSync(f, 0, 0) === g.TIMEOUT_EXPIRED) await new Promise(r => setTimeout(r, 1)); if (g.isContextLost()) throw new Error("WebGL");
+      const u = new Uint8Array(n), I = new ImageData(w, h), s = w * 4; g.bindBuffer(g.PIXEL_PACK_BUFFER, B); g.getBufferSubData(g.PIXEL_PACK_BUFFER, 0, u); g.bindBuffer(g.PIXEL_PACK_BUFFER, null); g.deleteBuffer(B); g.deleteSync(f);
+      for (let r = 0; r < h; r++) I.data.set(u.subarray((h - 1 - r) * s, (h - r) * s), r * s); return I;
+    };
   }
   lut(k, f, n) {
     const g = this.gl, d = bake(f, n), e = this.luts[k]; g.bindTexture(g.TEXTURE_3D, e && e.n === n ? e.t : (e && g.deleteTexture(e.t), (this.luts[k] = { t: g.createTexture(), n }).t));
@@ -85,12 +97,12 @@ void main(){ vec2 px=uv*size; if(show>0.&&uv.x<split){ o=vec4(texture(src,uv).rg
       const bl = this.blur(x, sig, "u"); let hi, lo; if (halo && amt > 0) { const r = Math.max(1, 3 * k), m = (s, N) => { const p = this.tex("m", w, h), q = this.tex(N, w, h); this.draw("morph", p, { t: x }, { d: [ins[0], 0], r, m: s }); this.draw("morph", q, { t: p }, { d: [0, ins[1]], r, m: s }); return q; }; hi = m(1, "hi"); lo = m(-1, "lo"); }
       const y = next(); this.draw("usm", y, { t: x, bl, hi, lo }, { k: amt, halo: halo ? 1 : 0 }); x = y;
     };
-    const cl = clamp(a.clarity, -100, 100), te = clamp(a.texture, -100, 100);
+    const cl = clamp(a.clarity + ktSoft(a), -100, 100), te = clamp(a.texture, -100, 100);
     if (cl > 0) step(cl / 100 * .5, 18 * k, true); else if (cl < 0) step(cl / 100 * .45, 10 * k, true);
     if (te > 0) step(te / 100 * .8, 2.5 * k, false); else if (te < 0) step(te / 100 * .8, 1.6 * k, false);
     if (this.B) { const y = next(); this.draw("b", y, { t: x, L: this.luts.B }, { n }); x = y; }
     if (a.noise > 0) { const y = next(); this.draw("nr", y, { t: x }, { d: ins.map(v => v * Math.max(1, k * .9)), s: .02 + Math.min(100, a.noise) / 100 * .16 }); x = y; }
     const gl = a.glow > 0 ? this.blur(x, 22 * k, "g", "bright") : null, bl = a.sharpen > 0 ? this.blur(x, 1.3 * k, "s") : null;
-    this.draw("fin", null, { t: x, src: this.src, gl, bl }, { glow: gl ? Math.min(1, a.glow / 100) : 0, sharp: bl ? Math.min(1.5, a.sharpen / 100 * .9) : 0, vig: a.vignette / 100 * .9, grain: Math.max(0, a.grain) / 60, cell: Math.max(.8, Math.max(...W) / 2600 * 1.1), split: o.split || 0, show: o.show ? 1 : 0, full: W, org: o.org || [0, 0], size: [w, h] });
+    this.draw("fin", null, { t: x, src: this.src, gl, bl }, { glow: gl ? Math.min(1, a.glow / 100) : 0, sharp: bl ? Math.min(1.5, a.sharpen / 100 * .9) : 0, vig: a.vignette / 100 * .9, grain: Math.max(0, a.grain + ktGrain(a)) / 60, cell: Math.max(.8, Math.max(...W) / 2600 * 1.1), split: o.split || 0, show: o.show ? 1 : 0, full: W, org: o.org || [0, 0], size: [w, h] });
   }
 }

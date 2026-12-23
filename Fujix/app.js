@@ -21,7 +21,7 @@ const SL = {
 const HN = ["Đỏ", "Cam", "Vàng", "Lục", "Ngọc", "Lam", "Tím", "Hồng"], HC = ["#e5484d", "#ee8a3a", "#e6c73c", "#4cb05a", "#3fb8b0", "#4a86e0", "#8d63d8", "#d960ac"];
 const TABS = [["look", "Bộ lọc"], ["light", "Ánh sáng"], ["color", "Màu sắc"], ["hsl", "Dải màu"], ["fx", "Hiệu ứng"], ["crop", "Cắt"]];
 const RATIO = [[0, "Gốc"], [1, "1:1"], [4 / 5, "4:5"], [3 / 4, "3:4"], [2 / 3, "2:3"], [9 / 16, "9:16"], [3 / 2, "3:2"], [4 / 3, "4:3"], [16 / 9, "16:9"]];
-const MAXPX = 16e6, byId = Object.fromEntries(LOOKS.map(l => [l.i, l]));
+const MAXPX = 49e6, SAFEPX = 16e6, byId = Object.fromEntries(LOOKS.map(l => [l.i, l]));
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("fujix." + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem("fujix." + k, JSON.stringify(v)); } catch { } } };
 let fav = new Set(store.get("fav", [])), filt = store.get("filt", "all"), tab = "look", band = 0;
 let S = null, st = null, hist = [], hi = 0, eng, te, P = null, fixes = {}, exif = null, fname = "photo";
@@ -52,14 +52,32 @@ async function readExif(b) {
     }
   } catch { } return null;
 }
-async function openFile(file, saved, rawd) {
+/// Đổ ảnh vào khung nguồn S theo số MP đã chọn trong menu (mặc định đủ cỡ). Máy đời cũ không cho khung vẽ lớn (khung ra trống) thì lùi về 16 MP.
+let nat = [1, 1], srcBlob = null, openN = 0, opening = 0, mpS = 0;
+const mpx = () => store.get("mp", 0) * 1e6 || MAXPX;
+const fitPx = px => { const [W, H] = nat, k = Math.min(1, Math.sqrt(px / (W * H)), 8192 / Math.max(W, H)); return [Math.max(1, Math.round(W * k)), Math.max(1, Math.round(H * k))]; };
+function fill(im) {
+  nat = [im.naturalWidth, im.naturalHeight]; mpS = mpx(); if (S) S.width = S.height = 0; SM = null;
+  for (const px of [mpx(), Math.min(mpx(), SAFEPX)]) {
+    S = canvas(...fitPx(px)); const x = S.getContext("2d", { willReadFrequently: true }); if (!x) continue; let ok = false;
+    x.fillRect(S.width - 1, S.height - 1, 1, 1); try { ok = x.getImageData(S.width - 1, S.height - 1, 1, 1).data[3] === 255; } catch { }
+    if (ok || px <= SAFEPX) { x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, S.width, S.height); break; } S.width = S.height = 0;
+  }
+}
+/// Đổi số MP khi đang mở ảnh: nạp lại từ tệp gốc, giữ nguyên mọi chỉnh sửa và các chỗ đã xoá vật.
+async function setMP(v) {
+  store.set("mp", v); if (!S || busy || opening || mpx() === mpS || fitPx(mpx())[0] === S.width) return; busy = true; const n = openN, url = URL.createObjectURL(srcBlob), im = new Image();
+  try { im.src = url; await im.decode(); if (n === openN) { fill(im); patches = patches.map(fitPatch); drawn = 0; syncPatches(); } } catch (e) { console.error(e); }
+  URL.revokeObjectURL(url); im.src = ""; busy = false; if (n === openN) rebase();
+}
+async function openFile(file, saved, rawd, own) {
+  const n = ++openN; while (!own && (busy || opening)) await new Promise(r => setTimeout(r, 50)); if (!own && n !== openN) return; opening++;
   toast("Đang mở ảnh…");
   try {
     const raw = /\.raf$/i.test(file.name || ""), b = raw || !file.type ? (await rafJpeg(file)) || file : file;
-    const url = URL.createObjectURL(b), im = new Image(); im.src = url; await im.decode();
-    const k = Math.min(1, Math.sqrt(MAXPX / (im.naturalWidth * im.naturalHeight)), 8192 / Math.max(im.naturalWidth, im.naturalHeight));
-    if (S) S.width = S.height = 0;
-    S = canvas(Math.max(1, Math.round(im.naturalWidth * k)), Math.max(1, Math.round(im.naturalHeight * k))); const x = S.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, S.width, S.height); URL.revokeObjectURL(url); im.src = "";
+    const url = URL.createObjectURL(b), im = new Image(); im.src = url; await im.decode(); if (!own && n !== openN) { URL.revokeObjectURL(url); im.src = ""; return; }
+    fill(im); srcBlob = b;
+    URL.revokeObjectURL(url); im.src = "";
     exif = await readExif(b); fname = (file.name || "photo").replace(/\.[^.]+$/, "");
     const q = 130 / Math.max(S.width, S.height), s = canvas(Math.max(1, Math.round(S.width * q)), Math.max(1, Math.round(S.height * q))), sx = s.getContext("2d", { willReadFrequently: true }); sx.imageSmoothingQuality = "high"; sx.drawImage(S, 0, 0, s.width, s.height);
     P = smartPrep(sx.getImageData(0, 0, s.width, s.height).data, s.width, s.height); fixes = {}; if (raw || saved && rawd) { const p = P; p.cam = true; p.shot = await rafShot(b); p.shot.wb = raw ? await rafGains(file) : rawd.wb || null; }
@@ -69,26 +87,35 @@ async function openFile(file, saved, rawd) {
     if (raw) toast("RAW: dùng ảnh JPEG máy ảnh lưu trong tệp");
     if (st.er) { const g = gen; await loadPatches(); if (g !== gen) return; } te?.source(thumbBase); build(); rebase(); ensureFix(); panel(); btns();
     if (!saved) { st.er = 0; db("put", { blob: b, name: fname, raw: raw && { wb: P.shot.wb } }, "cur").then(() => db("put", [], "er")).then(keep).catch(() => { }); }
-  } catch (e) { console.error(e); toast("Không mở được ảnh này"); }
+  } catch (e) { console.error(e); toast("Không mở được ảnh này"); } finally { opening--; setMP(store.get("mp", 0)); }
 }
 function geo(c = st.c) {              // khung cắt lớn nhất, không lộ góc trống khi xoay
   const odd = c.rot % 2, W = odd ? S.height : S.width, H = odd ? S.width : S.height, r = c.r || W / H, a = Math.abs(c.ang) * Math.PI / 180, C = Math.cos(a), N = Math.sin(a);
   const h = Math.min(W / (r * C + N), H / (r * N + C)), w = h * r; return { W, H, w, h, sx: Math.max(0, W - w * C - h * N) / 2, sy: Math.max(0, H - w * N - h * C) / 2 };
 }
+// Bản 4096 của ảnh nguồn: vẽ khung xem trước từ đây cho nhẹ, chỉ phóng to và lưu ảnh mới đọc ảnh đủ cỡ
+let SM = null; const SMALL = 4096;
+function small() { const k = Math.min(1, SMALL / Math.max(S.width, S.height)); if (!SM) { SM = canvas(Math.round(S.width * k), Math.round(S.height * k)); const x = SM.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(S, 0, 0, SM.width, SM.height); } return SM; }
 function paint(ctx, g, k, ox, oy) {   // vẽ ảnh nguồn (đã cắt/xoay) vào ctx, phóng k, dời (ox,oy)
-  const c = st.c; ctx.setTransform(k, 0, 0, k, -ox, -oy); ctx.imageSmoothingQuality = "high";
-  ctx.translate(g.w / 2, g.h / 2); ctx.rotate(c.ang * Math.PI / 180); ctx.translate(-c.x * g.sx, -c.y * g.sy); if (c.flip) ctx.scale(-1, 1); ctx.rotate(c.rot * Math.PI / 2); ctx.drawImage(S, -S.width / 2, -S.height / 2); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const c = st.c; ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.setTransform(k, 0, 0, k, -ox, -oy); ctx.imageSmoothingQuality = "high";
+  ctx.translate(g.w / 2, g.h / 2); ctx.rotate(c.ang * Math.PI / 180); ctx.translate(-c.x * g.sx, -c.y * g.sy); if (c.flip) ctx.scale(-1, 1); ctx.rotate(c.rot * Math.PI / 2); ctx.drawImage(k < 1 && k * Math.max(S.width, S.height) <= SMALL ? small() : S, -S.width / 2, -S.height / 2, S.width, S.height); ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 // Mảnh vá khi xoá vật: giữ cả trước và sau để hoàn tác được
 let patches = [], drawn = 0;
 function syncPatches() {
-  const n = Math.min(st.er || 0, patches.length), x = S.getContext("2d"); if (n === drawn) return false;
+  const n = Math.min(st.er || 0, patches.length), x = S.getContext("2d"); if (n === drawn) return false; SM = null;
   while (drawn < n) { const p = patches[drawn++]; if (!p.old) { p.old = canvas(p.w, p.h); p.old.getContext("2d").drawImage(S, -p.x, -p.y); } x.drawImage(p.cv, p.x, p.y); }
   while (drawn > n) { const p = patches[--drawn]; x.clearRect(p.x, p.y, p.w, p.h); x.drawImage(p.old, p.x, p.y); } return true;
 }
-function addPatch(p) { patches.length = Math.min(patches.length, st.er || 0); patches.push(p); st.er = patches.length; syncPatches(); }
-async function savePatches() { try { const g = gen, o = []; for (const p of patches) o.push({ x: p.x, y: p.y, w: p.w, h: p.h, blob: await new Promise(r => p.cv.toBlob(r)) }); if (g === gen) await db("put", o, "er"); } catch (e) { console.error(e); } }
-async function loadPatches() { const g = gen, a = []; try { for (const p of (await db("get", 0, "er")) || []) { const i = new Image(), u = URL.createObjectURL(p.blob); i.src = u; await i.decode(); URL.revokeObjectURL(u); const c = canvas(p.w, p.h); c.getContext("2d").drawImage(i, 0, 0); a.push({ x: p.x, y: p.y, w: p.w, h: p.h, cv: c }); } } catch (e) { console.error(e); } if (g !== gen) return; patches = a; st.er = Math.min(st.er, a.length); hist[0].er = st.er; syncPatches(); }
+/// Mảnh vá ghi theo cỡ S lúc xoá vật (sw). S đổi cỡ thì co giãn theo, luôn tính từ mảnh đầu tiên cho khỏi mờ dần.
+function fitPatch(p) {
+  const o = p.o || p, r = S.width / o.sw; o.old = null; if (r === 1) return o;
+  const x = Math.round(o.x * r), y = Math.round(o.y * r), w = Math.max(1, Math.round((o.x + o.w) * r) - x), h = Math.max(1, Math.round((o.y + o.h) * r) - y), cv = canvas(w, h), c = cv.getContext("2d");
+  c.imageSmoothingQuality = "high"; c.drawImage(o.cv, 0, 0, w, h); return { x, y, w, h, cv, sw: S.width, o };
+}
+function addPatch(p) { p.sw = S.width; patches.length = Math.min(patches.length, st.er || 0); patches.push(p); st.er = patches.length; syncPatches(); }
+async function savePatches() { try { const g = gen, o = []; for (const q of patches) { const p = q.o || q; o.push({ x: p.x, y: p.y, w: p.w, h: p.h, sw: p.sw, blob: await new Promise(r => p.cv.toBlob(r)) }); } if (g === gen) await db("put", o, "er"); } catch (e) { console.error(e); } }
+async function loadPatches() { const g = gen, a = []; try { for (const p of (await db("get", 0, "er")) || []) { const i = new Image(), u = URL.createObjectURL(p.blob); i.src = u; await i.decode(); URL.revokeObjectURL(u); const c = canvas(p.w, p.h); c.getContext("2d").drawImage(i, 0, 0); a.push({ x: p.x, y: p.y, w: p.w, h: p.h, cv: c, sw: p.sw || fitPx(SAFEPX)[0] }); } } catch (e) { console.error(e); } if (g !== gen) return; patches = a.map(fitPatch); st.er = Math.min(st.er, a.length); hist[0].er = st.er; syncPatches(); }
 let pv = null;
 function rebase() {
   const g = geo(), k = Math.min(1, 2048 / Math.max(g.w, g.h)), w = Math.max(1, Math.round(g.w * k)), h = Math.max(1, Math.round(g.h * k));
@@ -122,7 +149,7 @@ function overlay() {
 // ——— Lịch sử ———
 function commit() { const s = JSON.stringify(st); if (s === JSON.stringify(hist[hi])) return; hist = hist.slice(0, hi + 1); hist.push(JSON.parse(s)); if (hist.length > 60) hist.shift(); hi = hist.length - 1; btns(); keep(); }
 function keep() { store.set("st", st); }
-function go(d) { const n = hi + d; if (n < 0 || n >= hist.length) return; const c = JSON.stringify(st.c); hi = n; st = copy(hist[hi]); if (syncPatches() | JSON.stringify(st.c) !== c) rebase(); ensureFix(); panel(true); draw(); btns(); keep(); }
+function go(d) { const n = hi + d; if (busy || n < 0 || n >= hist.length) return; const c = JSON.stringify(st.c); hi = n; st = copy(hist[hi]); if (syncPatches() | JSON.stringify(st.c) !== c) rebase(); ensureFix(); panel(true); draw(); btns(); keep(); }
 function btns() { const n = !S; $("#undo").disabled = n || hi === 0; $("#redo").disabled = n || hi >= hist.length - 1; $("#reset").disabled = n || JSON.stringify(st) === JSON.stringify(fresh()); $("#cmp").disabled = $("#save").disabled = n; $("#save").style.opacity = n ? .3 : 1; $("#cmp").classList.toggle("on", cmp); $("#open").style.visibility = n ? "hidden" : ""; $("#gb").hidden = n || gopen; scopeUI(); }
 
 // ——— Bảng dưới ———
@@ -199,31 +226,64 @@ const up = e => {
   if (!pts.delete(e.pointerId)) return; clearTimeout(ht); const g = g0, [x, y] = rel(e); if (hold) { hold = false; draw(); }
   if (g?.k === "crop" && g.mv) commit();
   if (g && !g.mv && g.k !== "pinch" && g.k !== "hold" && e.type === "pointerup") { const n = Date.now(); if (n - tap < 320) { tap = 0; if (Math.abs(zoom.s - 1) > .01) zoomTo("fit"); else zoomAt(2.5, x, y); } else tap = n; }
-  g0 = null; if (!pts.size) hdOff();
+  // chụm xong mới nhấc một ngón: ngón còn lại kéo tiếp từ chỗ đang đứng
+  const f = pts.size === 1 && g?.k === "pinch" && (box.w > box.W + 1 || box.h > box.H + 1) ? [...pts.values()][0] : null;
+  g0 = f ? { k: "pan", x: f[0], y: f[1], z: { ...zoom }, c: { ...st.c }, s: split, mv: true, t: Date.now() } : null; if (!pts.size) hdOff();
 };
 stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
 stage.addEventListener("wheel", e => { if (!S) return; e.preventDefault(); zoomAt(zoom.s * Math.exp(-clamp(e.deltaY * (e.deltaMode ? 16 : 1), -80, 80) * (e.ctrlKey ? .012 : .004)), ...rel(e)); }, { passive: false });
 document.addEventListener("gesturestart", e => e.preventDefault());
 
 // ——— Lưu: dựng từng ô để không quá bộ nhớ iPhone ———
-async function exportImage() {
-  const g = geo(), w = Math.round(g.w), h = Math.round(g.h), k = Math.max(w, h) / 1200, a = final(), T = 1024, M = Math.ceil((a.glow > 0 ? 66 : a.clarity ? 50 : 12) * k) + 8, out = canvas(w, h), ox = out.getContext("2d"), t = canvas(1, 1);
-  for (let y = 0; y < h; y += T) for (let x = 0; x < w; x += T) {
-    const x0 = Math.max(0, x - M), y0 = Math.max(0, y - M), x1 = Math.min(w, x + T + M), y1 = Math.min(h, y + T + M), tw = Math.min(T, w - x), th = Math.min(T, h - y);
-    t.width = x1 - x0; t.height = y1 - y0; paint(t.getContext("2d"), g, w / g.w, x0, y0); eng.source(t); eng.render(a, { full: [w, h], org: [x0, h - y1] });
-    ox.drawImage(eng.cv, x - x0, y - y0, tw, th, x, y, tw, th); await new Promise(r => setTimeout(r));
+/// Nối các dải JPG thành một tệp. Safari đặt mốc nối lại sau mỗi hàng ô nên dữ liệu các dải ghép thẳng được, không nén lại lần hai. Trình duyệt nén kiểu khác thì trả null.
+async function joinJpeg(parts, w, h) {
+  let head = null; const scans = [];
+  for (const b of parts) {
+    if (!b) return null; const u = new Uint8Array(await b.arrayBuffer()), seg = []; let p = 2, end = 0, step = 0, hs = 0;
+    while (p + 4 < u.length && u[p] === 255) {
+      const m = u[p + 1], n = 2 + (u[p + 2] << 8 | u[p + 3]), s = u.slice(p, p + n); p += n;
+      if (m === 0xC0) { hs = s[11] >> 4; s[5] = h >> 8; s[6] = h & 255; } else if (m > 0xC0 && m < 0xD0 && m !== 0xC4) return null; else if (m === 0xDD) step = s[4] << 8 | s[5];
+      if (m < 0xE0) seg.push(...s); if (m === 0xDA) { end = p; break; }
+    }
+    if (!end || !hs || step !== Math.ceil(w / (8 * hs)) || u[u.length - 2] !== 255 || u[u.length - 1] !== 0xD9) return null;
+    if (!head) head = seg; else if (seg.length !== head.length || seg.some((v, i) => v !== head[i])) return null;
+    if (scans.length) scans.push(new Uint8Array([255, 0xD7])); scans.push(u.subarray(end, u.length - 2));
   }
-  let b = await new Promise(r => out.toBlob(r, "image/jpeg", .95)); out.width = out.height = t.width = 0; if (!b) throw new Error("toBlob");
-  if (exif) b = new Blob([b.slice(0, 2), exif, b.slice(2)], { type: "image/jpeg" }); return [b, w, h];
+  const jfif = [255, 0xE0, 0, 16, 74, 70, 73, 70, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0];
+  return new Blob([new Uint8Array([255, 0xD8]), exif || new Uint8Array(jfif), new Uint8Array(head), ...scans, new Uint8Array([255, 0xD9])], { type: "image/jpeg" });
 }
+/// Lưu đủ cỡ theo dải 1024 hàng: khỏi cần khung thứ hai to bằng cả ảnh, nhẹ bộ nhớ và nhanh hơn nhiều.
+let joinOk = true;      // Chrome nén mỗi dải một bảng mã riêng nên không ghép được: thử một lần rồi thôi, lần sau khỏi mất thời gian
+async function exportImage(join = joinOk, px = mpx()) {
+  const g = geo(), q = Math.min(1, Math.sqrt(px / (g.w * g.h))), w = Math.max(1, Math.round(g.w * q)), h = Math.max(1, Math.round(g.h * q)), a = final(), cpu = { willReadFrequently: true },
+    M = Math.ceil((a.glow > 0 ? 66 : a.clarity || ktSoft(a) ? 50 : 12) * Math.max(w, h) / 1200) + 8, T = M > 200 ? 1024 : 2048, H = join ? 1024 : h, t = canvas(1, 1), parts = [];
+  for (let y = 0; y < h; y += H) {
+    const sh = Math.min(H, h - y), O = canvas(w, sh), ox = O.getContext("2d", cpu), got = [];
+    for (let v = y; v < y + sh; v += 1024) {
+      for (let x = 0; x < w; x += T) {
+        const x0 = Math.max(0, x - M), y0 = Math.max(0, v - M), tw = Math.min(T, w - x), th = Math.min(1024, y + sh - v), x1 = Math.min(w, x + tw + M), y1 = Math.min(h, v + th + M), W = x1 - x0, V = y1 - y0;
+        if (t.width !== W || t.height !== V) { t.width = W; t.height = V; } const tx = t.getContext("2d", cpu); paint(tx, g, w / g.w, x0, y0); eng.source(tx.getImageData(0, 0, W, V)); eng.render(a, { full: [w, h], org: [x0, h - y1] });
+        got.push([x, v - y, eng.read(x - x0, V - (v - y0) - th, tw, th)]);
+      }
+      for (const [x, d, read] of got.splice(0)) ox.putImageData(await read(), x, d);
+    }
+    await parts[parts.length - 1]; parts.push(new Promise(r => O.toBlob(b => { O.width = O.height = 0; r(b); }, "image/jpeg", .95)));
+    if (join && !y && h > H && !(await joinJpeg([await parts[0]], w, h))) { joinOk = false; return exportImage(false, px); }
+  }
+  t.width = 0; const bs = await Promise.all(parts); let b = bs[0];
+  if (bs.length > 1) { b = await joinJpeg(bs, w, h); if (!b) { joinOk = false; return exportImage(false, px); } } else { if (!b) throw new Error("toBlob"); if (exif) b = new Blob([b.slice(0, 2), exif, b.slice(2)], { type: "image/jpeg" }); }
+  return [b, w, h];
+}
+/// Lưu đủ cỡ; máy thiếu bộ nhớ thì tự lùi về 16 MP thay vì báo lỗi. Xong là trả khung nhớ các ô lớn.
+async function saveImage() { ktFlush(); try { return await exportImage(); } catch (e) { if (mpx() <= SAFEPX || eng.gl.isContextLost()) throw e; console.error(e); eng.free(); return await exportImage(joinOk, SAFEPX); } finally { eng.free(); } }
 let outFile = null, outUrl = "";
 $("#save").onclick = async () => {
-  if (busy || !S) return; busy = true; $("#view").style.visibility = "hidden"; toast("Đang lưu ảnh đủ nét…"); clearTimeout(toast.t);
+  if (busy || opening || !S) return; busy = $("#app").inert = true; hdFree(); $("#view").style.visibility = "hidden"; toast("Đang lưu ảnh đủ nét…"); clearTimeout(toast.t);
   try {
-    await new Promise(r => setTimeout(r, 30)); const [b, w, h] = await exportImage(); outFile = new File([b], fname + "_Fujix.jpg", { type: "image/jpeg" }); URL.revokeObjectURL(outUrl); outUrl = URL.createObjectURL(b); $("#oimg").src = outUrl;
+    await new Promise(r => setTimeout(r, 30)); const [b, w, h] = await saveImage(); outFile = new File([b], fname + "_Fujix.jpg", { type: "image/jpeg" }); URL.revokeObjectURL(outUrl); outUrl = URL.createObjectURL(b); $("#oimg").src = outUrl; $("#toast").classList.remove("on");
     const can = navigator.canShare?.({ files: [outFile] }); $("#oshare").textContent = L(can ? "Lưu vào Ảnh" : "Tải ảnh về"); $("#otx").textContent = `${w} × ${h} · ${(b.size / 1e6).toFixed(1)} MB` + (can ? L(". Bấm nút rồi chọn “Lưu hình ảnh”.") : ""); $("#out").hidden = false;
   } catch (e) { console.error(e); toast("Chưa lưu được, bạn thử lại"); }
-  $("#view").style.visibility = ""; $("#toast").classList.remove("on"); busy = false; rebase();
+  $("#view").style.visibility = ""; busy = $("#app").inert = false; rebase(); setMP(store.get("mp", 0));
 };
 $("#oshare").onclick = async () => { if (navigator.canShare?.({ files: [outFile] })) { try { await navigator.share({ files: [outFile] }); $("#out").hidden = true; } catch (e) { if (e.name !== "AbortError") toast("Nhấn giữ ảnh để lưu"); } } else { const a = el("a"); a.href = outUrl; a.download = outFile.name; a.click(); } };
 $("#oclose").onclick = () => { $("#out").hidden = true; };
@@ -253,12 +313,12 @@ function applyLang() {
   if (S) panel(true); gchatLang();
 }
 const menu = o => { $("#mn").hidden = !o; $("#menu").setAttribute("aria-expanded", o); };
-$("#menu").onclick = () => menu($("#mn").hidden); $("#mopen").onclick = () => { menu(false); file.click(); };
+$("#menu").onclick = () => menu($("#mn").hidden); $("#mp").value = store.get("mp", 0); $("#mp").onchange = e => { menu(false); setMP(+e.target.value); }; $("#mopen").onclick = () => { menu(false); file.click(); };
 $("#sw").onchange = e => { en = e.target.checked; try { localStorage.setItem("fujix.lang", en ? "en" : "vi"); } catch { } applyLang(); };
 document.addEventListener("pointerdown", e => { if (!$("#mn").hidden && !e.target.closest("#mn,#menu")) menu(false); });
 // ——— Khung chat Gemini ———
 I.spark = I.fx; $("#gb").innerHTML = ic("spark"); $("#gx").innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'; $("#gs").innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>'; $("#gp").innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-const QUICK = ["Tự làm đẹp theo cảnh", "Da trong, tự nhiên", "Bớt ám màu", "Giống phim Kodak", "Trong trẻo kiểu Nhật", "Cứu ảnh tối", "Sáng mà không cháy", "Trời xanh hơn", "Màu điện ảnh", "Xoá dây điện", "Xoá người phía sau", "Xoá rác dưới đất", "Xoá biển, chữ thừa"];
+const QUICK = ["Tự làm đẹp theo cảnh", "Da trong, tự nhiên", "Dịu màu", "Hàn ấm", "Bớt ám màu", "Giống phim Kodak", "Trong trẻo kiểu Nhật", "Cứu ảnh tối", "Sáng mà không cháy", "Trời xanh hơn", "Màu điện ảnh", "Xoá dây điện", "Xoá người phía sau", "Xoá rác dưới đất", "Xoá biển, chữ thừa"];
 function gshow(o) { gopen = o; $("#panel").classList.toggle("chat", o); $("#gm").hidden = !o; btns(); if (!o) $("#gi").blur(); requestAnimationFrame(fit); }
 function gsay(cls, text, sub) { const e = el("div", cls); e.textContent = text; if (sub) { const s = el("small"); s.textContent = sub; e.append(s); } $("#gl").append(e); $("#gl").hidden = false; $("#gl").scrollTop = 1e6; return e; }
 function gchatReset() { gpast = []; gref = null; $("#gl").innerHTML = ""; $("#gl").hidden = true; $("#gr").hidden = true; }
@@ -274,11 +334,11 @@ $("#gp").onclick = () => $("#gfile").click(); $("#gfile").onchange = async () =>
 };
 $("#gr").onclick = () => { gref = null; $("#gr").hidden = true; };
 function gsend(ask) {
-  if (gbusy || !S) return false; if (!G.key || !navigator.onLine) { if (gref) { if (!G.key) gkey(true); else toast("Không có mạng"); return false; } gsay("me", ask); glocal(ask, L(G.key ? "Không có mạng, làm bằng kỹ năng trong máy" : "Chưa kết nối Gemini, làm bằng kỹ năng trong máy")); return true; }
+  if (gbusy || !S) return false; if (!gref && (Object.values(KTS).some(k => ask === k[0] || ask === L(k[0])) || !lwhy(Ask(ask)) && Object.values(lkt(ask)[0]).includes(0))) { gsay("me", ask); glocal(ask, ""); return true; } if (!G.key || !navigator.onLine) { if (gref) { if (!G.key) gkey(true); else toast("Không có mạng"); return false; } gsay("me", ask); glocal(ask, L(G.key ? "Không có mạng, làm bằng kỹ năng trong máy" : "Chưa kết nối Gemini, làm bằng kỹ năng trong máy")); return true; }
   const ref = gref, g = gen; gref = null; $("#gr").hidden = true; gbusy = true; $("#gs").disabled = true; $("#gb").classList.add("work"); gsay("me", ask); const w = gsay("ai wait", L("Gemini đang xem ảnh…")), say = t => { w.textContent = t; };
   (async () => {
     const before = copy(st), jpg = gsnap(before, 1024); const p = await G.ask(gprompt(ask, before, gpast.slice(-4), ref), ref ? [jpg, ref] : [jpg]); if (g !== gen) return;
-    let reply = String(p.reply || ""), s = gguard(gapply(p, before), before), moved = JSON.stringify(s) !== JSON.stringify(before);
+    let reply = String(p.reply || ""), s = gguard(ktFit(gapply(p, before), before), before), moved = JSON.stringify(s) !== JSON.stringify(before);
     const use = n => { const c = st.c, er = st.er; st = copy(n); st.c = c; st.er = er; draw(); };
     if (moved) {
       use(s); say(L("Gemini đang xem lại kết quả…"));
@@ -307,7 +367,7 @@ function gdo(d) {
     case "rotate": st.c.rot = (st.c.rot + 1) % 4; if (st.c.r) st.c.r = 1 / st.c.r; z(); crop(); break; case "flip": st.c.flip ^= 1; z(); crop(); break;
     case "original": $("#reset").click(); break; case "undo": go(-1); break; case "redo": go(1); break; case "compare": cmp = d.on !== false; split = .5; btns(); draw(); break;
     case "favorite": if (st.look) { fav.add(st.look); store.set("fav", [...fav]); } break; case "save": $("#save").click(); break; case "lang": if ((d.to !== "vi") !== en) $("#sw").click(); break;
-    case "remember": if (d.text) store.set("gnote", [...store.get("gnote", []), String(d.text).slice(0, 120)].slice(-20)); break;
+    case "calm": ktSet("ruc", true); break; case "korean": ktSet("han", true); break; case "remember": if (d.text) store.set("gnote", [...store.get("gnote", []), String(d.text).slice(0, 120)].slice(-20)); break;
   }
   panel(true);
 }

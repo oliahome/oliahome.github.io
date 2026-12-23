@@ -23,7 +23,7 @@ function add(a, b) {
   const o = full(a); for (const k of SCALARS) o[k] += b[k];
   o.mono = clamp(o.mono);
   for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) o.hsl[i][j] += b.hsl[i][j];
-  if (b.cv) o.cv = b.cv;
+  if (b.cv) o.cv = b.cv; if (b.kt) o.kt = b.kt;
   if (b.gain) o.gain = (a.gain || [0, 0]).map((v, i) => v + b.gain[i]);      // cân trắng như máy Fuji
   for (const k of ["gs", "gm", "gh"]) { const x = a[k], y = b[k]; o[k] = y[1] <= 0 ? x.slice() : x[1] <= 0 ? y.slice() : [y[0], x[1] + y[1]]; }
   return o;
@@ -136,7 +136,8 @@ function partA(a) {
   };
 }
 /// Phần 2: tươi/đậm, 8 dải màu, phân tông, đen trắng.
-function partB(a) {
+const partB = a => { const B = partB0(a), K = a.kt && ktFn(a.kt); return K ? B ? (r, g, b) => { const c = B(r, g, b); return K(c[0], c[1], c[2]); } : (r, g, b) => K(clamp(r), clamp(g), clamp(b)) : B; };      // kt: hai kỹ thuật từ clip (kt.js)
+function partB0(a) {
   const vib = a.vibrance + a.dehaze * .15, sat = a.saturation, has = a.hsl.some(h => h[0] || h[1] || h[2]), grade = a.gs[1] > 0 || a.gm[1] > 0 || a.gh[1] > 0;
   if (!vib && !sat && !has && !grade && !a.mono) return null;
   const ts = tintColor(a.gs[0]), tm = tintColor(a.gm[0]), th = tintColor(a.gh[0]), pv = .5 - a.gradeBalance / 100 * .25;
