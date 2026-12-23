@@ -3577,14 +3577,15 @@ function tinhGiam(x, muon) {
   if (!x || !x.gia || x.tong == null || !(muon > 0)) return null;
   var goc = x.tong + (x.giam || 0), lech = Math.round(goc - muon), nen = x.gia.tong || (x.gia.tienPhong || 0) + (x.gia.tienThem || 0);
   if (lech <= 0) return { cao: -lech, goc: goc }; if (lech > goc * 0.9) return { thap: 1, goc: goc };
+  if (lech < 10000) return { kieu: "d", so: lech, tien: lech };   /* thiếu vài nghìn: ghi thẳng số tiền */
   for (var d = 0; d < 4; d++) { var p = Number((lech * 100 / nen).toFixed(d)); if (p > 0 && p <= 100 && Math.round(nen * p / 100 / 1000) * 1000 === lech) return { kieu: "%", so: p, tien: lech }; }
   return { kieu: "d", so: lech, tien: lech };
 }
 /* % gõ kiểu 12,5 hay 12.5 đều hiểu */
-function lamTronSheet(x) { if (!x || !x.gia || x.tong == null || !(x.gia.tienPhong > 0)) return ""; var le = (x.gia.tienPhong - (x.giam || 0)) % 10000; return le > 0 ? "Sheet làm tròn xuống chục nghìn: INVOICE sẽ là " + tien(x.tong - le) : ""; }
+function lamTronSheet(x) { if (!x || !x.gia || x.tong == null || !(x.gia.tienPhong > 0)) return ""; var le = (x.gia.tienPhong - (x.giam || 0)) % 10000; return le > 0 ? "Dòng Sheet nào tròn chục nghìn thì INVOICE sẽ là " + tien(x.tong - le) : ""; }
 function soPt(v) { var n = Number(String(v || "").replace(/\s|%/g, "").replace(",", ".")); return n > 0 ? Math.min(100, n) : 0; }
 function chuPt(n) { return String(n).replace(".", ","); }
-function tienNho(o) { var n = function(v) { v = Number(v) || 0; return v > 0 && v < 10000; }, t = n(o.coc) ? ["Cọc", o.coc] : (o.kieuGiam || "d") === "d" && n(o.giam) ? ["Giảm giá", o.giam] : (o.kieuInSom || "d") === "d" && n(o.inSom) ? ["IN sớm", o.inSom] : (o.kieuOutTre || "d") === "d" && n(o.outTre) ? ["OUT trễ", o.outTre] : null; return t ? t[0] + " chỉ có " + t[1] + " đ, kiểm lại số 0 (gõ được 700k)" : ""; }
+function tienNho(o) { var n = function(v) { v = Number(v) || 0; return v > 0 && v < 10000; }, t = n(o.coc) ? ["Cọc", o.coc] : (o.kieuGiam || "d") === "d" && Number(o.giam) > 0 && Number(o.giam) < 1000 ? ["Giảm giá", o.giam] : (o.kieuInSom || "d") === "d" && n(o.inSom) ? ["IN sớm", o.inSom] : (o.kieuOutTre || "d") === "d" && n(o.outTre) ? ["OUT trễ", o.outTre] : null; return t ? t[0] + " chỉ có " + t[1] + " đ, kiểm lại số 0 (gõ được 700k)" : ""; }
 function goiGiam(kieu, v) { return kieu === "%" ? String(soPt(v)) : kieu === "ma" ? String(v || "").trim() : Math.round(Number(String(v || "").replace(/[^\d]/g, "")) || 0); }
 function segGiam(kieu, them) { return '<span class="td-k" ' + them + ">" + [["d", "đ"], ["%", "%"], ["ma", "Mã"]].map(function(x) { return '<button type="button"' + (x[0] === (kieu || "d") ? ' class="on"' : "") + ' data-v="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</span>"; }
 /** Bấm icon kênh ở dòng nhập: xổ danh sách kênh dạng chữ (không mũi tên chọn) */
@@ -4964,7 +4965,7 @@ function soTongGo(b) {
   var c = NH.soTong; if (!c) return; if (Date.now() - c.luc > 60000) { NH.soTong = null; return; }
   var x = ((b && b.ds) || []).filter(function(y) { return y.dong === c.dong; })[0]; if (!x) return; NH.soTong = null;
   var co = Number(String(x.o[19] || "").replace(/[^\d-]/g, "")) || 0, trong = Math.floor(c.muon / 1e4) * 1e4;
-  if (co > 0 && Math.abs(co - c.muon) >= 1000 && co !== trong) toast("⚠️ Sheet tính INVOICE " + co.toLocaleString("en-US") + ", khác số vừa gõ " + c.muon.toLocaleString("en-US") + ". Mở Giảm giá sửa lại nếu cần.");
+  if (co > 0 && Math.abs(co - c.muon) >= 1000) toast(co === trong ? "ℹ️ Dòng này trên Sheet tròn chục nghìn: INVOICE còn " + co.toLocaleString("en-US") + ", không phải " + c.muon.toLocaleString("en-US") + "." : "⚠️ Sheet tính INVOICE " + co.toLocaleString("en-US") + ", khác số vừa gõ " + c.muon.toLocaleString("en-US") + ". Mở Giảm giá sửa lại nếu cần.");
 }
 function lamMoiBang() {
   var th = NH.thang || Q.d.homNay.slice(0, 7), k = "olia_c_bangSheet_" + JSON.stringify([th, NH.theo]); NH.lamMoi = 1;
@@ -8939,17 +8940,22 @@ function thayIcon(goc) {
   function tuTong(r, muon) {
     var inv = so(r.o[19]), H = so(r.o[6]), I = so(r.o[7]), J = parseFloat(r.o[8]) || 0, lech = inv - muon, H2 = H - lech; if (!(inv > 0) || !(H > 0) || !(muon > 0)) return null;
     if (!lech) return { loi: "đang đúng số này" }; if (lech > inv * .9 || H2 <= 0) return { loi: "quá thấp, kiểm lại số 0" };
-    var ra = Math.floor(H2 / 1e4) * 1e4, them = ra + inv - H, tron = ra !== H2 ? " · sheet làm tròn còn " + f2(them) : "";
-    if (!J && I + lech > 0) { var S = I ? Math.ceil((H + I) / 1e4) * 1e4 : H; for (var d = 0; d < 3; d++) { var m10 = Math.pow(10, d), p = Math.floor((S - ra) * 100 / S * m10 + 1e-6) / m10, v = S * (1 - p / 100); if (p > 0 && v >= ra && v - ra < 1e4 && Math.floor(v / 1e4) * 1e4 === ra) return { sua: I ? { 9: "", 10: p + "%" } : { 10: p + "%" }, pt: p, chu: "giảm " + String(p).replace(".", ",") + "%" + tron }; } }
+    var ra = Math.floor(H2 / 1e4) * 1e4, them = ra + inv - H, tron = ra !== H2 ? " · dòng Sheet tròn chục nghìn thì còn " + f2(them) : "";
+    if (!J && lech >= 1e4 && I + lech > 0) { var S = I ? Math.ceil((H + I) / 1e4) * 1e4 : H; for (var d = 0; d < 3; d++) { var m10 = Math.pow(10, d), p = Math.floor((S - H2) * 100 / S * m10 + 1e-6) / m10, v = S * (1 - p / 100); if (p > 0 && v >= H2 - .01 && v - H2 < 999) return { sua: I ? { 9: "", 10: p + "%" } : { 10: p + "%" }, pt: p, chu: "giảm " + String(p).replace(".", ",") + "%" + tron }; } }
     if (I + lech < 0) return { loi: J ? "đơn đang giảm " + r.o[8] + ", sửa ô % để tăng" : "cao hơn giá gốc, không giảm được" };
     var g = I + lech; return { sua: { 9: g ? String(g) : "" }, tien: g, chu: (g ? "giảm " + k(g) : "bỏ giảm giá") + (J ? " + " + r.o[8] : "") + tron };
   }
   document.addEventListener("input", function(e) {
     var p = document.getElementById("popGiam"); if (!p || !p.contains(e.target)) return; var gt = p.querySelector(".pg-gt");
-    if (e.target.matches(".pg-v")) { p._tong = null; p.querySelector(".pg-tg").value = ""; gt.textContent = ""; return; }
+    if (e.target.matches(".pg-v")) { p._tong = null; p.querySelector(".pg-tg").value = ""; xemTruoc(p); return; }
     if (!e.target.matches(".pg-tg")) return; var ds = p._ds || [], sel = p.querySelector(".pg-ph"), r = ds[sel ? Number(sel.value) : 0], x = tuTong(r, tnDocTien(e.target.value)); p._tong = x || { loi: "" }; p._muon = tnDocTien(e.target.value); gt.textContent = x ? (x.loi ? "⚠ " : "= ") + (x.loi || x.chu) : "";
     if (x && x.sua) { var v = p.querySelector(".pg-v"); v.value = x.pt ? String(x.pt) : x.tien ? k(x.tien) : ""; p.querySelectorAll(".pg-kieu button").forEach(function(b) { b.classList.toggle("on", b.getAttribute("data-k") === (x.pt ? "%" : "d")); }); }
   }, true);
+  /* đọc số tiền giảm: "2k" "200k" "1,2tr"; gõ trần 4 số "2000" = 2.000 đ (không phải 2 triệu), 1–3 số "200" = 200k */
+  function docGiam(v) { v = String(v || "").toLowerCase().replace(/[-−\s]|vn[dđ]|đ/g, ""); return /^\d{4}$/.test(v) ? Number(v) : Number(tienTat(v)) || tnDocTien(v); }
+  function xemTruoc(p) { var gt = p.querySelector(".pg-gt"), raw = p.querySelector(".pg-v").value, ds = p._ds || [], sel = p.querySelector(".pg-ph"), r = ds[sel ? Number(sel.value) : 0]; gt.textContent = "";
+    if (!r || !/\d/.test(raw) || /%/.test(raw) || (p.querySelector(".pg-kieu .on").getAttribute("data-k") === "%" && !/[ktm]/i.test(raw))) return;
+    var g = docGiam(raw), inv = so(r.o[19]), con = inv - (g - so(r.o[7])); if (g > 0) gt.textContent = "= giảm " + f2(g) + " đ" + (inv > 0 && con > 0 ? " · tổng còn " + f2(con) : ""); }
   function dien(p) { p._tong = null; var ds = p._ds || [], sel = p.querySelector(".pg-ph"), r = ds[sel ? Number(sel.value) : 0]; if (!r) return;
     var tgO = p.querySelector(".pg-tg"); tgO.value = ""; tgO.placeholder = "Khách trả tổng · đang " + f2(so(r.o[19])); tgO.hidden = laABr(r) || !(so(r.o[19]) > 0) || !(so(r.o[6]) > 0); p.querySelector(".pg-gt").textContent = ""; var t = so(r.o[7]), q = String(r.o[8] == null ? "" : r.o[8]).trim(), v = p.querySelector(".pg-v"), pt = q && q !== "0" && q !== "0%";
     p.querySelectorAll(".pg-kieu button").forEach(function(x) { x.classList.toggle("on", x.getAttribute("data-k") === (pt ? "%" : "d")); });
@@ -8976,7 +8982,7 @@ function thayIcon(goc) {
     var t = e.target;
     if (t.closest(".pg-them")) { p.querySelector(".pg-f").hidden = false; t.closest(".pg-them").hidden = true; dien(p); var rr = p.getBoundingClientRect(); if (rr.right > innerWidth - 8) p.style.left = (Math.max(8, innerWidth - rr.width - 8) + scrollX) + "px"; if (rr.bottom > innerHeight - 8) p.style.top = (Math.max(8, innerHeight - rr.height - 8) + scrollY) + "px"; p.querySelector(".pg-v").focus(); return; }
     if (t.closest(".pg-ph")) return;
-    var kb = t.closest(".pg-kieu button"); if (kb) { p.querySelectorAll(".pg-kieu button").forEach(function(x) { x.classList.toggle("on", x === kb); }); p._tong = null; p.querySelector(".pg-tg").value = ""; p.querySelector(".pg-gt").textContent = ""; p.querySelector(".pg-v").focus(); }
+    var kb = t.closest(".pg-kieu button"); if (kb) { p.querySelectorAll(".pg-kieu button").forEach(function(x) { x.classList.toggle("on", x === kb); }); p._tong = null; p.querySelector(".pg-tg").value = ""; xemTruoc(p); p.querySelector(".pg-v").focus(); }
   });
   document.addEventListener("submit", function(e) {
     var f = e.target.closest && e.target.closest("#popGiam .pg-f"); if (!f) return; e.preventDefault();
@@ -8987,12 +8993,13 @@ function thayIcon(goc) {
     var sua = {};
     if (tgS) Object.assign(sua, tgS.sua);
     else if (laPT) { if (n > 100) n = 100; sua[10] = n + "%"; }
-    else sua[9] = String(Number(tienTat(raw)) || tnDocTien(raw));   // "200k" "1,2tr" "1m200" "1.200.000"; gõ "200" = 200k
-    if (!tgS && sua[9] && Number(sua[9]) < 10000) { f.querySelector(".pg-gt").textContent = "⚠ chỉ có " + sua[9] + " đ, kiểm lại số 0"; f.querySelector(".pg-v").focus(); return; }
+    else sua[9] = String(docGiam(raw));   // "200k" "1,2tr" "1m200" "1.200.000"; gõ "200" = 200k
+    if (!tgS && sua[9] && Number(sua[9]) < 1000) { f.querySelector(".pg-gt").textContent = "⚠ chỉ có " + sua[9] + " đ, kiểm lại số 0"; f.querySelector(".pg-v").focus(); return; }
+    if (!tgS && sua[9] && so(r.o[19]) > 0 && Number(sua[9]) - so(r.o[7]) > so(r.o[19]) * .9) { f.querySelector(".pg-gt").textContent = "⚠ giảm " + f2(Number(sua[9])) + " đ là quá nhiều, kiểm lại số 0"; f.querySelector(".pg-v").focus(); return; }
     var cuT = so(r.o[7]), cuP = String(r.o[8] == null ? "" : r.o[8]).trim();
     if (!tgS && (sua[9] && Number(sua[9]) === cuT && (!cuP || cuP === "0" || cuP === "0%")) || !tgS && (sua[10] && parseFloat(sua[10]) === parseFloat(cuP) && !cuT)) { toast("ℹ Giảm giá đang là " + (sua[9] ? k(cuT) : cuP) + " rồi — không đổi gì. Nhập TỔNG số giảm mới (vd 20k), không phải số cộng thêm."); f.querySelector(".pg-v").focus(); return; }
     var bt = f.querySelector(".pg-luu"); bt.disabled = true; bt.textContent = "Đang lưu…";
-    api("suaDong", [r.dong, sua], function() { if (typeof ghiHoanTac === "function") ghiHoanTac(r.dong, sua); dong(); toast("✔ Đã lưu giảm giá · " + (String(r.o[9] || "").trim() || r.o[5] || "")); if (tgS) NH.soTong = { dong: r.dong, muon: p._muon, luc: Date.now() }; NH.bangLuc = 0; if (typeof lamMoiBang === "function") lamMoiBang(); else veNhap(); }, function(er) { bt.disabled = false; bt.textContent = "Lưu"; loiChung(er); });
+    api("suaDong", [r.dong, sua], function() { if (typeof ghiHoanTac === "function") ghiHoanTac(r.dong, sua); dong(); toast("✔ Đã lưu giảm giá · " + (String(r.o[9] || "").trim() || r.o[5] || "")); if (tgS) NH.soTong = { dong: r.dong, muon: p._muon, luc: Date.now() }; else if (sua[9] && so(r.o[19]) > 0) NH.soTong = { dong: r.dong, muon: so(r.o[19]) - (Number(sua[9]) - cuT), luc: Date.now() }; NH.bangLuc = 0; if (typeof lamMoiBang === "function") lamMoiBang(); else veNhap(); }, function(er) { bt.disabled = false; bt.textContent = "Lưu"; loiChung(er); });
   }, true);
   ["pointerdown", "mousedown", "touchstart", "dblclick"].forEach(function(ev) { document.addEventListener(ev, function(e) { if (e.target.closest && e.target.closest(".k5-tag")) { e.stopPropagation(); if (ev === "dblclick") e.preventDefault(); } }, true); });
   /* bàn phím điện thoại bật lên làm trang tự cuộn -> KHÔNG đóng: popup nằm theo trang. Chỉ đóng khi cuộn khung bảng bên trong, sau lúc vừa mở */
