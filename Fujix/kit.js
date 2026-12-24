@@ -11,8 +11,8 @@ function kparams(id) {
 }
 let kio = null;
 function kthumb(id) {
-  const c = canvas(136, 136); c.className = "kt"; c.l = byId[id];
-  if (thumbBase) { const k = tc[id]; if (k && k.dataset.g == gen) c.getContext("2d").drawImage(k, 0, 0); else kio.observe(c); } else { const x = c.getContext("2d"), f = full(c.l.a), A = partA(f), B = partB(f), g = x.createImageData(136, 136); for (let y = 0; y < 136; y++) for (let i = 0; i < 136; i++) { const h = hsl2rgb(200 - i * 1.25, .42, .86 - y / 190); let o = A(...h); if (B) o = B(...o); for (let j = 0; j < 3; j++) g.data[(y * 136 + i) * 4 + j] = o[j] * 255; g.data[(y * 136 + i) * 4 + 3] = 255; } x.putImageData(g, 0, 0); } return c;
+  const c = canvas(TH, TH); c.className = "kt"; c.l = byId[id];
+  if (thumbBase) { const k = tc[id]; if (k && k.dataset.g == gen) c.getContext("2d").drawImage(k, 0, 0); else kio.observe(c); } else { const x = c.getContext("2d"), f = full(c.l.a), A = partA(f), B = partB(f), g = x.createImageData(TH, TH); for (let y = 0; y < TH; y++) for (let i = 0; i < TH; i++) { const h = hsl2rgb(200 - i * 1.25, .42, .86 - y / 190); let o = A(...h); if (B) o = B(...o); for (let j = 0; j < 3; j++) g.data[(y * TH + i) * 4 + j] = o[j] * 255; g.data[(y * TH + i) * 4 + 3] = 255; } x.putImageData(g, 0, 0); } return c;
 }
 function kheart(id, after) { const h = el("button", "kh" + (fav.has(id) ? " on" : ""), ic("heart")); h.setAttribute("aria-label", L("Yêu thích")); h.setAttribute("aria-pressed", fav.has(id)); h.onclick = () => { fav.has(id) ? fav.delete(id) : fav.add(id); store.set("fav", [...fav]); after(); if (S && tab === "look") panel(true); }; return h; }
 function kdraw(keep) {
@@ -59,7 +59,7 @@ function kslots(b) {
 }
 function kfoot() {
   const f = $("#kf"); f.innerHTML = ""; const btn = (n, fn, sec) => { const q = el("button", "big" + (sec ? " sec" : "")); q.textContent = n; q.onclick = fn; f.append(q); };
-  if (K.open) { const id = K.open; btn(L("Quay lại"), () => { K.open = ""; kdraw(); $("#kb").scrollTop = K.y || 0; }, true); if (S) btn(L("Áp lên ảnh"), () => { st.look = id; st.str = 1; ensureFix(); draw(); commit(); tab = "look"; filt = "all"; panel(); kclose(); }, true); const at = Object.keys(K.plan).find(s => K.plan[s] === id); btn(at ? L("Đang ở") + " " + at : L("Gán vào máy ảnh"), () => at ? (K.open = "", K.tab = "cam", kdraw()) : kassign([id])); }
+  if (K.open) { const id = K.open; btn(L("Quay lại"), () => { K.open = ""; kdraw(); $("#kb").scrollTop = K.y || 0; }, true); if (S) btn(L("Áp lên ảnh"), () => { st.look = id; st.str = 1; ensureFix(); draw(); commit(); tab = "finn"; curveOn = rxOpen = gridOn = false; panel(); kclose(); }, true); const at = Object.keys(K.plan).find(s => K.plan[s] === id); btn(at ? L("Đang ở") + " " + at : L("Gán vào máy ảnh"), () => at ? (K.open = "", K.tab = "cam", kdraw()) : kassign([id])); }
   else if (K.tab === "all" && K.pick) btn(L("Huỷ"), () => { K.pick = null; K.tab = "cam"; kdraw(); }, true);
   else if (K.tab === "all" && K.sel.length) { btn(L("Bỏ chọn"), () => { K.sel = []; kdraw(true); }, true); btn(`${L("Gán vào máy ảnh")} (${K.sel.length})`, () => kassign([...K.sel])); } f.hidden = !f.children.length;
 }
@@ -67,4 +67,4 @@ function kclose() { K.pick = null; K.open = ""; dlg("#ky", false); }
 $("#mkit").onclick = () => { K.open = ""; K.pick = null; dlg("#ky", true); kdraw(); }; $("#kx").onclick = kclose; for (const t of $("#ktabs").children) t.onclick = () => { K.tab = t.dataset.t; K.open = ""; K.pick = null; kdraw(); };
 $("#kq").oninput = e => { K.q = e.target.value; kdraw(); };
 const klang = applyLang; applyLang = function () { klang(); $("#kq").placeholder = L("Tìm công thức"); if (!$("#ky").hidden) kdraw(true); if (!$("#an").hidden) anDraw(); };
-build(); applyLang(); start();
+

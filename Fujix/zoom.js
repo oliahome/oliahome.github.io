@@ -17,7 +17,7 @@ function hdDraw() {
   } catch (e) { console.error(e); }
 }
 function zoomUI() {
-  $("#zb").hidden = !S || bare || gopen && innerWidth < 560; if (!S) { $("#zp").hidden = true; return; } const p = Math.max(1, Math.round(realZ() * 100)); $("#zb").textContent = p + "%"; $("#zo").textContent = p + "%";
+  $("#zb").hidden = !S || bare || cmp && !hold; if (!S) { $("#zp").hidden = true; return; } const p = Math.max(1, Math.round(realZ() * 100)); $("#zb").textContent = zoom.s > 1.02 ? zoom.s.toFixed(1) + "×" : P?.cam ? "RAW" : "JPG"; $("#zb").classList.toggle("raw", !!P?.cam && zoom.s <= 1.02); $("#zo").textContent = p + "%";
   $("#zr").value = Math.log(zoom.s / Z0) / Math.log(zmax() / Z0) * 1000; for (const b of document.querySelectorAll("#zp [data-z]")) { const k = b.dataset.z, on = k === "fit" ? Math.abs(zoom.s - 1) < .001 : k === "fill" ? zoom.m === "fill" : k === "1" ? Math.abs(realZ() - 1) < .005 : areaOn; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
 }
 const zopen = o => { $("#zp").hidden = !o; $("#zb").setAttribute("aria-expanded", o); if (!o) area(false); else zoomUI(); };
