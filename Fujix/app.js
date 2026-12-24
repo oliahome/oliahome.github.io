@@ -209,7 +209,8 @@ function crop() { zoom = { s: 1, x: 0, y: 0 }; rebase(); commit(); }
 const pts = new Map(); let g0 = null, ht = 0, tap = 0;
 const stage = $("#stage"), rel = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 stage.addEventListener("pointerdown", e => {
-  if (!S || e.target.closest("button")) return; try { stage.setPointerCapture(e.pointerId); } catch { } pts.set(e.pointerId, rel(e)); clearTimeout(ht);
+  if (!S || e.target.closest("button")) return; if (e.isPrimary) pts.clear(); else if (pts.size > 1) return;      // ngón thứ ba lúc đang chụm: bỏ qua, ảnh không giật
+  try { stage.setPointerCapture(e.pointerId); } catch { } pts.set(e.pointerId, rel(e)); clearTimeout(ht);
   const [x, y] = rel(e);
   if (pts.size === 2) { hold = false; const [a, b] = [...pts.values()]; g0 = { k: "pinch", d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: { ...zoom }, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; draw(); return; }
   const near = Math.abs(x - box.x - split * box.w) < 44; g0 = { k: cmp && (zoom.s <= 1 || near) ? "split" : box.w > box.W + 1 || box.h > box.H + 1 ? "pan" : tab === "crop" ? "crop" : "none", x, y, z: { ...zoom }, c: { ...st.c }, s: split, mv: false, t: Date.now() };
@@ -334,8 +335,15 @@ $("#gp").onclick = () => $("#gfile").click(); $("#gfile").onchange = async () =>
 };
 $("#gr").onclick = () => { gref = null; $("#gr").hidden = true; };
 function gsend(ask) {
-  if (gbusy || !S) return false; if (!gref && (Object.values(KTS).some(k => ask === k[0] || ask === L(k[0])) || !lwhy(Ask(ask)) && Object.values(lkt(ask)[0]).includes(0))) { gsay("me", ask); glocal(ask, ""); return true; } if (!G.key || !navigator.onLine) { if (gref) { if (!G.key) gkey(true); else toast("Không có mạng"); return false; } gsay("me", ask); glocal(ask, L(G.key ? "Không có mạng, làm bằng kỹ năng trong máy" : "Chưa kết nối Gemini, làm bằng kỹ năng trong máy")); return true; }
-  const ref = gref, g = gen; gref = null; $("#gr").hidden = true; gbusy = true; $("#gs").disabled = true; $("#gb").classList.add("work"); gsay("me", ask); const w = gsay("ai wait", L("Gemini đang xem ảnh…")), say = t => { w.textContent = t; };
+  if (gbusy || !S) return false; let mine = true;
+  if (!gref && !lwhy(Ask(ask))) {      // hai kỹ thuật từ clip nằm trong máy: chỉ nói về chúng thì làm ngay; có tắt hay bớt kèm việc khác thì làm phần đó trước, còn lại mới gửi đi
+    const r = lkt(ask, st.u.kt), on = st.u.kt || {}; if (r.any && (lbare(r.rest) || r.kept || Object.keys(r.on).some(k => !r.on[k] || on[k]))) {
+      gsay("me", ask); if (lbare(r.rest) || !G.key || !navigator.onLine) { glocal(ask, ""); return true; }
+      const [s, say, mild] = lktDo(st, r); if (JSON.stringify(s) !== JSON.stringify(st)) { st = s; draw(); commit(); panel(true); } if (say) gsay("ai", say + "."); mine = false; ask = r.rest.replace(/^[\s,;.]+|[\s,;]+$/g, "").replace(/(\s*,\s*)+/g, ", ") + (mild ? ", " + L("bớt màu") : "");
+    }
+  }
+  if (!G.key || !navigator.onLine) { if (gref) { if (!G.key) gkey(true); else toast("Không có mạng"); return false; } gsay("me", ask); glocal(ask, L(G.key ? "Không có mạng, làm bằng kỹ năng trong máy" : "Chưa kết nối Gemini, làm bằng kỹ năng trong máy")); return true; }
+  const ref = gref, g = gen; gref = null; $("#gr").hidden = true; gbusy = true; $("#gs").disabled = true; $("#gb").classList.add("work"); if (mine) gsay("me", ask); const w = gsay("ai wait", L("Gemini đang xem ảnh…")), say = t => { w.textContent = t; };
   (async () => {
     const before = copy(st), jpg = gsnap(before, 1024); const p = await G.ask(gprompt(ask, before, gpast.slice(-4), ref), ref ? [jpg, ref] : [jpg]); if (g !== gen) return;
     let reply = String(p.reply || ""), s = gguard(ktFit(gapply(p, before), before), before), moved = JSON.stringify(s) !== JSON.stringify(before);
@@ -357,7 +365,7 @@ function glocal(ask, why) {            // chỉnh ngay trên máy, không gửi 
     if (goal) { parts[goal] = ask; for (const k of ["tone", "skin"]) if (parts[k]) { const r = lrun(parts[k], s); s = r[0]; if (k === goal) [, say, todo] = r; } gtone = { before: copy(before), parts, out: gkeyOf(s) }; }
     else { [s, say, todo] = lrun(ask, a); gtone = null; }
     if (on && gkeyOf(s) === gkeyOf(a)) { panel(true); gsay("ai", L("Ảnh đã đúng kiểu này rồi."), why); gpast.push(ask); return; }
-    const c = st.c, er = st.er, moved = JSON.stringify(s.u) !== JSON.stringify(a.u) || s.look !== a.look; if (moved) { st = copy(s); st.c = c; st.er = er; draw(); commit(); } panel(true); for (const d of todo) gdo(d); gsay("ai", say, [moved ? gchanges(a, s) : "", why].filter(Boolean).join(" · ")); gpast.push(ask); }
+    const c = st.c, er = st.er, moved = JSON.stringify(s.u) !== JSON.stringify(a.u) || s.look !== a.look; if (moved) { st = copy(s); st.c = c; st.er = er; draw(); commit(); } panel(true); for (const d of todo) gdo(d); gsay("ai", say, [moved ? gchanges(a, s).split(" · ").filter(x => !say.includes(x)).join(" · ") : "", why].filter(Boolean).join(" · ")); gpast.push(ask); }
   catch (e) { console.error(e); gsay("ai err", L("Chưa làm được, bạn thử lại")); }
 }
 function gdo(d) {

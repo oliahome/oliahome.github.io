@@ -46,7 +46,8 @@ function tonePoints(a) {
   const g = Math.pow(2, Math.max(0, a.exposure) / 2.2);
   if (g <= 1.0001) return [X, Y];
   const cv = v => { if (v <= X[0]) return Y[0]; for (let i = 1; i < 5; i++) if (v <= X[i]) return Y[i - 1] + (v - X[i - 1]) / Math.max(1e-6, X[i] - X[i - 1]) * (Y[i] - Y[i - 1]); return Y[4]; };
-  const sh = v => v <= .78 ? v : .78 + .22 * (1 - Math.exp(-(v - .78) / .22));
+  // liền mạch với ảnh gốc khi phơi sáng gần 0; bản cũ kéo trắng từ 1 xuống .92 ngay ở +.01 EV làm ảnh bệt (cùng công thức với Renderer.swift)
+  const k = .78, m = (g - k) / (1 - k), top = 1 - .03 * Math.min(1, a.exposure), sh = v => { if (v <= k) return v; const u = Math.min(1, (v - k) / (g - k)); return k + (top - k) * m * u / (1 + (m - 1) * u); };
   return [xs, xs.map(x => clamp(cv(sh(x * g))))];
 }
 // đường cong bậc ba tự nhiên qua 5 điểm (giống CIToneCurve), bảng 1025 mức

@@ -19,6 +19,7 @@ const LRULE = [
   [["tối hơn", "tối xuống", "giảm sáng", "làm tối", "darker"], { exposure: -.3, highlights: -14 }, "hạ sáng"],
   [["cháy sáng", "bị cháy", "không cháy", "cứu sáng", "vùng sáng", "highlight", "highlights", "mất chi tiết mây"], { highlights: -38, whites: -8 }, "lấy lại vùng sáng", 1],
   [["vùng tối", "bóng đổ", "ngược sáng", "shadow", "shadows", "backlit"], { shadows: 34, blacks: 4, highlights: -14 }, "mở vùng tối", 1],
+  [["cân sáng", "auto light", "balance light", "balance the light", "balance exposure", "balance the exposure"], { shadows: 1 }, "cân sáng tối", 1],
   [["ấm hơn", "ấm lên", "thêm ấm", "ấm vàng", "warmer"], { temp: 16 }, "ấm hơn"],
   [["lạnh hơn", "mát hơn", "bớt vàng", "bớt ấm", "cooler", "ám vàng", "bị vàng"], { temp: -14 }, "mát hơn", 1],
   [["bớt hồng", "ám hồng", "ám tím", "bị hồng"], { tint: -10 }, "bớt hồng", 1],
@@ -39,9 +40,9 @@ const LRULE = [
 ];
 const lfold = s => s.toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/\p{M}/gu, "").normalize("NFC");
 /// Câu có dấu thì so đúng dấu ("ấm" khác "ám"); câu gõ không dấu thì so không dấu.
-function Ask(s) {
-  let t = s.toLowerCase().normalize("NFC"); for (const [a, b] of [["òa", "oà"], ["óa", "oá"], ["ỏa", "oả"], ["ọa", "oạ"], ["õa", "oã"], ["òe", "oè"], ["óe", "oé"], ["úy", "uý"], ["ùy", "uỳ"], ["ủy", "uỷ"]]) t = t.split(a).join(b);
-  const plain = lfold(t) === t, f = w => plain ? lfold(w) : w;
+function Ask(s, bare) {
+  let t = s.toLowerCase().normalize("NFC").replace(/[\u2018\u2019]/g, "'"); for (const [a, b] of [["òa", "oà"], ["óa", "oá"], ["ỏa", "oả"], ["ọa", "oạ"], ["õa", "oã"], ["òe", "oè"], ["óe", "oé"], ["úy", "uý"], ["ùy", "uỳ"], ["ủy", "uỷ"]]) t = t.split(a).join(b);
+  const plain = bare ?? lfold(t) === t, f = w => plain ? lfold(w) : w;
   const at = w => { const m = new RegExp("(^|[^\\p{L}\\p{N}])" + f(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\p{N}])", "u").exec(t); return m ? m.index + m[1].length : -1; };
   const first = l => { for (const w of l) { const i = at(w); if (i >= 0) return i; } return -1; };
   return { t, plain, f, first, any: l => first(l) >= 0, neg: i => { const p = t.slice(Math.max(0, i - 22), i); return ["bớt", "giảm", "đừng", "không", "đừng làm kiểu", "không phải kiểu", "đừng làm", "less", "no", "not"].some(w => p.endsWith(f(w) + " ")); } };
@@ -110,10 +111,51 @@ function lkeep(s0, s, vivid) {
   }
   if (u.mono > .5) return o;             // đen trắng thì không còn da hay màu gắt để giữ
   const top = Math.max(vivid ? .13 : .1, see(raw) * (vivid ? 1.25 : 1.1), see(s0)); for (let i = 0; i < 14 && see(o) > top; i++) { if (u.vibrance > 0) u.vibrance = Math.max(0, u.vibrance - 6); u.saturation = Math.max(-45, u.saturation - 4); }
-  if (S1) for (let i = 0; i < 6 && u.hsl[1][1] < 24; i++) { const f = face(o); if (Math.hypot(f.a, f.b) > .044) break; u.hsl[1][1] = Math.min(24, u.hsl[1][1] + 5); }
+  // da giữ ít nhất bốn phần năm độ đậm của ảnh chưa chỉnh (tới mức đẹp .056), không đậm hơn trước lệnh
+  const pale = x => { const f = face(x); return Math.hypot(f.a, f.b); }, c0 = S1 ? pale(s0) : 0, fair = S1 ? Math.min(c0 - .0005, Math.max(.044, Math.min(.056, pale(raw) * .8))) : 0;
+  if (S1) for (let i = 0; i < 9 && u.hsl[1][1] < 24 && pale(o) < fair; i++) u.hsl[1][1] = Math.min(24, u.hsl[1][1] + 4);
   // da vẫn nhạt hơn mức đẹp thì đi ngắn lại, không đi tiếp cho tới khi tái
-  if (!S1 || vivid) return o; const pale = x => { const f = face(x); return Math.hypot(f.a, f.b); }, c0 = pale(s0), need = Math.min(.044, c0 - .0005); if (c0 < .02 || pale(o) >= need) return o;
+  if (!S1 || vivid) return o; const need = Math.min(.044, c0 - .0005); if (c0 < .02 || pale(o) >= need) return o;
   let best = o, bc = pale(o); for (let t = .8; t > .1; t -= .2) { const x = lmix(s0, o, t), c = pale(x); if (c > bc) { best = x; bc = c; } if (c >= need) break; } return best;
+}
+/// Cân sáng như app: đo chỗ cháy, chỗ tối bí và độ sáng giữa ảnh rồi chỉ chỉnh đúng phần đó. Trả phần cộng thêm cho các thanh; {} là ảnh vốn đã cân.
+function lbal(s0, amt) {
+  const n = P.n, d = {}, S1 = skinRef(P), at = () => { const s = copy(s0); for (const k in d) s.u[k] = k === "exposure" ? s.u[k] + d[k] : clamp(s.u[k] + d[k], -100, 100); return s; }, face = s => ktSee(smartRender(S1, gfinal(s))).mean, see = s => {
+    const o = smartRender(P, gfinal(s)), y = new Float32Array(n); let hi = 0, lo = 0;
+    for (let i = 0; i < n; i++) { const r = o[i * 3], g = o[i * 3 + 1], b = o[i * 3 + 2], v = y[i] = .2126 * r + .7152 * g + .0722 * b; if (v > .8 && (r > .98) + (g > .98) + (b > .98) > 1) hi++; if (v < .025) lo++; }
+    y.sort(); const q = t => y[Math.min(n - 1, n * t | 0)]; return { hi: hi / n * 100, lo: lo / n * 100, mid: q(.5), q90: q(.9), q97: q(.97), split: q(.8) - q(.2) };
+  };
+  const m = see(s0), dark = clamp((.3 - m.mid) / .2);
+  if (m.hi >= .4) { d.highlights = -Math.min(60, 18 + m.hi * 9); d.whites = -Math.min(30, m.hi * 4); } else if (m.q90 < .72) d.whites = Math.min(20, (.8 - m.q90) * 120);
+  if (m.lo > 1.5) { d.shadows = 12 + m.lo * 2.5; if (m.lo > 8) d.blacks = m.lo * .6; }
+  if (m.hi >= .4 && m.lo > 1.5) d.contrast = -6;
+  if (m.hi >= .4 && m.mid < .32) d.exposure = Math.min(.35, (.4 - m.mid) * 1.5);
+  if (m.mid < .2) {                      // ảnh thiếu sáng: nâng phơi sáng tới khi vùng sáng hết chỗ, phần còn lại mở vùng tối
+    d.exposure = Math.max(d.exposure || 0, Math.min(.8, Math.max(.1, Math.log2(.9 / Math.max(.05, m.q97)) * 1.6), Math.log2(.24 / Math.max(.03, m.mid)) * .6));
+    d.shadows = Math.max(d.shadows || 0, 38); d.blacks = Math.max(d.blacks || 0, 8); d.highlights = Math.min(d.highlights || 0, -30); d.contrast = -8; d.vibrance = -6;
+  }
+  if (d.shadows) d.shadows = Math.min(d.shadows, 18 + 24 * dark); if (d.blacks) d.blacks = Math.min(d.blacks, 5 * dark);
+  for (const k in d) if (Math.abs(d[k] *= amt) < .02) delete d[k];
+  if (!Object.keys(d).length) return d;
+  // mặt (không có mặt thì giữa ảnh) đủ sáng là dừng
+  const key = s => S1 ? face(s) : ktSee(smartRender(P, gfinal(s))).q(.5), k0 = key(s0), lit = k0 + clamp((.78 - k0) * .62, .005, .18);
+  if (S1) for (let i = 0; i < 24 && key(at()) > lit; i++) { if (d.exposure > 0) d.exposure = Math.max(0, d.exposure - .08); else if (d.whites > 4) d.whites -= 5; else if (d.shadows > 4) d.shadows -= 5; else break; }
+  // cứu vùng cháy không được làm mặt hay giữa ảnh tối đi: bù chút phơi sáng, chưa đủ thì bớt cứu
+  if (d.highlights < 0) {
+    const h = d.highlights, w = Math.min(0, d.whites || 0), e = d.exposure || 0, cap = Math.max(1, m.hi);
+    find: for (const t of [1, .8, .6, .45, .3, .15, 0]) for (let i = 0; i < 6; i++) {
+      d.highlights = h * t; if (w) d.whites = w * t; d.exposure = e + i * .05; const s = at(), r = see(s);
+      if (r.hi > cap) break; if (key(s) >= k0 - .004 && r.split >= m.split * .95) break find; if (!t && i > 4) d.exposure = e;
+    }
+  }
+  // vẫn cháy thì kéo đỉnh xuống từng nấc; ảnh không được bệt: độ tách sáng tối còn ít nhất 95%
+  for (let i = 0; i < 5 && see(at()).hi > 1; i++) d.whites = (d.whites || 0) - 9;
+  const top = Math.max(1, see(at()).hi); let now = see(at()).split;
+  if (dark < 1) for (const [k, back] of [["contrast", 1], ["whites", 1], ["shadows", .7 * (1 - dark)]]) {
+    const all = d[k]; if (now >= m.split * .95 || !(k === "shadows" ? all > 0 : all < 0)) continue;
+    for (let i = 1; i < 5; i++) { const was = d[k]; d[k] = all * (1 - back * i / 4); const r = see(at()); if (r.hi > top || r.split <= now) { d[k] = was; break; } now = r.split; if (now >= m.split * .95) break; }
+  }
+  for (const k in d) if (Math.abs(d[k]) < .02) delete d[k]; return d;
 }
 /// Đi t phần đường từ s0 tới s (chỉ các thanh, không đụng bộ lọc hay kỹ thuật).
 function lmix(s0, s, t) {
@@ -125,34 +167,98 @@ const LKT = {
   ruc: ["dịu màu", "bớt rực rỡ", "bớt rực", "giảm rực", "giảm màu rực", "đỡ rực", "hết rực", "trị rực", "trị màu rực", "khử rực", "khử màu rực", "quá rực", "rực rỡ quá", "rực quá", "bị rực", "sặc sỡ", "calm color", "calm colour", "calmer color", "calmer colour", "less vivid", "too vivid"],
   han: ["hàn ấm", "hàn quốc", "kiểu hàn", "phong cách hàn", "style hàn", "korean warm", "korean style", "korean"],
 };
-const LBAD = ["quá rực", "rực rỡ quá", "rực quá", "bị rực", "sặc sỡ", "too vivid"], LSOFT = ["nhẹ", "nhẹ nhàng", "hơi", "chút", "một tí", "slightly", "a bit"], lsoft = q => q.plain ? LSOFT.slice(1) : LSOFT;      // LBAD tả lỗi: "đừng quá rực" cũng là muốn dịu xuống
-const LOFF = ["không", "đừng", "bỏ", "tắt", "gỡ", "xoá", "huỷ", "khỏi", "thôi", "not", "no", "don't", "dont", "without", "remove", "turn off", "disable", "stop"];
-const LFILL = ["kỹ thuật", "kĩ thuật", "phong cách", "phải", "cần", "muốn", "nên", "làm", "dùng", "áp", "theo", "kiểu", "cái", "nút", "lớp", "phần", "the", "any", "use", "using", "apply", "make", "want", "need", "it", "a", "this", "that"];
-/// Câu hỏi thì trả lời, không chỉnh ảnh: "vì sao…", "có nên… không?", "is it too vivid?".
-const lwhy = q => q.any(["vì sao", "tại sao", "là gì", "giải thích", "thế nào", "phân tích", "why", "explain", "what is"]) || (q.plain ? /(^|\s)co\s(?!the\s)[^,.;!]*\skhong\s*\??\s*$|^(is|are|does|should|was)\s/ : /(^|\s)có\s(?!thể\s)[^,.;!]*\skhông\s*\??\s*$/).test(q.t);
-/// Tách hai kỹ thuật từ clip ra khỏi câu: [{ tên: độ mạnh, 0 là tắt }, phần lời còn lại]. Phủ định chỉ tính khi đứng sát tên kỹ thuật, trong cùng một vế.
-function lkt(ask) {
-  const on = {}, SEP = /[,;.!?\n]|(?:^|\s)(?:và|va|rồi|roi|nhưng|nhung|and|then|but)(?=\s)/gu; let t = Ask(ask).t;
-  for (const k in LKT) for (const x of LKT[k]) for (let q = Ask(t), i; (i = q.first([x])) >= 0; q = Ask(t)) {
-    let a = 0, b = t.length; const j = i + x.length; for (const m of t.matchAll(SEP)) { const e = m.index + m[0].length; if (e <= i) a = e; else if (m.index >= j) { b = m.index; break; } }
-    const pre = t.slice(a, i), post = t.slice(j, b), ends = (w, l) => l.find(v => (" " + w).endsWith(" " + q.f(v))); let w = pre.trimEnd(); for (let n = 0, y; n < 4 && (y = ends(w, LFILL)); n++) w = w.slice(0, w.length - y.length).trimEnd();
-    const no = ends(w, LOFF), off = !LBAD.includes(x) && (no && !(no === "gỡ" && q.plain && /^[a-z ]+$/.test(x)) || /^\s*(thi\s+)?(tat|bo|go|xoa|off)(\s+(di|nhe|nha|luon|giup|gium))*\s*$/.test(lfold(post)));
-    let c = pre + " , " + post; const S0 = lsoft(q), soft = Ask(c).any(S0); for (const y of S0) for (let n; (n = Ask(c).first([y])) >= 0;) c = c.slice(0, n) + c.slice(n + y.length);
-    on[k] = off ? on[k] || 0 : soft ? .6 : 1; t = t.slice(0, a) + c + t.slice(b);
+const LBAD = ["quá rực", "rực rỡ quá", "rực quá", "bị rực", "sặc sỡ", "too vivid"], LSOFT = ["nhẹ nhàng", "nhẹ", "hơi", "một chút", "chút xíu", "chút", "một tí", "một ít", "vừa phải", "vừa thôi", "vừa vừa", "tí xíu", "xíu", "tí", "slightly", "a bit", "a little"], lsoft = q => q.plain ? LSOFT.filter(w => w !== "nhẹ" && w !== "tí") : LSOFT;      // LBAD tả lỗi: "đừng quá rực" cũng là muốn dịu xuống
+// lời đứng sát trước tên kỹ thuật: tắt, phủ định, bớt, tăng; LDO là động từ (nói rõ là muốn dùng), LFILL là lời đệm bỏ qua được
+const LOFF = ["bỏ", "tắt", "gỡ", "xoá", "huỷ", "ngừng", "thôi", "remove", "turn off", "disable", "stop", "delete", "hoàn tác", "undo", "ngưng", "dừng", "dẹp", "ẩn", "cancel", "hide", "thay vì", "thay cho", "instead of", "rather than", "no more", "no longer", "trước khi", "before"], loff = q => q.plain ? LOFF.filter(w => !["dừng", "dẹp", "ẩn"].includes(w)) : LOFF, LNOT = ["chưa cần", "chưa nên", "chưa muốn", "không", "đừng", "khỏi", "chớ", "ko", "hông", "k", "not", "don't", "dont", "without", "never", "no"], lnot = q => q.plain ? LNOT.filter(w => w !== "chớ" && w !== "hông") : LNOT;      // không dấu thì "cho" là "cho", "hong" là "hồng"
+const LLESS = ["bớt", "giảm", "hạ", "less", "reduce", "turn down", "tone down", "too much", "not too", "not so", "too"], LMORE = ["tăng", "thêm", "chưa đủ", "không đủ", "more", "increase", "turn up"], LDO = ["chuyển sang", "đổi sang", "chuyển qua", "đổi qua", "chuyển thành", "đổi thành", "switch to", "change to", "turn into", "làm", "dùng", "áp", "áp dụng", "sử dụng", "bật", "chọn", "lấy", "cho", "để", "giữ", "use", "using", "apply", "make", "add", "enable", "turn on", "keep", "want"];
+const LFILL = [...LDO, "kỹ thuật", "kĩ thuật", "phong cách", "phải", "cần", "muốn", "nên", "thích", "có", "lại", "theo", "kiểu", "cái", "nút", "lớp", "phần", "chế độ", "hiệu ứng", "bộ lọc", "màu", "tông", "hết", "luôn", "giúp", "giùm", "dùm", "hộ", "của", "mức", "độ đậm", "độ mạnh", "độ", "mình", "cả", "the", "any", "need", "like", "it", "a", "this", "that"];
+const LNO = "không|ko|chẳng|don't|dont|do not|never", LAUX = "(?:bao giờ|được|có|cần|phải|nên|tự|ever)", lmid = more => "(?:\\s+(?:ảnh|hình|tấm|bức|cái|nó|cả|hết|của|tôi|mình|em|cho|màu|tông|da|trông|nhìn|sang|qua|thành|theo|về|kiểu|giống|phong cách|the|my|photo|picture|image|look|into|to" + more + "))*", LMID = lmid("|này|đó|this|that|it");
+// tên phần sáng, màu: con số hay "một chút" đứng cạnh là của nó, không phải của kỹ thuật; không dấu thì "toi", "sang" thường là "tôi", "sang"
+const ltone = q => "(?:" + (q.plain ? "sáng|tối(?=\\s+(?:quá|lại|hơn|đi|xuống|bớt))" : "sáng|tối|đỏ|mờ") + "|tương phản|ấm|lạnh|nét|mịn|hạt|bão hoà|bóng|tươi|vàng|hồng|xanh|bright(?:er|ness)?|dark(?:er)?|warm(?:er|th)?|cool(?:er)?|sharp(?:er)?|exposure|contrast|shadows?|highlights?|saturation)", lto = (q, s) => q.plain ? s.replace(/(^|\s)(doi|chuyen) sang(?=\s|$)/g, "$1$2 -") : s;      // không dùng lookbehind: Safari trước 16.4 không đọc được
+/// Lời còn lại chỉ là tiếng đệm ("giúp mình nhé") thì coi như không còn ý nào khác.
+const LPART = new Set("va roi nhung ma thi and then but or nhe nha di giup gium dum ho minh cho toi em ban please the this that photo picture image anh nay lam nua luon thoi len xuong lai a i it to style effect with in of on voi theo kieu nhi oi duoc khong ko no can the co dau xau qua ky ghe do turn make could you want just hay hoac cung ca go".split(" "));
+// chữ có dấu thì phải đúng dấu ("tối quá" không phải tiếng đệm "tôi"); gõ không dấu thì "toi qua", "do qua", "it lai" là tối, đỏ, ít
+const LMARK = new Set("và rồi nhưng mà thì nhé nhẹ đi giúp giùm dùm hộ mình tôi tới bạn ảnh này làm nữa luôn thôi lên xuống lại với kiểu nhỉ ơi ạ à á được không nó cần thể thế có đâu xấu quá kỳ kì ghê đó hoặc cũng cùng cả".split(" ")), LDARK = { test: x => { const r = /(^|[^\p{L}])(?:toi|do|it) (?:qua|lai|di|xuong|hon|bot)(?!\p{L})/gu; for (let m; (m = r.exec(x));) { const a = x.slice(0, m.index + m[1].length); if (!/(?:giup|gium) $/.test(a) && !(/cho $/.test(a) && !/lam cho $/.test(a))) return true; } return false; } };
+const lbare = s => { const x = s.toLowerCase().normalize("NFC"); return !LDARK.test(x) && x.split(/[^\p{L}\p{N}]+/u).every(w => !w || (lfold(w) === w ? LPART : LMARK).has(w)); };
+/// Phần lời chưa hiểu, để nói lại cho người dùng; chỉ lẻ một tiếng lạ thì bỏ qua.
+const lodd = s => { const x = s.replace(/[\s,;.!?]+/g, " ").trim(), j = "(?:và|va|rồi|roi|nhưng|nhung|and|then|but)"; if (x.split(" ").filter(w => !lbare(w)).length < 2) return ""; const y = x.replace(new RegExp("^(?:" + j + " )+|(?: " + j + ")+$", "g"), ""); return y.length > 60 ? y.slice(0, 58).trimEnd() + "…" : y; };
+/// Câu hỏi thì trả lời, không chỉnh ảnh: "vì sao…", "có nên… không?", "is it too vivid?". "Làm ảnh có khối được không" là câu nhờ.
+const lwhy = q => q.any(["vì sao", "tại sao", "là gì", "giải thích", "thế nào", "phân tích", "why", "explain", "what is"]) || /^(is|are|does|should|was) (it|this|that|the|there|these|those|my|i|we)\s/.test(q.t)
+  || !/(^|\s)(được|duoc|đc|dc)\s+(không|khong|ko|k)[\s?.!]*$|(^|\s)(có thể|co the)\s/.test(q.t) && (q.plain ? /(^|\s)co\s[^,.;!]*\skhong\s*\??\s*$/ : /(^|\s)có\s[^,.;!]*\skhông\s*\??\s*$/).test(q.t);
+/// Bỏ các cụm trong `l` ra khỏi lời.
+const lwipe = (s, l, q) => { for (const y of l) for (let n; (n = Ask(s, q.plain).first([y])) >= 0;) s = s.slice(0, n) + " " + s.slice(n + q.f(y).length); return s; };
+/// Tách hai kỹ thuật từ clip ra khỏi câu: { on: { tên: độ mạnh, 0 là tắt }, rest: phần lời còn lại, less: xin "bớt rực", kept: có câu dặn giữ nguyên }. `cur`: kỹ thuật đang bật.
+function lkt(ask, cur = {}) {
+  const q = Ask(ask), on = {}, seen = {}, hits = [], cuts = [], R = s => new RegExp(q.f(s), "u"), ends = (w, l) => l.find(v => (" " + w).endsWith(" " + q.f(v))), drop = (w, v) => w.slice(0, w.length - q.f(v).length).trimEnd();
+  let u = q.t, less = false, kept = false, prev = null;
+  for (const k in LKT) for (const x of LKT[k]) for (let i; (i = Ask(u, q.plain).first([x])) >= 0;) { const j = i + q.f(x).length; hits.push({ k, x, i, j }); u = u.slice(0, i) + "\u0001".repeat(j - i) + u.slice(j); }
+  const seps = [...u.matchAll(/[,;.!?\n]|(?:^|\s)(?:và|va|rồi|roi|nhưng|nhung|and|then|but)(?=\s)/gu)].map(m => [m.index, m.index + m[0].length]);
+  for (const h of hits.sort((x, y) => x.i - y.i)) {
+    let a = 0, b = u.length; for (const [p, e] of seps) if (e <= h.i) a = e; else if (p >= h.j) { b = p; const c = (seps.find(s => s[0] >= e) || [u.length])[0], z = lwipe(u.slice(e, c), lsoft(q), q); if (z !== u.slice(e, c) && lbare(z)) b = c; break; }      // "hàn ấm, nhẹ thôi"
+    const { k, x } = h, bad = LBAD.includes(x), eng = /^[a-z ]+$/.test(x), had = cur[k], v0 = had?.v ?? 1, not = lnot(q), fill = [...(q.plain && had ? [] : ["tất cả"]), ...LFILL].filter(w => !q.plain || w !== "độ"), TONE = ltone(q), softs = []; let w = u.slice(a, h.i).trimEnd(), to = h.j, sign = "", verb = false;
+    for (let c = u.slice(a, b), l = lsoft(q), k = 0; k < l.length; k++) for (let n; (n = Ask(c, q.plain).first([l[k]])) >= 0;) {      // "hàn ấm sáng hơn chút", "hàn ấm hơi tối": lời nhẹ của phần sáng
+      const p = a + n, e = p + q.f(l[k]).length; c = c.slice(0, n) + "\u0001".repeat(e - p) + c.slice(e - a);
+      if (!R("(?:^|\\s)" + TONE + "(?=\\s|$)").test(lto(q, p < h.i ? u.slice(e, h.i) : u.slice(h.j, p))) && !R("(?:^|\\s)" + TONE + "(?:\\s+(?:hơn|lên|lại|đi|xuống|thêm|nữa))*\\s*$").test(lto(q, u.slice(a, p))) && !(["hơi", "slightly", "a bit", "a little"].includes(l[k]) && R("^\\s+" + TONE + "(?=\\s|$|[,;.!?])").test(u.slice(e)))) softs.push([p, e]);
+    }
+    const soft = softs.length > 0;
+    const half = q.plain ? "một\\s+nửa|half" : "(?:một\\s+)?nửa|half"; let pc = R("^\\s*((?:(?:giảm|bớt|hạ|tăng|nâng|thêm|đi|ở|mức|khoảng|tầm|cỡ|chừng|còn|xuống|lên|tới|đến|về|sang|thành|at|to)\\s+)*)(?:(\\d{1,3})\\s*(?:%|phần trăm|percent)|(\\d{2,3})(?=\\s*(?:$|[,;.!?\n]))|" + half + ")").exec(u.slice(h.j)), pre = pc && ((pc[2] = pc[2] || pc[3]), pc[1]), way = pre && R("(?:ở|mức|còn|xuống|lên|tới|đến|về|sang|thành|at|to)\\s").test(pre), pn = pc && h.j + pc[0].length, pv = !pre ? "" : R("(?:^|\\s)(?:giảm|bớt|hạ)\\s").test(pre) ? "less" : R("(?:^|\\s)(?:tăng|nâng)\\s").test(pre) ? "more" : "";      // "hàn ấm 50%", "giảm hàn ấm xuống 30%", "50% hàn ấm"
+    if (!pc && (pc = R("(?:^|\\s)()(?:(\\d{1,3})\\s*(?:%|phần trăm|percent)|" + half + ")$").exec(w))) { const z = w.slice(0, pc.index).trimEnd(); if (R("(?:^|\\s)" + TONE + "$").test(lto(q, z))) pc = null; else w = z; }
+    if (!bad) {      // "đổi hàn ấm sang dịu màu", "dùng dịu màu thay hàn ấm": cái bị thay thì tắt; "đừng đổi hàn ấm", "đừng làm mất hàn ấm": giữ nguyên
+      const sw = R("^\\s+(?:bằng|sang|qua|thành|with|by|to|into)\\s+(?:[^\\s,;.!?\u0001]+\\s+){0,2}(?=\u0001)").exec(u.slice(h.j)), cut = m => { w = w.slice(0, m.index).trimEnd(); if (sw) { to = h.j + sw[0].length; h.swap = true; h.far = sign === "keep" ? to : 0; } }; let m;
+      if (prev && prev.far && prev.far === h.i) sign = "keep";
+      else if ((had || sw) && (m = R("(?:^|\\s)(?:đừng|không|ko|khỏi|chớ|don't|dont|do not|never)(?:\\s+(?:" + LAUX + "|làm|cho|để))*\\s+(?:mất|đổi|thay|thay đổi|chuyển|động|đụng|chạm|touch|change|switch|replace|lose)(?:\\s+(?:vào|tới|đến|từ|cái|lớp|phần|màu|kiểu|the|my|from))*$").exec(w))) { sign = "keep"; cut(m); }
+      else if ((m = R(sw ? "(?:^|\\s)(?:thay|(?:đổi|chuyển|replace|change|switch)(?:\\s+(?:từ|from))?)(?:\\s+(?:cái|lớp|phần|màu|kiểu|tông|the|my))*$" : "\u0001\\s+thay$").exec(w))) { sign = "off"; if (!sw) m.index++; cut(m); }
+    }
+    for (let n = 0; n < 7 && !sign; n++) {
+      const o = [[loff(q), "off"], [LLESS, "less"], [LMORE, "more"]].map(([l, s]) => [ends(w, l), s]).find(o => o[0] && !(o[0] === "gỡ" && q.plain && eng) && !(o[0] === "thôi" && (!had || ends(drop(w, o[0]), lsoft(q)))) && !(["trước khi", "before"].includes(o[0]) && !(had && (!drop(w, o[0]) || ends(drop(w, o[0]), ["về", "lại", "như", "lúc", "hồi", "ảnh", "to"])))));      // "go korean" không phải "gỡ"
+      if (o) {      // "đừng tắt", "không cần bỏ": giữ nguyên
+        let z = drop(w, o[0]), no; for (let g = 0, y; g < 4 && !(no = ends(z, not)) && (y = ends(z, fill)); g++) z = drop(z, y);
+        sign = !no ? o[1] : o[0].startsWith("too") ? "less" : "keep"; w = no ? drop(z, no) : drop(w, o[0]); break;
+      }
+      const no = ends(w, not); if (no && !(no === "no" && !eng) && !(no === "đừng" && q.plain && !verb && !(had && R("^\\s+nữa(?=\\s|$|[,;.!?])").test(u.slice(h.j))))) { sign = "off"; w = drop(w, no); break; }      // không dấu thì "dung" đứng một mình là "dùng", "lam cho no" là "nó"
+      const y = ends(w, fill); if (y) { if (LDO.includes(y)) verb = true; w = drop(w, y); continue; }
+      const m = ends(w, lsoft(q)), z = m && drop(w, m); if (!m || !ends(z, LLESS) && !ends(z, LMORE)) break; w = z;      // "tăng nhẹ", "giảm một chút"
+    }
+    // lời phủ định đứng xa tên: "đừng chỉnh kiểu hàn", "không được dùng hàn ấm", "don't make the photo korean"
+    if (!sign && !bad) { const m = R("(?:^|\\s)(?:" + (q.plain ? "" : "đừng|chớ|") + LNO + ")(?:\\s+" + LAUX + ")*$" + (verb ? "" : "|(?:^|\\s)(?:đừng|" + LNO + ")\\s+(?:" + LAUX + "\\s+)*(?:(?:(?:thích|muốn|want|like)\\s+(?:to\\s+)?)?(?:(?:chỉnh|làm|xài|áp|bật|cho|để|biến|make|go|turn|use|apply)" + LMID + "|(?:đổi|chuyển|change|switch)" + LMID + "\\s+(?:sang|qua|thành|theo|về|to|into)" + LMID + ")|(?:thích|muốn|want|like)" + lmid("") + ")$")).exec(w); if (m) { sign = "off"; w = w.slice(0, m.index).trimEnd(); } }
+    if (bad || /^(bớt|giảm|đỡ|hết|khử|trị|less)/.test(x)) sign = sign && !bad ? sign : had ? "more" : "";      // cụm tả lỗi: "đừng quá rực" cũng là muốn dịu xuống; đang dịu mà vẫn rực thì dịu thêm
+    else if (!sign) {
+      const s = u.slice(h.j), HOI = had ? "hơi\\s+" : "(?!)", END = "(?=\\s*(?:$|[,;.!?\n])|\\s+(?:và|rồi|nhưng|and|then|but)\\s)", PART = "(?:\\s+(?:nó|đi|nhé|nha|luôn|giúp|giùm|dùm|hộ|hết|mình|em|tôi|cho|đâu|nữa|please))*", OFF = "(?:tắt|bỏ|gỡ|xoá|huỷ|off)", hit = r => { const m = R(r).exec(s); if (m) to = h.j + m[0].length; return !!m; };
+      if (hit("^\\s*[,;]?\\s*(?:thì\\s+)?(?:đừng|không|ko|khỏi)\\s+(?:cần\\s+|phải\\s+|có\\s+)*" + OFF + PART + END)) sign = "keep";
+      else if (hit("^\\s*[,;]?\\s*(?:thì\\s+)?" + OFF + PART + END) || hit("^(?:\\s+(?!(?:và|rồi|nhưng|mà|and|then|but)\\s)[^\\s,;.!?\u0001]+){1,5}\\s*[,;]?\\s*(?:(?:thì|nên|thôi)\\s+)?(?:(?:tắt|bỏ|gỡ|xoá|huỷ)\\s+(?:nó\\s+)?(?:đi|luôn)|(?:remove|undo)\\s+it|turn\\s+it\\s+off)" + PART + END) || hit("^\\s*(?:thì\\s+(?:không|khỏi|đừng)|(?:thì\\s+)?(?:không|khỏi|đừng|ko)(?:\\s+(?:cần|muốn|dùng|làm|thích))+)" + PART + END)) sign = "off";
+      else if (hit("^\\s*(?:(?:bớt|giảm|nhẹ|ít|yếu)\\s+(?:lại|đi|xuống|hơn|bớt)|(?:bớt|giảm)" + END + "|(?:hơi\\s+|bị\\s+)?(?:quá\\s+(?:mạnh|đậm|gắt|nhiều|lố|tay)|(?:mạnh|đậm|gắt|nhiều|lố)\\s+quá|quá" + END + ")|" + HOI + "(?:mạnh|đậm|gắt|nhiều|lố)|[,;]?\\s*(?:(?:nhưng|mà|but)\\s+)?(?:đừng|không|ko|not|don't|dont)\\s+(?:(?:có|cần|làm|để|be)\\s+)*(?:quá\\s+(?:tay|đà|mức|trớn)|(?:(?:quá|too|so)\\s+)?(?:mạnh|đậm|gắt|nhiều|lố|strong|much|heavy)(?:\\s+(?:quá|lắm))?)" + END + "|(?:is\\s+)?too\\s+(?:strong|much|heavy)|(?:a\\s+(?:bit|little)\\s+|slightly\\s+)?less" + END + ")" + PART)) sign = "less";
+      else if (had && (q.plain || !ends(w, ["ít"])) && hit("^\\s*(?:hơn|lên|thêm)(?:\\s+(?:nữa|thêm|(?:một\\s+)?(?:chút|tí|xíu|ít)))*" + PART + END) || had && !(prev && prev.sign) && hit("^\\s*nữa" + PART + END) || hit("^\\s*(?:(?:hơi\\s+)?(?:nhẹ|yếu|nhạt|ít)\\s+quá|" + HOI + "(?:nhẹ|yếu|nhạt|ít)|(?:(?:thật|rất)\\s+)?(?:mạnh|đậm|rõ|nhiều)" + END + "|(?:chưa\\s+(?:mạnh|đậm|nhiều)|(?:chưa|không|ko)\\s+(?:đủ|rõ)(?:\\s+(?:mạnh|đậm|rõ))?)(?:\\s+lắm)?" + END + "|not\\s+(?:strong\\s+)?enough|(?:is\\s+)?too\\s+(?:weak|subtle|faint)|(?:mạnh|đậm|rõ|nhiều|tăng|thêm)(?:\\s+(?:hơn|lên|nữa|thêm))?\\s+(?:một\\s+)?(?:chút|tí|xíu)|(?:mạnh|đậm|rõ|nhiều)\\s+(?:hơn|lên|nữa)|(?:a\\s+(?:bit|little)\\s+|slightly\\s+)?(?:more|stronger)" + END + "|(?:tăng|thêm)" + END + ")" + PART)) sign = "more";
+      else if (prev && prev.sign && !soft && !verb && R("^" + PART + END).test(s)) {      // "bỏ dịu màu và hàn ấm": lời tắt tính cho cả hai
+        const gap = u.slice(prev.j, h.i), join = R("(?:^|\\s)(?:và|với|cùng|cả|lẫn|hay|hoặc|and|or|nor|with|plus)(?=\\s)|[&+/]").test(gap);
+        if (R("^(?:[\\s,&+/]|và|với|cùng|cả|lẫn|hay|hoặc|and|or|nor|with|plus|kỹ thuật|phong cách|kiểu|cái|nút|lớp|phần|chế độ|hiệu ứng|the)*$").test(gap) && (had || join && k !== "ruc")) sign = prev.sign;      // "dịu màu" cũng là lời nhờ: chưa bật thì hiểu là làm dịu màu
+      }
+    }
+    // "đừng làm hàn ấm quá đậm": bớt chứ không tắt
+    if (sign === "off" && !bad && !Ask(u.slice(a, h.i), q.plain).any(loff(q))) { const m = R("^\\s*(?:quá\\s+(?:mạnh|đậm|gắt|nhiều|lố|tay|mức|đà)|(?:mạnh|đậm|gắt|nhiều|lố)\\s+quá|too\\s+(?:strong|much|heavy)|(?:(?:mạnh|đậm|gắt|nhiều|lố|rõ)(?:\\s+lắm)?|quá)(?:\\s+(?:nó|nhé|nha|luôn|giúp|giùm|mình|em|tôi|cho|nữa|đấy|please))*(?=\\s*(?:$|[,;.!?\n])|\\s+(?:và|rồi|nhưng|and|then|but)\\s))").exec(u.slice(h.j)); if (m) { sign = "less"; to = h.j + m[0].length; } }
+    if (pc && pv && !sign) sign = pv; if (pc && sign !== "off" && sign !== "keep") { if (pn) to = Math.max(to, pn); pc = pc[2] ? pc[2] / 100 : .5; if (!pc) sign = "off"; } else pc = null;
+    h.sign = !h.swap && (sign === "off" || sign === "keep") ? sign : ""; prev = h; cuts.push([a + w.length, to]); if (/^(bớt|giảm|đỡ|less)/.test(x) && sign !== "off") less = true;
+    cuts.push(...softs);
+    if (!(sign || soft || verb) && seen[k]) continue; seen[k] = true;      // nhắc tên trống ("hàn ấm xấu quá, bỏ hàn ấm đi") không lấn câu nói rõ
+    if (sign === "keep") { kept = true; delete on[k]; } else on[k] = sign === "off" ? 0 : pc ? clamp(had && !way && sign === "less" ? v0 * (1 - pc) : had && !way && sign === "more" ? v0 * (1 + pc) : pc, .05, 1.5) : sign === "less" ? had ? Math.max(.15, v0 * (soft ? .8 : .6)) : .6 : sign === "more" ? had ? Math.min(1.5, v0 * (soft ? 1.2 : 1.4)) : 1 : soft ? had && on[k] !== 0 ? Math.max(.15, Math.min(.6, v0 * .6)) : .6 : had ? v0 : 1;
   }
-  return [on, t];
+  let rest = "", at = 0; for (const [p, e] of cuts.sort((x, y) => x[0] - y[0])) { if (p > at) rest += q.t.slice(at, p); if (e > at) { rest += " , "; at = e; } } rest += q.t.slice(at); return { on, rest, less, kept, any: hits.length > 0 };
+}
+/// Bật, tắt, đổi độ mạnh hai kỹ thuật rồi đo lại. Trả về [bản chỉnh, lời đáp, ảnh vốn không rực].
+function lktDo(s0, r) {
+  const s = copy(s0), w = { ...s.u.kt }, ks = Object.keys(r.on); for (const k of ks) if (r.on[k]) w[k] = { ...w[k], v: r.on[k] }; else delete w[k];
+  const m = ks.length ? ktAgain(s, w) : s.u.kt || {}, mild = r.less && r.on.ruc && !m.ruc; return [s, ks.filter(k => !mild || k !== "ruc").map(k => r.on[k] ? L(KTS[k][m[k] ? 0 : 1]) + (m[k] && r.on[k] !== 1 ? " " + Math.round(r.on[k] * 100) + "%" : "") : L(KTS[k][0]) + ": " + L("Tắt")).join(" · "), mild, w];
 }
 function lrun(ask, s0, inner) {
-  // hai kỹ thuật từ clip: làm xong mà lời còn ý khác ("dịu màu và sáng hơn") thì làm tiếp phần còn lại
+  // hai kỹ thuật từ clip: làm xong mà lời còn ý khác ("dịu màu và sáng hơn") thì làm tiếp phần còn lại, rồi đo lại kỹ thuật trên ảnh đã chỉnh
   if (!inner && !lwhy(Ask(ask))) {
-    const [on, rest] = lkt(ask), ks = Object.keys(on); if (ks.length) {
-      const s = copy(s0), w = { ...s.u.kt }; for (const k of ks) if (on[k]) w[k] = { v: on[k] }; else delete w[k];
-      const r = ktAgain(s, w), say = ks.map(k => on[k] ? L(KTS[k][r[k] ? 0 : 1]) : L(KTS[k][0]) + ": " + L("Tắt")).join(" · "), n = lrun(rest, s, true); return n[3] === false ? [s, say + ".", []] : [n[0], say + " · " + n[1], n[2]];
+    const r = lkt(ask, s0.u.kt); if (r.any) {
+      const [s, say, mild, w] = lktDo(s0, r), more = r.rest + (mild ? ", bớt màu" : ""), n = lbare(more) ? [s, "", [], false] : lrun(more, s, true); if (n[3] === false) { const x = lodd(more); return [s, (say ? say + "." : L("Đã giữ nguyên.")) + (x ? " " + L("Chưa hiểu") + ": “" + x + "”." : ""), []]; }
+      if (n[0].u.kt && JSON.stringify(n[0].u) !== JSON.stringify(s.u)) ktAgain(n[0], w); return [n[0], (say ? say + " · " : "") + n[1], n[2]];      // xin "bớt rực" mà ảnh vốn không rực thì bớt màu nhẹ như lời
     }
   }
   const q = Ask(ask), said = [], notes = [], T = L; let s = copy(s0), did = false;
   if (q.any(["xoá", "xóa", "erase", "remove"]) && !q.any(["xoá hết chỉnh"])) return [s0, T("Xoá vật theo lời nói cần Gemini. Các phần chỉnh màu và ánh sáng vẫn làm được ngay."), []];
-  for (const [w, d] of [[["hoàn tác", "undo"], { do: "undo" }], [["làm lại bước", "redo"], { do: "redo" }], [["về gốc", "reset", "xoá hết chỉnh"], { do: "original" }], [["lưu ảnh", "save photo"], { do: "save" }], [["so sánh", "compare"], { do: "compare" }], [["cắt vuông", "1:1"], { do: "crop", ratio: "1:1" }], [["4:5"], { do: "crop", ratio: "4:5" }], [["cắt dọc", "9:16"], { do: "crop", ratio: "9:16" }]]) if (q.any(w)) return [s0, T("Xong"), [d]];
+  for (const [w, d] of [[["hoàn tác", "undo"], { do: "undo" }], [["làm lại bước", "redo"], { do: "redo" }], [["về gốc", "reset", "xoá hết chỉnh"], { do: "original" }], [["lưu ảnh", "save photo"], { do: "save" }], [["so sánh", "compare"], { do: "compare" }], [["cắt vuông", "1:1"], { do: "crop", ratio: "1:1" }], [["4:5"], { do: "crop", ratio: "4:5" }], [["cắt dọc", "9:16"], { do: "crop", ratio: "9:16" }]]) { const i = q.first(w); if (i >= 0 && !q.neg(i)) return [s0, T("Xong"), [d]]; }
   if (lwhy(q)) { const c = lscene(); return [s0, [c[0] ? T("Cảnh") + ": " + T(c[0]) : "", ...toneTips(toneRead(lpx(s0))).map(x => T(x))].filter(Boolean).join(". ") + ".", []]; }
   const amt = q.any(lsoft(q)) ? .6 : q.any(["mạnh", "nhiều", "thật", "rất", "very", "strong"]) ? 1.4 : 1;
   // phim, hãng phim: chọn trong kho màu bản hợp ánh sáng của ảnh nhất
@@ -175,9 +281,10 @@ function lrun(ask, s0, inner) {
   }
   const used = new Set(), aimed = hit && !off;
   const sky = (() => { const o = smartRender(P, gfinal(s0)), m = P.w * Math.max(1, P.h * .55 | 0); let k = 0; for (let i = 0; i < m; i++) { const [l, a, b] = oklab(o[i * 3], o[i * 3 + 1], o[i * 3 + 2]); if (l > .4 && b < -.018 && a < .02) k++; } return k / m; })();
-  for (const [w, o, say, flaw, h] of LRULE) {
-    const i = q.first(w); if (i < 0 || used.has(say)) continue; if (aimed && ["nâng sáng", "ấm hơn", "mát hơn", "trời xanh sâu hơn"].includes(say)) continue; if (used.has("nâng sáng, giữ vùng sáng") && ["nâng sáng", "lấy lại vùng sáng"].includes(say)) continue;
+  for (const [w, o0, say, flaw, h] of LRULE) {
+    let o = o0; const i = q.first(w); if (i < 0 || used.has(say) || say === "cân sáng tối" && q.neg(i)) continue; if (aimed && ["nâng sáng", "ấm hơn", "mát hơn", "trời xanh sâu hơn"].includes(say)) continue; if (used.has("nâng sáng, giữ vùng sáng") && ["nâng sáng", "lấy lại vùng sáng"].includes(say)) continue;
     if (say === "trời xanh sâu hơn" && sky < .08) { if (!used.has(say)) { used.add(say); did = true; said.push(T("không thấy trời xanh trong ảnh, giữ nguyên")); } continue; }
+    if (say === "cân sáng tối") { o = lbal(s, amt); for (const k in o) o[k] /= amt; if (!Object.keys(o).length) { used.add(say); did = true; said.push(T("sáng tối đã cân, giữ nguyên")); continue; } }      // đo trên ảnh đang có, không cộng mức cố định
     const no = !flaw && q.neg(i) ? -.7 : 1; fault ||= !!flaw && (o.exposure > 0 || o.shadows > 0); used.add(say); did = true; said.push((no < 0 ? T("bớt") + ": " : "") + T(say)); for (const k in o) set[k] = (set[k] || 0) + o[k] * (k === "mono" ? 1 : amt) * no; for (const b in h || {}) hs[b] = h[b].map((v, j) => v * amt * no + (hs[b]?.[j] || 0));
   }
   // khử ám: đo vùng xám rồi trả đúng phần lệch

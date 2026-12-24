@@ -135,7 +135,7 @@ function ktSet(k, on) {
 let ktDue = 0, ktGen = 0;
 function ktFlush() {
   if (!ktDue) return; clearTimeout(ktDue); ktDue = 0; const h = hist[hi]; if (ktGen !== gen || !h?.u.kt) return;
-  const n = copy(h), old = ktSig(h); ktAgain(n); hist[hi] = n; if (ktSig(st) === old) { const v = st.u.kt; st.u.kt = copy(n.u.kt || {}); for (const k in st.u.kt) st.u.kt[k].v = v[k]?.v ?? 1; if (!n.u.kt) delete st.u.kt; }
+  const n = copy(h), old = ktSig(h); ktAgain(n); hist[hi] = n; if (ktSig(st) === old) { const v = st.u.kt; delete st.u.kt; st.u.kt = copy(n.u.kt || {}); for (const k in st.u.kt) st.u.kt[k].v = v[k]?.v ?? 1; if (!n.u.kt) delete st.u.kt; }
 }
 function ktTick() { if (busy || dragging) { ktDue = setTimeout(ktTick, 120); return; } ktFlush(); draw(); keep(); panel(true); }
 const commitKt = commit; commit = function () {
