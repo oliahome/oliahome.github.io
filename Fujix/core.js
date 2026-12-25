@@ -23,7 +23,7 @@ function add(a, b) {
   const o = full(a); for (const k of SCALARS) o[k] += b[k];
   o.mono = clamp(o.mono);
   for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) o.hsl[i][j] += b.hsl[i][j];
-  if (b.cv) o.cv = b.cv; if (b.kt) o.kt = b.kt;
+  for (const k of ["cv", "cv3", "cal", "kt"]) if (b[k]) o[k] = b[k];
   if (b.gain) o.gain = (a.gain || [0, 0]).map((v, i) => v + b.gain[i]);      // cân trắng như máy Fuji
   for (const k of ["gs", "gm", "gh"]) { const x = a[k], y = b[k]; o[k] = y[1] <= 0 ? x.slice() : x[1] <= 0 ? y.slice() : [y[0], x[1] + y[1]]; }
   return o;
@@ -110,7 +110,7 @@ const tintColor = h => { const [r, g, b] = hsl2rgb(h, 1, .5), y = .2126 * r + .7
 /// Phần 1: cân trắng → phơi sáng → vùng sáng/tối → đường cong → khử mờ. Vào/ra: sRGB 0…1.
 function partA(a) {
   const M = a.temp || a.tint ? wbMatrix(a.temp, a.tint) : null, ev = a.exposure < 0 ? Math.pow(2, a.exposure) : 1;
-  const hi = Math.min(0, a.highlights) / 100, sh = a.shadows / 100, T = curveTable(a), d = a.dehaze / 100, K = a.cv && curveLUT(a.cv), kv = v => { v = clamp(v) * 256; const i = Math.min(255, v | 0); return K[i] + (K[i + 1] - K[i]) * (v - i); };
+  const hi = Math.min(0, a.highlights) / 100, sh = a.shadows / 100, T = curveTable(a), d = a.dehaze / 100, K = a.cv && cvFn(a.cv), C3 = a.cv3 && a.cv3.some(Boolean) && a.cv3.map(c => c ? cvFn(c) : v => v);
   const F = a.gain && Math.abs(a.gain[0]) + Math.abs(a.gain[1]) > .004 ? gainFn(a.gain) : null;
   return (r, g, b) => {
     if (F) [r, g, b] = F(r, g, b);
@@ -133,11 +133,25 @@ function partA(a) {
       const y = .2126 * r + .7152 * g + .0722 * b, f = d * .012;
       if (y > 1e-5) { const s = Math.max(0, y - f * (1 - y)) / (1 - f * .5) / y; r = clamp(r * s); g = clamp(g * s); b = clamp(b * s); } else r = g = b = 0;
     }
-    return K ? [kv(r), kv(g), kv(b)] : [r, g, b];
+    if (K) { r = K(r); g = K(g); b = K(b); }
+    return C3 ? [C3[0](r), C3[1](g), C3[2](b)] : [r, g, b];
+  };
+}
+/// Đường cong thành hàm đổi một mức sáng.
+const cvFn = c => { const K = curveLUT(c); return v => { v = clamp(v) * 256; const i = Math.min(255, v | 0); return K[i] + (K[i + 1] - K[i]) * (v - i); }; };
+/// Calibration của Lightroom: đổi ba màu gốc nên mọi màu cùng dịch, trắng xám đen đứng yên (ClipTools.primaries, calibrate của app).
+function calFn(p) {
+  const m = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], t = p.tint || 0;
+  ["r", "g", "b"].forEach((k, c) => { const h = (p[k + "H"] || 0) / 100 * .32, s = (p[k + "S"] || 0) / 100 * .3, up = (c + 1) % 3, dn = (c + 2) % 3, q = h >= 0 ? up : dn; m[q][c] += Math.abs(h); m[q][q] -= Math.abs(h); for (const o of [up, dn]) { m[o][c] -= s; m[o][o] += s; } });
+  return (r, g, b) => {
+    const i = [dec(clamp(r)), dec(clamp(g)), dec(clamp(b))], Y = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; let o = m.map(q => q[0] * i[0] + q[1] * i[1] + q[2] * i[2]); const y0 = Y(i), y1 = Math.max(1e-6, Y(o));
+    if (y0 > 1e-6) { const k = clamp(Math.pow(y0 / y1, .6), .6, 1.6); o = o.map(v => v * k); }      // màu dịch mà độ sáng gần như giữ
+    const y = clamp(Y(o)), hi = Math.max(...o), lo = Math.min(...o); let q = 1; if (hi > 1) q = Math.min(q, (1 - y) / Math.max(1e-6, hi - y)); if (lo < 0) q = Math.min(q, y / Math.max(1e-6, y - lo));      // vượt khung: kéo về xám cùng độ sáng
+    o = o.map(v => enc(clamp(y + (v - y) * Math.max(0, q)))); if (t) { const s = Math.sqrt(y0), w = t / 100 * .05 * (1 - smooth(.1, .5, s)) * smooth(0, .06, s); o = [o[0] + w * .6, o[1] - w, o[2] + w * .6]; } return o.map(v => clamp(v));
   };
 }
 /// Phần 2: tươi/đậm, 8 dải màu, phân tông, đen trắng.
-const partB = a => { const B = partB0(a), K = a.kt && ktFn(a.kt); return K ? B ? (r, g, b) => { const c = B(r, g, b); return K(c[0], c[1], c[2]); } : (r, g, b) => K(clamp(r), clamp(g), clamp(b)) : B; };      // kt: hai kỹ thuật từ clip (kt.js)
+const partB = a => { const B = partB0(a), C = a.cal && calFn(a.cal), K0 = a.kt && ktFn(a.kt), K = C && K0 ? (r, g, b) => { const c = C(r, g, b); return K0(c[0], c[1], c[2]); } : C || K0; return K ? B ? (r, g, b) => { const c = B(r, g, b); return K(c[0], c[1], c[2]); } : (r, g, b) => K(clamp(r), clamp(g), clamp(b)) : B; };      // kt: hai kỹ thuật từ clip (kt.js)
 function partB0(a) {
   const vib = a.vibrance + a.dehaze * .15, sat = a.saturation, has = a.hsl.some(h => h[0] || h[1] || h[2]), grade = a.gs[1] > 0 || a.gm[1] > 0 || a.gh[1] > 0;
   if (!vib && !sat && !has && !grade && !a.mono) return null;

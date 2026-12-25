@@ -57,8 +57,9 @@ function lab(r, g, b) { r = lin[r]; g = lin[g]; b = lin[b]; const l = Math.cbrt(
 
 // ——— Đường cong tự động ———
 function setCurve(kind) {
-  delete st.u.cv; delete st.u.cvk;
-  if (kind) { const o = smartRender(P, final()), d = new Uint8ClampedArray(P.n * 4); for (let i = 0; i < P.n; i++) for (let c = 0; c < 3; c++) d[i * 4 + c] = o[i * 3 + c] * 255; const v = toneCurve(toneRead(d), kind === "deep"); if (v) { st.u.cv = v; st.u.cvk = kind; } else toast("Ảnh quá phẳng, chưa đặt được đường cong"); }
+  delete st.u.cv; delete st.u.cvk; if (!kind) delete st.u.cv3;
+  if (kind === "mono") { const v = monoCurve(); if (v) { st.u.cv = v; st.u.cvk = kind; } else toast("Hai đầu biểu đồ đã đủ"); }
+  else if (kind) { const o = smartRender(P, final()), d = new Uint8ClampedArray(P.n * 4); for (let i = 0; i < P.n; i++) for (let c = 0; c < 3; c++) d[i * 4 + c] = o[i * 3 + c] * 255; const v = toneCurve(toneRead(d), kind === "deep"); if (v) { st.u.cv = v; st.u.cvk = kind; } else toast("Ảnh quá phẳng, chưa đặt được đường cong"); }
   draw(); commit(); if (tab === "light") panel(true); if (!$("#an").hidden) scope();
 }
 function curveRow() {

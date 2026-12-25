@@ -53,7 +53,15 @@ function ktHan(o) {
   const F = ktChain([A, V, (r, g, b) => [lookup(R, lookup(M, r)), lookup(M, g), lookup(B, lookup(M, b))], leaf, tong, o.air > .1 && ktAir(o.air), ktSkin(o.skin)]);
   return o.v === 1 ? F : (r, g, b) => { const c = F(r, g, b); return [clamp(r + (c[0] - r) * o.v), clamp(g + (c[1] - g) * o.v), clamp(b + (c[2] - b) * o.v)]; };
 }
-const ktFn = k => ktChain([k.ruc && k.ruc.v > .01 && ktRuc(k.ruc), k.han && k.han.v > .01 && ktHan(k.han)]);
+/// "Trắng hồng" (HauKy.white của app, học từ bài ảnh cưới): nền mềm, đường cong nhẹ, đổi ba màu gốc cho da hồng, bớt vàng và lá, vùng sáng mát nhẹ, rồi đưa sắc da về dải hồng.
+function ktHong(o) {
+  const A = partA(Object.assign(neutral(), { exposure: o.ev, contrast: -14, highlights: -22 * o.hot, whites: -14 * o.hot, shadows: 18, blacks: 16 * o.pit, temp: o.temp, tint: o.tint })), M = ktCurve([[0, 0], [.25, .22], [.55, .56], [.82, .845], [1, 1]]), G = calFn({ rH: -6, rS: -12, gH: 14, gS: -12, bH: 4, bS: 16, tint: 3 }), H = [[-6, 0], [-14, 5], [-30, 0], [-20, 0], [-8, 0]];      // đỏ, vàng, lục, ngọc, lam: đậm, sáng
+  const loc = (r, g, b) => { let [h, s, l] = rgb2hsl(clamp(r), clamp(g), clamp(b)), ds = 0, dl = 0; for (let i = 0; i < 5; i++) { const w = ktBand(h, i * 60) * Math.min(1, s * 4); if (w > 0) { ds += H[i][0] * w; dl += H[i][1] * w; } } return hsl2rgb(h, clamp(s * (1 + Math.max(-1, ds / 100))), clamp(l + (1 - l) * dl / 100)); };
+  const tong = (r, g, b) => { const [h, s, l] = rgb2hsl(clamp(r), clamp(g), clamp(b)), skin = smooth(5, 15, h) * smooth(50, 38, h) * smooth(.08, .2, s) * smooth(.75, .55, s) * smooth(.25, .4, l) * smooth(.92, .82, l), k = (1 - .85 * skin) * .0035, L = ktLum(r, g, b), ws = 1 - smooth(0, .5, L), wh = smooth(.5, 1, L), x = r + (2 * ws - 1.5 * wh) * k, z = b + (4 * wh - 1.5 * ws) * k, d = L - ktLum(x, g, z); return [clamp(x + d), clamp(g + d), clamp(z + d)]; };      // màu mát không phủ lên da
+  const F = ktChain([A, (r, g, b) => [lookup(M, r), lookup(M, g), lookup(M, b)], G, loc, tong, ktSkin(o.skin)]);
+  return o.v === 1 ? F : (r, g, b) => { const c = F(r, g, b); return [clamp(r + (c[0] - r) * o.v), clamp(g + (c[1] - g) * o.v), clamp(b + (c[2] - b) * o.v)]; };
+}
+const ktFn = k => ktChain([k.ruc && k.ruc.v > .01 && ktRuc(k.ruc), k.han && k.han.v > .01 && ktHan(k.han), k.hong && k.hong.v > .01 && ktHong(k.hong)]);
 /// Phần không nằm trong bảng màu: độ mềm và hạt của kiểu Hàn.
 const ktSoft = a => a.kt?.han ? -22 * Math.min(1.5, a.kt.han.v) : 0, ktGrain = a => a.kt?.han ? 10 * Math.min(1.5, a.kt.han.v) : 0;
 
@@ -77,9 +85,9 @@ function ktSky(o, w, h) {
   while (todo.length) { const i = todo.pop(), u = i % w; c++; for (const j of [u ? i - 1 : -1, u < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && !on[j] && L[j] > floor && e[j] < .03) { on[j] = 1; todo.push(j); } } return c / n;
 }
 /// Sắc da sau khi chỉnh lệch dải đẹp thì trả về: sắc 40…45 (không ngả vàng), đủ đậm mà không gắt. `only`: chỉ sửa khi lệch hẳn.
-function ktSkinFix(face, f, only) {
+function ktSkinFix(face, f, only, to = [40, 45], go = .8, low = 0) {
   if (!face) return null; const s = ktSee(face, f), c = Math.hypot(s.a, s.b), h = Math.atan2(s.b, s.a) * 180 / Math.PI; if (c < .012 || h < -40 || h > 110 || only && c >= .036 && c <= .1 && h >= 32 && h <= 64) return null;
-  const dh = (clamp(h, 40, 45) - h) * .8, k = c + (clamp(c, s.mean > .76 ? .046 : .044, .064) - c) * .7; return Math.abs(dh) < .8 && Math.abs(k / c - 1) < .04 ? null : [h, dh, k / c].map(v => +v.toFixed(3));
+  const dh = (clamp(h, ...to) - h) * go, k = c + (clamp(c, low || (s.mean > .76 ? .046 : .044), .064) - c) * .7; return Math.abs(dh) < .8 && Math.abs(k / c - 1) < .04 ? null : [h, dh, k / c].map(v => +v.toFixed(3));
 }
 
 // ——— Tìm số cho ảnh đang mở ———
@@ -110,6 +118,17 @@ function ktSolveHan(o, face, sky) {
   if (ktSee(o, mk({})).q(.98) < .93) for (let k = 1; k > .1; k -= .15) { const f = mk({ air: k }), s = ktSee(o, f), m = ktFace(face, f, .9); if (s.q(.99) <= Math.max(.95, s0.q(.99) + .003) && s.clip <= s0.clip + .5) { if (m[0] <= lit && m[1] <= f0[1] + .015) h.air = k; break; } }
   const s = ktSkinFix(face, mk({})); for (const k in h) h[k] = +h[k].toFixed(3); if (s) h.skin = s; return h;
 }
+/// Số cho kiểu Trắng hồng, null khi ảnh tối hay trầm quá: kéo trắng là vỡ.
+function ktSolveHong(o, face) {
+  const s0 = ktSee(o), mid = s0.q(.5), top = s0.q(.98); if (mid <= .3 || top <= .6) return null; const h = { ev: 0, temp: 0, tint: 0, hot: smooth(.84, .95, top), pit: smooth(.34, .14, s0.q(.02)), v: 1 }, mk = x => ktHong({ ...h, ...x }), pale = [];
+  // vật gần trung tính và sáng (váy, tường) là thước đo ám vàng; trời xanh nhạt là màu thật nên bỏ ra
+  for (let i = 0; i < s0.n; i++) { const [L, a, b] = oklab(o[i * 3], o[i * 3 + 1], o[i * 3 + 2]), c = Math.hypot(a, b), H = (Math.atan2(b, a) * 180 / Math.PI + 360) % 360; if (c < .075 && L > .6 && L < .99 && !(c > .02 && H >= 190 && H < 290)) pale.push(o[i * 3], o[i * 3 + 1], o[i * 3 + 2]); }
+  if (pale.length / 3 >= s0.n / 40) { while (h.temp > -30 && ktSee(pale, mk({})).b > -.003) h.temp -= 5; while (h.tint < 16 && ktSee(pale, mk({})).a < -.003) h.tint += 4; }
+  const f0 = ktFace(face, null, .9)[0]; while (h.ev < .6) { const f = mk({ ev: h.ev + .1 }), s = ktSee(o, f); if (s.clip > s0.clip + .4 || s.q(.5) > Math.max(.78, mid) || ktFace(face, f, .9)[0] > Math.max(.86, f0)) break; h.ev = +(h.ev + .1).toFixed(1); }
+  h.hot = +h.hot.toFixed(3); h.pit = +h.pit.toFixed(3); let s = null;      // nền mát kéo da nhạt đi: đo lại sau mỗi lần trả sắc, tới khi da đủ hồng ấm, không tái
+  for (let i = 0; i < 3; i++) { const r = ktSkinFix(face, mk(s ? { skin: s } : {}), false, [38, 44], .8, .05); if (!r) break; s = s ? [s[0], +clamp(s[1] + r[1], -30, 30).toFixed(3), +clamp(s[2] * r[2], .5, 2.2).toFixed(3)] : r; }
+  if (s) h.skin = s; return h;
+}
 /// Tính lại các kỹ thuật đang bật cho trạng thái s trên ảnh đang mở (đổi bộ lọc, dán sang ảnh khác), giữ nguyên độ mạnh đã chọn.
 function ktAgain(s, on = s.u.kt || {}) {
   delete s.u.kt; const a = gfinal(s), T = o => { const v = []; for (let i = 0; i < P.n; i += Math.max(1, Math.round(P.n / 4000))) v.push(o[i * 3], o[i * 3 + 1], o[i * 3 + 2]); return Float32Array.from(v); }, S1 = skinRef(P);
@@ -117,6 +136,7 @@ function ktAgain(s, on = s.u.kt || {}) {
   if (on.ruc) { const r = ktSolveRuc(T(o), face) || (on.ruc.k !== undefined && { k: 0, t: 0 }); if (r) {      // đang bật mà bộ lọc mới không rực thì nghỉ, không tắt hẳn
     r.v = on.ruc.v ?? 1; k.ruc = r; const f = ktRuc(r); o = wear(f, o); face = face && wear(f, face); } }
   if (on.han) { k.han = ktSolveHan(T(o), face, ktSky(o, P.w, P.h)); k.han.v = on.han.v ?? 1; }
+  if (on.hong) { const r = ktSolveHong(T(o), face); if (r || on.hong.ev !== undefined) { k.hong = r || { ev: 0, temp: 0, tint: 0, hot: 0, pit: 0 }; k.hong.v = on.hong.v ?? 1; } }      // đang bật mà bộ lọc mới không hợp thì giữ mức nền, không tắt hẳn
   if (Object.keys(k).length) s.u.kt = k; ktDone = ktSig(s); return k;
 }
 let ktDone = ""; const ktSig = s => fkey(s) + JSON.stringify(s.u.kt, (k, v) => k === "v" ? 0 : v);      // số đo gần nhất là của bộ lọc nào
@@ -125,9 +145,10 @@ const ktFit = (s, s0) => { if (s.u.kt && fkey(s) !== fkey(s0)) ktAgain(s); retur
 if (typeof module !== "undefined") module.exports = { ktFn, ktRuc, ktHan, ktSolveRuc, ktSolveHan, ktSky, ktSee };
 
 // ——— Nút ———
-const KTS = { ruc: ["Dịu màu", "Màu ảnh này không quá rực", '<path d="M12 3.500s6 6.200 6 10.500a6 6 0 01-12 0c0-4.300 6-10.500 6-10.500z"/><path d="M12 9v11"/>'], han: ["Hàn ấm", "", '<circle cx="12" cy="13" r="4"/><path d="M12 4v2M4 13h2M18 13h2M6.300 7.300l1.400 1.400M17.700 7.300l-1.400 1.400M4 20h16"/>'] };
+const KTS = { ruc: ["Dịu màu", "Màu ảnh này không quá rực", '<path d="M12 3.500s6 6.200 6 10.500a6 6 0 01-12 0c0-4.300 6-10.500 6-10.500z"/><path d="M12 9v11"/>'], han: ["Hàn ấm", "", '<circle cx="12" cy="13" r="4"/><path d="M12 4v2M4 13h2M18 13h2M6.300 7.300l1.400 1.400M17.700 7.300l-1.400 1.400M4 20h16"/>'], hong: ["Trắng hồng", "Ảnh này không hợp kiểu này", '<circle cx="12" cy="12" r="2.200"/><path d="M12 9.800c-2.600-2-2.400-5.800 0-5.800s2.600 3.800 0 5.800M14.100 11.300c.8-3.200 4.400-4.200 5.200-1.900s-2.700 3.600-5.200 1.900M13.300 13.800c3.300-.3 5.500 2.700 3.600 4.200s-4.500-1.100-3.600-4.200M10.700 13.800c.9 3.100-1.700 5.700-3.600 4.200s.3-4.500 3.600-4.200M9.900 11.300c-2.500 1.700-6 .4-5.200-1.900s4.400-1.300 5.200 1.900"/>'] };
+const ktOne = (w, k) => { if (k === "hong") delete w.han; else if (k === "han") delete w.hong; return w; };      // hai kiểu màu ngược nhau: bật kiểu này thì tắt kiểu kia
 function ktSet(k, on) {
-  if (!S || busy) return; ktFlush(); const w = { ...st.u.kt }; if (on) w[k] = { v: 1 }; else delete w[k];
+  if (!S || busy) return; ktFlush(); const w = { ...st.u.kt }; if (on) ktOne(w, k)[k] = { v: 1 }; else delete w[k];
   const r = ktAgain(st, w); if (on && !r[k]) toast(KTS[k][1]); draw(); commit(); panel(true);
 }
 /// Đổi bộ lọc (chạm, câu lệnh, bảng RAW) thì màu nền khác hẳn: đo lại cho hợp, ghi luôn vào bước lịch sử vừa tạo.

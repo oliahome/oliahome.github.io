@@ -10,9 +10,9 @@ const CPARTS = [            // icon lấy từ thanh dưới cho đồng bộ tr
   ["curve", "Đường cong", '<path d="M4 20C10 20 14 4 20 4"/><path d="M4 4v16h16" opacity=".5"/>'],
 ];
 const CKEYS = {
-  light: ["exposure", "contrast", "highlights", "shadows", "whites", "blacks"], wb: ["temp", "tint"],
-  color: ["vibrance", "saturation", "mono", "gradeBalance", "hsl", "gs", "gm", "gh", "kt"],
-  fx: ["clarity", "texture", "dehaze", "fade", "vignette", "grain", "glow"], detail: ["sharpen", "noise"], curve: ["cv", "cvk"],
+  light: ["exposure", "contrast", "highlights", "shadows", "whites", "blacks"], wb: ["temp", "tint", "gain"],
+  color: ["vibrance", "saturation", "mono", "gradeBalance", "hsl", "gs", "gm", "gh", "cal", "kt"],
+  fx: ["clarity", "texture", "dehaze", "fade", "vignette", "grain", "glow"], detail: ["sharpen", "noise"], curve: ["cv", "cvk", "cv3"],
 };
 let cOn = new Set(store.get("cparts", CPARTS.map(p => p[0])));
 

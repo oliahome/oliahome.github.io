@@ -16,7 +16,7 @@ const LRP = [["Sáng", "light"], ["Màu", "pal"], ["Chi tiết", "tri"], ["Film"
 const ROWS = [[["exposure", "Phơi sáng", -4, 4, .05], ...SL.light.slice(1), ...SL.color, ["mono", "Đen trắng", 0, 1, .01]], [], ["dehaze", "clarity", "texture", "sharpen", "noise", "glow", "vignette"].map(k => SL.fx.find(r => r[0] === k)), ["fade", "grain"].map(k => SL.fx.find(r => r[0] === k))];
 const VS = "linear-gradient(90deg,#6b6b6e,#6f8a94 30%,#54a58a 50%,#d8b84a 76%,#e0523f)", TR = { temp: "linear-gradient(90deg,#0a84ff,#6b6b6e 50%,#ffd60a)", tint: "linear-gradient(90deg,#30d158,#6b6b6e 50%,#ff375f)", vibrance: VS, saturation: VS };
 const PN = Object.fromEntries(ROWS.flat().map(r => [r[0], r[1]]));
-const BLK = [["bal", "Cân sáng", "bal", "cân sáng"], ["clear", "Làm trong", "wand", "làm trong"], ["skin", "Da tự nhiên", "face", "da trong, tự nhiên"], ["haze", "Khử mù", "haze", "khử mờ"], ["cast", "Khử ám", "pick", "khử ám"], ["ruc"], ["han"]];
+const BLK = [["bal", "Cân sáng", "bal", "cân sáng"], ["clear", "Làm trong", "wand", "làm trong"], ["skin", "Da tự nhiên", "face", "da trong, tự nhiên"], ["haze", "Khử mù", "haze", "khử mờ"], ["cast", "Khử ám", "pick", "khử ám"], ["ruc"], ["han"], ["hong"]];
 let sel = store.get("sel", "tone:0"), more = store.get("more", true), setOff = new Set(store.get("setoff", [])), lrp = store.get("lrp", 0), zone = 0, gridOn = false, curveOn = false, histOn = store.get("histOn", true), homeGen = -1, brush = store.get("brush", 4);
 const isWide = () => matchMedia("(orientation:landscape) and (min-width:560px)").matches, isPad = () => Math.min(innerWidth, innerHeight) >= 600, body = (c, o) => document.body.classList.toggle(c, o);
 
@@ -72,37 +72,37 @@ function blocks(b) {
 const bar1 = (n, get, set, ...x) => slider(n, get, v => { set(v); delete st.nu; draw(); }, ...x), uRow = ([k, n, mn, mx, s, t]) => bar1(n, () => st.u[k], v => { st.u[k] = v; }, mn, mx, s, TR[k] || t);
 function lr(b) {
   const u = st.u, any = r => r.some(x => Math.abs(u[x[0]]) > .004), f = el("div", "fr"), G = ["gs", "gm", "gh"];
-  f.append(seg(LRP, lrp, k => { lrp = k; store.set("lrp", k); panel(); }, [any(ROWS[0]), u.hsl.some(h => h.some(Boolean)) || G.some(k => u[k][1]), any(ROWS[2]), any(ROWS[3])]), ibtn("curve", "Đường cong", () => { curveOn = true; panel(); }, !!u.cv)); b.append(f);
-  const w = el("div", "ls"); b.append(w); if (lrp !== 1) { for (const r of ROWS[lrp]) w.append(uRow(r)); return; }
+  f.append(seg(LRP, lrp, k => { lrp = k; store.set("lrp", k); panel(); }, [any(ROWS[0]), u.hsl.some(h => h.some(Boolean)) || G.some(k => u[k][1]), any(ROWS[2]), any(ROWS[3])]), ibtn("curve", "Đường cong", () => { curveOn = true; panel(); }, !!(u.cv || u.cv3))); b.append(f);
+  const w = el("div", "ls"); b.append(w); if (lrp !== 1) { for (const r of ROWS[lrp]) w.append(r[0] === "temp" || r[0] === "tint" ? wbRow(uRow(r), r[0]) : uRow(r)); return; }
   const d = el("div", "dots"); HN.forEach((n, i) => { const x = el("button", i === band ? "on" : "", `<b style="background:${HC[i]}"></b>`); x.setAttribute("aria-label", L(n)); x.onclick = () => { band = i; panel(true); }; d.append(x); }); w.append(d);
   const c = HC[band], tr = [`linear-gradient(90deg,${HC[(band + 7) % 8]},${c},${HC[(band + 1) % 8]})`, `linear-gradient(90deg,#77777b,${c})`, `linear-gradient(90deg,#222,${c},#eee)`]; ["Sắc màu", "Độ đậm", "Độ sáng"].forEach((n, j) => w.append(bar1(n, () => st.u.hsl[band][j], v => { st.u.hsl[band][j] = v; }, -100, 100, 1, tr[j])));
-  const z = G[zone]; w.append(seg([["Vùng tối"], ["Trung tính"], ["Vùng sáng"]], zone, k => { zone = k; panel(true); }, G.map(k => u[k][1])));
-  w.append(bar1("Phủ màu", () => st.u[z][0], v => { st.u[z][0] = v; }, 0, 360, 1, "linear-gradient(90deg,red,#ff0,#0c0,#0cc,#33f,#c0c,red)"), bar1("Độ đậm", () => st.u[z][1], v => { st.u[z][1] = v; }, 0, 100), bar1("Cân bằng", () => st.u.gradeBalance, v => { st.u.gradeBalance = v; }));
+  const z = G[zone]; w.append(gradeRow(), seg([["Vùng tối"], ["Trung tính"], ["Vùng sáng"]], zone, k => { zone = k; panel(true); }, G.map(k => u[k][1])));
+  w.append(bar1("Phủ màu", () => st.u[z][0], v => { st.u[z][0] = v; }, 0, 360, 1, "linear-gradient(90deg,red,#ff0,#0c0,#0cc,#33f,#c0c,red)"), bar1("Độ đậm", () => st.u[z][1], v => { st.u[z][1] = v; }, 0, 100), bar1("Cân bằng", () => st.u.gradeBalance, v => { st.u.gradeBalance = v; }), gradeNote(z));
 }
 // ——— Đường cong vẽ đè lên ảnh ———
 const cvS = $("#cv"), cvP = () => st.u.cv || [[0, 0], [1, 1]]; let cvD = -1;
 function curveDraw() {
-  cvS.toggleAttribute("hidden", !curveOn || !S || hold); if (!curveOn || !S) return; const m = 14, x0 = Math.max(0, box.x) + m, y0 = Math.max(0, box.y) + m, w = Math.min(box.w, box.W) - m * 2, h = Math.min(box.h, box.H) - m * 2, P0 = cvP(), T = curveLUT(P0), X = v => (v * w).toFixed(1), Y = v => ((1 - v) * h).toFixed(1);
+  cvS.toggleAttribute("hidden", !curveOn || !S || hold); if (!curveOn || !S) { pbL.hidden = true; return; } const m = 14, x0 = Math.max(0, box.x) + m, y0 = Math.max(0, box.y) + m, w = Math.min(box.w, box.W) - m * 2, h = Math.min(box.h, box.H) - m * 2, P0 = cvP(), T = curveLUT(P0), X = v => (v * w).toFixed(1), Y = v => ((1 - v) * h).toFixed(1);
   Object.assign(cvS.style, { left: x0 + "px", top: y0 + "px", width: w + "px", height: h + "px" }); let g = ""; for (let i = 0; i < 5; i++) g += `M${X(i / 4)} 0V${h}M0 ${Y(i / 4)}H${w}`; let p = ""; for (let i = 0; i <= 64; i++) p += (i ? "L" : "M") + X(i / 64) + " " + Y(T[i * 4]);
-  cvS.innerHTML = `<path d="${g}" stroke="#fff5" stroke-width=".6"/><path d="M0 ${h}L${w} 0" stroke="#fff5"/><path d="${p}" stroke="#0009" stroke-width="4"/><path d="${p}" stroke="#fff" stroke-width="2"/>` + P0.map((q, i) => `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="7.500" fill="${i === cvD ? "#fff" : "#0006"}" stroke="#fff" stroke-width="2"/>`).join("");
+  cvS.innerHTML = `<path d="${g}" stroke="#fff5" stroke-width=".6"/><path d="M0 ${h}L${w} 0" stroke="#fff5"/><path d="${p}" stroke="#0009" stroke-width="4"/><path d="${p}" stroke="#fff" stroke-width="2"/>` + P0.map((q, i) => `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="7.500" fill="${i === cvD ? "#fff" : "#0006"}" stroke="#fff" stroke-width="2"/>`).join("") + pbSvg(w, h, x0, y0, T);
 }
 cvS.onpointerdown = e => {
-  e.stopPropagation(); cvS.setPointerCapture(e.pointerId); const r = cvS.getBoundingClientRect(), at = v => [clamp((v.clientX - r.left) / r.width), clamp(1 - (v.clientY - r.top) / r.height)]; let p = cvP().map(q => q.slice()), d = -1, mv = false;
+  e.stopPropagation(); cvS.setPointerCapture(e.pointerId); if (pbOn) return pbDown(e); const r = cvS.getBoundingClientRect(), at = v => [clamp((v.clientX - r.left) / r.width), clamp(1 - (v.clientY - r.top) / r.height)]; let p = cvP().map(q => q.slice()), d = -1, mv = false;
   p.forEach((q, i) => { const t = Math.hypot(q[0] * r.width - (e.clientX - r.left), (1 - q[1]) * r.height - (e.clientY - r.top)); if (t < 28 && (d < 0 || t < d)) { d = t; cvD = i; } }); if (d < 0) { const q = at(e); p.push(q); p.sort((a, b) => a[0] - b[0]); cvD = p.indexOf(q); mv = true; }
   const put = () => { st.u.cv = p; st.u.cvk = "own"; delete st.nu; dragging = true; draw(); curveDraw(); }; if (mv) put();
   cvS.onpointermove = v => { if (!mv && Math.hypot(v.clientX - e.clientX, v.clientY - e.clientY) < 4 || cvD < 0) return; mv = true; const n = p.length; if ((v.clientY < r.top - 30 || v.clientY > r.bottom + 30) && cvD && cvD < n - 1) { p.splice(cvD, 1); cvD = -1; return put(); } const q = at(v); p[cvD] = [clamp(q[0], cvD ? p[cvD - 1][0] + .01 : 0, cvD < n - 1 ? p[cvD + 1][0] - .01 : 1), q[1]]; put(); };
   cvS.onpointerup = cvS.onpointercancel = () => { cvS.onpointermove = null; cvD = -1; dragging = false; if (mv) { stepName = "Đường cong"; draw(); commit(); panel(true); } else curveDraw(); };
 };
 function curveBar(b) {
-  const r = el("div", "row"); for (const [k, n] of [["", "Tắt"], ["airy", "Trong trẻo"], ["deep", "Đậm khối"]]) { const on = (st.u.cvk || "") === k, q = el("button", "chip" + (on ? " on" : ""), L(n)); q.setAttribute("aria-pressed", on); q.onclick = () => { stepName = "Đường cong"; delete st.nu; setCurve(k); panel(true); }; r.append(q); }
-  const d = el("button", "chip ok", L("Xong")); d.onclick = () => { curveOn = false; panel(); }; r.append(d); b.append(r);
+  const w = el("div", "cvb"), r = el("div", "row"); for (const [k, n] of [["", "Tắt"], ["airy", "Trong trẻo"], ["deep", "Đậm khối"], ["mono", "Tương phản đều"]]) { const on = (st.u.cvk || (st.u.cv3 ? "own" : "")) === k, q = el("button", "chip" + (on ? " on" : "") + (k === "mono" ? " cvm" : ""), L(n)); q.setAttribute("aria-pressed", on); q.onclick = () => { stepName = "Đường cong"; delete st.nu; setCurve(k); panel(true); }; r.append(q); }
+  const d = el("button", "chip ok", L("Xong")); d.onclick = () => { curveOn = false; pb = null; panel(); }; w.append(r, Object.assign(ibtn("dot", "Chấm trên ảnh", () => { pbOn = !pbOn; pb = null; panel(true); curveDraw(); }, pbOn), { className: "ib pbb" + (pbOn ? " on" : "") }), d); b.append(w);
 }
 // ——— Cắt, xoá vật ———
 function cropP(b) {
   const set = (f, n) => { f(); Object.assign(st.c, { x: 0, y: 0 }); stepName = "Cắt, xoay"; crop(); panel(true); }, s = slider("Cân thẳng", () => st.c.ang, v => { st.c.ang = v; rebase(); }, -15, 15, .1), r = el("div", "row"); b.append(s, r);
   r.append(ibtn("rot", "Xoay 90°", () => set(() => { st.c.rot = (st.c.rot + 1) % 4; if (st.c.r) st.c.r = 1 / st.c.r; })), ibtn("flip", "Lật ngang", () => set(() => { st.c.flip ^= 1; }), st.c.flip));
   for (const [v, n] of RATIO) { const q = el("button", "chip" + (Math.abs(st.c.r - v) < 1e-6 ? " on" : ""), L(n)); q.onclick = () => set(() => { st.c.r = v; }); r.append(q); }
-  const q = el("button", "chip", L("Đặt lại")); q.onclick = () => set(() => { st.c = fresh().c; }); r.append(q);
+  const q = el("button", "chip", L("Đặt lại")); q.onclick = () => set(() => { st.c = fresh().c; }); r.append(q); cgRow(b);
 }
 function eraseP(b) { b.append(slider("Cỡ cọ", () => brush, v => { brush = v; store.set("brush", v); }, .5, 15, .1), el("p", "hint", L("Tô lên vật muốn xoá rồi nhấc tay."))); }
 /// Điểm trên khung xem → điểm trên ảnh nguồn (ngược với paint: cắt, xoay, lật)
@@ -126,7 +126,7 @@ const btns0 = btns; btns = function () { if (homeGen >= 0 && homeGen !== gen) ho
 const histSoon = () => { hT ||= requestAnimationFrame(() => { hT = 0; histDraw(); }); };
 function stepOf(i) {
   const b = hist[i], a = hist[i - 1], m = HM.get(b); if (m?.n) return L(m.n); if (JSON.stringify(b) === JSON.stringify(fresh())) return L("Ảnh gốc"); if (!a) return L("Bản đã lưu"); if (i === 1 && b === hist.saved) return L("Bản đã lưu");
-  if (a.look !== b.look) return b.look ? lname(byId[b.look]) : L("Bỏ màu"); if (a.str !== b.str) return L("Mức áp") + " " + Math.round(b.str * 100) + "%"; if (!a.nl !== !b.nl) return "Finn"; if (!a.nu !== !b.nu) return "Lr"; if (a.er !== b.er) return L("Xoá vật"); if (JSON.stringify(a.c) !== JSON.stringify(b.c)) return L("Cắt, xoay");
+  if (a.look !== b.look) return b.look && byId[b.look] ? lname(byId[b.look]) : L("Bỏ màu"); if (a.str !== b.str) return L("Mức áp") + " " + Math.round(b.str * 100) + "%"; if (!a.nl !== !b.nl) return "Finn"; if (!a.nu !== !b.nu) return "Lr"; if (a.er !== b.er) return L("Xoá vật"); if (JSON.stringify(a.c) !== JSON.stringify(b.c)) return L("Cắt, xoay");
   const d = SCALARS.filter(k => a.u[k] !== b.u[k]); if (d.length === 1) { const v = b.u[d[0]]; return L(PN[d[0]] || "Cân bằng") + " " + (v > 0 ? "+" : "") + (d[0] === "exposure" || d[0] === "mono" ? +v.toFixed(2) : Math.round(v)); } if (d.length) return L("Chỉnh nhiều mục");
   const h = b.u.hsl.findIndex((x, j) => x.some((v, q) => v !== a.u.hsl[j][q])); if (h >= 0) return L(HN[h]); if (JSON.stringify(a.u.cv) !== JSON.stringify(b.u.cv)) return L("Đường cong"); for (const k in KTS) if (a.u.kt?.[k]?.v !== b.u.kt?.[k]?.v) return L(KTS[k][0]); return fkey(a) !== fkey(b) ? "RAW" : L("Màu");
 }
@@ -145,22 +145,22 @@ function navGo(k) {
 function navDraw() { for (const q of $("#nav").children) { const k = q.className.match(/n-(\w+)/)[1], lit = k === "finn" ? S && st.look && !st.nl : k === "lr" ? S && !st.nu : false; q.classList.toggle("on", k === tab); q.classList.toggle("lit", !!lit); q.setAttribute("aria-current", k === tab); } }
 // ——— Bảng, cỡ khung ———
 panel = function (keep) {
-  if (!S) return; const b = $("#body"), at = strip && [strip.scrollLeft, strip.scrollTop], y = b.scrollTop; b.innerHTML = ""; b.className = curveOn ? "t-curve" : "t-" + tab;
+  if (!S) return; if (wbOn && (tab !== "lr" || lrp || curveOn)) { wbOn = true; return wbSet(false); } const b = $("#body"), at = strip && [strip.scrollLeft, strip.scrollTop], y = b.scrollTop; b.innerHTML = ""; b.className = curveOn ? "t-curve" : "t-" + tab;
   if (curveOn) curveBar(b); else if (tab === "finn" && rxOpen && P.cam) rxPanel(b); else ({ finn, lr, crop: cropP, erase: eraseP })[tab](b);
   fit(); btns(); if (keep) { b.scrollTop = y; if (at && strip.isConnected) [strip.scrollLeft, strip.scrollTop] = at; } else if (strip?.isConnected) strip.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "center" });
 };
 function lay() {
   const free = !S || isWide() || curveOn || !gopen && (tab === "crop" || tab === "erase") || homeGen >= 0 || document.body.classList.contains("full"), a = $("#app"); $("#panel").style.flex = free && !isWide() ? "none" : ""; if (free) { stage.style.flex = stage.style.height = ""; return; }
-  const kb = document.body.classList.contains("kb"), H = a.getBoundingClientRect().bottom - stage.getBoundingClientRect().top - ($("#hist").hidden ? 0 : $("#hist").offsetHeight) - (gopen ? 0 : $("#nav").offsetHeight), min = kb ? 150 : gopen ? 262 : isPad() ? 380 : innerHeight < 680 ? 232 : tab === "finn" ? 304 : 250;
+  const kb = document.body.classList.contains("kb"), H = a.getBoundingClientRect().bottom - stage.getBoundingClientRect().top - ($("#hist").hidden ? 0 : $("#hist").offsetHeight) - (gopen ? 0 : $("#nav").offsetHeight), min = kb ? 150 : gopen ? 262 : isPad() ? 380 : innerHeight < 680 ? 232 : tab === "finn" || tab === "lr" && lrp === 1 ? 304 : 250;
   const h = Math.round(Math.max(110, Math.min((a.clientWidth - 8) * (pv ? pv.height / pv.width : .67), H - min))); stage.style.flex = "none"; stage.style.height = h + "px";
 }
 const fit0 = fit; fit = function () {
-  lay(); fit0(); const x = Math.max(0, box.x), v = stage.style; v.setProperty("--bx", x + "px"); v.setProperty("--by", Math.max(0, box.y) + "px"); v.setProperty("--bl", Math.max(0, Math.min(x, ((box.W || 0) - 236) / 2)) + "px"); v.setProperty("--bb", Math.max(0, (box.H || 0) - box.y - box.h) + "px"); curveDraw();
+  lay(); fit0(); const x = Math.max(0, box.x), v = stage.style; v.setProperty("--bx", x + "px"); v.setProperty("--by", Math.max(0, box.y) + "px"); v.setProperty("--bl", Math.max(0, Math.min(x, ((box.W || 0) - 236) / 2)) + "px"); v.setProperty("--bb", Math.max(0, (box.H || 0) - box.y - box.h) + "px"); Object.assign(bnV.style, { left: box.x + "px", top: box.y + "px", width: box.w + "px", height: box.h + "px" }); curveDraw(); cgDraw();
   const b = $("#body"), used = q => { let n = 0; for (const c of b.children) if (c !== q) n += c.offsetHeight + 3; return b.clientHeight - n - 5; };
   if (strip?.isConnected && !strip.classList.contains("g")) { b.style.removeProperty("--bh"); const f = used(strip) - 29, n = b.querySelectorAll(".br").length; strip.style.setProperty("--cs", Math.floor(clamp(f, 54, 160)) + "px"); if (f > 160 && n) b.style.setProperty("--bh", Math.floor(Math.min(46, 33 + (f - 160) / n)) + "px"); }
   const w = b.querySelector(".ls"); if (w) w.style.setProperty("--rh", clamp((used(w) - 2) / w.children.length, 23.5, 46) + "px");
 };
-const over0 = overlay; overlay = function () { over0(); body("held", hold); body("cvon", curveOn); body("cmpon", cmp); curveDraw(); };
+const over0 = overlay; overlay = function () { over0(); body("held", hold); body("cvon", curveOn); body("cmpon", cmp); curveDraw(); cgDraw(); };
 addEventListener("resize", () => { histSoon(); fit(); }); matchMedia("(orientation:landscape) and (min-width:560px)").addEventListener("change", () => { if (S) panel(true); });
 // ——— Màn mở ảnh, toàn màn hình, hộp nhỏ ———
 function home(o) { homeGen = o ? gen : -1; body("home", o); $("#empty").hidden = !o; const c = $("#hc"); c.hidden = !o || !S; if (o && S) { const v = $("#view"), k = 480 / Math.max(v.width, v.height); c.width = v.width * k; c.height = v.height * k; c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); } fit(); }

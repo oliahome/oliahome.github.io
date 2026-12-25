@@ -123,13 +123,14 @@ function lbal(s0, amt) {
   const n = P.n, d = {}, S1 = skinRef(P), at = () => { const s = copy(s0); for (const k in d) s.u[k] = k === "exposure" ? s.u[k] + d[k] : clamp(s.u[k] + d[k], -100, 100); return s; }, face = s => ktSee(smartRender(S1, gfinal(s))).mean, see = s => {
     const o = smartRender(P, gfinal(s)), y = new Float32Array(n); let hi = 0, lo = 0;
     for (let i = 0; i < n; i++) { const r = o[i * 3], g = o[i * 3 + 1], b = o[i * 3 + 2], v = y[i] = .2126 * r + .7152 * g + .0722 * b; if (v > .8 && (r > .98) + (g > .98) + (b > .98) > 1) hi++; if (v < .025) lo++; }
-    y.sort(); const q = t => y[Math.min(n - 1, n * t | 0)]; return { hi: hi / n * 100, lo: lo / n * 100, mid: q(.5), q90: q(.9), q97: q(.97), split: q(.8) - q(.2) };
+    y.sort(); const H = new Uint32Array(256); for (const v of y) H[Math.min(255, v * 255.999 | 0)]++; const q = t => y[Math.min(n - 1, n * t | 0)]; return { u: histRead(H).u, hi: hi / n * 100, lo: lo / n * 100, mid: q(.5), q90: q(.9), q97: q(.97), split: q(.8) - q(.2) };
   };
   const m = see(s0), dark = clamp((.3 - m.mid) / .2);
   if (m.hi >= .4) { d.highlights = -Math.min(60, 18 + m.hi * 9); d.whites = -Math.min(30, m.hi * 4); } else if (m.q90 < .72) d.whites = Math.min(20, (.8 - m.q90) * 120);
   if (m.lo > 1.5) { d.shadows = 12 + m.lo * 2.5; if (m.lo > 8) d.blacks = m.lo * .6; }
   if (m.hi >= .4 && m.lo > 1.5) d.contrast = -6;
   if (m.hi >= .4 && m.mid < .32) d.exposure = Math.min(.35, (.4 - m.mid) * 1.5);
+  if (m.u > .05) { d.shadows = Math.max(d.shadows || 0, 16 * m.u); d.highlights = Math.min(d.highlights || 0, -18 * m.u); }      // hai đầu dồn, giữa lõm: mở Vùng tối và hạ Vùng sáng đúng phần đang dồn
   if (m.mid < .2) {                      // ảnh thiếu sáng: nâng phơi sáng tới khi vùng sáng hết chỗ, phần còn lại mở vùng tối
     d.exposure = Math.max(d.exposure || 0, Math.min(.8, Math.max(.1, Math.log2(.9 / Math.max(.05, m.q97)) * 1.6), Math.log2(.24 / Math.max(.03, m.mid)) * .6));
     d.shadows = Math.max(d.shadows || 0, 38); d.blacks = Math.max(d.blacks || 0, 8); d.highlights = Math.min(d.highlights || 0, -30); d.contrast = -8; d.vibrance = -6;
@@ -166,6 +167,7 @@ function lmix(s0, s, t) {
 const LKT = {
   ruc: ["dịu màu", "bớt rực rỡ", "bớt rực", "giảm rực", "giảm màu rực", "đỡ rực", "hết rực", "trị rực", "trị màu rực", "khử rực", "khử màu rực", "quá rực", "rực rỡ quá", "rực quá", "bị rực", "sặc sỡ", "calm color", "calm colour", "calmer color", "calmer colour", "less vivid", "too vivid"],
   han: ["hàn ấm", "hàn quốc", "kiểu hàn", "phong cách hàn", "style hàn", "korean warm", "korean style", "korean"],
+  hong: ["trắng hồng", "da hồng", "kiểu ảnh cưới", "ảnh cưới", "bright rosy", "rosy skin", "wedding style"],
 };
 const LBAD = ["quá rực", "rực rỡ quá", "rực quá", "bị rực", "sặc sỡ", "too vivid"], LSOFT = ["nhẹ nhàng", "nhẹ", "hơi", "một chút", "chút xíu", "chút", "một tí", "một ít", "vừa phải", "vừa thôi", "vừa vừa", "tí xíu", "xíu", "tí", "slightly", "a bit", "a little"], lsoft = q => q.plain ? LSOFT.filter(w => w !== "nhẹ" && w !== "tí") : LSOFT;      // LBAD tả lỗi: "đừng quá rực" cũng là muốn dịu xuống
 // lời đứng sát trước tên kỹ thuật: tắt, phủ định, bớt, tăng; LDO là động từ (nói rõ là muốn dùng), LFILL là lời đệm bỏ qua được
@@ -245,7 +247,7 @@ function lkt(ask, cur = {}) {
 }
 /// Bật, tắt, đổi độ mạnh hai kỹ thuật rồi đo lại. Trả về [bản chỉnh, lời đáp, ảnh vốn không rực].
 function lktDo(s0, r) {
-  const s = copy(s0), w = { ...s.u.kt }, ks = Object.keys(r.on); for (const k of ks) if (r.on[k]) w[k] = { ...w[k], v: r.on[k] }; else delete w[k];
+  const s = copy(s0), w = { ...s.u.kt }, ks = Object.keys(r.on); for (const k of ks) if (r.on[k]) ktOne(w, k)[k] = { ...w[k], v: r.on[k] }; else delete w[k];
   const m = ks.length ? ktAgain(s, w) : s.u.kt || {}, mild = r.less && r.on.ruc && !m.ruc; return [s, ks.filter(k => !mild || k !== "ruc").map(k => r.on[k] ? L(KTS[k][m[k] ? 0 : 1]) + (m[k] && r.on[k] !== 1 ? " " + Math.round(r.on[k] * 100) + "%" : "") : L(KTS[k][0]) + ": " + L("Tắt")).join(" · "), mild, w];
 }
 function lrun(ask, s0, inner) {

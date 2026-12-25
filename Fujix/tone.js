@@ -2,7 +2,13 @@
 // Mốc đo từ khoảng 1.000 ảnh kiểu Fuji và 139 bài Lightroom Community.
 function toneRead(d) {
   const n = d.length / 4, H = new Uint32Array(256); for (let i = 0; i < d.length; i += 4) H[54 * d[i] + 183 * d[i + 1] + 19 * d[i + 2] >> 8]++;
-  const q = p => { let a = 0; const t = p * n; for (let v = 0; v < 256; v++) if ((a += H[v]) > t) return v / 255; return 1; }; return { p1: q(.01), p5: q(.05), p50: q(.5), p99: q(.99) };
+  const q = p => { let a = 0; const t = p * n; for (let v = 0; v < 256; v++) if ((a += H[v]) > t) return v / 255; return 1; }; return { p1: q(.01), p5: q(.05), p50: q(.5), p99: q(.99), z: histRead(H) };
+}
+/// Biểu đồ theo năm vùng như Lightroom, mỗi vùng ứng với một thanh: Đen, Vùng tối, Phơi sáng, Vùng sáng, Trắng (HistRead của app).
+/// u: dồn hai đầu, giữa lõm = tương phản cao. hill: dồn giữa, hai đầu trống = tương phản thấp.
+function histRead(H) {
+  const E = [.1, .3, .7, .9], s = [0, 0, 0, 0, 0]; let n = 0; H.forEach((c, i) => { const y = (i + .5) / H.length, k = E.findIndex(e => y < e); s[k < 0 ? 4 : k] += c; n += c; }); const S = s.map(v => v / Math.max(1, n));
+  return { share: S, u: smooth(.22, .38, Math.min(S[0] + S[1], S[3] + S[4])) * smooth(.42, .24, S[2]), hill: smooth(.62, .84, S[2]) * smooth(.07, .01, S[0] + S[4]) };
 }
 function toneCurve(t, deep) {
   if (t.p99 - t.p1 <= .15) return null;
@@ -46,6 +52,10 @@ function pmatch(cur, ref) {          // từng tông của ảnh mẫu so với 
 }
 function toneTips(t) {
   const o = []; if (t.p1 < .008 && t.p5 < .03) o.push("Bóng đặc: nâng Đen"); else if (t.p1 > .13) o.push("Thiếu đen nên ảnh mờ: hạ Đen một chút");
-  if (t.p50 < .34) o.push("Vùng giữa tối: nâng Phơi sáng hoặc Vùng tối"); else if (t.p50 > .66) o.push("Vùng giữa rất sáng: hạ nhẹ để màu dày hơn"); if (t.p99 > .985) o.push("Trắng sát trần: hạ Vùng sáng"); else if (t.p99 < .8) o.push("Trắng chưa tới nên ảnh xỉn: nâng Trắng"); return o.length ? o : ["Sáng tối cân đối"];
+  if (t.p50 < .34) o.push("Vùng giữa tối: nâng Phơi sáng hoặc Vùng tối"); else if (t.p50 > .66) o.push("Vùng giữa rất sáng: hạ nhẹ để màu dày hơn"); if (t.p99 > .985) o.push("Trắng sát trần: hạ Vùng sáng"); else if (t.p99 < .8) o.push("Trắng chưa tới nên ảnh xỉn: nâng Trắng"); const z = t.z;
+  if (z) {
+    if (z.u > .4) o.push("Biểu đồ dồn hai đầu, giữa lõm: tương phản cao, nâng Vùng tối và hạ Vùng sáng"); else if (z.hill > .4) o.push("Biểu đồ dồn giữa, hai đầu trống: tương phản thấp, tăng Tương phản");
+    if (t.p99 > .985 && z.share[4] > .2) o.push("Vùng Trắng dồn nhiều: hạ Trắng tới khi nút báo cháy hết đỏ"); if (z.share[0] > .35) o.push("Vùng Đen dồn nhiều: tăng Đen hoặc Vùng tối nếu muốn thấy chi tiết");
+  } return o.length ? o : ["Sáng tối cân đối"];
 }
 if (typeof module !== "undefined") module.exports = { toneRead, toneCurve, curveLUT, palette, pkind, pmatch };
