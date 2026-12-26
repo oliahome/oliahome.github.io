@@ -1,4 +1,4 @@
-// Kho công thức máy Fuji: lọc, thả tim, xem thông số, áp lên ảnh; gán vào C1–C7, FS1–FS3 và ghi lịch sử. Web chỉ ghi nhớ, không ghi vào máy ảnh.
+// Kho công thức máy Fuji: lọc, thả tim, xem thông số, áp lên ảnh; gán vào C1–C7, FS1–FS3 và ghi lịch sử. Chép vào máy qua cáp nằm ở may.js.
 const SLOTS = ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "FS1", "FS2", "FS3"], RF = ["Classic Chrome", "Classic Neg.", "Nostalgic Neg.", "Provia", "Velvia"];
 const K = { tab: "all", film: "", fav: false, q: "", sel: [], open: "", pick: null, plan: store.get("plan", {}), done: store.get("done", {}), log: store.get("log", []) };
 for (const o of [K.plan, K.done]) for (const k in o) if (!RCP[o[k]] || !SLOTS.includes(k)) delete o[k]; K.log = K.log.filter(x => RCP[x[2]]).slice(0, 200);
@@ -18,7 +18,7 @@ function kheart(id, after) { const h = el("button", "kh" + (fav.has(id) ? " on" 
 function kdraw(keep) {
   const b = $("#kb"), sy = keep ? b.scrollTop : 0; b.innerHTML = ""; kio?.disconnect(); kio = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { kio.unobserve(e.target); queue.push([e.target, e.target.l, gen]); if (queue.length === 1) requestAnimationFrame(pump); } }, { root: b, rootMargin: "200px" });
   for (const t of $("#ktabs").children) { const on = t.dataset.t === K.tab; t.classList.toggle("on", on); t.setAttribute("aria-pressed", on); } $("#kfl").hidden = K.tab !== "all" || !!K.open;
-  (K.open ? kdetail : K.tab === "all" ? kgrid : kslots)(b); b.scrollTop = sy; kfoot();
+  (K.open ? kdetail : K.tab === "all" ? kgrid : K.tab === "shots" ? kshots : kslots)(b); b.scrollTop = sy; kfoot();
 }
 function kgrid(b) {
   const f = $("#kch"), fx = f.scrollLeft; f.innerHTML = ""; const chip = (n, on, fn, h) => { const q = el("button", "chip" + (on ? " on" : ""), h || L(n)); q.setAttribute("aria-label", L(n)); q.setAttribute("aria-pressed", on); q.onclick = () => { fn(); kdraw(); }; f.append(q); };
@@ -53,7 +53,7 @@ function kslots(b) {
       x.setAttribute("aria-label", L("Gỡ") + " " + s); x.onclick = () => { delete K.plan[s]; delete K.done[s]; ksave(); kdraw(true); }; r.append(d, x);
     } else r.append(el("span", "kp", "+")); col[i < 7 ? 0 : 1].append(r);
   });
-  col[1].append(el("p", "mut", L("Nhập tay vào máy ảnh, xong bấm Đã cài để ghi lại. FS1–FS3: MENU → IMAGE QUALITY SETTING → FILM SIMULATION DIAL SETTING.")));
+  col[1].append(camHint()); col[1].append(el("p", "mut", L("Nhập tay vào máy ảnh, xong bấm Đã cài để ghi lại. FS1–FS3: MENU → IMAGE QUALITY SETTING → FILM SIMULATION DIAL SETTING.")));
   if (K.log.length) { const h = el("div", "khis"); h.append(el("b", "", L("Lịch sử cài"))); for (const [t, s, id] of K.log.slice(0, 40)) { const r = el("div"), a = el("b"), n = el("span"), d = el("small"); a.textContent = s; n.textContent = kname(id); d.textContent = new Date(t).toLocaleString(en ? "en-GB" : "vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); r.append(a, n, d); h.append(r); } col[1].append(h); }
   g.append(...col); b.append(g);
 }
@@ -61,7 +61,7 @@ function kfoot() {
   const f = $("#kf"); f.innerHTML = ""; const btn = (n, fn, sec) => { const q = el("button", "big" + (sec ? " sec" : "")); q.textContent = n; q.onclick = fn; f.append(q); };
   if (K.open) { const id = K.open; btn(L("Quay lại"), () => { K.open = ""; kdraw(); $("#kb").scrollTop = K.y || 0; }, true); if (S) btn(L("Áp lên ảnh"), () => { st.look = id; st.str = 1; ensureFix(); draw(); commit(); tab = "finn"; curveOn = rxOpen = gridOn = false; panel(); kclose(); }, true); const at = Object.keys(K.plan).find(s => K.plan[s] === id); btn(at ? L("Đang ở") + " " + at : L("Gán vào máy ảnh"), () => at ? (K.open = "", K.tab = "cam", kdraw()) : kassign([id])); }
   else if (K.tab === "all" && K.pick) btn(L("Huỷ"), () => { K.pick = null; K.tab = "cam"; kdraw(); }, true);
-  else if (K.tab === "all" && K.sel.length) { btn(L("Bỏ chọn"), () => { K.sel = []; kdraw(true); }, true); btn(`${L("Gán vào máy ảnh")} (${K.sel.length})`, () => kassign([...K.sel])); } f.hidden = !f.children.length;
+  else if (K.tab === "all" && K.sel.length) { btn(L("Bỏ chọn"), () => { K.sel = []; kdraw(true); }, true); btn(`${L("Gán vào máy ảnh")} (${K.sel.length})`, () => kassign([...K.sel])); } else if (K.tab === "cam") camFoot(btn); f.hidden = !f.children.length;
 }
 function kclose() { K.pick = null; K.open = ""; dlg("#ky", false); }
 $("#mkit").onclick = () => { K.open = ""; K.pick = null; dlg("#ky", true); kdraw(); }; $("#kx").onclick = kclose; for (const t of $("#ktabs").children) t.onclick = () => { K.tab = t.dataset.t; K.open = ""; K.pick = null; kdraw(); };
