@@ -104,18 +104,19 @@ function paint(ctx, g, k, ox, oy) {   // vẽ ảnh nguồn (đã cắt/xoay) v�
 let patches = [], drawn = 0;
 function syncPatches() {
   const n = Math.min(st.er || 0, patches.length), x = S.getContext("2d"); if (n === drawn) return false; SM = null;
-  while (drawn < n) { const p = patches[drawn++]; if (!p.old) { p.old = canvas(p.w, p.h); p.old.getContext("2d").drawImage(S, -p.x, -p.y); } x.drawImage(p.cv, p.x, p.y); }
+  while (drawn < n) { const p = patches[drawn++]; if (!p.cv) Object.assign(p, renderPatch(S, p.map)); if (!p.old) { p.old = canvas(p.w, p.h); p.old.getContext("2d").drawImage(S, -p.x, -p.y); } x.drawImage(p.cv, p.x, p.y); }
   while (drawn > n) { const p = patches[--drawn]; x.clearRect(p.x, p.y, p.w, p.h); x.drawImage(p.old, p.x, p.y); } return true;
 }
 /// Mảnh vá ghi theo cỡ S lúc xoá vật (sw). S đổi cỡ thì co giãn theo, luôn tính từ mảnh đầu tiên cho khỏi mờ dần.
 function fitPatch(p) {
   const o = p.o || p, r = S.width / o.sw; o.old = null; if (r === 1) return o;
+  if (o.map) return { map: o.map, sw: S.width, o };       // có công thức vá: dựng lại từ điểm ảnh thật lúc áp, khỏi phóng to mảnh cũ
   const x = Math.round(o.x * r), y = Math.round(o.y * r), w = Math.max(1, Math.round((o.x + o.w) * r) - x), h = Math.max(1, Math.round((o.y + o.h) * r) - y), cv = canvas(w, h), c = cv.getContext("2d");
   c.imageSmoothingQuality = "high"; c.drawImage(o.cv, 0, 0, w, h); return { x, y, w, h, cv, sw: S.width, o };
 }
 function addPatch(p) { p.sw = S.width; patches.length = Math.min(patches.length, st.er || 0); patches.push(p); st.er = patches.length; syncPatches(); }
-async function savePatches() { try { const g = gen, o = []; for (const q of patches) { const p = q.o || q; o.push({ x: p.x, y: p.y, w: p.w, h: p.h, sw: p.sw, blob: await new Promise(r => p.cv.toBlob(r)) }); } if (g === gen) await db("put", o, "er"); } catch (e) { console.error(e); } }
-async function loadPatches() { const g = gen, a = []; try { for (const p of (await db("get", 0, "er")) || []) { const i = new Image(), u = URL.createObjectURL(p.blob); i.src = u; await i.decode(); URL.revokeObjectURL(u); const c = canvas(p.w, p.h); c.getContext("2d").drawImage(i, 0, 0); a.push({ x: p.x, y: p.y, w: p.w, h: p.h, cv: c, sw: p.sw || fitPx(SAFEPX)[0] }); } } catch (e) { console.error(e); } if (g !== gen) return; patches = a.map(fitPatch); st.er = Math.min(st.er, a.length); hist[0].er = st.er; syncPatches(); }
+async function savePatches() { try { const g = gen, o = []; for (const q of patches) { const p = q.o || q; o.push({ x: p.x, y: p.y, w: p.w, h: p.h, sw: p.sw, map: p.map, blob: await new Promise(r => p.cv.toBlob(r)) }); } if (g === gen) await db("put", o, "er"); } catch (e) { console.error(e); } }
+async function loadPatches() { const g = gen, a = []; try { for (const p of (await db("get", 0, "er")) || []) { const i = new Image(), u = URL.createObjectURL(p.blob); i.src = u; await i.decode(); URL.revokeObjectURL(u); const c = canvas(p.w, p.h); c.getContext("2d").drawImage(i, 0, 0); a.push({ x: p.x, y: p.y, w: p.w, h: p.h, cv: c, sw: p.sw || fitPx(SAFEPX)[0], map: p.map }); } } catch (e) { console.error(e); } if (g !== gen) return; patches = a.map(fitPatch); st.er = Math.min(st.er, a.length); hist[0].er = st.er; syncPatches(); }
 let pv = null;
 function rebase() {
   const g = geo(), k = Math.min(1, 2048 / Math.max(g.w, g.h)), w = Math.max(1, Math.round(g.w * k)), h = Math.max(1, Math.round(g.h * k));
@@ -260,7 +261,7 @@ function db(op, val, key = "cur") {
 }
 const file = $("#file"); $("#pick").onclick = () => file.click(); file.onchange = () => { const f = file.files[0]; file.value = ""; if (f) openFile(f); };
 $("#undo").onclick = () => go(-1); $("#redo").onclick = () => go(1); $("#cmp").onclick = () => { cmp = !cmp; split = .5; btns(); draw(); };
-$("#reset").onclick = () => { const c = JSON.stringify(st.c); st = fresh(); if (syncPatches() | c !== JSON.stringify(st.c)) { zoom = { s: 1, x: 0, y: 0 }; rebase(); } draw(); commit(); panel(); toast("Đã về ảnh gốc, bấm ↶ để lấy lại"); };
+$("#reset").onclick = () => { const c = JSON.stringify(st.c); st = fresh(); if (syncPatches() | c !== JSON.stringify(st.c)) { zoom = { s: 1, x: 0, y: 0 }; rebase(); } draw(); LEARN.wiped(); commit(); panel(); toast("Đã về ảnh gốc, bấm ↶ để lấy lại"); };
 addEventListener("dragover", e => e.preventDefault()); addEventListener("drop", e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) openFile(f); });
 addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key === "z") { e.preventDefault(); go(e.shiftKey ? 1 : -1); } });
 new ResizeObserver(() => fit()).observe(stage);
@@ -304,7 +305,7 @@ function gsend(ask) {
   if (!gref && !lwhy(Ask(ask))) {      // hai kỹ thuật từ clip nằm trong máy: chỉ nói về chúng thì làm ngay; có tắt hay bớt kèm việc khác thì làm phần đó trước, còn lại mới gửi đi
     const r = lkt(ask, st.u.kt), on = st.u.kt || {}; if (r.any && (lbare(r.rest) || r.kept || Object.keys(r.on).some(k => !r.on[k] || on[k]))) {
       gsay("me", ask); if (lbare(r.rest) || !G.key || !navigator.onLine) { glocal(ask, ""); return true; }
-      const [s, say, mild] = lktDo(st, r); if (JSON.stringify(s) !== JSON.stringify(st)) { st = s; draw(); commit(); panel(true); } if (say) gsay("ai", say + "."); mine = false; ask = r.rest.replace(/^[\s,;.]+|[\s,;]+$/g, "").replace(/(\s*,\s*)+/g, ", ") + (mild ? ", " + L("bớt màu") : "");
+      const [s, say, mild] = lktDo(st, r); if (JSON.stringify(s) !== JSON.stringify(st)) { st = s; draw(); LEARN.skip(); commit(); panel(true); } if (say) gsay("ai", say + "."); mine = false; ask = r.rest.replace(/^[\s,;.]+|[\s,;]+$/g, "").replace(/(\s*,\s*)+/g, ", ") + (mild ? ", " + L("bớt màu") : "");
     }
   }
   if (!G.key || !navigator.onLine) { if (gref) { const i = new Image(), r = gref; gref = null; $("#gr").hidden = true; gsay("me", ask); i.src = "data:image/jpeg;base64," + r; i.decode().then(() => gsay("ai", L(ktMatchTo(ktRef(i)) ? "Đã khớp theo ảnh mẫu bằng kỹ năng trong máy." : "Không mở được ảnh này"))).catch(() => toast("Không mở được ảnh này")); return true; } gsay("me", ask); glocal(ask, L(G.key ? "Không có mạng, làm bằng kỹ năng trong máy" : "Chưa kết nối Gemini, làm bằng kỹ năng trong máy")); return true; }
@@ -318,19 +319,20 @@ function gsend(ask) {
       try { const c = await G.ask(gcheck(ask, s), [gsnap(before, 768), gsnap(s, 768)]); if (g !== gen) return; if (c && c.ok === false) { delete c.look; const n = gguard(gapply(c, s), before); if (JSON.stringify(n) !== JSON.stringify(s)) { s = n; use(s); if (c.reply) reply += (reply ? " " : "") + c.reply; } } } catch (e) { console.warn(e.message); }
     }
     const sub = moved ? gchanges(before, s) : ""; if (typeof p.remove === "string" && p.remove.trim()) { const n = await gerase(p.remove.trim(), say); if (g !== gen) return; if (n) { rebase(); } reply = (moved && reply ? reply + " " : "") + L(n ? "Đã xoá xong. Bấm ↶ nếu chưa ưng." : "Không thấy vật cần xoá trong ảnh."); }
-    commit(); panel(true); for (const d of (Array.isArray(p.do) ? p.do : []).slice(0, 6)) gdo(d); w.remove(); gsay("ai", reply || L("Xong"), sub); gpast.push(ask);
-  })().catch(e => { w.remove(); if (g === gen && lcovers(e) && !ref) { commit(); glocal(ask, e.message); } else if (g === gen) { commit(); panel(true); const m = gsay("ai err", e.message || L("Chưa làm được, bạn thử lại")); if (e.key) m.onclick = () => gkey(true); } }).finally(() => { gbusy = false; $("#gs").disabled = false; $("#gb").classList.remove("work"); });
+    if (moved) LEARN.graded(p, before); commit(); panel(true); for (const d of (Array.isArray(p.do) ? p.do : []).slice(0, 6)) gdo(d); w.remove(); gsay("ai", reply || L("Xong"), sub); gpast.push(ask);
+  })().catch(e => { w.remove(); LEARN.sent = null; if (g === gen && lcovers(e) && !ref) { LEARN.skip(); commit(); glocal(ask, e.message); } else if (g === gen) { LEARN.skip(); commit(); panel(true); const m = gsay("ai err", e.message || L("Chưa làm được, bạn thử lại")); if (e.key) m.onclick = () => gkey(true); } }).finally(() => { LEARN.sent = null; gbusy = false; $("#gs").disabled = false; $("#gb").classList.remove("work"); });
   return true;
 }
 let gtone = null;                      // các lời "đưa về một kiểu" gần nhất: hỏi lại hay hỏi xen kẽ đều tính lại từ ảnh trước đó, không cộng dồn
 const gkeyOf = s => JSON.stringify([s.u, fkey(s), s.str]);
 function glocal(ask, why) {            // chỉnh ngay trên máy, không gửi ảnh đi đâu
+  LEARN.sent = null;
   try {
     const a = copy(st), goal = ltarget(ask), on = goal && gtone && gtone.out === gkeyOf(a), before = on ? copy(gtone.before) : a, parts = on ? { ...gtone.parts } : {}; let s = before, say = "", todo = [];
     if (goal) { parts[goal] = ask; for (const k of ["tone", "skin"]) if (parts[k]) { const r = lrun(parts[k], s); s = r[0]; if (k === goal) [, say, todo] = r; } gtone = { before: copy(before), parts, out: gkeyOf(s) }; }
     else { [s, say, todo] = lrun(ask, a); gtone = null; }
     if (on && gkeyOf(s) === gkeyOf(a)) { panel(true); gsay("ai", L("Ảnh đã đúng kiểu này rồi."), why); gpast.push(ask); return; }
-    const c = st.c, er = st.er, moved = JSON.stringify(s.u) !== JSON.stringify(a.u) || s.look !== a.look; if (moved) { st = copy(s); st.c = c; st.er = er; draw(); commit(); } panel(true); for (const d of todo) gdo(d); gsay("ai", say, [moved ? gchanges(a, s).split(" · ").filter(x => !say.includes(x)).join(" · ") : "", why].filter(Boolean).join(" · ")); gpast.push(ask); }
+    const c = st.c, er = st.er, moved = JSON.stringify(s.u) !== JSON.stringify(a.u) || s.look !== a.look; if (moved) { st = copy(s); st.c = c; st.er = er; LEARN.use("local"); draw(); commit(); } panel(true); for (const d of todo) gdo(d); gsay("ai", say, [moved ? gchanges(a, s).split(" · ").filter(x => !say.includes(x)).join(" · ") : "", why].filter(Boolean).join(" · ")); gpast.push(ask); }
   catch (e) { console.error(e); gsay("ai err", L("Chưa làm được, bạn thử lại")); }
 }
 function gdo(d) {

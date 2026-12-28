@@ -59,7 +59,7 @@ function kslots(b) {
 }
 function kfoot() {
   const f = $("#kf"); f.innerHTML = ""; const btn = (n, fn, sec) => { const q = el("button", "big" + (sec ? " sec" : "")); q.textContent = n; q.onclick = fn; f.append(q); };
-  if (K.open) { const id = K.open; btn(L("Quay lại"), () => { K.open = ""; kdraw(); $("#kb").scrollTop = K.y || 0; }, true); if (S) btn(L("Áp lên ảnh"), () => { st.look = id; st.str = 1; ensureFix(); draw(); commit(); tab = "finn"; curveOn = rxOpen = gridOn = false; panel(); kclose(); }, true); const at = Object.keys(K.plan).find(s => K.plan[s] === id); btn(at ? L("Đang ở") + " " + at : L("Gán vào máy ảnh"), () => at ? (K.open = "", K.tab = "cam", kdraw()) : kassign([id])); }
+  if (K.open) { const id = K.open; btn(L("Quay lại"), () => { K.open = ""; kdraw(); $("#kb").scrollTop = K.y || 0; }, true); if (S) btn(L("Áp lên ảnh"), () => { st.look = id; st.str = 1; ensureFix(); LEARN.use("look", id); draw(); commit(); tab = "finn"; curveOn = rxOpen = gridOn = false; panel(); kclose(); }, true); const at = Object.keys(K.plan).find(s => K.plan[s] === id); btn(at ? L("Đang ở") + " " + at : L("Gán vào máy ảnh"), () => at ? (K.open = "", K.tab = "cam", kdraw()) : kassign([id])); }
   else if (K.tab === "all" && K.pick) btn(L("Huỷ"), () => { K.pick = null; K.tab = "cam"; kdraw(); }, true);
   else if (K.tab === "all" && K.sel.length) { btn(L("Bỏ chọn"), () => { K.sel = []; kdraw(true); }, true); btn(`${L("Gán vào máy ảnh")} (${K.sel.length})`, () => kassign([...K.sel])); } else if (K.tab === "cam") camFoot(btn); f.hidden = !f.children.length;
 }

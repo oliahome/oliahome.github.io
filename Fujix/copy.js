@@ -45,7 +45,7 @@ $("#cpgo").onclick = () => {
 $("#mpaste").onclick = () => {
   menu(false); const c = store.get("clip", null); if (!c) return toast("Chưa sao chép chỉnh sửa nào"); if (!S) return toast("Mở một ảnh trước");
   const n = cpApply(st, c, new Set(c.on)); if (JSON.stringify(n) === JSON.stringify(st)) return toast("Ảnh này đã giống bản chép");
-  st = n; if (st.u.kt) ktAgain(st); ensureFix(); draw(); commit(); panel(); toast("Đã dán chỉnh sửa");
+  st = n; if (st.u.kt) ktAgain(st); ensureFix(); draw(); LEARN.swapped(); commit(); panel(); toast("Đã dán chỉnh sửa");
 };
 function cpMenu() { $("#mpaste").disabled = !store.get("clip", null); }
 cpMenu();

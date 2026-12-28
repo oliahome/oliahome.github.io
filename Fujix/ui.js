@@ -1,6 +1,6 @@
 "use strict";
 // Khung như app iPhone. Số đo lấy từ EditorView, LookBrowser, HauKyPage, EditPanel của app.
-Object.assign(EN, { "Phân tích ảnh": "Photo analysis", "Phim": "Film", "Nguồn": "Site", "Tông": "Tone", "Cảnh": "Scene", "Tinh chỉnh": "Fine-tune", "Gập lại": "Less", "Cân sáng": "Balance", "Làm trong": "Clear up", "Da tự nhiên": "Natural skin", "Khử mù": "Dehaze", "Khử ám": "Clean cast", "Bỏ hết": "Clear", "Mức áp": "Amount", "Xuất": "Export", "Sáng": "Light", "Màu": "Color", "Chi tiết": "Detail", "Film": "Film", "Đường cong": "Curve", "Đen trắng": "B&W", "Phủ màu": "Tint", "Cân bằng": "Balance", "Trung tính": "Midtones", "Xoá vật": "Erase", "Cỡ cọ": "Brush size", "Tô lên vật muốn xoá rồi nhấc tay.": "Paint over an object, then lift your finger.", "Đang xoá…": "Erasing…", "Vùng tô rộng quá, thử tô nhỏ hơn": "That area is too large, try a smaller stroke", "Ảnh gốc": "Original", "Bản đã lưu": "Saved edit", "Bỏ màu": "No look", "Lịch sử": "History", "Thông tin ảnh": "Photo info", "Xem mọi màu": "All looks", "Bật tắt bộ lọc": "Choose sources", "Toàn màn hình": "Full screen", "Về màn mở ảnh": "Back", "Đặt lại": "Reset", "Xong": "Done", "Tắt": "Off", "Cắt, xoay": "Crop", "Tệp": "File", "Cỡ ảnh": "Photo size", "Máy ảnh": "Camera", "Ống kính": "Lens", "Ngày chụp": "Taken", "Thông số": "Exposure", "Chỉnh tay": "Edits", "Chỉnh nhiều mục": "Edits", "Ảnh đang chỉnh": "Current photo", "Đang tắt": "Off", "Nhóm này trống.": "Nothing here yet." });
+Object.assign(EN, { "Gợi ý chi tiết thừa": "Find clutter", "Bỏ gợi ý": "Dismiss", "Chạm chỗ muốn giữ lại": "Tap a mark to keep it", "Đang tìm chi tiết thừa…": "Looking for clutter…", "Không thấy chi tiết thừa rõ ràng": "No obvious clutter found", "Chỗ này khó, còn lộ thì hoàn tác rồi tô sát vật hơn": "Tricky spot. If it shows, undo and paint closer to the object", "Phân tích ảnh": "Photo analysis", "Phim": "Film", "Nguồn": "Site", "Tông": "Tone", "Cảnh": "Scene", "Tinh chỉnh": "Fine-tune", "Gập lại": "Less", "Cân sáng": "Balance", "Làm trong": "Clear up", "Da tự nhiên": "Natural skin", "Khử mù": "Dehaze", "Khử ám": "Clean cast", "Bỏ hết": "Clear", "Mức áp": "Amount", "Xuất": "Export", "Sáng": "Light", "Màu": "Color", "Chi tiết": "Detail", "Film": "Film", "Đường cong": "Curve", "Đen trắng": "B&W", "Phủ màu": "Tint", "Cân bằng": "Balance", "Trung tính": "Midtones", "Xoá vật": "Erase", "Cỡ cọ": "Brush size", "Tô lên vật muốn xoá rồi nhấc tay.": "Paint over an object, then lift your finger.", "Đang xoá…": "Erasing…", "Vùng tô rộng quá, thử tô nhỏ hơn": "That area is too large, try a smaller stroke", "Ảnh gốc": "Original", "Bản đã lưu": "Saved edit", "Bỏ màu": "No look", "Lịch sử": "History", "Thông tin ảnh": "Photo info", "Xem mọi màu": "All looks", "Bật tắt bộ lọc": "Choose sources", "Toàn màn hình": "Full screen", "Về màn mở ảnh": "Back", "Đặt lại": "Reset", "Xong": "Done", "Tắt": "Off", "Cắt, xoay": "Crop", "Tệp": "File", "Cỡ ảnh": "Photo size", "Máy ảnh": "Camera", "Ống kính": "Lens", "Ngày chụp": "Taken", "Thông số": "Exposure", "Chỉnh tay": "Edits", "Chỉnh nhiều mục": "Edits", "Ảnh đang chỉnh": "Current photo", "Đang tắt": "Off", "Nhóm này trống.": "Nothing here yet." });
 Object.assign(I, {
   home: '<path d="M15 4.500L7.500 12l7.500 7.500"/>', full: '<path d="M14 4h6v6M20 4l-6.500 6.500M10 20H4v-6M4 20l6.500-6.500"/>', info: '<path d="M12 10.500V17M12 6.800v.2"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
   pal: '<path d="M12 3.500a8.500 8.500 0 100 17c1.500 0 2-1 1.600-2.200-.5-1.400.3-2.300 1.700-2.300h2.200c1.800 0 3-1.200 3-3.200 0-5-3.800-9.300-8.500-9.300z"/><path d="M8 11v.1M11 7.600v.1M15.500 8.600v.1" stroke-width="2.600"/>', tri: '<path d="M12 4.500L20.500 19h-17z"/>',
@@ -32,7 +32,7 @@ function buildStrip(ls, grid) {
   const s = el("div", "strip" + (grid ? " g" : "")); s.cells = {};
   for (const l of ls) {
     const e = el("button", "lk"), c = cache(l), n = el("span"); n.textContent = lname(l); e.append(c, n); if (!sel.startsWith("set:")) { const m = el("small"); m.textContent = (CLS.set[cls(l)[1]] || ["", ""])[+en]; e.append(m); } e.append(el("b", "", ic("heart")));
-    e.onclick = v => { if (st.look === l.i && v.target.closest("b")) { fav.has(l.i) ? fav.delete(l.i) : fav.add(l.i); store.set("fav", [...fav]); return panel(true); } st.look = st.look === l.i && !st.nl ? "" : l.i; st.str = 1; delete st.nl; ensureFix(); draw(); commit(); panel(true); };
+    e.onclick = v => { if (st.look === l.i && v.target.closest("b")) { fav.has(l.i) ? fav.delete(l.i) : fav.add(l.i); store.set("fav", [...fav]); return panel(true); } st.look = st.look === l.i && !st.nl ? "" : l.i; st.str = 1; delete st.nl; ensureFix(); LEARN.use("look", st.look); draw(); commit(); panel(true); };
     c.l = l; seen.unobserve(c); seen.observe(c); s.cells[l.i] = e; s.append(e);
   }
   if (!ls.length) s.append(el("p", "", L(sel === "fav" ? "Chọn một màu rồi bấm ♥ để lưu vào đây." : "Nhóm này trống."))); return s;
@@ -48,13 +48,13 @@ function finn(b) {
   const sig = [sel, gen, en, grid, [...setOff], ls[0]?.i, ls.length].join(); if (sig !== stripSig) { strip = buildStrip(ls, grid); stripSig = sig; } b.append(strip);
   for (const id in strip.cells) { const e = strip.cells[id], on = st.look === id && !st.nl; e.classList.toggle("on", on); e.classList.toggle("fv", fav.has(id)); e.setAttribute("aria-pressed", on); }
   if (gridOn && !isWide() && !isPad()) return;
-  if (cur) b.append(slider("Mức áp", () => st.str, v => { st.str = v; draw(); }, 0, 1.5, .01, null, v => Math.round(v * 100) + "%"));
+  if (cur) b.append(slider("Mức áp", () => st.str, v => { st.str = v; LEARN.drag("str"); draw(); }, 0, 1.5, .01, null, v => Math.round(v * 100) + "%"));
   blocks(b);
 }
 /// Khối nút kỹ thuật: bấm lần nữa thì bỏ đúng phần nút đó đã thêm.
 const bshift = (u, d, k) => { for (const n in d.s) u[n] += d.s[n] * k; for (const [i, j, v] of d.h) u.hsl[i][j] += v * k; };
 function bdiff(a, b) { const s = {}, h = []; for (const k of SCALARS) if (Math.abs(b[k] - a[k]) > .004) s[k] = b[k] - a[k]; for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) if (b.hsl[i][j] !== a.hsl[i][j]) h.push([i, j, b.hsl[i][j] - a.hsl[i][j]]); return Object.keys(s).length || h.length ? { s, h } : null; }
-function bdone(n) { delete st.nu; if (st.bk && !Object.keys(st.bk).length) delete st.bk; if (st.u.kt) ktAgain(st); stepName = n; draw(); commit(); panel(true); }
+function bdone(n) { delete st.nu; if (st.bk && !Object.keys(st.bk).length) delete st.bk; if (st.u.kt) ktAgain(st); stepName = n; draw(); LEARN.skip(); commit(); panel(true); }
 function bpress([id, n, , ask]) {
   if (st.bk?.[id]) { bshift(st.u, st.bk[id], -1); delete st.bk[id]; return bdone(n); }
   const r = lrun(ask, copy(st)), d = bdiff(st.u, r[0].u); if (!d) return toast(String(r[1])); bshift(st.u, d, 1); (st.bk ||= {})[id] = d; bdone(n);
@@ -69,7 +69,7 @@ function blocks(b) {
   const l = byId[st.look]; if (l?.l) { const i = el("div"); i.id = "info"; i.textContent = rxOf(l) ? rxLine(rxOf(l)) : l.l; b.append(i); }
 }
 // ——— Lr ———
-const bar1 = (n, get, set, ...x) => slider(n, get, v => { set(v); delete st.nu; draw(); }, ...x), uRow = ([k, n, mn, mx, s, t]) => bar1(n, () => st.u[k], v => { st.u[k] = v; }, mn, mx, s, TR[k] || t);
+const bar1 = (n, get, set, ...x) => slider(n, get, v => { set(v); delete st.nu; draw(); }, ...x), uRow = ([k, n, mn, mx, s, t]) => bar1(n, () => st.u[k], v => { st.u[k] = v; LEARN.drag(k); }, mn, mx, s, TR[k] || t);
 function lr(b) {
   const u = st.u, any = r => r.some(x => Math.abs(u[x[0]]) > .004), f = el("div", "fr"), G = ["gs", "gm", "gh"];
   f.append(seg(LRP, lrp, k => { lrp = k; store.set("lrp", k); panel(); }, [any(ROWS[0]), u.hsl.some(h => h.some(Boolean)) || G.some(k => u[k][1]), any(ROWS[2]), any(ROWS[3])]), ibtn("curve", "Đường cong", () => { curveOn = true; panel(); }, !!(u.cv || u.cv3))); b.append(f);
@@ -104,7 +104,44 @@ function cropP(b) {
   for (const [v, n] of RATIO) { const q = el("button", "chip" + (Math.abs(st.c.r - v) < 1e-6 ? " on" : ""), L(n)); q.onclick = () => set(() => { st.c.r = v; }); r.append(q); }
   const q = el("button", "chip", L("Đặt lại")); q.onclick = () => set(() => { st.c = fresh().c; }); r.append(q); cgRow(b);
 }
-function eraseP(b) { b.append(slider("Cỡ cọ", () => brush, v => { brush = v; store.set("brush", v); }, .5, 15, .1), el("p", "hint", L("Tô lên vật muốn xoá rồi nhấc tay."))); }
+// Gợi ý chi tiết thừa: tô đỏ từng chỗ, chạm để bỏ bớt, bấm nút xoá thì mới xoá
+let junk = [], junkOf = -1;
+const junkOn = () => tab === "erase" && junk.length && junkOf === gen && !gopen;
+function junkDraw() {
+  if (!junkOn() || ink) return; const k = 2, c = pt.getContext("2d"); pt.hidden = false; pt.width = box.W * k; pt.height = box.H * k; c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = c.strokeStyle = "#ff3b30"; c.lineCap = c.lineJoin = "round";
+  for (const j of junk) { const q = (j.poly || j.line).map(p => toView(...p)); c.beginPath(); q.forEach((p, i) => c[i ? "lineTo" : "moveTo"](...p)); if (j.poly) { c.closePath(); c.fill(); c.lineWidth = 6; } else c.lineWidth = Math.max(6, j.width * 1.5 * Math.max(S.width, S.height) * box.w / geo().w); c.stroke(); }
+}
+function junkClear() { if (!junk.length) return; junk = []; pt.hidden = true; }
+/// Chạm trúng chỗ gợi ý thì bỏ chỗ đó
+function junkTap(x, y) {
+  const i = junk.findIndex(j => { const q = (j.poly || j.line).map(p => toView(...p)); if (j.line) return q.some(p => Math.hypot(p[0] - x, p[1] - y) < 24); const X = q.map(p => p[0]), Y = q.map(p => p[1]); return x > Math.min(...X) - 14 && x < Math.max(...X) + 14 && y > Math.min(...Y) - 14 && y < Math.max(...Y) + 14; });
+  if (i < 0) return false; junk.splice(i, 1); if (junk.length) junkDraw(); else pt.hidden = true; panel(); return true;
+}
+function junkFind() {
+  if (busy || !S) return; busy = true; toast("Đang tìm chi tiết thừa…");
+  setTimeout(() => { try { junk = findJunk(S); } catch (e) { console.error(e); junk = []; } busy = false; junkOf = gen; if (!junk.length) return toast("Không thấy chi tiết thừa rõ ràng"); toast("Chạm chỗ muốn giữ lại"); panel(); junkDraw(); }, 40);
+}
+/// Xoá lần lượt các hình (tính ở luồng riêng), gộp thành một bước hoàn tác
+async function eraseRun(items) {
+  busy = true; toast("Đang xoá…"); const g = gen, list = items.flatMap(cutWire); let done = 0, hard = false; await new Promise(r => setTimeout(r, 40));
+  for (const it of list) { let r = null; try { r = await eraseAsync(S, it, list); } catch (e) { console.error(e); } if (g !== gen) { busy = false; return; } if (!r) continue; hard ||= r.hard; delete r.hard; addPatch(r); done++; }
+  busy = false; pt.hidden = true; if (!done) { draw(); return toast("Vùng tô rộng quá, thử tô nhỏ hơn"); }
+  $("#toast").classList.remove("on"); if (hard) toast("Chỗ này khó, còn lộ thì hoàn tác rồi tô sát vật hơn"); rebase(); stepName = "Xoá vật"; commit(); savePatches(); panel();
+}
+function eraseP(b) {
+  if (junkOf !== gen) junk = [];
+  b.append(slider("Cỡ cọ", () => brush, v => { brush = v; store.set("brush", v); }, .5, 15, .1));
+  const r = el("div", "row jr"), chip = (t, fn, c = "") => { const q = el("button", "chip" + c); q.innerHTML = t; q.onclick = fn; return q; };
+  if (junk.length) r.append(chip(ic("eraser") + L("Xoá") + " " + junk.length, () => { if (busy) return; const l = junk; junk = []; eraseRun(l); }, " on"), chip(L("Bỏ gợi ý"), () => { junkClear(); panel(); }), el("span", "hint", L("Chạm chỗ muốn giữ lại")));
+  else r.append(chip("✦ " + L("Gợi ý chi tiết thừa"), junkFind), el("span", "hint", L("Tô lên vật muốn xoá rồi nhấc tay.")));
+  b.append(r); requestAnimationFrame(junkDraw);
+}
+/// Điểm trên ảnh nguồn → điểm trên khung xem (ngược của toSrc)
+function toView(u, v) {
+  const g = geo(), c = st.c, t = c.rot * Math.PI / 2, a = c.ang * Math.PI / 180; let X = (u - .5) * S.width, Y = (v - .5) * S.height; [X, Y] = [X * Math.cos(t) - Y * Math.sin(t), X * Math.sin(t) + Y * Math.cos(t)]; if (c.flip) X = -X; X -= c.x * g.sx; Y -= c.y * g.sy;
+  return [box.x + (X * Math.cos(a) - Y * Math.sin(a) + g.w / 2) / g.w * box.w, box.y + (X * Math.sin(a) + Y * Math.cos(a) + g.h / 2) / g.h * box.h];
+}
+const fitJ = fit; fit = function (...a) { const r = fitJ.apply(this, a); if (junk.length) { if (junkOn()) junkDraw(); else pt.hidden = true; } return r; };
 /// Điểm trên khung xem → điểm trên ảnh nguồn (ngược với paint: cắt, xoay, lật)
 function toSrc(x, y) {
   const g = geo(), c = st.c, a = -c.ang * Math.PI / 180, X = (x - box.x) / box.w * g.w - g.w / 2, Y = (y - box.y) / box.h * g.h - g.h / 2; let u = X * Math.cos(a) - Y * Math.sin(a) + c.x * g.sx, v = X * Math.sin(a) + Y * Math.cos(a) + c.y * g.sy; if (c.flip) u = -u;
@@ -116,8 +153,10 @@ function inkTo(x, y) {
   c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, box.W, box.H); c.strokeStyle = "#ff3b30"; c.lineWidth = Math.max(4, brush / 100 * Math.max(S.width, S.height) * box.w / geo().w); c.lineCap = c.lineJoin = "round"; c.beginPath(); ink.forEach((p, i) => c[i ? "lineTo" : "moveTo"](...p)); c.lineTo(x + .1, y); c.stroke();
 }
 function inkEnd(ok) {
-  const p = ink; ink = null; if (!ok || !p) { pt.hidden = true; return; } busy = true; toast("Đang xoá…"); const l = p.map(q => toSrc(...q)); if (l.length < 2) l.push([l[0][0] + 1e-4, l[0][1]]);
-  setTimeout(() => { let r = null; try { r = erasePatch(S, { line: l, width: brush / 150 }); } catch (e) { console.error(e); } busy = false; pt.hidden = true; if (!r) { draw(); return toast("Vùng tô rộng quá, thử tô nhỏ hơn"); } $("#toast").classList.remove("on"); addPatch(r); rebase(); stepName = "Xoá vật"; commit(); savePatches(); }, 40);
+  const p = ink; ink = null; if (!ok || !p) { pt.hidden = true; junkDraw(); return; }
+  if (junkOn()) { const [x, y] = p[p.length - 1]; if (Math.hypot(x - p[0][0], y - p[0][1]) < 8 && junkTap(...p[0])) return; junk = []; panel(); }
+  const l = p.map(q => toSrc(...q)); if (l.length < 2) l.push([l[0][0] + 1e-4, l[0][1]]);
+  eraseRun([{ line: l, width: brush / 150 }]);
 }
 // ——— Lịch sử ———
 const HM = new WeakMap(); let stepName = "", hT = 0;
@@ -140,7 +179,7 @@ const F = (x) => `M${x} 9.450V4.118M${x} 6.591C${x + .52} 3.456 ${x + 4.35} 3.45
 function build() { if ($("#nav").children.length) return; for (const [k, n, h] of NAV) { const q = el("button", "n-" + k, h); q.dataset.la = n; q.onclick = () => navGo(k); $("#nav").append(q); } };
 function navGo(k) {
   if (k !== tab || rxOpen && k === "finn") { tab = k; rxOpen = false; if (k === "erase" || k === "crop") { cmp = false; draw(); } return panel(); }
-  const f = k === "finn" ? "nl" : k === "lr" ? "nu" : ""; if (!f || (k === "finn" ? !st.look : !st.nu && JSON.stringify(st.u) === JSON.stringify(neutral()))) return; if (st[f]) delete st[f]; else st[f] = 1; draw(); commit(); panel(true);      // chạm lại trang đang mở: bật tắt
+  const f = k === "finn" ? "nl" : k === "lr" ? "nu" : ""; if (!f || (k === "finn" ? !st.look : !st.nu && JSON.stringify(st.u) === JSON.stringify(neutral()))) return; if (st[f]) delete st[f]; else st[f] = 1; draw(); LEARN.skip(); commit(); panel(true);      // chạm lại trang đang mở: bật tắt
 }
 function navDraw() { for (const q of $("#nav").children) { const k = q.className.match(/n-(\w+)/)[1], lit = k === "finn" ? S && st.look && !st.nl : k === "lr" ? S && !st.nu : false; q.classList.toggle("on", k === tab); q.classList.toggle("lit", !!lit); q.setAttribute("aria-current", k === tab); } }
 // ——— Bảng, cỡ khung ———

@@ -85,6 +85,7 @@ Số đo: ${gmeasure(s)}.
 Làm đủ tay để thấy rõ kết quả, nhưng ảnh phải trong trẻo: không cháy, không đục, không bệt. Chỉ đổi thứ liên quan đến yêu cầu.
 ${GRULE}
 ${GFUJI}
+${LEARN.brief(ask)}
 ${store.get("gnote", []).length ? "Người dùng dặn nhớ: " + store.get("gnote", []).join("; ") : ""}
 Trả về JSON:
 "do": [lệnh app làm thay người dùng, theo thứ tự]; bỏ mục này nếu chỉ cần chỉnh màu. Yêu cầu chỉ là thao tác thì chỉ ghi "do" và "reply". Các lệnh: {"do":"crop","ratio":"original|1:1|4:5|3:4|2:3|9:16|3:2|4:3|16:9"}, {"do":"straighten","deg":-15..15}, {"do":"rotate"}, {"do":"flip"}, {"do":"original"} (về ảnh gốc), {"do":"undo"}, {"do":"redo"}, {"do":"compare","on":true|false}, {"do":"favorite"} (lưu màu đang dùng vào Yêu thích), {"do":"save"} (mở màn lưu ảnh), {"do":"lang","to":"vi|en"}, {"do":"remember","text":"điều cần nhớ"}, {"do":"calm"} (màu quá rực, sặc sỡ, da đỏ gắt: app tự dịu màu gắt rồi cân lại sáng tối; đừng tự giảm bão hoà cả ảnh), {"do":"korean"} (kiểu Hàn Quốc: khử ám xanh lá, sáng thoáng, ấm nhẹ, đen mềm)
@@ -93,11 +94,13 @@ Trả về JSON:
 "look_strength": 0..1.3
 ${gschema()}
 "reply": 1 đến 2 câu ${glang()} nói đã chỉnh gì và vì sao.
+"hoc": (tuỳ chọn) 1 câu ${glang()} ≤160 ký tự rút ra từ ảnh này cho lần sau: cảnh nào, kéo thanh nào, bao nhiêu
 Danh sách màu mẫu: ${LOOKS.map((l, i) => i + ":" + (l.e || l.n)).join("; ")}`;
 const gcheck = (ask, s) => `Ảnh 1 là TRƯỚC, ảnh 2 là SAU khi bạn chỉnh theo yêu cầu: ${ask}
 Thanh đang đặt: ${gnow(s)}
 Số đo ảnh 2: ${gmeasure(s)}.
 Nhìn kỹ ảnh 2: đã đúng yêu cầu chưa, da có tự nhiên không, có cháy / đục / bệt / ám / quá tay không?
+${LEARN.sent?.text || ""}
 Đạt rồi: trả {"ok": true}. Chưa đạt: trả {"ok": false, và chỉ những mục cần đổi, "reply": 1 câu ${glang()}}.
 ${gschema()}`;
 /// Đổ câu trả lời của Gemini vào các thanh; mọi số đều kẹp trong khoảng.
@@ -134,6 +137,6 @@ Only include what the request asks for. If nothing matches return {"items": []}.
   const cut = []; for (const it of list) {          // dây dài: chia đoạn ngắn để nét và nhẹ bộ nhớ
     if (!it.line) { cut.push(it); continue; } let cur = [it.line[0]]; for (let i = 1; i < it.line.length; i++) { const a = it.line[i - 1], b = it.line[i], N = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])) / .06)); for (let j = 1; j <= N; j++) { const p = [a[0] + (b[0] - a[0]) * j / N, a[1] + (b[1] - a[1]) * j / N]; cur.push(p); if (Math.abs(p[0] - cur[0][0]) > .22 || Math.abs(p[1] - cur[0][1]) > .22) { cut.push({ line: cur, width: it.width }); cur = [p]; } } } if (cur.length > 1) cut.push({ line: cur, width: it.width });
   }
-  let n = 0, done = 0; for (const it of cut) { say(L("Đang xoá") + ` ${++n}/${cut.length}…`); await new Promise(r => setTimeout(r, 30)); if (g !== gen) return 0; const q = erasePatch(S, it, cut); if (q) { addPatch(q); done++; } }
+  let n = 0, done = 0; for (const it of cut) { say(L("Đang xoá") + ` ${++n}/${cut.length}…`); await new Promise(r => setTimeout(r, 30)); if (g !== gen) return 0; const q = await eraseAsync(S, it, cut); if (g !== gen) return 0; if (q) { addPatch(q); done++; } }
   if (done) savePatches(); return done;
 }
