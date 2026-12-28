@@ -1066,6 +1066,7 @@ const toCanvas = r => { const cv = document.createElement("canvas"); cv.width = 
 const renderPatch = (S, map) => toCanvas(xRender(xSource(S), map));
 // ——— Nét mảnh (dây điện, vết xước): khớp mảng nhiều tầng trên cả sợi. Vùng mảnh luôn có nền thật hai bên nên cách này ít lộ và nhanh hơn cắt luồng ———
 /// Nét tô thẳng, dài hơn bề ngang bốn lần, bề ngang không quá 4% cạnh dài
+const XTHIN = 9.5e6;            // nét mảnh: vùng đọc tối đa, quá thì về cách cắt luồng (iPhone chỉ cho mỗi khung khoảng 16 triệu điểm)
 function xThin(it) {
   if (!it.line || it.line.length < 2) return false; const L = it.line, xs = L.map(p => p[0]), ys = L.map(p => p[1]), size = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)), wd = (it.width || 0) * 1.5; let len = 0; for (let i = 1; i < L.length; i++) len += Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]);
   return wd <= .0401 && size >= Math.max(.03, wd * 4) && len <= size * 1.3;
@@ -1089,7 +1090,7 @@ function fillHole(img, hole, w, h) {            // img: Float32 RGB (0..255), ho
     const S = new Int32Array((W + 1) * (H + 1)); for (let y = 0; y < H; y++) for (let x = 0, r = 0; x < W; x++) { r += O[y * W + x]; S[(y + 1) * (W + 1) + x + 1] = S[y * (W + 1) + x + 1] + r; }
     const cnt = (x0, y0, x1, y1) => S[y1 * (W + 1) + x1] - S[y0 * (W + 1) + x1] - S[y1 * (W + 1) + x0] + S[y0 * (W + 1) + x0];
     for (let y = PR; y < H - PR; y++) for (let x = PR; x < W - PR; x++) if (!cnt(x - PR, y - PR, x + PR + 1, y + PR + 1)) { good[y * W + x] = 1; src.push(y * W + x); }
-    if (src.length < 20) continue;
+    if (src.length < 20) { if (ok || !l) return null; continue; }
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (cnt(Math.max(0, x - PR), Math.max(0, y - PR), Math.min(W, x + PR + 1), Math.min(H, y + PR + 1))) T.push(y * W + x);
     const mx = new Int32Array(W * H), my = new Int32Array(W * H), rnd = () => src[Math.random() * src.length | 0];
     const set = (p, x, y) => { x = clamp(x, PR, W - PR - 1); y = clamp(y, PR, H - PR - 1); if (!good[y * W + x]) return false; mx[p] = x; my[p] = y; return true; };
@@ -1125,11 +1126,16 @@ function fillHole(img, hole, w, h) {            // img: Float32 RGB (0..255), ho
   return ok ? { nx, ny } : null;
 }
 /// Vá nét mảnh trên khung vẽ S. Trả mảnh vá {x,y,w,h,cv} hoặc null.
+/// Diện tích vùng đọc của nét mảnh trên ảnh S, tính như trong eraseThin
+function thinArea(S, it) {
+  const X = it.line.map(p => p[0] * S.width), Y = it.line.map(p => p[1] * S.height), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), big = Math.max(S.width, S.height), e = Math.max(big * .0035, (it.width || 0) * big * .75) * 2 + Math.max(big * .06, Math.min(Math.max(x1 - x0, y1 - y0) * .9, big * .4)) + 1;
+  return (Math.min(S.width, x1 + e) - Math.max(0, x0 - e)) * (Math.min(S.height, y1 + e) - Math.max(0, y0 - e));
+}
 function eraseThin(S, it, all = []) {
   const P0 = it.poly || it.line, xs = P0.map(p => p[0] * S.width), ys = P0.map(p => p[1] * S.height), big = Math.max(S.width, S.height);
   const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)), g = it.line ? Math.max(big * .0035, (it.width || 0) * big * .75) : Math.max(big * .006, size * .05);
   const hx0 = Math.max(0, Math.min(...xs) - g * 2), hy0 = Math.max(0, Math.min(...ys) - g * 2), hx1 = Math.min(S.width, Math.max(...xs) + g * 2), hy1 = Math.min(S.height, Math.max(...ys) + g * 2);
-  const pad = Math.max(big * .06, Math.min(size * .9, big * .4)), x0 = Math.floor(Math.max(0, hx0 - pad)), y0 = Math.floor(Math.max(0, hy0 - pad)), x1 = Math.ceil(Math.min(S.width, hx1 + pad)), y1 = Math.ceil(Math.min(S.height, hy1 + pad)), rw = x1 - x0, rh = y1 - y0;
+  const pad = Math.max(big * .06, Math.min(size * .9, big * .4)), x0 = Math.floor(Math.max(0, hx0 - pad)), y0 = Math.floor(Math.max(0, hy0 - pad)), x1 = Math.ceil(Math.min(S.width, hx1 + pad)), y1 = Math.ceil(Math.min(S.height, hy1 + pad)), rw = x1 - x0, rh = y1 - y0; if (rw * rh > XTHIN) return null;
   const k = Math.min(1, 420 / Math.max(rw, rh)), w = Math.max(16, Math.round(rw * k)), h = Math.max(16, Math.round(rh * k)), kx = w / rw, ky = h / rh;
   const C = (a, b) => { const c = document.createElement("canvas"); c.width = a; c.height = b; return [c, c.getContext("2d", { willReadFrequently: true })]; };
   const [a, ax] = C(w, h); ax.imageSmoothingQuality = "high"; ax.drawImage(S, x0, y0, rw, rh, 0, 0, w, h); const d = ax.getImageData(0, 0, w, h).data, im = new Float32Array(w * h * 3); for (let i = 0; i < w * h; i++) for (let c = 0; c < 3; c++) im[i * 3 + c] = d[i * 4 + c];
@@ -1154,7 +1160,7 @@ function eraseThin(S, it, all = []) {
 }
 const HARD = 35;
 function erasePatch(S, it, all = []) {
-  if (xThin(it) && S.getContext) { const p = eraseThin(S, it, all); if (p) return p; }
+  if (xThin(it) && S.getContext) { try { const p = eraseThin(S, it, all); if (p) return p; } catch (e) { console.warn("erase thin", e); } }
   const src = xSource(S), p = xPlan(src, it, all); if (!p) return null;
   return { ...toCanvas(xRender(src, p.map, p.F)), map: p.map, hard: p.score >= HARD };
 }
@@ -1166,17 +1172,18 @@ if (typeof document === "undefined" && typeof importScripts === "function") {
 }
 let xW = null, xNo = 0, xIdle = 0; const xWait = new Map();
 async function eraseAsync(S, it, all = []) {
-  if (xThin(it)) return erasePatch(S, it, all);
+  if (xThin(it) && S.getContext) { try { const p = eraseThin(S, it, all); if (p) return p; } catch (e) { console.warn("erase thin", e); } }
   if (xW === null) try { xW = new Worker("erase.js"); xW.onmessage = e => { const f = xWait.get(e.data.id); xWait.delete(e.data.id); f?.(e.data); }; xW.onerror = e => { e.preventDefault?.(); xW = false; for (const f of xWait.values()) f({ err: "worker" }); xWait.clear(); }; } catch { xW = false; }
   if (!xW) return erasePatch(S, it, all);
   clearTimeout(xIdle); const b = xBox(S.width, S.height, it), F = xSource(S).read(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0), id = ++xNo, a = await new Promise(r => { xWait.set(id, r); xW.postMessage({ id, SW: S.width, SH: S.height, it, all, F }, [F.buffer]); });
   xIdle = setTimeout(() => { if (xW && !xWait.size) { xW.terminate(); xW = null; } }, 20000); if (a.err) { console.error("erase", a.err); return erasePatch(S, it, all); }
   return a.o && { ...toCanvas(a.o.r), map: a.o.map, hard: a.o.score >= HARD };
 }
-function cutWire(it) {
-  if (!it.line || it.line.length < 2 || xThin(it)) return [it]; const L = it.line, xs = L.map(p => p[0]), ys = L.map(p => p[1]), size = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)); let len = 0; for (let i = 1; i < L.length; i++) len += Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]);
-  if (size < .25 || len > size * 1.3 || (it.width || 0) > size / 6) return [it]; const step = Math.max(.12, (it.width || 0) * 6), out = []; let cur = [L[0]], d = 0;
-  for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i], e = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(e / .03)); for (let j = 1; j <= n; j++) { const p = [a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]; cur.push(p); d += e / n; if (d >= step) { out.push({ line: cur, width: it.width }); cur = [p]; d = 0; } } }
+/// S: ảnh đang làm. Nét mảnh chỉ chia đoạn khi cả sợi cần vùng đọc lớn quá trần
+function cutWire(it, S) {
+  const thin = xThin(it); if (!it.line || it.line.length < 2 || thin && !(S?.width && thinArea(S, it) > XTHIN)) return [it]; const L = it.line, xs = L.map(p => p[0]), ys = L.map(p => p[1]), size = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)); let len = 0; for (let i = 1; i < L.length; i++) len += Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]);
+  if (size < (thin ? .13 : .25) || len > size * 1.3 || (it.width || 0) > size / 6) return [it]; const step = Math.max(thin ? .1 : .12, (it.width || 0) * 6), nho = thin ? .015 : .03, out = []; let cur = [L[0]], d = 0;
+  for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i], e = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(e / nho)); for (let j = 1; j <= n; j++) { const p = [a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]; cur.push(p); d += e / n; if (d >= step) { out.push({ line: cur, width: it.width }); cur = [p]; d = 0; } } }
   if (cur.length > 1) out.push({ line: cur, width: it.width }); return out;
 }
 // ——— Gợi ý chi tiết thừa (chuyển từ Clutter.swift, không dùng mạng) ———

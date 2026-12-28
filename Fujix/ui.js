@@ -123,7 +123,7 @@ function junkFind() {
 }
 /// Xoá lần lượt các hình (tính ở luồng riêng), gộp thành một bước hoàn tác
 async function eraseRun(items) {
-  busy = true; toast("Đang xoá…"); const g = gen, list = items.flatMap(cutWire); let done = 0, hard = false; await new Promise(r => setTimeout(r, 40));
+  busy = true; toast("Đang xoá…"); const g = gen, list = items.flatMap(q => cutWire(q, S)); let done = 0, hard = false; await new Promise(r => setTimeout(r, 40));
   for (const it of list) { let r = null; try { r = await eraseAsync(S, it, list); } catch (e) { console.error(e); } if (g !== gen) { busy = false; return; } if (!r) continue; hard ||= r.hard; delete r.hard; addPatch(r); done++; }
   busy = false; pt.hidden = true; if (!done) { draw(); return toast("Vùng tô rộng quá, thử tô nhỏ hơn"); }
   $("#toast").classList.remove("on"); if (hard) toast("Chỗ này khó, còn lộ thì hoàn tác rồi tô sát vật hơn"); rebase(); stepName = "Xoá vật"; commit(); savePatches(); panel();

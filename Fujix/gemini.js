@@ -134,9 +134,9 @@ For anything else: {"label", "box_2d": [ymin,xmin,ymax,xmax], "polygon": [[y,x],
 Only include what the request asks for. If nothing matches return {"items": []}.`, [b64(c)]); if (g !== gen) return 0;
   const pt = a => (Array.isArray(a) ? a : []).filter(p => Array.isArray(p) && num(p[0]) != null && num(p[1]) != null).map(p => [clamp(p[1] / 1000), clamp(p[0] / 1000)]), list = [];
   for (const i of (o.items || []).slice(0, 12)) { const l = pt(i.line), p = pt(i.polygon), b = i.box_2d; if (l.length > 1) list.push({ line: l, width: clamp((num(i.width) || 0) / 1000, 0, .05) }); else if (p.length > 2) list.push({ poly: p }); else if (Array.isArray(b) && b.length === 4) { const [y0, x0, y1, x1] = b.map(v => clamp(v / 1000)); list.push({ poly: Array.from({ length: 20 }, (_, n) => { const t = n * Math.PI / 10; return [(x0 + x1) / 2 + Math.cos(t) * (x1 - x0) / 2 * 1.08, (y0 + y1) / 2 + Math.sin(t) * (y1 - y0) / 2 * 1.08]; }) }); } }
-  const cut = []; for (const it of list) {          // dây dài: chia đoạn ngắn để nét và nhẹ bộ nhớ
+  let cut = []; for (const it of list) {          // dây dài: chia đoạn ngắn để nét và nhẹ bộ nhớ
     if (!it.line) { cut.push(it); continue; } let cur = [it.line[0]]; for (let i = 1; i < it.line.length; i++) { const a = it.line[i - 1], b = it.line[i], N = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])) / .06)); for (let j = 1; j <= N; j++) { const p = [a[0] + (b[0] - a[0]) * j / N, a[1] + (b[1] - a[1]) * j / N]; cur.push(p); if (Math.abs(p[0] - cur[0][0]) > .22 || Math.abs(p[1] - cur[0][1]) > .22) { cut.push({ line: cur, width: it.width }); cur = [p]; } } } if (cur.length > 1) cut.push({ line: cur, width: it.width });
   }
-  let n = 0, done = 0; for (const it of cut) { say(L("Đang xoá") + ` ${++n}/${cut.length}…`); await new Promise(r => setTimeout(r, 30)); if (g !== gen) return 0; const q = await eraseAsync(S, it, cut); if (g !== gen) return 0; if (q) { addPatch(q); done++; } }
+  cut = cut.flatMap(q => cutWire(q, S)); let n = 0, done = 0; for (const it of cut) { say(L("Đang xoá") + ` ${++n}/${cut.length}…`); await new Promise(r => setTimeout(r, 30)); if (g !== gen) return 0; const q = await eraseAsync(S, it, cut).catch(e => (console.error(e), null)); if (g !== gen) return 0; if (q) { addPatch(q); done++; } }
   if (done) savePatches(); return done;
 }
