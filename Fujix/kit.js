@@ -18,7 +18,7 @@ function kheart(id, after) { const h = el("button", "kh" + (fav.has(id) ? " on" 
 function kdraw(keep) {
   const b = $("#kb"), sy = keep ? b.scrollTop : 0; b.innerHTML = ""; kio?.disconnect(); kio = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { kio.unobserve(e.target); queue.push([e.target, e.target.l, gen]); if (queue.length === 1) requestAnimationFrame(pump); } }, { root: b, rootMargin: "200px" });
   for (const t of $("#ktabs").children) { const on = t.dataset.t === K.tab; t.classList.toggle("on", on); t.setAttribute("aria-pressed", on); } $("#kfl").hidden = K.tab !== "all" || !!K.open;
-  (K.open ? kdetail : K.tab === "all" ? kgrid : K.tab === "shots" ? kshots : kslots)(b); b.scrollTop = sy; kfoot();
+  (K.open ? kdetail : K.tab === "all" ? kgrid : kslots)(b); b.scrollTop = sy; kfoot();
 }
 function kgrid(b) {
   const f = $("#kch"), fx = f.scrollLeft; f.innerHTML = ""; const chip = (n, on, fn, h) => { const q = el("button", "chip" + (on ? " on" : ""), h || L(n)); q.setAttribute("aria-label", L(n)); q.setAttribute("aria-pressed", on); q.onclick = () => { fn(); kdraw(); }; f.append(q); };

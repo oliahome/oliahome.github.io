@@ -307,7 +307,7 @@ function gsend(ask) {
       const [s, say, mild] = lktDo(st, r); if (JSON.stringify(s) !== JSON.stringify(st)) { st = s; draw(); commit(); panel(true); } if (say) gsay("ai", say + "."); mine = false; ask = r.rest.replace(/^[\s,;.]+|[\s,;]+$/g, "").replace(/(\s*,\s*)+/g, ", ") + (mild ? ", " + L("bớt màu") : "");
     }
   }
-  if (!G.key || !navigator.onLine) { if (gref) { if (!G.key) gkey(true); else toast("Không có mạng"); return false; } gsay("me", ask); glocal(ask, L(G.key ? "Không có mạng, làm bằng kỹ năng trong máy" : "Chưa kết nối Gemini, làm bằng kỹ năng trong máy")); return true; }
+  if (!G.key || !navigator.onLine) { if (gref) { const i = new Image(), r = gref; gref = null; $("#gr").hidden = true; gsay("me", ask); i.src = "data:image/jpeg;base64," + r; i.decode().then(() => gsay("ai", L(ktMatchTo(ktRef(i)) ? "Đã khớp theo ảnh mẫu bằng kỹ năng trong máy." : "Không mở được ảnh này"))).catch(() => toast("Không mở được ảnh này")); return true; } gsay("me", ask); glocal(ask, L(G.key ? "Không có mạng, làm bằng kỹ năng trong máy" : "Chưa kết nối Gemini, làm bằng kỹ năng trong máy")); return true; }
   const ref = gref, g = gen; gref = null; $("#gr").hidden = true; gbusy = true; $("#gs").disabled = true; $("#gb").classList.add("work"); if (mine) gsay("me", ask); const w = gsay("ai wait", L("Gemini đang xem ảnh…")), say = t => { w.textContent = t; };
   (async () => {
     const before = copy(st), jpg = gsnap(before, 1024); const p = await G.ask(gprompt(ask, before, gpast.slice(-4), ref), ref ? [jpg, ref] : [jpg]); if (g !== gen) return;

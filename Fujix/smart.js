@@ -95,15 +95,65 @@ function castFix(P, look, f) {
   const g0 = look.gain; if (!g0 || Math.abs(g0[0]) + Math.abs(g0[1]) < .03 || look.mono > .5 || look.saturation <= -90) return null;
   const d = castGray(P, look, f) || [0, 0], S = skinRef(P), out = v => Math.abs(v[0]) + Math.abs(v[1]) < .01 ? null : v; if (!S) return out(d);
   const g = [g0[0] + d[0], g0[1] + d[1]], at = k => S.hue(smartRender(S, add(look, { ...f, gain: [g[0] * k - g0[0], g[1] * k - g0[1]] })));
-  const keep = clamp((Math.hypot(...g0) - .6) / .5) * .5, h1 = at(1), top = Math.max(47, S.h0 + 7); if (h1 <= top + 1) return out(d);
+  const keep = clamp((Math.hypot(...g0) - .6) / .5) * .5, h1 = at(1), top = Math.max(47, S.h0 + 7); if (h1 <= top + 1 || at(0) >= h1) return out(d);      // cân trắng của công thức đang kéo mát lại thì giữ nguyên
   const goal = top + (h1 - top) * keep; let a = 0, b = 1; if (at(0) >= goal) b = 0; else for (let i = 0; i < 6; i++) { const m = (a + b) / 2; if (at(m) > goal) b = m; else a = m; }
   const k = b === 0 ? 0 : a; return out([g[0] * k - g0[0], g[1] * k - g0[1]]);
 }
-/// Tối đa 300 điểm có sắc da, thuộc nửa sáng hơn, và sắc da lúc chụp.
+// ——— Nhận da ngay trong trình duyệt ———
+/// Mạng nhỏ 1689 số, học từ ảnh chân dung (đổi nền trời, biển, lá; đổi màu da từ rất sẫm tới rất trắng) và ảnh phong cảnh; ảnh của người dùng không gửi đi đâu.
+const DANET = (() => { const s = [0.000114481, 0.000100983, 1.70336e-05, 1.58361e-05, 5.56475e-05, 7.02292e-06], k = [1044, 36, 576, 16, 16, 1], b = Uint8Array.from(atob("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"), c => c.charCodeAt(0)), v = new DataView(b.buffer); let at = 0; return k.map((m, i) => { const o = new Float32Array(m); for (let j = 0; j < m; j++, at += 2) o[j] = v.getInt16(at, true) * s[i]; return o; }); })();
+/// Trọng số để chọn mảng nào là mặt người giữa các mảng giống da (gỗ, cát, tường).
+const DASEL = [0.298, 13.69, 2.005, -2.327, -0.383, 0.802, -5.321, -0.995, -10.258, 1.926, 0.206, -1.551, -2.384, -3.353, -2.935, -0.541, -0.176, -0.834, -5.162];
+/// Trung bình trong ô vuông bán kính r, mép ảnh chia đúng số điểm có thật.
+function daBox(a, w, h, r) {
+  const t = new Float32Array(w * h), o = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) { const q = y * w; let s = 0, c = 0; for (let x = 0; x < Math.min(w, r); x++) { s += a[q + x]; c++; } for (let x = 0; x < w; x++) { if (x + r < w) { s += a[q + x + r]; c++; } if (x - r - 1 >= 0) { s -= a[q + x - r - 1]; c--; } t[q + x] = s / c; } }
+  for (let x = 0; x < w; x++) { let s = 0, c = 0; for (let y = 0; y < Math.min(h, r); y++) { s += t[y * w + x]; c++; } for (let y = 0; y < h; y++) { if (y + r < h) { s += t[(y + r) * w + x]; c++; } if (y - r - 1 >= 0) { s -= t[(y - r - 1) * w + x]; c--; } o[y * w + x] = s / c; } }
+  return o;
+}
+/// 29 số đo quanh mỗi điểm: màu ở bốn cỡ vùng, độ gợn, màu chung cả ảnh, chỗ tối (tóc) gần đó.
+function daFeat(o, w, h) {
+  const n = w * h, L = new Float32Array(n), A = new Float32Array(n), B = new Float32Array(n), S0 = new Float32Array(n), S1 = new Float32Array(n), D = new Float32Array(n), ok = new Uint8Array(n), sq = v => { const q = new Float32Array(n); for (let i = 0; i < n; i++) q[i] = v[i] * v[i]; return q; }; let gl = 0, ga = 0, gb = 0, gs = 0;
+  for (let i = 0; i < n; i++) {
+    const [l, a, b] = oklab(o[i * 3], o[i * 3 + 1], o[i * 3 + 2]), c = Math.hypot(a, b), t = Math.atan2(b, a) * 180 / Math.PI; L[i] = l; A[i] = a * 8; B[i] = b * 8; gl += l; ga += a * 8; gb += b * 8;
+    ok[i] = l > .12 && l < .985 && (c < .02 || t > -28 && t < 104) ? 1 : 0; D[i] = l < .26 ? 1 : 0; const e = (t - 46) / 24, k = c / Math.max(.05, l); gs += S0[i] = Math.exp(-e * e) * smooth(.012, .036, k) * smooth(.34, .24, k) * smooth(.1, .28, l); S1[i] = Math.exp(-e * e) * smooth(.02, .05, k) * smooth(.34, .24, k) * smooth(.2, .4, l);
+  }
+  const f = []; for (const r of [1, 3, 8, 20]) f.push(daBox(L, w, h, r), daBox(A, w, h, r), daBox(B, w, h, r));
+  const sd = (v, r) => { const m = daBox(v, w, h, r), q = daBox(sq(v), w, h, r); for (let i = 0; i < n; i++) q[i] = Math.sqrt(Math.max(0, q[i] - m[i] * m[i])) * 6; return q; };
+  f.push(sd(L, 2), sd(L, 6), sd(A, 3), sd(B, 3), gl / n, ga / n, gb / n, S0, daBox(S0, w, h, 3), daBox(S0, w, h, 8), daBox(S0, w, h, 20), daBox(D, w, h, 5), daBox(D, w, h, 12), gs / n * 2, S1, daBox(S1, w, h, 3), daBox(S1, w, h, 12)); return { f, ok };
+}
+/// Chạy mạng nhỏ: hai lớp ẩn, trả về 0…1 cho từng điểm.
+function daNet(f, ok, n, net) {
+  const [W1, b1, W2, b2, W3, b3] = net, K = f.length, H = b1.length, G = b2.length, x = new Float32Array(K), u = new Float32Array(H), v = new Float32Array(G), out = new Float32Array(n), num = f.map(q => typeof q === "number");
+  for (let i = 0; i < n; i++) {
+    if (!ok[i]) continue; for (let k = 0; k < K; k++) x[k] = num[k] ? f[k] : f[k][i];
+    for (let j = 0; j < H; j++) { let s = b1[j]; for (let k = 0, q = j * K; k < K; k++) s += W1[q + k] * x[k]; u[j] = s > 0 ? s : s * .1; }
+    for (let j = 0; j < G; j++) { let s = b2[j]; for (let k = 0, q = j * H; k < H; k++) s += W2[q + k] * u[k]; v[j] = s > 0 ? s : s * .1; }
+    let s = b3[0]; for (let k = 0; k < G; k++) s += W3[k] * v[k]; out[i] = 1 / (1 + Math.exp(-s));
+  } return out;
+}
+/// Vùng da của ảnh: `at` là các điểm trong mảng da rõ nhất (thường là mặt), `on` là mọi chỗ có da. Không thấy người thì null: gỗ, cát, lá thu không bị tính là da.
+function daMap(P) {
+  if (P.da !== undefined) return P.da; const { w, h, n, src } = P; if (!(w > 15 && h > 15)) return P.da = null;
+  const { f, ok } = daFeat(src, w, h), p = daNet(f, ok, n, DANET), q = daBox(p, w, h, 1), q4 = daBox(p, w, h, 4), seen = new Uint8Array(n), u = i => f[1][i] / 8 / Math.max(.05, f[0][i]), v = i => f[2][i] / 8 / Math.max(.05, f[0][i]); let all = 0, top = -.3, main = null; for (let i = 0; i < n; i++) all += p[i];
+  for (let s = 0; s < n; s++) {
+    if (seen[s] || !(q[s] >= .5)) continue; const st = [s]; seen[s] = 1; let a = 0, pk = 0, hi = 0, x0 = w, x1 = 0, y0 = h, y1 = 0, dk = 0, L = 0, L2 = 0, sx = 0, U = 0, V = 0, W2 = 0;
+    for (let z = 0; z < st.length; z++) {
+      const i = st[z], x = i % w, y = i / w | 0, l = f[0][i], c = u(i), d = v(i); a += q[i]; pk = Math.max(pk, q4[i]); if (q[i] > .8) hi++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); dk += f[23][i]; L += l; L2 += l * l; sx += f[13][i]; U += c; V += d; W2 += c * c + d * d;
+      for (const [m, t] of [[i - 1, x > 0], [i + 1, x < w - 1], [i - w, y > 0], [i + w, y < h - 1]]) if (t && !seen[m] && q[m] >= .5) { seen[m] = 1; st.push(m); }
+    }
+    const m = st.length; if (a < n * .004) continue; const bw = x1 - x0 + 1, bh = y1 - y0 + 1, k = Math.hypot(U / m, V / m), t = Math.atan2(V, U) * 180 / Math.PI, sd = x => Math.sqrt(Math.max(0, x));
+    const o = [Math.log(a / n), a / m, pk, hi / m, m / (bw * bh), Math.log(bh / bw), dk / m, L / m, sd(L2 / m - (L / m) ** 2), sx / m, Math.log(Math.max(.01, k)), t / 40, Math.abs(t - 48) / 40, sd(W2 / m - k * k) * 5, Math.abs((x0 + x1) / 2 / w - .5), (y0 + y1) / 2 / h, Math.log(Math.max(0, all - a) / n + .005), (x0 === 0) + (x1 === w - 1) + (y0 === 0) + (y1 === h - 1)].reduce((r, x, i) => r + x * DASEL[i], DASEL[18]); if (o > top) { top = o; main = st; }
+  }
+  if (!main) return P.da = null;
+  // học màu da của chính người này rồi soát lại: cùng màu mà mạng còn ngờ thì nhận, khác hẳn màu thì bỏ
+  const mid = a => a.sort((x, y) => x - y)[a.length >> 1], sure = main.filter(i => p[i] > .6), at0 = sure.length > 11 ? sure : main, u0 = mid(at0.map(u)), v0 = mid(at0.map(v)), r0 = Math.max(.03, Math.hypot(u0, v0)), far = i => Math.hypot(u(i) - u0, v(i) - v0) / r0;
+  const on = new Uint8Array(n); for (let i = 0; i < n; i++) on[i] = ok[i] && (q[i] >= .5 && far(i) < 1.1 || q[i] > .22 && far(i) < .4) ? 1 : 0; const at = at0.filter(i => ok[i] && far(i) < .8); return P.da = at.length > 11 ? { at, on } : null;
+}
+/// Tối đa 300 điểm da ở nửa sáng hơn của mảng da lớn nhất, và sắc da lúc chụp.
 function skinRef(P) {
-  if (P.skin !== undefined) return P.skin; const q = [], hue = o => { let a = 0, b = 0; for (let i = 0; i < o.length / 3; i++) { const c = oklab(o[i * 3], o[i * 3 + 1], o[i * 3 + 2]); a += c[1]; b += c[2]; } return Math.atan2(b, a) * 180 / Math.PI; };
-  for (let i = 0; i < P.n; i++) { const [l, a, b] = oklab(P.src[i * 3], P.src[i * 3 + 1], P.src[i * 3 + 2]), c = Math.hypot(a, b) / l, h = Math.atan2(b, a) * 180 / Math.PI; if (l > .45 && l < .93 && h > 15 && h < 62 && c > .05 && c < .18) q.push([l, i]); }
-  if (q.length < P.n * .04) return P.skin = null; q.sort((x, y) => y[0] - x[0]); const m = q.length >> 1, n = Math.min(300, m), src = new Float32Array(n * 3);
+  if (P.skin !== undefined) return P.skin; const d = daMap(P), hue = o => { let a = 0, b = 0; for (let i = 0; i < o.length / 3; i++) { const c = oklab(o[i * 3], o[i * 3 + 1], o[i * 3 + 2]); a += c[1]; b += c[2]; } return Math.atan2(b, a) * 180 / Math.PI; };
+  if (!d) return P.skin = null; const q = d.at.map(i => [oklab(P.src[i * 3], P.src[i * 3 + 1], P.src[i * 3 + 2])[0], i]).filter(x => x[0] < .95).sort((x, y) => y[0] - x[0]), m = Math.max(1, q.length >> 1), n = Math.min(300, m), src = new Float32Array(n * 3); if (q.length < 8) return P.skin = null;
   for (let i = 0; i < n; i++) { const j = q[i * m / n | 0][1] * 3; src.set([P.src[j], P.src[j + 1], P.src[j + 2]], i * 3); } return P.skin = { n, w: n, h: 1, src, shot: P.shot, cam: P.cam, hue, h0: hue(src) };
 }
 function castGray(P, look, f) {

@@ -80,25 +80,25 @@ function laim(s0, id, m, amt) {
 }
 /// Da trong ảnh: sắc, độ đậm, độ sáng. Chuẩn "da trong hồng" đo từ 428 khuôn mặt mẫu: sắc 34–46°, đậm .045–.066, sáng .70–.82.
 function lskin(s) {
-  // vùng da chọn một lần trên ảnh gốc: sắc da và thuộc nửa sáng hơn, để gỗ nâu, tường cam không bị tính là da
-  if (P.sk === undefined) {
-    const c0 = []; for (let i = 0; i < P.n; i++) { const [l, p, q] = oklab(P.src[i * 3], P.src[i * 3 + 1], P.src[i * 3 + 2]), c = Math.hypot(p, q), h = Math.atan2(q, p) * 180 / Math.PI; if (l > .3 && l < .95 && h > 15 && h < 78 && c / l > .04 && c / l < .2) c0.push([l, i]); }
-    c0.sort((m, n) => n[0] - m[0]); P.sk = c0.length < P.n * .03 ? null : c0.slice(0, Math.max(40, c0.length >> 1)).map(x => x[1]);
-  }
-  if (!P.sk) return null; const o = smartRender(P, gfinal(s)), y = []; let a = 0, b = 0;
+  // vùng da chọn một lần trên ảnh gốc, thuộc nửa sáng hơn
+  if (P.sk === undefined) { const d = daMap(P), l = i => oklab(P.src[i * 3], P.src[i * 3 + 1], P.src[i * 3 + 2])[0]; P.sk = d ? d.at.map(i => [l(i), i]).filter(x => x[0] < .95).sort((m, n) => n[0] - m[0]).slice(0, Math.max(12, d.at.length >> 1)).map(x => x[1]) : null; }
+  if (!P.sk?.length) return null; const o = smartRender(P, gfinal(s)), y = []; let a = 0, b = 0;
   for (const i of P.sk) { const [l, p, q] = oklab(o[i * 3], o[i * 3 + 1], o[i * 3 + 2]); y.push(l); a += p; b += q; }
   y.sort((m, n) => m - n); return { hue: Math.atan2(b, a) * 180 / Math.PI, c: Math.hypot(a, b) / y.length, l: y[y.length >> 1] };
 }
+/// Ảnh ra có phải đen trắng không: tính cả màu mẫu và ảnh khớp màu, không chỉ thanh kéo.
+const lgray = s => { const f = gfinal(s); return f.mono > .5 || f.saturation <= -90 || !!f.kt?.match?.bw; };
 /// Đưa dải da về chuẩn. `top`: sắc vàng nhất được phép. Đã đạt thì không đổi gì, nên bấm lại bao nhiêu lần cũng như nhau.
 function ltoskin(s0, top, light, keep = 0) {           // keep: độ đậm da trước khi chỉnh, sáng lên thì không được nhạt đi
   const s = copy(s0), u = s.u, u0 = s0.u, h = u.hsl[1], lim = (v, a, d) => Math.max(a - d, Math.min(a + d, v));
-  const lo = Math.min(.056, Math.max(light ? .047 : 0, keep * .92));
+  if (lgray(s)) return s;      // ảnh đen trắng thì không có sắc da để chỉnh
+  const lo = Math.min(.056, Math.max(light ? .047 : 0, keep * .92)), l0 = light ? lskin({ ...copy(s0), u: neutral() })?.l ?? .7 : 0, aim = Math.min(.73, l0 + .14);      // da ngăm sáng lên vừa phải, không ép về một mốc
   for (let i = 0; i < 9; i++) {
     const g = lskin(s); if (!g) return s; let ch = false;
     if (g.hue > top + .7) { h[0] = clamp(h[0] - (g.hue - top) * 1.2, -30, 30); ch = true; }
     if (light && g.c > .068) { h[1] = Math.max(-30, h[1] - (g.c - .064) * 500); ch = true; } else if (g.c < lo - .003 && (h[1] < 24 || u.saturation < u0.saturation + 16)) { if (h[1] < 24) h[1] = Math.min(24, h[1] + (lo - g.c) * 600); u.saturation = Math.min(u0.saturation + 16, u.saturation + (lo - g.c) * 350); ch = true; }
-    if (light && g.l < .70) { const d = (.73 - g.l); u.exposure = lim(u.exposure + d * 1.4, u0.exposure, .3); u.shadows = Math.min(55, lim(u.shadows + d * 60, u0.shadows, 15)); ch = true; }
-    else if (light && g.l > .79) { u.exposure = lim(u.exposure - (g.l - .76) * 1.4, u0.exposure, .3); ch = true; }      // sáng quá là da bệch
+    if (light && g.l < aim - .03) { const d = (aim - g.l); u.exposure = lim(u.exposure + d * 1.4, u0.exposure, .3); u.shadows = Math.min(55, lim(u.shadows + d * 60, u0.shadows, 15)); ch = true; }
+    else if (light && g.l > Math.max(.79, l0 + .01)) { u.exposure = lim(u.exposure - (g.l - Math.max(.76, l0 - .02)) * 1.4, u0.exposure, .3); ch = true; }      // sáng quá là da bệch
     if (!ch) break;
   } return s;
 }
@@ -109,7 +109,7 @@ function lkeep(s0, s, vivid) {
     const L0 = face(raw).mean, lit = Math.max(face(s0).mean + .003, L0 + clamp((.78 - L0) * .62, .005, .18));
     for (let i = 0; i < 30 && face(o).mean > lit; i++) { if (u.exposure > Math.min(0, u0.exposure)) u.exposure = Math.max(Math.min(0, u0.exposure), u.exposure - .08); else if (u.whites > Math.min(0, u0.whites)) u.whites -= 5; else if (u.shadows > Math.min(0, u0.shadows)) u.shadows -= 5; else break; }
   }
-  if (u.mono > .5) return o;             // đen trắng thì không còn da hay màu gắt để giữ
+  if (lgray(o)) return o;             // đen trắng thì không còn da hay màu gắt để giữ
   const top = Math.max(vivid ? .13 : .1, see(raw) * (vivid ? 1.25 : 1.1), see(s0)); for (let i = 0; i < 14 && see(o) > top; i++) { if (u.vibrance > 0) u.vibrance = Math.max(0, u.vibrance - 6); u.saturation = Math.max(-45, u.saturation - 4); }
   // da giữ ít nhất bốn phần năm độ đậm của ảnh chưa chỉnh (tới mức đẹp .056), không đậm hơn trước lệnh
   const pale = x => { const f = face(x); return Math.hypot(f.a, f.b); }, c0 = S1 ? pale(s0) : 0, fair = S1 ? Math.min(c0 - .0005, Math.max(.044, Math.min(.056, pale(raw) * .8))) : 0;
@@ -165,6 +165,7 @@ function lmix(s0, s, t) {
 }
 /// Trả về [bản chỉnh, lời đáp, việc cần làm]. Không hiểu thì nói rõ làm được gì, không đoán bừa.
 const LKT = {
+  sach: ["màu sạch", "sạch màu", "làm sạch màu", "hết bẩn màu", "màu bị bẩn", "trời xám vàng", "cỏ ngả nâu", "clean color", "clean colour", "clean sky", "muddy color", "muddy colour"],
   ruc: ["dịu màu", "bớt rực rỡ", "bớt rực", "giảm rực", "giảm màu rực", "đỡ rực", "hết rực", "trị rực", "trị màu rực", "khử rực", "khử màu rực", "quá rực", "rực rỡ quá", "rực quá", "bị rực", "sặc sỡ", "calm color", "calm colour", "calmer color", "calmer colour", "less vivid", "too vivid"],
   han: ["hàn ấm", "hàn quốc", "kiểu hàn", "phong cách hàn", "style hàn", "korean warm", "korean style", "korean"],
   hong: ["trắng hồng", "da hồng", "kiểu ảnh cưới", "ảnh cưới", "bright rosy", "rosy skin", "wedding style"],
@@ -192,7 +193,7 @@ const lwipe = (s, l, q) => { for (const y of l) for (let n; (n = Ask(s, q.plain)
 /// Tách hai kỹ thuật từ clip ra khỏi câu: { on: { tên: độ mạnh, 0 là tắt }, rest: phần lời còn lại, less: xin "bớt rực", kept: có câu dặn giữ nguyên }. `cur`: kỹ thuật đang bật.
 function lkt(ask, cur = {}) {
   const q = Ask(ask), on = {}, seen = {}, hits = [], cuts = [], R = s => new RegExp(q.f(s), "u"), ends = (w, l) => l.find(v => (" " + w).endsWith(" " + q.f(v))), drop = (w, v) => w.slice(0, w.length - q.f(v).length).trimEnd();
-  let u = q.t, less = false, kept = false, prev = null;
+  let u = q.t, less = false, kept = false, prev = null; const keep = [];
   for (const k in LKT) for (const x of LKT[k]) for (let i; (i = Ask(u, q.plain).first([x])) >= 0;) { const j = i + q.f(x).length; hits.push({ k, x, i, j }); u = u.slice(0, i) + "\u0001".repeat(j - i) + u.slice(j); }
   const seps = [...u.matchAll(/[,;.!?\n]|(?:^|\s)(?:và|va|rồi|roi|nhưng|nhung|and|then|but)(?=\s)/gu)].map(m => [m.index, m.index + m[0].length]);
   for (const h of hits.sort((x, y) => x.i - y.i)) {
@@ -241,13 +242,14 @@ function lkt(ask, cur = {}) {
     h.sign = !h.swap && (sign === "off" || sign === "keep") ? sign : ""; prev = h; cuts.push([a + w.length, to]); if (/^(bớt|giảm|đỡ|less)/.test(x) && sign !== "off") less = true;
     cuts.push(...softs);
     if (!(sign || soft || verb) && seen[k]) continue; seen[k] = true;      // nhắc tên trống ("hàn ấm xấu quá, bỏ hàn ấm đi") không lấn câu nói rõ
-    if (sign === "keep") { kept = true; delete on[k]; } else on[k] = sign === "off" ? 0 : pc ? clamp(had && !way && sign === "less" ? v0 * (1 - pc) : had && !way && sign === "more" ? v0 * (1 + pc) : pc, .05, 1.5) : sign === "less" ? had ? Math.max(.15, v0 * (soft ? .8 : .6)) : .6 : sign === "more" ? had ? Math.min(1.5, v0 * (soft ? 1.2 : 1.4)) : 1 : soft ? had && on[k] !== 0 ? Math.max(.15, Math.min(.6, v0 * .6)) : .6 : had ? v0 : 1;
+    if (sign === "keep") { kept = true; keep.push(k); delete on[k]; } else on[k] = sign === "off" ? 0 : pc ? clamp(had && !way && sign === "less" ? v0 * (1 - pc) : had && !way && sign === "more" ? v0 * (1 + pc) : pc, .05, 1.5) : sign === "less" ? had ? Math.max(.15, v0 * (soft ? .8 : .6)) : .6 : sign === "more" ? had ? Math.min(1.5, v0 * (soft ? 1.2 : 1.4)) : 1 : soft ? had && on[k] !== 0 ? Math.max(.15, Math.min(.6, v0 * .6)) : .6 : had ? v0 : 1;
   }
-  let rest = "", at = 0; for (const [p, e] of cuts.sort((x, y) => x[0] - y[0])) { if (p > at) rest += q.t.slice(at, p); if (e > at) { rest += " , "; at = e; } } rest += q.t.slice(at); return { on, rest, less, kept, any: hits.length > 0 };
+  let rest = "", at = 0; for (const [p, e] of cuts.sort((x, y) => x[0] - y[0])) { if (p > at) rest += q.t.slice(at, p); if (e > at) { rest += " , "; at = e; } } rest += q.t.slice(at); return { on, rest, less, kept, keep, any: hits.length > 0 };
 }
 /// Bật, tắt, đổi độ mạnh hai kỹ thuật rồi đo lại. Trả về [bản chỉnh, lời đáp, ảnh vốn không rực].
 function lktDo(s0, r) {
-  const s = copy(s0), w = { ...s.u.kt }, ks = Object.keys(r.on); for (const k of ks) if (r.on[k]) ktOne(w, k)[k] = { ...w[k], v: r.on[k] }; else delete w[k];
+  const s = copy(s0), w = { ...s.u.kt }, ks = Object.keys(r.on); if (r.keep?.includes("sach") && w.sach?.auto) { w.sach = { ...w.sach }; delete w.sach.auto; }      // dặn giữ Màu sạch thì từ nay là của người dùng, bật tắt thứ khác không cuốn theo
+  for (const k of ks) if (r.on[k]) { ktOne(w, k)[k] = { ...w[k], v: r.on[k] }; if (k === "sach") delete w.sach.auto; } else { delete w[k]; if (k === "match" && w.sach?.auto) delete w.sach; if (k === "sach" && w.match?.c) { w.match = { ...w.match }; delete w.match.c; } }
   const m = ks.length ? ktAgain(s, w) : s.u.kt || {}, mild = r.less && r.on.ruc && !m.ruc; return [s, ks.filter(k => !mild || k !== "ruc").map(k => r.on[k] ? L(KTS[k][m[k] ? 0 : 1]) + (m[k] && r.on[k] !== 1 ? " " + Math.round(r.on[k] * 100) + "%" : "") : L(KTS[k][0]) + ": " + L("Tắt")).join(" · "), mild, w];
 }
 function lrun(ask, s0, inner) {
