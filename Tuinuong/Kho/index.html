@@ -980,7 +980,7 @@ if (typeof module !== 'undefined') module.exports = KhoLoi;
       '<button class="nut" data-lam="kiem" aria-pressed="' + kiemKe + '">' + IC.kiem + '<span>Kiểm kê</span></button><button class="nut" data-lam="them" aria-label="Thêm mặt hàng">' + IC.them + '<span><span class="an-dt">+ </span>Thêm<span class="an-dt an-vua"> mặt hàng</span></span></button>' +
       '<button class="nut chi-rong" data-lam="ben" aria-pressed="' + ben + '">Khung cần nhập</button>' +
       '<button class="nut an-dt" data-lam="in">In A4</button>' + '</div>' +
-      '<div id="bao-ngay"></div>' +
+      '<div id="bao-ngay"></div>' + (S.canhBao ? '<div class="bang-bao gon" id="bao-file">' + esc(S.canhBao) + '</div>' : '') +
       (kho ? '<div class="bang-bao gon"><span>Ngày ' + K.hienNgay(ngay) + ' đã qua nên đang khoá.</span><button class="nut" data-lam="mo">Sửa ngày này</button></div>'
         : ngay !== hom ? '<div class="bang-bao gon">Đang sửa ngày ' + K.hienNgay(ngay) + '. Tồn các ngày sau sẽ tự tính lại theo.</div>' : '') +
       '<div class="khung' + (ben ? ' co-ben' : '') + '"><div id="bang"></div><aside class="ben" id="ben" aria-label="Cần nhập thêm"></aside></div>' +
