@@ -346,7 +346,7 @@ function gdo(d) {
   panel(true);
 }
 // ——— Khoá Gemini ———
-function gkey(o) { const k = G.key; $("#gk").hidden = !o; if (!o) return; menu(false); $("#gin").value = ""; $("#gerr").textContent = ""; $("#gin").hidden = $("#gok").hidden = $("#gget").hidden = !!k; $("#goff").hidden = !k; const u = G.used(); $("#guse").textContent = k ? (en ? `Connected. ${u[0]} requests today, ${u[1]} this month on this device.` : `Đã kết nối. Hôm nay ${u[0]} lượt, tháng này ${u[1]} lượt trên máy này.`) : ""; $("#guse").hidden = !k; }
+function gkey(o) { const k = G.key; $("#gk").hidden = !o; if (!o) return; menu(false); $("#gin").value = ""; $("#gerr").textContent = ""; $("#gin").hidden = $("#gok").hidden = $("#gget").hidden = $("#gone").hidden = !!k; $("#goff").hidden = !k; const u = G.used(); $("#guse").textContent = k ? (en ? `Connected. ${u[0]} requests today, ${u[1]} this month on this device.` : `Đã kết nối. Hôm nay ${u[0]} lượt, tháng này ${u[1]} lượt trên máy này.`) : ""; $("#guse").hidden = !k; }
 $("#mgem").onclick = () => gkey(true); $("#gkx").onclick = () => gkey(false);
 $("#gkf").onsubmit = async e => {
   e.preventDefault(); const v = $("#gin").value.trim(); if (!v) return; $("#gok").disabled = true; $("#gerr").textContent = L("Đang thử khoá…"); G.key = v; const [s] = await G.call("models?pageSize=1", null, 20000); $("#gok").disabled = false;
