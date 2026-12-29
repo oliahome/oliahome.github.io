@@ -89,7 +89,7 @@ const EN = {
   "Phơi sáng": "Exposure", "Tương phản": "Contrast", "Vùng sáng": "Highlights", "Vùng tối": "Shadows", "Trắng": "Whites", "Đen": "Blacks", "Nhiệt độ": "Temp", "Sắc độ": "Tint", "Tươi màu": "Vibrance", "Bão hoà": "Saturation",
   "Rõ nét": "Clarity", "Kết cấu": "Texture", "Khử mờ": "Dehaze", "Phai màu": "Fade", "Toả sáng": "Glow", "Hạt phim": "Grain", "Viền tối": "Vignette", "Làm nét": "Sharpen", "Giảm nhiễu": "Noise",
   "Đỏ": "Red", "Cam": "Orange", "Vàng": "Yellow", "Lục": "Green", "Ngọc": "Aqua", "Lam": "Blue", "Tím": "Purple", "Hồng": "Magenta", "Sắc màu": "Hue", "Độ đậm": "Saturation", "Độ sáng": "Luminance",
-  "Bộ lọc": "Looks", "Ánh sáng": "Light", "Màu sắc": "Color", "Dải màu": "Mixer", "Hiệu ứng": "Effects", "Cắt": "Crop", "Yêu thích": "Favorites", "Tất cả": "All", "Đen trắng": "B&W", "Độ mạnh": "Strength", "Cân thẳng": "Straighten", "Xoay 90°": "Rotate 90°", "Lật ngang": "Flip",
+  "Bộ lọc": "Looks", "Ánh sáng": "Light", "Màu sắc": "Color", "Dải màu": "Mixer", "Hiệu ứng": "Effects", "Cắt": "Crop", "Yêu thích": "Favorites", "Tất cả": "All", "Đen trắng": "B&W", "Độ mạnh": "Strength", "Cân thẳng": "Straighten", "Xoay 90°": "Rotate 90°", "Lật ngang": "Flip", "Khung dọc hay ngang": "Portrait or landscape",
   "Đang mở ảnh…": "Opening photo…", "RAW: dùng ảnh JPEG máy ảnh lưu trong tệp": "RAW: using the camera JPEG inside the file", "Không mở được ảnh này": "Couldn't open this photo", "Chọn một màu rồi bấm ♥ để lưu vào đây.": "Pick a look, then tap ♥ to keep it here.",
   "Đang lưu ảnh đủ nét…": "Saving full quality…", "Chưa lưu được, bạn thử lại": "Couldn't save. Please try again.", ". Bấm nút rồi chọn “Lưu hình ảnh”.": ". Tap the button, then choose “Save Image”.", "Nhấn giữ ảnh để lưu": "Touch and hold the photo to save",
   "Đã về ảnh gốc, bấm ↶ để lấy lại": "Back to original. Tap ↶ to undo.", "Trình duyệt này chưa hỗ trợ. Bạn mở bằng Safari bản mới nhé.": "This browser isn't supported. Please use an up-to-date Safari.",
@@ -108,3 +108,13 @@ Object.assign(EN, {"Gemini đã học": "What Gemini learned", "Muốn app và G
   "Tự học theo thời gian": "Learn over time", "Học từ việc bạn giữ, hoàn tác hay chỉnh thêm. Chỉ lưu số đo trong máy, không lưu ảnh. Vuốt để xoá từng dòng.": "Learns from what you keep, undo or adjust. Only measurements stay on this device, no photos. Swipe to delete a line.", "lần": "times", "đúng": "right", "đang thử": "testing", "Xoá hết": "Clear all", "Đã thêm gu của bạn": "Added your habit", "mọi ảnh": "all photos",
   "ảnh RAW": "RAW photos", "ảnh JPG": "JPG photos", "ảnh có người": "photos with people", "ảnh đêm": "night photos", "ảnh tối": "dark photos", "ảnh sáng": "bright photos", "ảnh có trời": "photos with sky", "ảnh nhiều lá": "leafy photos", "đèn vàng": "warm lamps", "hoàng hôn": "sunset", "sương mù": "mist", "ảnh rực": "vivid photos", "ảnh ám xanh lá": "green casts", "ảnh lạnh": "cool photos", "ảnh ấm": "warm photos", "ảnh cháy": "clipped photos", "ảnh bệt": "flat photos", "ảnh biển": "sea photos", "ảnh phố": "street photos",
   "Có khoá Gemini: nói với Gemini vật cần xoá, ví dụ xoá dây điện": "With a Gemini key, tell Gemini what to remove, e.g. remove the power lines", "Chưa ưng thì bấm mũi tên lùi, tô lại nhỏ hơn": "Not happy? Undo and paint a smaller area", "Biểu đồ dồn phải thì hạ Vùng sáng, Trắng; dồn trái thì nâng Vùng tối": "Histogram piled right: lower Highlights and Whites; piled left: raise Shadows"});
+// Thư viện ảnh (thuvien.js)
+Object.assign(EN, {
+  "Ảnh": "Photos", "Thư viện": "Library", "Đã chỉnh": "Edited", "Chọn nhiều": "Select", "Thêm ảnh": "Add photos",
+  "Xoá": "Delete", "Xoá khỏi Fujix": "Remove from Fujix",
+  "Chỉ xoá khỏi Fujix, ảnh gốc trong máy vẫn còn.": "Only removed from Fujix; the original photo on your device stays intact.",
+  "Bộ nhớ đầy, chưa lưu được vào thư viện": "Storage is full; couldn't save to library",
+  "Đang thêm": "Adding", "Đã thêm": "Added", "Đã huỷ": "Cancelled",
+  "Hôm nay": "Today", "Hôm qua": "Yesterday", "đã chọn": "selected",
+  "Không có ảnh nào trong mục này.": "No photos in this filter."
+});

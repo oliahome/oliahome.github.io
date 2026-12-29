@@ -1,0 +1,1334 @@
+"use strict";
+// Thư viện ảnh Fujix: lưu IndexedDB `fujix` bản 1 kho `f`, hàng đợi ghi một luồng, chuyển dữ liệu bản cũ, chống lẫn khi đổi ảnh nhanh.
+const TV = (() => {
+  const DB_NAME = "fujix", DB_VER = 1, STORE = "f", THUMB_MAX = 420, THUMB_Q = 0.8, DEBOUNCE_MS = 700;
+  const FULL_MSG = "Bộ nhớ đầy, chưa lưu được vào thư viện";
+
+  let lib = [];
+  let curId = null;
+  let wq = Promise.resolve();
+  let saveTimer = 0;
+  let openTok = 0;
+  let persisted = false;
+  let openingFromTV = false;
+  let bypassSave = false;
+  let live = null, liveGen = -1, openSeq = 0;      // ảnh thật sự đang nằm trong màn chỉnh: chỉ lưu khi đúng ảnh này
+  const isLive = () => !!live && live === curId && liveGen === getGen() && !openingFromTV && typeof S !== "undefined" && !!S;
+  const listeners = new Set();
+
+  const getGen = () => (typeof gen !== "undefined" ? gen : 0);
+  const clone = o => (o == null ? o : JSON.parse(JSON.stringify(o)));
+  const makeFresh = () => (typeof fresh === "function" ? fresh() : {
+    look: "", str: 1, er: 0,
+    u: { exposure: 0, contrast: 0, highlights: 0, shadows: 0, whites: 0, blacks: 0, temp: 0, tint: 0, vibrance: 0, saturation: 0, clarity: 0, texture: 0, dehaze: 0, fade: 0, glow: 0, grain: 0, vignette: 0, sharpen: 0, noise: 0, mono: 0, gradeBalance: 0, hsl: Array.from({ length: 8 }, () => [0, 0, 0]), gs: [0, 0], gm: [0, 0], gh: [0, 0] },
+    c: { r: 0, rot: 0, flip: 0, ang: 0, x: 0, y: 0 },
+  });
+  const say = msg => { try { if (typeof toast === "function") toast(msg); } catch {} };
+
+  function storeGet(k, d) {
+    if (typeof store !== "undefined" && store && typeof store.get === "function") return store.get(k, d);
+    try {
+      if (typeof localStorage !== "undefined") {
+        const v = localStorage.getItem("fujix." + k);
+        return v == null ? d : JSON.parse(v);
+      }
+    } catch {}
+    return d;
+  }
+
+  function storeSet(k, v) {
+    if (typeof store !== "undefined" && store && typeof store.set === "function") { store.set(k, v); return; }
+    try {
+      if (typeof localStorage !== "undefined") localStorage.setItem("fujix." + k, JSON.stringify(v));
+    } catch {}
+  }
+
+  // ——— Mã định danh, trạng thái chỉnh sửa, ngày chụp EXIF ———
+  /// Mã ảnh theo nội dung: iPhone đổi ngày sửa mỗi lần chọn nên không dùng ngày, chọn lại cùng ảnh là mở đúng bản đang chỉnh.
+  async function idOf(file) {
+    const n = file?.size || 0, a = [...String(file?.name || "").toLowerCase()].map(c => c.charCodeAt(0)); let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+    const mix = c => { h1 = Math.imul(h1 ^ c, 0x01000193); h2 = Math.imul(h2 ^ c, 0x85ebca6b) ^ (h2 >>> 13); }; a.forEach(mix); for (let k = n; k > 0; k = Math.floor(k / 256)) mix(k & 255);
+    try { for (const p of [0, n >> 1, Math.max(0, n - 4096)]) for (const c of new Uint8Array(await file.slice(p, p + 4096).arrayBuffer())) mix(c); } catch { }
+    return ((h1 >>> 0).toString(36) + (h2 >>> 0).toString(36)).padStart(10, "0");
+  }
+
+  function isEdited(s) {
+    if (!s || typeof s !== "object") return false;
+    if ((s.er || 0) > 0) return true;
+    if (typeof fresh === "function") return JSON.stringify(s) !== JSON.stringify(fresh());
+    if (s.look) return true;
+    if (s.c && (s.c.r || s.c.rot || s.c.flip || s.c.ang || s.c.x || s.c.y)) return true;
+    if (s.u) {
+      for (const k in s.u) {
+        const v = s.u[k];
+        if (typeof v === "number" && v !== 0) return true;
+        if (Array.isArray(v) && v.flat(2).some(x => x !== 0)) return true;
+        if (v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length) return true;
+      }
+    }
+    return false;
+  }
+
+  function parseExifInfo(u8) {
+    const out = { d: null, ori: 1 };
+    if (!u8 || u8.byteLength < 12) return out;
+    try {
+      const v = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+      let t = -1;
+      if (v.getUint16(0) === 0xFFD8) {
+        for (let p = 2; p + 4 < v.byteLength;) {
+          const m = v.getUint16(p), n = v.getUint16(p + 2);
+          if ((m & 0xFF00) !== 0xFF00 || m === 0xFFDA) break;
+          if (m === 0xFFE1 && p + 10 <= v.byteLength && v.getUint32(p + 4) === 0x45786966) { t = p + 10; break; }
+          p += 2 + n;
+        }
+      } else if (v.getUint16(0) === 0xFFE1 && v.getUint32(4) === 0x45786966) {
+        t = 10;
+      } else if (v.getUint16(0) === 0x4949 || v.getUint16(0) === 0x4D4D) {
+        t = 0;
+      }
+      if (t < 0 || t + 8 > v.byteLength) return out;
+      const le = v.getUint16(t) === 0x4949;
+      const u16 = p => (p + 2 <= v.byteLength ? v.getUint16(p, le) : 0);
+      const u32 = p => (p + 4 <= v.byteLength ? v.getUint32(p, le) : 0);
+      const sz = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8];
+      const visited = new Set();
+      const walk = ifd => {
+        if (ifd < t || ifd + 2 > v.byteLength || visited.has(ifd)) return;
+        visited.add(ifd);
+        const cnt = u16(ifd);
+        for (let i = 0; i < cnt; i++) {
+          const e = ifd + 2 + i * 12;
+          if (e + 12 > v.byteLength) break;
+          const tag = u16(e), typ = u16(e + 2), n = u32(e + 4);
+          const bytes = (sz[typ] || 1) * n;
+          const q = bytes > 4 ? t + u32(e + 8) : e + 8;
+          if (tag === 0x8769) {
+            walk(t + u32(e + 8));
+          } else if (tag === 0x0112 && out.ori === 1) {
+            out.ori = u16(q) || 1;
+          } else if (tag === 0x9003 && q >= 0 && q + n <= v.byteLength) {
+            let s = "";
+            for (let j = 0; j < n; j++) {
+              const ch = v.getUint8(q + j);
+              if (!ch) break;
+              s += String.fromCharCode(ch);
+            }
+            const m = /^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(s.trim());
+            if (m) {
+              const ms = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime();
+              if (Number.isFinite(ms) && +m[1] >= 1970) out.d = ms;
+            }
+          }
+        }
+      };
+      walk(t + u32(t + 4));
+    } catch {}
+    return out;
+  }
+
+  function parseExifDate(u8) {
+    return parseExifInfo(u8).d;
+  }
+
+  async function readHeaderU8(blob, maxBytes = 262144) {
+    try {
+      if (!blob) return null;
+      const part = typeof blob.slice === "function" ? blob.slice(0, maxBytes) : blob;
+      if (typeof part.arrayBuffer === "function") return new Uint8Array(await part.arrayBuffer());
+    } catch {}
+    return null;
+  }
+
+  function jpegSize(u8) {
+    if (!u8 || u8.length < 4 || u8[0] !== 0xFF || u8[1] !== 0xD8) return null;
+    for (let p = 2; p + 4 < u8.length;) {
+      while (p < u8.length && u8[p] === 0xFF) p++;
+      if (p >= u8.length) break;
+      const m = u8[p++];
+      if (m === 0xD9 || m === 0xDA) break;
+      if (m === 0x01 || (m >= 0xD0 && m <= 0xD7)) continue;
+      if (p + 2 > u8.length) break;
+      const len = (u8[p] << 8) | u8[p + 1];
+      if (len < 2 || p + len > u8.length) break;
+      if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC && p + 7 < u8.length) {
+        const h = (u8[p + 3] << 8) | u8[p + 4];
+        const w = (u8[p + 5] << 8) | u8[p + 6];
+        if (w > 0 && h > 0) return [w, h];
+      }
+      p += len;
+    }
+    return null;
+  }
+
+  // ——— IndexedDB (fujix v1, store f) + hàng đợi ghi một luồng ———
+  const dbOp = (op, val, key) => db(op === "delete" ? "del" : op, val, key);
+
+  function enqueue(fn) {
+    const p = wq.then(() => fn());
+    wq = p.catch(() => {});
+    return p;
+  }
+
+  function sortLib(arr) {
+    return arr.slice().sort((a, b) => ((b.d || 0) - (a.d || 0)) || ((b.t || 0) - (a.t || 0)));
+  }
+
+  function _emit() {
+    for (const cb of [...listeners]) {
+      try { cb(); } catch (e) { console.error(e); }
+    }
+  }
+
+  function onChange(cb) {
+    if (typeof cb === "function") listeners.add(cb);
+    return () => listeners.delete(cb);
+  }
+
+  // ——— Tạo ảnh nhỏ (cạnh dài 420, JPEG 0.8) ———
+  function makeCanvas(w, h) {
+    if (typeof canvas === "function") return canvas(w, h);
+    if (typeof document !== "undefined" && document.createElement) {
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      return c;
+    }
+    return null;
+  }
+
+  function canvasToJpeg(c, q = THUMB_Q) {
+    return new Promise(resolve => {
+      if (!c || typeof c.toBlob !== "function") return resolve(null);
+      try { c.toBlob(b => resolve(b || null), "image/jpeg", q); } catch { resolve(null); }
+    });
+  }
+
+  function fitThumb(w, h) {
+    const m = Math.max(w || 1, h || 1);
+    const k = Math.min(1, THUMB_MAX / m);
+    return [Math.max(1, Math.round((w || 1) * k)), Math.max(1, Math.round((h || 1) * k))];
+  }
+
+  async function makeThumbFromBlob(blob, hintW, hintH) {
+    let w = hintW || 0, h = hintH || 0, thumb = null;
+    if (typeof createImageBitmap === "function") {
+      let bm = null;
+      try {
+        let opts;
+        if (w > 0 && h > 0) {
+          const [tw, th] = fitThumb(w, h);
+          opts = { resizeWidth: tw, resizeHeight: th };
+        } else {
+          opts = { resizeWidth: THUMB_MAX };
+        }
+        try { bm = await createImageBitmap(blob, opts); } catch { bm = await createImageBitmap(blob); }
+        const bw = bm?.width || w || 1, bh = bm?.height || h || 1;
+        if (!w || !h) { w = bw; h = bh; }
+        const [tw, th] = fitThumb(bw, bh);
+        const c = makeCanvas(tw, th);
+        if (c) {
+          const ctx = c.getContext?.("2d");
+          if (ctx) {
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(bm, 0, 0, tw, th);
+          }
+          thumb = await canvasToJpeg(c, THUMB_Q);
+          c.width = c.height = 0;
+        }
+      } catch {
+        // rơi xuống nhánh Image nếu trình duyệt/mock không hỗ trợ createImageBitmap cho blob này
+      } finally {
+        try { bm?.close?.(); } catch {}
+      }
+      if (thumb) return { thumb, w: w || 1, h: h || 1 };
+    }
+    if (typeof Image !== "undefined" && typeof URL !== "undefined" && URL.createObjectURL) {
+      let url = "";
+      try {
+        url = URL.createObjectURL(blob);
+        const im = new Image();
+        im.src = url;
+        if (typeof im.decode === "function") await im.decode();
+        const iw = im.naturalWidth || im.width || w || 1;
+        const ih = im.naturalHeight || im.height || h || 1;
+        if (!w || !h) { w = iw; h = ih; }
+        const [tw, th] = fitThumb(iw, ih);
+        const c = makeCanvas(tw, th);
+        if (c) {
+          const ctx = c.getContext?.("2d");
+          if (ctx) {
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(im, 0, 0, tw, th);
+          }
+          thumb = await canvasToJpeg(c, THUMB_Q);
+          c.width = c.height = 0;
+        }
+        im.src = "";
+      } catch {} finally {
+        if (url) try { URL.revokeObjectURL(url); } catch {}
+      }
+    }
+    return { thumb, w: w || 1, h: h || 1 };
+  }
+
+  function snapshotEditorCanvas() {
+    let src = null;
+    const hasEng = typeof eng !== "undefined" && eng && eng.cv && eng.src && typeof final === "function";
+    if (hasEng) {
+      const needClean = (typeof cmp !== "undefined" && cmp) || (typeof hold !== "undefined" && hold) || (typeof raf !== "undefined" && raf);
+      if (needClean) {
+        try { eng.render(final(), { show: false, split: 0, n: 25 }); } catch {}
+      }
+      if (eng.cv.width > 0 && eng.cv.height > 0) src = eng.cv;
+    }
+    if (!src && typeof S !== "undefined" && S && S.width > 0 && S.height > 0) src = S;
+    if (!src) return null;
+    const [tw, th] = fitThumb(src.width, src.height);
+    const c = makeCanvas(tw, th);
+    if (!c) return null;
+    const ctx = c.getContext?.("2d");
+    if (ctx) {
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(src, 0, 0, tw, th);
+    }
+    if (hasEng && ((typeof cmp !== "undefined" && cmp) || (typeof hold !== "undefined" && hold))) {
+      try { if (typeof draw === "function") draw(); } catch {}
+    }
+    return c;
+  }
+
+  async function serializeCurrentPatches(id, g) {
+    if (typeof patches === "undefined" || !Array.isArray(patches) || !patches.length) return [];
+    const list = patches.map(q => q.o || q);
+    const out = [];
+    for (const p of list) {
+      if (id !== curId || g !== getGen()) return null;
+      if (p.blob && !p.cv) {
+        out.push({ x: p.x, y: p.y, w: p.w, h: p.h, sw: p.sw, map: p.map, blob: p.blob });
+        continue;
+      }
+      const blob = p.blob || p.cv && typeof p.cv.toBlob === "function"
+        ? p.blob || await new Promise(r => p.cv.toBlob(r))
+        : (p.blob || null);
+      p.blob = blob;
+      if (id !== curId || g !== getGen()) return null;
+      out.push({ x: p.x, y: p.y, w: p.w, h: p.h, sw: p.sw, map: p.map, blob });
+    }
+    return out;
+  }
+
+  // ——— Khởi tạo & chuyển dữ liệu bản cũ ———
+  async function init() {
+    if (!persisted) {
+      persisted = true;
+      try {
+        if (typeof navigator !== "undefined" && navigator.storage && typeof navigator.storage.persist === "function") {
+          navigator.storage.persist().catch(() => {});
+        }
+      } catch {}
+    }
+    let savedLib = null;
+    try { savedLib = await dbOp("get", 0, "lib"); } catch {}
+    const savedCurId = storeGet("curId", null);
+
+    if (Array.isArray(savedLib) && savedLib.length > 0) {
+      lib = sortLib(savedLib);
+      curId = (savedCurId && lib.some(x => x.id === savedCurId)) ? savedCurId : (lib[0]?.id || null);
+      _emit();
+      return lib;
+    }
+
+    // Bản cũ: tự chuyển `cur` + `store.get("st")` + `er` thành mục đầu tiên, giữ nguyên khoá cũ
+    let cur = null;
+    try { cur = await dbOp("get", 0, "cur"); } catch {}
+    if (cur && cur.blob) {
+      const rawSt = storeGet("st", null);
+      const stObj = (rawSt && rawSt.u && rawSt.c) ? clone(rawSt) : makeFresh();
+      let er = [];
+      try { er = (await dbOp("get", 0, "er")) || []; } catch {}
+      const name = cur.name || "photo";
+      const id = await idOf(Object.assign(new Blob([cur.blob]), { name }));
+      const u8 = await readHeaderU8(cur.blob);
+      const ex = parseExifInfo(u8);
+      let dims = jpegSize(u8);
+      if (dims && ex.ori >= 5 && ex.ori <= 8) dims = [dims[1], dims[0]];
+      const { thumb, w, h } = await makeThumbFromBlob(cur.blob, dims?.[0], dims?.[1]);
+      const now = Date.now();
+      const item = {
+        id,
+        name,
+        t: now,
+        d: ex.d || cur.blob.lastModified || now,
+        w,
+        h,
+        raw: !!cur.raw,
+        ed: isEdited(stObj),
+        hv: false,
+        k: cur.blob.size || 0,
+      };
+      try {
+        await enqueue(async () => {
+          await dbOp("put", cur, "b:" + id);
+          if (thumb) await dbOp("put", thumb, "t:" + id);
+          await dbOp("put", { st: stObj, er }, "s:" + id);
+          lib = [item];
+          await dbOp("put", lib, "lib");
+        });
+        curId = id;
+        storeSet("curId", id);
+      } catch (e) {
+        console.error(e);
+        say(FULL_MSG);
+      }
+      _emit();
+      return lib;
+    }
+
+    lib = [];
+    curId = null;
+    _emit();
+    return lib;
+  }
+
+  // ——— Thêm 1 tệp / nhiều tệp ———
+  async function addFile(file, opts = {}) {
+    if (!file) return { item: null, existed: false };
+    const id = await idOf(file);
+    const existing = lib.find(x => x.id === id);
+    if (existing) return { item: existing, existed: true };
+
+    const raw = /\.raf$/i.test(file.name || "");
+    let b = file;
+    if ((raw || !file.type) && typeof rafJpeg === "function") {
+      try { b = (await rafJpeg(file)) || file; } catch {}
+    }
+    let wb = null;
+    if (raw && typeof rafGains === "function") {
+      try { wb = await rafGains(file); } catch {}
+    }
+    const u8 = await readHeaderU8(b);
+    const ex = parseExifInfo(u8);
+    let dims = jpegSize(u8);
+    if (dims && ex.ori >= 5 && ex.ori <= 8) dims = [dims[1], dims[0]];
+    const { thumb, w, h } = await makeThumbFromBlob(b, dims?.[0], dims?.[1]);
+    const now = Date.now();
+    const displayName = file.name || "photo";
+    const baseName = displayName.replace(/\.[^.]+$/, "") || "photo";
+    const item = {
+      id,
+      name: displayName,
+      t: now,
+      d: ex.d || file.lastModified || now,
+      w,
+      h,
+      raw,
+      ed: false,
+      hv: false,
+      k: b.size || file.size || 0,
+    };
+    const rec = { blob: b, name: baseName, raw: raw ? { wb } : false };
+    const initSettings = { st: makeFresh(), er: [] };
+
+    try {
+      await enqueue(async () => {
+        if (lib.some(x => x.id === id)) return;
+        await dbOp("put", rec, "b:" + id);
+        if (thumb) await dbOp("put", thumb, "t:" + id);
+        await dbOp("put", initSettings, "s:" + id);
+        const nextLib = sortLib([item, ...lib]);
+        await dbOp("put", nextLib, "lib");
+        lib = nextLib;
+      });
+    } catch (e) {
+      console.error(e);
+      if (!opts.silentToast) say(FULL_MSG);
+      return { item: null, existed: false, error: e };
+    }
+    _emit();
+    return { item, existed: false };
+  }
+
+  async function addMany(files, onProgress, signal) {
+    const arr = Array.from(files || []);
+    const total = arr.length;
+    let added = 0, skipped = 0, cancelled = false, toasted = false;
+    for (let i = 0; i < total; i++) {
+      if (signal?.aborted) { cancelled = true; break; }
+      try { onProgress?.(i + 1, total); } catch {}
+      const res = await addFile(arr[i], { silentToast: toasted });
+      if (res.existed) {
+        skipped++;
+      } else if (res.item) {
+        added++;
+      } else {
+        skipped++;
+        if (res.error) {
+          toasted = true;
+          if (res.error.name === "QuotaExceededError") break;
+        }
+      }
+      if (signal?.aborted) { cancelled = true; break; }
+    }
+    return { added, skipped, cancelled };
+  }
+
+  // ——— Lưu ảnh đang chỉnh (gom 700ms hoặc lưu ngay) ———
+  function saveCurrent(immediate = false) {
+    if (bypassSave || !isLive()) return Promise.resolve(false);
+    if (!immediate) {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => { saveTimer = 0; saveCurrent(true); }, DEBOUNCE_MS);
+      return Promise.resolve(true);
+    }
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+
+    const id = curId;
+    const g = getGen();
+    if (typeof st === "undefined" || !st) return Promise.resolve(false);
+    const stSnap = clone(st);
+    const thumbCv = snapshotEditorCanvas();
+
+    return (async () => {
+      let thumbBlob = null;
+      if (thumbCv) {
+        thumbBlob = await canvasToJpeg(thumbCv, THUMB_Q);
+        thumbCv.width = thumbCv.height = 0;
+        if (id !== curId || g !== getGen()) return false;
+      }
+      const erSnap = await serializeCurrentPatches(id, g);
+      if (erSnap === null || id !== curId || g !== getGen()) return false;
+
+      const edited = isEdited(stSnap);
+      try {
+        const ok = await enqueue(async () => {
+          if (id !== curId || g !== getGen()) return false;
+          const idx = lib.findIndex(x => x.id === id);
+          if (idx < 0) return false;
+          await dbOp("put", { st: stSnap, er: erSnap }, "s:" + id);
+          if (id !== curId || g !== getGen()) return false;
+          if (thumbBlob) {
+            await dbOp("put", thumbBlob, "t:" + id);
+            if (id !== curId || g !== getGen()) return false;
+          }
+          const updated = lib.slice();
+          updated[idx] = { ...updated[idx], ed: edited };
+          await dbOp("put", updated, "lib");
+          lib = updated;
+          return true;
+        });
+        if (ok) _emit();
+        return ok;
+      } catch (e) {
+        console.error(e);
+        say(FULL_MSG);
+        return false;
+      }
+    })();
+  }
+
+  function flush() {
+    return saveCurrent(true);
+  }
+
+  // ——— Mở một mục từ thư viện vào màn chỉnh ———
+  async function open(id) {
+    if (!id) return false;
+    const myTok = ++openTok; openSeq++;
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+
+    if (!bypassSave && curId && curId !== id && typeof st !== "undefined" && st) {
+      await saveCurrent(true);
+      if (myTok !== openTok) return false;
+    }
+
+    let rec = null, saved = null;
+    try {
+      [rec, saved] = await Promise.all([dbOp("get", 0, "b:" + id), dbOp("get", 0, "s:" + id)]);
+    } catch (e) {
+      console.error(e);
+      return false;
+    }
+    if (myTok !== openTok) return false;
+    if (!rec || !rec.blob) { say("Không mở được ảnh này"); return false; }
+
+    const stObj = saved?.st ? clone(saved.st) : makeFresh();
+    const erArr = Array.isArray(saved?.er) ? saved.er : [];
+
+    try {
+      await enqueue(async () => {
+        if (myTok !== openTok) return;
+        await dbOp("put", rec, "cur");
+        await dbOp("put", erArr, "er");
+      });
+    } catch (e) {
+      console.error(e);
+      say(FULL_MSG);
+    }
+    if (myTok !== openTok) return false;
+
+    bypassSave = false;
+    curId = id;
+    storeSet("curId", id);
+    storeSet("st", stObj);
+
+    const item = lib.find(x => x.id === id);
+    const fName = (rec.name || item?.name || "photo").replace(/\.raf$/i, "") + ".jpg";      // trong kho là JPEG đã rút từ RAF, mở như JPEG thì mới dùng cân trắng đã nhớ
+    const fileObj = typeof File !== "undefined"
+      ? new File([rec.blob], fName, { type: rec.blob.type || "image/jpeg" })
+      : Object.assign(rec.blob, { name: fName });
+
+    const openFn = origOpenFile || (typeof openFile === "function" ? openFile : null);
+    if (openFn) {
+      openingFromTV = true; const g0 = getGen();
+      try {
+        await openFn(fileObj, stObj, rec.raw);
+      } finally {
+        openingFromTV = false;
+      }
+      if (myTok !== openTok || getGen() === g0) return false;
+      live = id; liveGen = getGen();
+    }
+
+    if (typeof api.showGrid === "function") api.showGrid(false);
+    _emit();
+    return true;
+  }
+
+  // ——— Yêu thích & Xoá mục đã chọn ———
+  async function toggleFav(ids, forceVal) {
+    const set = new Set(Array.isArray(ids) || ids instanceof Set ? ids : [ids]);
+    if (!set.size) return;
+    const targets = lib.filter(x => set.has(x.id));
+    if (!targets.length) return;
+    const nextVal = typeof forceVal === "boolean" ? forceVal : !targets.every(x => x.hv);
+    try {
+      await enqueue(async () => {
+        const nextLib = lib.map(x => (set.has(x.id) ? { ...x, hv: nextVal } : x));
+        await dbOp("put", nextLib, "lib");
+        lib = nextLib;
+      });
+      _emit();
+    } catch (e) {
+      console.error(e);
+      say(FULL_MSG);
+    }
+  }
+
+  async function remove(ids) {
+    const set = new Set(Array.isArray(ids) || ids instanceof Set ? ids : [ids]);
+    if (!set.size) return 0;
+    let removed = 0;
+    try {
+      await enqueue(async () => {
+        const kept = [];
+        const gone = [];
+        for (const x of lib) {
+          if (set.has(x.id)) gone.push(x.id);
+          else kept.push(x);
+        }
+        removed = gone.length;
+        if (!removed) return;
+        for (const id of gone) {
+          await dbOp("del", 0, "b:" + id);
+          await dbOp("del", 0, "t:" + id);
+          await dbOp("del", 0, "s:" + id);
+        }
+        await dbOp("put", kept, "lib");
+        lib = kept;
+        if (curId && set.has(curId)) {
+          curId = live = null;
+          storeSet("curId", null);
+        }
+      });
+      if (removed) _emit();
+    } catch (e) {
+      console.error(e);
+      say(FULL_MSG);
+    }
+    return removed;
+  }
+
+  function getThumb(id) {
+    if (!id) return Promise.resolve(null);
+    return dbOp("get", 0, "t:" + id).then(b => b || null).catch(() => null);
+  }
+
+  // ——— Móc vào các hàm có sẵn của app.js / ui.js ———
+  let origOpenFile = null;
+  if (typeof openFile === "function") {
+    origOpenFile = openFile;
+    openFile = async function (file, saved, rawd, own) {
+      if (openingFromTV) return origOpenFile.apply(this, arguments);
+      if (own) {
+        bypassSave = true; live = null;
+        return origOpenFile.apply(this, arguments);
+      }
+      if (!file) return;
+      const my = ++openSeq, id = await idOf(file);
+      if (my !== openSeq) return;
+      if (!bypassSave && curId && typeof st !== "undefined" && st) await saveCurrent(true);
+      if (my !== openSeq) return;
+      bypassSave = false;
+      if (lib.some(x => x.id === id)) {
+        return open(id);
+      }
+      const gBefore = getGen();
+      await origOpenFile.apply(this, arguments);
+      if (getGen() === gBefore) return;
+      if (typeof api.showGrid === "function") api.showGrid(false);
+
+      const gAfter = getGen();
+      live = curId = id; liveGen = gAfter;
+      storeSet("curId", id);
+      const b = (typeof srcBlob !== "undefined" && srcBlob) ? srcBlob : file;
+      const isRaw = /\.raf$/i.test(file.name || "") || !!rawd;
+      const w = (typeof nat !== "undefined" && nat?.[0]) || (typeof S !== "undefined" && S?.width) || 1;
+      const h = (typeof nat !== "undefined" && nat?.[1]) || (typeof S !== "undefined" && S?.height) || 1;
+      const exU8 = typeof exif !== "undefined" && exif ? exif : await readHeaderU8(b);
+      const d = parseExifDate(exU8) || file.lastModified || Date.now();
+      const now = Date.now();
+      const stSnap = (typeof st !== "undefined" && st) ? clone(st) : makeFresh();
+      const displayName = file.name || (typeof fname !== "undefined" ? fname : "photo");
+      const baseName = displayName.replace(/\.[^.]+$/, "") || "photo";
+      const item = {
+        id,
+        name: displayName,
+        t: now,
+        d,
+        w,
+        h,
+        raw: isRaw,
+        ed: isEdited(stSnap),
+        hv: false,
+        k: b.size || file.size || 0,
+      };
+      const wb = (typeof P !== "undefined" && P?.shot?.wb) || rawd?.wb || null;
+      const rec = { blob: b, name: baseName, raw: isRaw ? { wb } : false };
+      let thumbBlob = null;
+      const thumbCv = snapshotEditorCanvas();
+      if (thumbCv) {
+        thumbBlob = await canvasToJpeg(thumbCv, THUMB_Q);
+        thumbCv.width = thumbCv.height = 0;
+      } else {
+        thumbBlob = (await makeThumbFromBlob(b, w, h)).thumb;
+      }
+      if (id !== curId || gAfter !== getGen()) return;
+      try {
+        await enqueue(async () => {
+          if (lib.some(x => x.id === id)) return;
+          await dbOp("put", rec, "b:" + id);
+          if (thumbBlob) await dbOp("put", thumbBlob, "t:" + id);
+          await dbOp("put", { st: stSnap, er: [] }, "s:" + id);
+          const nextLib = sortLib([item, ...lib]);
+          await dbOp("put", nextLib, "lib");
+          lib = nextLib;
+        });
+        _emit();
+      } catch (e) {
+        console.error(e);
+        say(FULL_MSG);
+      }
+    };
+  }
+
+  if (typeof keep === "function") {
+    const keep0 = keep;
+    keep = function () {
+      const r = keep0.apply(this, arguments);
+      if (!bypassSave && curId) saveCurrent(false);
+      return r;
+    };
+  }
+
+  if (typeof home === "function") {
+    const home0 = home;
+    home = function (o) {
+      if (o && !bypassSave && curId) flush();
+      const r = home0.apply(this, arguments);
+      if (typeof api.showGrid === "function") api.showGrid(!!o);
+      else if (o) _emit();
+      return r;
+    };
+  }
+
+  if (typeof savePatches === "function") {
+    const savePatches0 = savePatches;
+    savePatches = async function () {
+      const r = await savePatches0.apply(this, arguments);
+      if (!bypassSave && curId) await flush();
+      return r;
+    };
+  }
+
+  if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden" && !bypassSave && curId) flush();
+    });
+  }
+  if (typeof addEventListener === "function") {
+    addEventListener("pagehide", () => {
+      if (!bypassSave && curId) flush();
+    });
+  }
+
+  const api = {
+    idOf,
+    isEdited,
+    parseExifDate,
+    dbOp,
+    enqueue,
+    list: () => sortLib(lib),
+    get curId() { return curId; },
+    set curId(v) { curId = v || null; },
+    init,
+    addFile,
+    addMany,
+    open,
+    saveCurrent,
+    flush,
+    toggleFav,
+    remove,
+    getThumb,
+    onChange,
+    _emit,
+    _attachUI(fn) { if (typeof fn === "function") fn(api); },
+  };
+  return api;
+})();
+
+if (typeof module !== "undefined") module.exports = { TV };
+
+// ——— Giao diện lưới ảnh ———
+(function () {
+  "use strict";
+  if (typeof TV === "undefined") return;
+
+  const q = s => (typeof document !== "undefined" ? document.querySelector(s) : null);
+  const mk = (t, c, h) => {
+    const e = document.createElement(t);
+    if (c) e.className = c;
+    if (h != null) e.innerHTML = h;
+    return e;
+  };
+  const tr = s => (typeof L === "function" ? L(s) : s);
+  const isEn = () => (typeof en !== "undefined" ? en : true);
+  const say = s => { if (typeof toast === "function") toast(s); };
+
+  const SVG = {
+    sel: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.8-5.2"/></svg>',
+    guide: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 014.9 1.1c0 1.7-2.4 2.1-2.4 3.7"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/></svg>',
+    usb: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12.5" rx="2.5"/><path d="M8 7l1.5-2.5h5L16 7"/><circle cx="12" cy="13" r="3.2"/></svg>',
+    plus: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    ed: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M17 7h3M4 17h3M12 17h8"/><circle cx="14.5" cy="7" r="2.4"/><circle cx="9.5" cy="17" r="2.4"/></svg>',
+    trash: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M7 7l1 12a1.5 1.5 0 001.5 1.5h5A1.5 1.5 0 0016 19l1-12"/></svg>',
+    heart: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0112 7.5a4.2 4.2 0 018 1.7C20 15 12 20 12 20z"/></svg>',
+  };
+
+  const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  let root = null;
+  let scrollEl = null;
+  let fileInput = null;
+  let filter = "all"; // "all" | "ed" | "raw" | "hv"
+  let selectMode = false;
+  const selected = new Set();
+  let gridVisible = true;
+  let rgen = 0;
+  let thumbIO = null;
+  const activeUrls = new Map(); // tileEl -> objectURL
+  let importCtrl = null;
+  let progState = null; // { done, total } | null
+
+  function dayKey(ms) {
+    const dt = new Date(ms || 0);
+    return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+  }
+
+  function dayLabel(ms) {
+    const dt = new Date(ms || 0);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const target = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()).getTime();
+    const diff = Math.round((today - target) / 86400000);
+    if (diff === 0) return tr("Hôm nay");
+    if (diff === 1) return tr("Hôm qua");
+    const sameYear = dt.getFullYear() === now.getFullYear();
+    if (isEn()) {
+      return MONTHS_EN[dt.getMonth()] + " " + dt.getDate() + (sameYear ? "" : ", " + dt.getFullYear());
+    }
+    return dt.getDate() + " thg " + (dt.getMonth() + 1) + (sameYear ? "" : ", " + dt.getFullYear());
+  }
+
+  function revokeTile(tile) {
+    const u = activeUrls.get(tile);
+    if (u) {
+      try { URL.revokeObjectURL(u); } catch { }
+      activeUrls.delete(tile);
+    }
+    const img = tile && tile._tvImg;
+    if (img) img.removeAttribute("src");
+  }
+
+  function revokeAll() {
+    if (thumbIO) {
+      try { thumbIO.disconnect(); } catch { }
+      thumbIO = null;
+    }
+    for (const [tile, u] of activeUrls) {
+      try { URL.revokeObjectURL(u); } catch { }
+      if (tile && tile._tvImg) tile._tvImg.removeAttribute("src");
+    }
+    activeUrls.clear();
+  }
+
+  async function loadThumb(tile, id, g) {
+    if (!gridVisible || g !== rgen || activeUrls.has(tile)) return;
+    if (tile._tvLoading) return;
+    tile._tvLoading = true;
+    try {
+      const blob = await TV.getThumb(id);
+      if (!blob || !gridVisible || g !== rgen || !tile.isConnected) return;
+      if (tile._tvVisible === false) return;
+      const u = URL.createObjectURL(blob);
+      activeUrls.set(tile, u);
+      if (tile._tvImg) tile._tvImg.src = u;
+    } catch {
+      // ignore thumbnail load error
+    } finally {
+      tile._tvLoading = false;
+    }
+  }
+
+  function ensureIO(g) {
+    if (typeof IntersectionObserver === "undefined") return null;
+    if (thumbIO) {
+      try { thumbIO.disconnect(); } catch { }
+    }
+    thumbIO = new IntersectionObserver(entries => {
+      if (!gridVisible || g !== rgen) return;
+      for (const entry of entries) {
+        const tile = entry.target;
+        const id = tile.dataset ? tile.dataset.id : tile._tvId;
+        if (entry.isIntersecting) {
+          tile._tvVisible = true;
+          loadThumb(tile, id, g);
+        } else {
+          tile._tvVisible = false;
+          revokeTile(tile);
+        }
+      }
+    }, { root: scrollEl, rootMargin: "300px 0px" });
+    return thumbIO;
+  }
+
+  function ensureMount() {
+    if (typeof document === "undefined") return null;
+    const empty = q("#empty");
+    if (!empty) return null;
+    if (!root || !root.isConnected) {
+      root = q("#tv");
+      if (!root) {
+        root = mk("div");
+        root.id = "tv";
+        root.hidden = true;
+        empty.append(root);
+      }
+    }
+    if (!fileInput || !fileInput.isConnected) {
+      fileInput = q("#tvfile");
+      if (!fileInput) {
+        fileInput = document.createElement("input");
+        fileInput.type = "file";
+        fileInput.id = "tvfile";
+        fileInput.accept = "image/*,.raf";
+        fileInput.multiple = true;
+        fileInput.hidden = true;
+        document.body.append(fileInput);
+      }
+      fileInput.onchange = onPickFiles;
+    }
+    return empty;
+  }
+
+  async function onPickFiles() {
+    const files = Array.from(fileInput.files || []);
+    fileInput.value = "";
+    if (!files.length) return;
+    if (files.length === 1) {
+      if (typeof openFile === "function") openFile(files[0]);
+      else await TV.addFile(files[0]);
+      return;
+    }
+    if (importCtrl) {
+      try { importCtrl.abort(); } catch { }
+    }
+    const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+    importCtrl = ac;
+    progState = { done: 0, total: files.length };
+    updateProgUI();
+    try {
+      const res = await TV.addMany(files, (done, total) => {
+        progState = { done, total };
+        updateProgUI();
+      }, ac ? ac.signal : undefined);
+      if (res && res.cancelled) say("Đã huỷ");
+      else if (res && res.added) say(tr("Đã thêm") + " " + res.added);
+    } finally {
+      if (importCtrl === ac) importCtrl = null;
+      progState = null;
+      updateProgUI();
+      render();
+    }
+  }
+
+  function updateProgUI() {
+    if (!root) return;
+    let pill = root.querySelector(".tv-prog");
+    if (!progState) {
+      if (pill) pill.remove();
+      return;
+    }
+    if (!pill) {
+      pill = mk("div", "tv-prog");
+      const sp = mk("span");
+      const btn = mk("button", "", tr("Huỷ"));
+      btn.type = "button";
+      btn.setAttribute("aria-label", tr("Huỷ"));
+      btn.onclick = () => { if (importCtrl) importCtrl.abort(); };
+      pill.append(sp, btn);
+      root.append(pill);
+    }
+    const sp = pill.querySelector("span");
+    if (sp) sp.textContent = tr("Đang thêm") + " " + progState.done + "/" + progState.total;
+  }
+
+  function updateSelectBar() {
+    if (!root) return;
+    const bar = root.querySelector(".tv-bar");
+    if (!bar) return;
+    const n = selected.size;
+    const sp = bar.querySelector("span");
+    if (sp) sp.textContent = n + " " + tr("đã chọn");
+    const favBtn = bar.querySelector(".tv-fav");
+    const delBtn = bar.querySelector(".tv-del");
+    if (favBtn) favBtn.disabled = n === 0;
+    if (delBtn) {
+      delBtn.disabled = n === 0;
+      delBtn.innerHTML = SVG.trash + `<span>${tr("Xoá")}${n ? " (" + n + ")" : ""}</span>`;
+    }
+  }
+
+  function toggleSelect(id, tile) {
+    if (selected.has(id)) selected.delete(id);
+    else selected.add(id);
+    const on = selected.has(id);
+    if (tile) {
+      tile.classList.toggle("sel", on);
+      tile.setAttribute("aria-pressed", String(on));
+      const chk = tile.querySelector(".tv-chk");
+      if (chk) chk.textContent = on ? "✓" : "";
+    }
+    updateSelectBar();
+  }
+
+  function confirmDelete() {
+    const ids = [...selected];
+    const n = ids.length;
+    if (!n) return;
+    const doDel = async () => {
+      await TV.remove(ids);
+      selected.clear();
+      selectMode = false;
+      render();
+    };
+    if (typeof pop !== "function") {
+      doDel();
+      return;
+    }
+    pop("Xoá khỏi Fujix", u => {
+      const p = mk("p");
+      const head = isEn()
+        ? `Remove ${n} ${n === 1 ? "photo" : "photos"}? `
+        : `Xoá ${n} ảnh đã chọn? `;
+      p.textContent = head + tr("Chỉ xoá khỏi Fujix, ảnh gốc trong máy vẫn còn.");
+      const row = mk("div", "tv-cfm");
+      const cancel = mk("button", "sec", tr("Huỷ"));
+      cancel.type = "button";
+      cancel.setAttribute("aria-label", tr("Huỷ"));
+      cancel.onclick = () => u.closest(".dlg")?.remove();
+      const ok = mk("button", "tv-del", tr("Xoá") + " (" + n + ")");
+      ok.type = "button";
+      ok.setAttribute("aria-label", tr("Xoá"));
+      ok.onclick = async () => {
+        ok.disabled = true;
+        await doDel();
+        u.closest(".dlg")?.remove();
+      };
+      row.append(cancel, ok);
+      u.append(p, row);
+    });
+  }
+
+  function filteredItems(all) {
+    if (filter === "ed") return all.filter(x => x.ed);
+    if (filter === "raw") return all.filter(x => x.raw);
+    if (filter === "hv") return all.filter(x => x.hv);
+    return all;
+  }
+
+  function groupByDay(items) {
+    const groups = [];
+    let lastKey = "";
+    let cur = null;
+    for (const item of items) {
+      const ms = item.d || item.t || 0;
+      const k = dayKey(ms);
+      if (k !== lastKey) {
+        lastKey = k;
+        cur = { key: k, ms, items: [] };
+        groups.push(cur);
+      }
+      cur.items.push(item);
+    }
+    return groups;
+  }
+
+  function buildTile(item, g, io) {
+    const tile = mk("button", "tv-tile");
+    tile.type = "button";
+    tile.dataset.id = item.id;
+    tile._tvId = item.id;
+    if (item.id === TV.curId) tile.classList.add("cur");
+    if (selectMode && selected.has(item.id)) tile.classList.add("sel");
+    tile.setAttribute("aria-label", item.name || tr("Ảnh"));
+    if (selectMode) tile.setAttribute("aria-pressed", String(selected.has(item.id)));
+
+    const img = document.createElement("img");
+    img.className = "tv-img";
+    img.alt = "";
+    img.decoding = "async";
+    tile._tvImg = img;
+    tile.append(img);
+
+    if (item.raw) tile.append(mk("span", "tv-raw", "RAW"));
+    if (item.ed) tile.append(mk("span", "tv-ed", SVG.ed));
+    if (item.hv) tile.append(mk("span", "tv-hv", "♥"));
+    if (selectMode) tile.append(mk("span", "tv-chk", selected.has(item.id) ? "✓" : ""));
+
+    // Long-press 450ms to enter multi-select mode
+    let lpTimer = 0;
+    let lpFired = false;
+    let sx = 0, sy = 0;
+    const clearLP = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = 0; } };
+    tile.addEventListener("pointerdown", e => {
+      if (selectMode) return;
+      lpFired = false;
+      sx = e.clientX || 0;
+      sy = e.clientY || 0;
+      clearLP();
+      lpTimer = setTimeout(() => {
+        lpTimer = 0;
+        lpFired = true;
+        selectMode = true;
+        selected.add(item.id);
+        render();
+      }, 450);
+    });
+    tile.addEventListener("pointermove", e => {
+      if (!lpTimer) return;
+      if (Math.hypot((e.clientX || 0) - sx, (e.clientY || 0) - sy) > 8) clearLP();
+    });
+    tile.addEventListener("pointerup", clearLP);
+    tile.addEventListener("pointercancel", clearLP);
+    tile.addEventListener("pointerleave", clearLP);
+
+    tile.onclick = () => {
+      if (lpFired) { lpFired = false; return; }
+      if (selectMode) {
+        toggleSelect(item.id, tile);
+        return;
+      }
+      root.querySelectorAll(".cur").forEach(x => x.classList.remove("cur")); tile.classList.add("cur"); TV.open(item.id);
+    };
+
+    if (io) io.observe(tile);
+    else loadThumb(tile, item.id, g);
+    return tile;
+  }
+
+  function render() {
+    const empty = ensureMount();
+    if (!empty || !root) return;
+
+    const all = TV.list();
+    // Prune any deleted ids from selection
+    if (selected.size) {
+      const valid = new Set(all.map(x => x.id));
+      for (const id of [...selected]) if (!valid.has(id)) selected.delete(id);
+    }
+
+    const prevScroll = scrollEl ? scrollEl.scrollTop : 0;
+    revokeAll();
+    const g = ++rgen;
+
+    if (!all.length) {
+      selectMode = false;
+      selected.clear();
+      empty.classList.remove("has-lib"); document.body.classList.remove("lib");
+      root.hidden = true;
+      root.innerHTML = "";
+      scrollEl = null;
+      return;
+    }
+
+    empty.classList.add("has-lib"); document.body.classList.add("lib");
+    root.hidden = false;
+    root.innerHTML = "";
+
+    const items = filteredItems(all);
+
+    // Top bar
+    const top = mk("div", "tv-top");
+    const title = mk("div", "tv-title");
+    const h = mk("span");
+    h.textContent = tr("Ảnh");
+    const cnt = mk("span", "tv-cnt");
+    cnt.textContent = filter === "all" ? String(all.length) : items.length + "/" + all.length;
+    title.append(h, cnt);
+
+    const acts = mk("div", "tv-acts");
+    const selBtn = mk("button", selectMode ? "on" : "", selectMode ? tr("Xong") : SVG.sel);
+    selBtn.type = "button";
+    selBtn.setAttribute("aria-label", tr(selectMode ? "Xong" : "Chọn nhiều"));
+    selBtn.setAttribute("aria-pressed", String(selectMode));
+    selBtn.onclick = () => {
+      selectMode = !selectMode;
+      if (!selectMode) selected.clear();
+      render();
+    };
+    acts.append(selBtn);
+
+    const guideBtn = mk("button", "", SVG.guide);
+    guideBtn.type = "button";
+    guideBtn.setAttribute("aria-label", tr("Hướng dẫn"));
+    guideBtn.onclick = () => q("#hguide")?.click();
+    acts.append(guideBtn);
+
+    top.append(title, acts);
+    root.append(top);
+
+    // Filter row
+    const filt = mk("div", "tv-filt");
+    const FILTERS = [
+      ["all", tr("Tất cả"), tr("Tất cả")],
+      ["ed", tr("Đã chỉnh"), tr("Đã chỉnh")],
+      ["raw", "RAW", "RAW"],
+      ["hv", "♥", tr("Yêu thích")],
+    ];
+    for (const [k, label, aria] of FILTERS) {
+      const b = mk("button", "chip" + (filter === k ? " on" : ""));
+      b.type = "button";
+      b.textContent = label;
+      b.setAttribute("aria-label", aria);
+      b.setAttribute("aria-pressed", String(filter === k));
+      b.onclick = () => {
+        if (filter === k) return;
+        filter = k;
+        render();
+      };
+      filt.append(b);
+    }
+    root.append(filt);
+
+    // Scrollable photo grid grouped by capture date
+    scrollEl = mk("div", "tv-sc");
+    root.append(scrollEl);
+
+    if (!items.length) {
+      const p = mk("p", "tv-empty");
+      p.textContent = tr("Không có ảnh nào trong mục này.");
+      scrollEl.append(p);
+    } else {
+      const io = gridVisible ? ensureIO(g) : null;
+      const groups = groupByDay(items);
+      for (const grp of groups) {
+        const sec = mk("section", "tv-day");
+        const estH = Math.ceil(grp.items.length / 3) * 130 + 28;
+        sec.style.containIntrinsicSize = "auto " + estH + "px";
+        const dh = mk("h2", "tv-dh");
+        dh.textContent = dayLabel(grp.ms);
+        const grid = mk("div", "tv-grid");
+        for (const item of grp.items) grid.append(buildTile(item, g, io));
+        sec.append(dh, grid);
+        scrollEl.append(sec);
+      }
+      if (prevScroll) scrollEl.scrollTop = prevScroll;
+    }
+
+    // Bottom select action bar OR floating + button
+    if (selectMode) {
+      const bar = mk("div", "tv-bar");
+      const info = mk("span");
+      const favBtn = mk("button", "tv-fav", SVG.heart + `<span>${tr("Yêu thích")}</span>`);
+      favBtn.type = "button";
+      favBtn.setAttribute("aria-label", tr("Yêu thích"));
+      favBtn.onclick = async () => {
+        if (!selected.size) return;
+        await TV.toggleFav([...selected]);
+        render();
+      };
+      const delBtn = mk("button", "tv-del");
+      delBtn.type = "button";
+      delBtn.setAttribute("aria-label", tr("Xoá"));
+      delBtn.onclick = confirmDelete;
+      bar.append(info, favBtn, delBtn);
+      root.append(bar);
+      updateSelectBar();
+    } else {
+      const fab = mk("button", "tv-fab", SVG.plus);
+      fab.type = "button";
+      fab.setAttribute("aria-label", tr("Thêm ảnh"));
+      fab.onclick = () => fileInput && fileInput.click();
+      root.append(fab);
+    }
+
+    if (progState) updateProgUI();
+  }
+
+  function showGrid(show) {
+    gridVisible = !!show;
+    if (!gridVisible) {
+      revokeAll();
+    } else {
+      render();
+    }
+  }
+
+  TV.render = render;
+  TV.showGrid = showGrid;
+  TV.onChange(() => {
+    const empty = q("#empty");
+    if (!empty || !empty.hidden) {
+      gridVisible = true;
+      render();
+    }
+  });
+
+  // Hook applyLang() so EN/VI switch updates all grid labels
+  if (typeof applyLang === "function") {
+    const applyLang0 = applyLang;
+    applyLang = function () {
+      const r = applyLang0.apply(this, arguments);
+      render();
+      return r;
+    };
+  }
+
+})();
+
+if (typeof module === "undefined" && typeof applyLang === "function" && typeof start === "function") {
+  applyLang();
+  start();
+}

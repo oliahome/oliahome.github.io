@@ -102,7 +102,7 @@ function wbRow(r, k) {
 }
 
 // ——— Khung cắt: bảy kiểu bố cục ———
-const CG = [["thirds", "Một phần ba", "Đặt chủ thể vào một trong bốn điểm giao, đường chân trời theo vạch ngang"], ["phi", "Tỉ lệ vàng", "Như một phần ba nhưng chủ thể gần giữa hơn, ảnh cân và mềm"], ["spiral", "Xoắn ốc vàng", "Kéo khung cho chủ thể vào vòng tròn nhỏ. Chạm lại để lật hướng"], ["diagonal", "Đường chéo", "Cho đường dẫn, cánh tay hay ánh mắt chạy theo vạch chéo"], ["triangle", "Tam giác vàng", "Chủ thể ở điểm vuông góc, hợp ảnh có đường xiên. Chạm lại để lật"], ["center", "Chính giữa", "Ảnh đối xứng, chân dung chính diện: đặt chủ thể đúng giữa"], ["grid", "Lưới", "Lưới dày để canh thẳng nhà cửa, đường chân trời"], ["off", "Tắt khung", "Không hiện khung"]];
+const CG = [["thirds", "Một phần ba", "Chủ thể ở điểm giao, chân trời theo vạch"], ["phi", "Tỉ lệ vàng", "Như một phần ba, chủ thể gần giữa hơn"], ["spiral", "Xoắn ốc vàng", "Chủ thể vào vòng tròn. Chạm lại để xoay"], ["diagonal", "Đường chéo", "Đường dẫn, ánh mắt chạy theo vạch chéo"], ["triangle", "Tam giác vàng", "Chủ thể ở góc vuông. Chạm lại để lật"], ["center", "Chính giữa", "Ảnh đối xứng, chân dung chính diện"], ["grid", "Lưới", "Canh thẳng nhà cửa, đường chân trời"], ["off", "Tắt khung", "Không hiện khung"]];
 let cgK = store.get("cropG", "thirds"), cgF = store.get("cropF", 0); if (!CG.some(c => c[0] === cgK)) cgK = "thirds"; const cgS = $("#cg"), PHI = .618034;
 const cgCoil = (() => {      // xoắn ốc vàng trong ô 1×1: mỗi bước một góc tư, ô còn lại nhỏ dần
   let b = [0, 0, 1, 1]; const p = [[0, 1]]; for (let i = 0; i < 9; i++) {
@@ -126,7 +126,7 @@ function cgDraw() {
   let o = `<path d="${p}" stroke="#0006" stroke-width="2.400"/><path d="${p}" stroke="#fffd" stroke-width="${k === "fine" ? .6 : 1}"/>`; if (k === "spiral") { const [x, y] = cgMap(w, h, cgF)([.7236, .7236]), r = Math.max(7, Math.min(w, h) * .035); o += `<circle cx="${x}" cy="${y}" r="${r}" stroke="#0006" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r}" stroke="#f5e3bb" stroke-width="1.600"/>`; } cgS.innerHTML = o;
 }
 function cgRow(b) {
-  const g = el("div", "cgr"); for (const [k, n] of CG) { const on = k === cgK, q = el("button", on ? "on" : "", `<svg viewBox="-1 -1 28 20" fill="none" stroke="currentColor" aria-hidden="true"><rect x="0" y="0" width="26" height="18" rx="2.500" stroke-width="1.300"/><path d="${k === "off" ? "M3 16L23 2" : cgPath(k, 26, 18, on ? cgF : 0)}" stroke-width="${k === "grid" ? .7 : 1}"/></svg>`); q.setAttribute("aria-label", L(n)); q.setAttribute("aria-pressed", on);
+  const z = geo(), d = z.h > z.w * 1.001, a = d ? 18 : 26, c0 = d ? 26 : 18, g = el("div", "cgr" + (d ? " v" : "")); for (const [k, n] of CG) { const on = k === cgK, q = el("button", on ? "on" : "", `<svg viewBox="-1 -1 ${a + 2} ${c0 + 2}" fill="none" stroke="currentColor" aria-hidden="true"><rect x="0" y="0" width="${a}" height="${c0}" rx="2.500" stroke-width="1.300"/><path d="${k === "off" ? `M3 ${c0 - 2}L${a - 3} 2` : cgPath(k, a, c0, on ? cgF : 0)}" stroke-width="${k === "grid" ? .7 : 1}"/></svg>`); q.setAttribute("aria-label", L(n)); q.setAttribute("aria-pressed", on);
     q.onclick = () => { if (on && k === "spiral") cgF = (cgF + 1) % 4; else if (on && k === "triangle") cgF ^= 1; cgK = k; store.set("cropG", k); store.set("cropF", cgF); panel(true); cgDraw(); }; g.append(q); }
   const c = CG.find(x => x[0] === cgK), p = el("p", "hint cgt"), s = el("b"); s.textContent = L(c[1]); p.append(s, " " + L(c[2])); b.append(g, p);
 }
@@ -152,7 +152,7 @@ function pbDown(e) {
     if (!how) { if (Math.hypot(dx, dy) < 5) return; how = (near || e.pointerType === "mouse") && Math.abs(dy) > Math.abs(dx) ? "pin" : "go"; if (how === "pin") { p = cvP().map(c => c.slice()); i = p.findIndex(c => Math.abs(c[0] - pb.t) < .045); if (i < 0) { const n = [pb.t, pbOut(curveLUT(p), pb.t)]; p.push(n); p.sort((a, b) => a[0] - b[0]); i = p.indexOf(n); } y0 = p[i][1]; off = dy > 0 ? 5 : -5; } }
     if (how === "go") return pbAt(...q); p[i][1] = clamp(y0 - (dy - off) / H); cvD = i; st.u.cv = p.map(c => c.slice()); st.u.cvk = "own"; delete st.nu; dragging = true; draw(); curveDraw();
   };
-  cvS.onpointerup = cvS.onpointercancel = () => { cvS.onpointermove = null; cvD = -1; dragging = false; if (how === "pin") { stepName = "Đường cong"; draw(); commit(); panel(true); } else curveDraw(); };
+  cvS.onpointerup = cvS.onpointercancel = () => { cvS.onpointermove = null; cvD = -1; dragging = false; if (how === "pin") { stepName = "Đường cong"; draw(); commit(); panel(true); } else if (!how && near && cvTwice(e)) { const q = cvP().map(c => c.slice()), j = q.findIndex((c, x) => x && x < q.length - 1 && Math.abs(c[0] - pb.t) < .045); if (j > 0) cvBack(q, j); else curveDraw(); } else curveDraw(); };
 }
 $("#cv").addEventListener("pointermove", e => { if (pbOn && e.pointerType === "mouse" && !e.buttons) pbAt(...rel(e)); });
 

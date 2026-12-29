@@ -1,6 +1,8 @@
 "use strict";
 // Trang Hướng dẫn: việc cần làm, đường tới đúng nút, bấm là tới. Cách tìm giống GuideView.swift của app. Tính năng mới phải có một mục ở đây.
 Object.assign(EN, {
+  "Lưới ảnh": "Photo grid", "Mọi ảnh trong app ở một chỗ": "All your photos in one place", "Bấm mũi tên góc trái trên để về lưới, chạm một ảnh để chỉnh tiếp": "Tap the arrow at the top left for the grid, then tap a photo to keep editing", "Bấm + để thêm một hay nhiều ảnh": "Tap + to add one or more photos", "Nhấn giữ một ảnh để chọn nhiều rồi thích hay xoá": "Touch and hold a photo to select several, then like or remove them",
+  "Nhấp đôi vào thanh để về giá trị gốc": "Double-tap a slider to reset it", "Bấm nút hai khung chữ nhật để đổi dọc hay ngang": "Tap the two-frame button to switch portrait and landscape",
   "Trời xám vàng, cỏ cây ngả nâu": "Greyish yellow sky, brownish greens", "Bấm Khớp màu, chọn ảnh mẫu bạn thích": "Tap Match color and pick a photo you like", "App so trời với trời, lá với lá, da với da rồi chỉnh theo ảnh mẫu": "Compares sky with sky, leaves with leaves, skin with skin, then follows the reference",
   "App chỉ ra màu nào còn lệch so với ảnh mẫu": "The app shows which colors are still off from your reference",
   "App kéo chỗ tối nhất về đen, chỗ sáng nhất về trắng, màu giữ nguyên": "The darkest point becomes black and the brightest becomes white; colors stay the same",
@@ -28,7 +30,7 @@ Object.assign(EN, {
   "Bỏ người, rác, dây điện trong ảnh": "Take out people, litter or power lines",
   "Bốn thẻ: Sáng, Màu, Chi tiết, Film": "Four tabs: Light, Color, Detail, Film",
   "Cam vàng: hợp Trung tính, nơi có da, gần như ảnh nào cũng dùng được": "Orange: good in Midtones, where skin sits; works on almost any photo",
-  "Cho đường dẫn, cánh tay hay ánh mắt chạy theo vạch chéo": "Let leading lines, arms, or a gaze follow the diagonals",
+  "Đường dẫn, ánh mắt chạy theo vạch chéo": "Lines and gazes follow the diagonals",
   "Chưa biết phủ màu gì vào từng vùng": "Not sure which color goes in which range",
   "Chưa có mục nào khớp, thử chữ khác": "Nothing matches. Try another word",
   "Chạm lên đường để thêm điểm rồi kéo": "Tap the line to add a point, then drag it",
@@ -40,7 +42,7 @@ Object.assign(EN, {
   "Chỗ quá tối, chỗ quá sáng": "Some parts too dark, others too bright",
   "Chụm hai ngón hoặc chạm đôi vào ảnh": "Pinch, or double-tap the photo",
   "Chụp ra màu phim ngay trong máy Fuji": "Shoot film looks straight from your Fuji",
-  "Chủ thể ở điểm vuông góc, hợp ảnh có đường xiên. Chạm lại để lật": "Put the subject at the right angle; good for slanted lines. Tap again to flip",
+  "Chủ thể ở góc vuông. Chạm lại để lật": "Subject at the right angle. Tap to flip",
   "Có Gemini: bấm dấu + trong khung nhắn, gửi ảnh mẫu để khớp màu": "With Gemini: tap + in the chat box and send a reference photo to match its colors",
   "Có kiểu sẵn: Trong trẻo, Đậm khối, Tương phản đều": "Ready-made shapes: Airy, Deep, Mono Contrast",
   "Công cụ": "Tools",
@@ -60,16 +62,16 @@ Object.assign(EN, {
   "Kéo Mức áp để đậm hay nhạt": "Drag Amount to make it stronger or softer",
   "Kéo Phủ màu, Độ đậm để chỉnh từng vùng, đọc dòng chữ nhỏ để biết màu hợp chỗ nào": "Drag Tone hue and Saturation for each range; the small line says where that color works",
   "Kéo Vùng sáng, Trắng hay Vùng tối, Đen tới khi hết màu báo": "Drag Highlights, Whites or Shadows, Blacks until the warning color is gone",
-  "Kéo khung cho chủ thể vào vòng tròn nhỏ. Chạm lại để lật hướng": "Move the subject into the small circle. Tap again to turn it",
+  "Chủ thể vào vòng tròn. Chạm lại để xoay": "Subject in the circle. Tap again to turn",
   "Kéo sáng tối theo từng vùng": "Shape shadows, midtones and highlights separately",
   "Kéo thanh Cân thẳng cho chân trời thẳng": "Drag Straighten until the horizon is level",
   "Kéo thanh tới khi vừa mắt, nhấn giữ ảnh để so": "Drag until it looks right; hold the photo to compare",
   "Kéo thanh vừa hiện dưới khối nút để đậm hay nhạt": "Drag the slider that appears under the buttons to set the strength",
   "Kéo trên ảnh tới chỗ đáng lẽ trắng hay xám": "Drag on the photo to a spot that should be white or gray",
   "Kéo vòng tròn lên để sáng, xuống để tối đúng tông đó": "Drag the circle up to brighten, down to darken just that tone",
-  "Kéo điểm lên hay xuống khỏi khung để bỏ": "Drag a point above or below the frame to remove it",
+  "Nhấp đôi vào điểm để về gốc, hoặc kéo điểm ra khỏi khung": "Double-tap a point to reset it, or drag it off the frame",
   "Lưu ảnh đã chỉnh về máy": "Save the edited photo to your device",
-  "Lưới dày để canh thẳng nhà cửa, đường chân trời": "A dense grid for straight buildings and horizons",
+  "Canh thẳng nhà cửa, đường chân trời": "Level buildings and the horizon",
   "Lỡ tay, muốn bỏ bước vừa làm": "Undo something you just did",
   "Muốn chỗ trắng đúng là trắng": "Make whites look truly white",
   "Muốn màu giống một ảnh khác": "Make the colors look like another photo",
@@ -80,7 +82,7 @@ Object.assign(EN, {
   "Mở Đường cong, bấm Tương phản đều": "Open Curve and tap Mono Contrast",
   "Mở Đường cong, bấm nút chấm": "Open Curve and tap the target button",
   "Mở ảnh khác, chọn Dán chỉnh sửa": "Open another photo and choose Paste settings",
-  "Như một phần ba nhưng chủ thể gần giữa hơn, ảnh cân và mềm": "Like thirds, with the subject nearer the center; calmer and softer",
+  "Như một phần ba, chủ thể gần giữa hơn": "Like thirds, subject nearer the center",
   "Nhấc tay là xong; muốn ấm lại thì kéo Nhiệt độ": "Lift your finger to apply; drag Temp if you want it warmer",
   "Nhấn giữ lên ảnh để thấy ảnh gốc, nhấc tay là về": "Press and hold the photo to see the original, lift to return",
   "Nhập các thông số đó vào máy": "Enter those settings on your camera",
@@ -105,7 +107,7 @@ Object.assign(EN, {
   "Xuất ảnh": "Export",
   "Áp cùng một màu cho nhiều ảnh": "Use the same edit on several photos",
   "Đưa ảnh vào app": "Bring photos into the app",
-  "Đặt chủ thể vào một trong bốn điểm giao, đường chân trời theo vạch ngang": "Put the subject on one of the four intersections and the horizon on a line",
+  "Chủ thể ở điểm giao, chân trời theo vạch": "Subject on a crossing, horizon on a line",
   "Đặt tên rồi bấm Lưu preset; chạm tên để áp cho ảnh khác": "Name it and tap Save preset; tap a name to use it on another photo",
   "Đỏ cam: kiểu retro Mỹ, khó dùng, giữ Độ đậm thấp": "Red-orange: American retro and tricky; keep Saturation low",
   "Đỏ là cháy sáng, xanh là bết đen": "Red is clipped highlights, blue is crushed blacks",
@@ -115,7 +117,7 @@ Object.assign(EN, {
   "Ảnh ngả vàng, xanh hay tím": "Tinted yellow, green, blue or purple",
   "Ảnh nằm lại trên máy này, mở lại vẫn còn bản đang chỉnh": "The photo stays on this device, and your edit is still there when you come back",
   "Ảnh xám, nhạt mà không muốn lệch màu": "Flat and gray, but you want to keep the colors",
-  "Ảnh đối xứng, chân dung chính diện: đặt chủ thể đúng giữa": "For symmetry and front-facing portraits: put the subject dead center",
+  "Ảnh đối xứng, chân dung chính diện": "For symmetry and frontal portraits",
   "Ở thẻ Màu, chạm một bộ màu; bộ có ngôi sao hợp ảnh nhất": "In the Color tab, tap a set; the one with a star fits best",
   "Tới chỗ này": "Go there",
   "Ảnh từ máy ảnh": "Photos from the camera", "Chép màu vào C1–C7": "Copy recipes to C1–C7", "Lịch sử": "History", "Xem lại từng bước đã chỉnh": "See every step of your edit",
@@ -127,6 +129,7 @@ const GGR = ["Bắt đầu", "Cứu ảnh", "Da", "Kiểu màu", "Chỉnh tay", 
 // [mã, nhóm, tên đúng như trên nút, biểu tượng, lúc nào cần, các bước, đường tới, từ khoá]. "!" đầu chữ: dẫn thẳng tới mục; chữ dễ lẫn thì viết đủ dấu.
 const GUIDE = [
   ["add", 0, "Chọn ảnh", "plus", "Đưa ảnh vào app", ["Bấm Chọn ảnh, lấy ảnh trong máy hay tệp RAW của Fuji", "Ảnh nằm lại trên máy này, mở lại vẫn còn bản đang chỉnh"], ["Menu", "Chọn ảnh"], "them nhap mo add import open raw jpg photo"],
+  ["lib", 0, "Lưới ảnh", "grid", "Mọi ảnh trong app ở một chỗ", ["Bấm mũi tên góc trái trên để về lưới, chạm một ảnh để chỉnh tiếp", "Bấm + để thêm một hay nhiều ảnh", "Nhấn giữ một ảnh để chọn nhiều rồi thích hay xoá"], ["Ảnh"], "luoi thu vien man chinh nhieu anh library grid photos home gallery album"],
   ["look", 0, "Chọn màu phim", "film", "Một chạm là ảnh có màu phim", ["Chạm một ô màu là áp ngay", ["Kéo Mức áp để đậm hay nhạt", "str"], ["Bấm tim để cất màu hay dùng", "fav"]], ["Finn"], "mau phim bo loc filter look film preset lut tim yeu thich favorite"],
   ["compare", 0, "So với ảnh gốc", "cmp", "Xem đã đổi bao nhiêu", ["Nhấn giữ lên ảnh để thấy ảnh gốc, nhấc tay là về", "Bấm nút chia đôi rồi kéo vạch để so hai bên"], ["So sánh"], "so sanh truoc sau goc compare before after original"],
   ["undo", 0, "Quay lại bước trước", "undo", "Lỡ tay, muốn bỏ bước vừa làm", ["Bấm mũi tên lùi ở thanh trên", ["Muốn thấy từng bước: bấm nút hình máy ảnh, chọn Lịch sử, rồi chạm một ô để về đúng bước đó", "hist"]], ["Hoàn tác"], "hoan tac lui lai lich su nham sai undo back history reset"],
@@ -146,12 +149,12 @@ const GUIDE = [
   ["hong", 3, "Trắng hồng", "hong", "Thích da trắng hồng, áo trắng sạch", [GONE, GBAR], [...GF, "Trắng hồng"], "trang hong da hong anh cuoi co dau vay ao dai wedding bride bridal white pink rosy bright clean"],
   ["filters", 3, "Bật tắt bộ lọc", "list", "Danh sách màu dài quá", ["Bật bộ hay dùng, tắt bộ còn lại"], ["Finn", "Bật tắt bộ lọc"], "bo loc an hien danh sach bo mau filter sets hide show manage"],
   ["match", 3, "Khớp màu", "match", "Muốn màu giống một ảnh khác", ["Bấm Khớp màu, chọn ảnh mẫu bạn thích", "App so trời với trời, lá với lá, da với da rồi chỉnh theo ảnh mẫu", GBAR], [...GF, "Khớp màu"], "khop mau giong anh mau tham khao chuyen sang match reference color hue transfer style"],
-  ["sliders", 4, "Chỉnh tay", "tune", "Tự kéo sáng, màu, nét, hạt phim", ["Bốn thẻ: Sáng, Màu, Chi tiết, Film", "Kéo thanh tới khi vừa mắt, nhấn giữ ảnh để so"], ["Lr"], "sang toi nhiet do am lanh dam net hat nhieu lightroom exposure highlights shadows temp tint saturation vibrance grain noise sharpen !blur !blurry !nhoe hsl !chỉnh !tay den trang bw black white monochrome manual !darker !brighter !sharper sharp cool cooler warm warmer denoise"],
-  ["curve", 4, "Đường cong", "curve", "Kéo sáng tối theo từng vùng", ["Chạm lên đường để thêm điểm rồi kéo", "Kéo điểm lên hay xuống khỏi khung để bỏ", ["Có kiểu sẵn: Trong trẻo, Đậm khối, Tương phản đều", "cvm"]], ["Lr", "Đường cong"], "duong cong curve curves tone s contrast rgb"],
+  ["sliders", 4, "Chỉnh tay", "tune", "Tự kéo sáng, màu, nét, hạt phim", ["Bốn thẻ: Sáng, Màu, Chi tiết, Film", "Kéo thanh tới khi vừa mắt, nhấn giữ ảnh để so", "Nhấp đôi vào thanh để về giá trị gốc"], ["Lr"], "sang toi nhiet do am lanh dam net hat nhieu lightroom exposure highlights shadows temp tint saturation vibrance grain noise sharpen !blur !blurry !nhoe hsl !chỉnh !tay den trang bw black white monochrome manual !darker !brighter !sharper sharp cool cooler warm warmer denoise"],
+  ["curve", 4, "Đường cong", "curve", "Kéo sáng tối theo từng vùng", ["Chạm lên đường để thêm điểm rồi kéo", "Nhấp đôi vào điểm để về gốc, hoặc kéo điểm ra khỏi khung", ["Có kiểu sẵn: Trong trẻo, Đậm khối, Tương phản đều", "cvm"]], ["Lr", "Đường cong"], "duong cong curve curves tone s contrast rgb"],
   ["point", 4, "Chấm trên ảnh", "dot", "Da, trời đang ở vùng nào của đường cong", ["Mở Đường cong, bấm nút chấm", "Rê trên ảnh: chấm chạy trên đường cong, kèm tên vùng và phần trăm", "Kéo vòng tròn lên để sáng, xuống để tối đúng tông đó"], ["Lr", "Đường cong", "Chấm trên ảnh"], "cham diem re vung nao trung tinh point target targeted adjustment midtone tat picker curve"],
   ["grade", 4, "Color Grading", "pal", "Chưa biết phủ màu gì vào từng vùng", ["Ở thẻ Màu, chạm một bộ màu; bộ có ngôi sao hợp ảnh nhất", "Ba chấm là màu cho vùng tối, trung tính, vùng sáng", "Kéo Phủ màu, Độ đậm để chỉnh từng vùng, đọc dòng chữ nhỏ để biết màu hợp chỗ nào"], ["Lr", "Màu"], "!grading !grade phan tong phu mau bo mau nhom mau vung toi trung tinh vung sang split toning color colour shadows midtones highlights"],
   ["read", 5, "Phân tích ảnh", "spark", "Không biết ảnh cần sửa gì", ["Bấm vào biểu đồ ở góc ảnh, hoặc nút Phân tích ảnh", "App đo sáng tối, màu chủ đạo rồi chỉ chỗ cần chỉnh", "Biểu đồ dồn phải thì hạ Vùng sáng, Trắng; dồn trái thì nâng Vùng tối"], [...GF, "Phân tích ảnh"], "phan tich do kiem tra goi y analysis analyze check advice"],
-  ["crop", 5, "Cắt", "rotc", "Cắt khung, xoay cho thẳng", ["Chọn sẵn tỉ lệ: 4:5, 1:1, 9:16, rồi kéo ảnh cho vừa khung", "Chọn khung bố cục, kéo cho chủ thể vào chỗ các vạch gặp nhau", "Kéo thanh Cân thẳng cho chân trời thẳng"], ["Cắt"], "cat khung xoay thang nghieng ti le crop rotate straighten ratio 4:5 9:16 16:9 1:1 bo cuc khung luoi mot phan ba ti le vang xoan oc duong cheo tam giac golden spiral thirds composition grid overlay"],
+  ["crop", 5, "Cắt", "rotc", "Cắt khung, xoay cho thẳng", ["Chọn sẵn tỉ lệ: 4:5, 1:1, 9:16, rồi kéo ảnh cho vừa khung", "Chọn khung bố cục, kéo cho chủ thể vào chỗ các vạch gặp nhau", "Bấm nút hai khung chữ nhật để đổi dọc hay ngang", "Kéo thanh Cân thẳng cho chân trời thẳng"], ["Cắt"], "cat khung xoay thang nghieng ti le crop rotate straighten ratio 4:5 9:16 16:9 1:1 bo cuc khung luoi mot phan ba ti le vang xoan oc duong cheo tam giac golden spiral thirds composition grid overlay"],
   ["remove", 5, "Xoá vật", "eraser", "Bỏ người, rác, dây điện trong ảnh", ["Tô lên vật muốn xoá rồi nhấc tay.", "Tô càng sát vật thì chỗ xoá càng sạch", "Bấm Gợi ý chi tiết thừa để app tự chỉ rác nhỏ hay dây điện; chạm chỗ muốn giữ rồi bấm Xoá", "Có khoá Gemini: nói với Gemini vật cần xoá, ví dụ xoá dây điện", "Chưa ưng thì bấm mũi tên lùi, tô lại nhỏ hơn"], ["Xoá vật"], "!remove xoa vat nguoi rac day dien goi y bui tay erase object person people cleanup heal clutter dust wire"],
   ["learn", 5, "Gemini đã học", "spark", "Muốn app và Gemini khá dần theo cách bạn chỉnh", ["Cứ chỉnh rồi lưu ảnh: máy nhớ bạn giữ, hoàn tác hay chỉnh thêm gì", "Từ ba lần cùng hướng, máy tự đặt sẵn mức bạn hay dùng", ["Mở menu, chọn Gemini đã học để xem, vuốt xoá hoặc tắt", "learn"]], ["Menu", "Gemini đã học"], "gemini hoc tu hoc gu nho thoi quen kinh nghiem bai hoc learn learned taste remember habit memory"],
   ["copy", 5, "Sao chép chỉnh sửa…", "stack", "Áp cùng một màu cho nhiều ảnh", ["Bấm nút hình máy ảnh, chọn Sao chép chỉnh sửa…", ["Mở ảnh khác, chọn Dán chỉnh sửa", "paste"], ["Cả loạt ảnh: chọn Xuất nhiều ảnh…", "batch"]], ["Menu", "Sao chép chỉnh sửa…"], "chep dan chuyen sang nhieu anh dong bo hang loat copy paste batch sync edits"],
@@ -162,7 +165,7 @@ const GUIDE = [
   ["recipes", 6, "Công thức máy ảnh", "film", "Chụp ra màu phim ngay trong máy Fuji", ["Chọn một công thức, xem ảnh mẫu", "Nhập các thông số đó vào máy"], ["Menu", "Công thức máy ảnh"], "cong thuc may anh fuji fujifilm recipe simulation camera setting"],
   ["cable", 6, "Chép màu vào C1–C7", "stack", "Đưa màu phim vào ô C1–C7 của máy ảnh", [["Ở Công thức máy ảnh, bấm dấu + các màu muốn đưa vào máy rồi Gán vào máy ảnh", "rec"], "Máy tính có Chrome: đặt máy ảnh ở USB RAW CONV./BACKUP RESTORE, cắm cáp, bấm Chép vào máy", "iPhone: bấm Chép qua cáp rồi cắm máy ảnh, hoặc nhập tay rồi bấm Đã cài", "Đổi ý thì bấm Trả về như cũ"], ["Menu", "Công thức máy ảnh", "C1–C7"], "!cap !usb !c1 !c7 chep mau vao may cong thuc cable copy recipe slot custom write"],
 ];
-const GHOME = new Set(["add", "learn", "filters", "preset", "recipes", "shots", "cable"]), gtx = s => Array.isArray(s) ? s[0] : s, GO = '<path d="M5 12h14M13 6l6 6-6 6"/>', GCAM = '<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.500"/>';
+const GHOME = new Set(["lib", "add", "learn", "filters", "preset", "recipes", "shots", "cable"]), gtx = s => Array.isArray(s) ? s[0] : s, GO = '<path d="M5 12h14M13 6l6 6-6 6"/>', GCAM = '<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.500"/>';
 const GIC = { shots: GCAM, cable: '<path d="M8 9H4v10h16V9h-4"/><path d="M12 3v11M8.500 10.500L12 14l3.500-3.500"/>' };
 // ——— Tìm ———
 const gfold = s => s.toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, ""), gterms = s => (s.toLowerCase().normalize("NFC").match(/[\p{L}\p{N}:]+/gu) || []).map(r => ({ r, f: gfold(r) }));
@@ -186,7 +189,7 @@ const GAT = { str: () => { gtab("finn"); gpulse(document.querySelector("#body in
 /// Tới chỗ của một mục, hay chỗ riêng của một bước (at). Chưa mở ảnh thì chọn ảnh trước rồi mới tới.
 function guideGo(g, at) {
   const [id, , t] = g; if (!S && !GHOME.has(id)) { gwait = [g, at, Date.now()]; return file.click(); } if (at && GAT[at]) return GAT[at]();
-  const go = { add: () => file.click(), look: () => { gtab("finn"); gpulse(".strip .lk"); }, compare: () => { gtab("finn"); gpulse("#cmp"); }, undo: () => { if (homeGen >= 0) home(false); gpulse("#undo", "#redo"); }, zoom: () => { gtab(tab); gpulse("#zb"); }, export: () => gpulse("#save"), mono: () => { gtab("lr", () => { curveOn = true; }); gpulse(".cvm"); },
+  const go = { add: () => file.click(), lib: () => TV.list().length ? home(true) : file.click(), look: () => { gtab("finn"); gpulse(".strip .lk"); }, compare: () => { gtab("finn"); gpulse("#cmp"); }, undo: () => { if (homeGen >= 0) home(false); gpulse("#undo", "#redo"); }, zoom: () => { gtab(tab); gpulse("#zb"); }, export: () => gpulse("#save"), mono: () => { gtab("lr", () => { curveOn = true; }); gpulse(".cvm"); },
     burn: () => { if (bare || !scOn.includes("hist")) { bare = false; store.set("bare", false); if (!scOn.includes("hist")) { scOn = [...scOn, "hist"]; store.set("scope", scOn); } } gtab("lr", () => { lrp = 0; }); scopeUI(); scope(); gpulse("#bn0", "#bn1"); }, wb: () => { gtab("lr", () => { lrp = 0; }); gpulse(".wbp"); }, filters: () => pickSets(), match: () => { $("#manl").click(); gpulse("#anr"); },
     sliders: () => { gtab("lr", () => { lrp = 0; }); gpulse(".t-lr .seg"); }, curve: () => { gtab("lr", () => { curveOn = true; }); gpulse(".cvb .row"); }, point: () => { gtab("lr", () => { curveOn = true; pbOn = true; pb = null; }); gpulse(".pbb"); }, grade: () => { gtab("lr", () => { lrp = 1; }); gpulse(".gpr"); }, read: () => $("#manl").click(), crop: () => { gtab("crop"); gpulse(".cgr"); }, remove: () => { gtab("erase"); gpulse("#body>:first-child"); },
     copy: () => { menu(true); gpulse("#mcopy", "#mpaste", "#mbatch"); }, learn: () => { menu(true); gpulse("#mlearn"); }, preset: () => preOpen(), gemini: () => $("#gb").click(), recipes: () => camOpen("all"), shots: () => shotsOpen(), cable: () => { camOpen("cam"); gpulse("#kf .big:last-child"); }, hist: () => { if ($("#hist").hidden) { histOn = false; $("#mhist").click(); } } }[id]; go ? go() : gblk(t);

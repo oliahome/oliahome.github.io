@@ -8,7 +8,7 @@ const I = {
   color: '<path d="M12 3.5s6.5 6.7 6.5 11a6.5 6.5 0 01-13 0c0-4.300 6.500-11 6.500-11z"/><path d="M8.500 15a3.500 3.500 0 003.500 3.500"/>', hsl: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3"/><path d="M12 3.500V9M12 15v5.500M3.500 12H9M15 12h5.500"/>',
   fx: '<path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800z"/><path d="M18.500 16v4M16.500 18h4"/>', crop: '<path d="M7 2.500V17h14.500M2.500 7H17v14.500"/>',
   shot: '<rect x="3" y="7" width="18" height="12.5" rx="2.5"/><path d="M8 7l1.500-2.500h5L16 7"/><circle cx="12" cy="13" r="3.500"/>', ok: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
-  heart: '<path d="M12 20S4 15 4 9.200A4.200 4.200 0 0112 7.500a4.200 4.200 0 018 1.700C20 15 12 20 12 20z"/>', none: '<circle cx="12" cy="12" r="8"/><path d="M6.500 17.500l11-11"/>', rot: '<path d="M4 12a8 8 0 018-8 8 8 0 016 2.700"/><path d="M18.500 3v4h-4"/><rect x="8" y="11" width="9" height="9" rx="1.500"/>', flip: '<path d="M12 3v18"/><path d="M9 7L3.500 17H9zM15 7l5.500 10H15z"/>',
+  heart: '<path d="M12 20S4 15 4 9.200A4.200 4.200 0 0112 7.500a4.200 4.200 0 018 1.700C20 15 12 20 12 20z"/>', none: '<circle cx="12" cy="12" r="8"/><path d="M6.500 17.500l11-11"/>', rot: '<path d="M4 12a8 8 0 018-8 8 8 0 016 2.700"/><path d="M18.500 3v4h-4"/><rect x="8" y="11" width="9" height="9" rx="1.500"/>', ori: '<rect x="3" y="11" width="18" height="10" rx="2"/><path d="M5.500 8V5a2 2 0 012-2h5a2 2 0 012 2v3M17 3.500c1.800 0 3 1.200 3 3M18.300 5.200L20 6.900l1.700-1.700"/>', flip: '<path d="M12 3v18"/><path d="M9 7L3.500 17H9zM15 7l5.500 10H15z"/>',
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 for (const k of ["undo", "redo", "cmp"]) $("#" + k).innerHTML = ic(k);
@@ -158,7 +158,14 @@ function slider(name, get, set, mn = -100, mx = 100, stp = 1, tr, lab) {
   const show = () => { const v = get(), z = (0 - mn) / (mx - mn) * 100, p = (v - mn) / (mx - mn) * 100; i.value = v; i.style.setProperty("--a0", Math.min(z, p) + "%"); i.style.setProperty("--a1", Math.max(z, p) + "%"); o.textContent = lab ? lab(v) : (v > 0 && mn < 0 ? "+" : "") + (stp < 1 ? v.toFixed(2).replace(/\.?0+$/, "") || "0" : Math.round(v)); };
   i.oninput = () => { let v = +i.value; if (mn < 0 && Math.abs(v) < (mx - mn) * .012) v = 0; dragging = true; set(v); show(); };
   i.onchange = () => { dragging = false; draw(); commit(); };
-  const zero = () => { set(lab ? 1 : 0); show(); draw(); commit(); }; r.ondblclick = zero; show(); r.append(l, i, o); return r;
+  const zero = () => { set(r.goc ?? (lab ? 1 : 0)); dragging = false; show(); draw(); commit(); }; r.ondblclick = zero; twice(r, () => r.ondblclick()); show(); r.append(l, i, o); return r;
+}
+/// Nhấp đôi bằng ngón tay hay chuột. iPhone không báo dblclick trên thanh kéo nên tự đếm hai lần chạm gần nhau, không kéo.
+let tap2 = null;      // lần chạm trước, để chung vì bảng có thể dựng lại giữa hai lần chạm
+function twice(e, f) {
+  let a = null; const o = { capture: true, passive: true };
+  e.addEventListener("pointerdown", v => { a = v.target.closest("button") ? null : v; }, o); e.addEventListener("pointercancel", () => { a = tap2 = null; }, o);
+  e.addEventListener("pointerup", v => { const b = a, q = tap2; a = tap2 = null; if (!b || v.timeStamp - b.timeStamp > 400 || Math.hypot(v.clientX - b.clientX, v.clientY - b.clientY) > 9) return; if (q && b.timeStamp - q.t < 380 && Math.hypot(v.clientX - q.x, v.clientY - q.y) < 30) setTimeout(f); else tap2 = { t: v.timeStamp, x: v.clientX, y: v.clientY }; }, o);
 }
 let io = null, queue = [];
 function pump() {
@@ -255,8 +262,11 @@ $("#oshare").onclick = async () => { if (navigator.canShare?.({ files: [outFile]
 $("#oclose").onclick = () => { $("#out").hidden = true; };
 
 // ——— Nhớ ảnh đang chỉnh trên máy ———
+const dbM = new Map();      // Safari duyệt riêng tư không cho cất ảnh vào kho: giữ tạm trong bộ nhớ tới khi đóng trang
 function db(op, val, key = "cur") {
-  return new Promise((ok, no) => { const r = indexedDB.open("fujix", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onerror = () => no(r.error); r.onsuccess = () => { const t = r.result.transaction("f", op === "put" ? "readwrite" : "readonly"), s = t.objectStore("f"), q = op === "put" ? s.put(val, key) : s.get(key); t.oncomplete = () => { ok(q.result); r.result.close(); }; t.onerror = () => no(t.error); }; });
+  if (op === "get" && dbM.has(key)) return Promise.resolve(dbM.get(key)); if (op !== "get") dbM.delete(key);
+  return new Promise((ok, no) => { const r = indexedDB.open("fujix", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onerror = () => no(r.error); r.onsuccess = () => { let e = null; const d = r.result, x = v => { d.close(); no(e || v || Error("kho")); }; try { const t = d.transaction("f", op === "get" ? "readonly" : "readwrite"), s = t.objectStore("f"), q = op === "put" ? s.put(val, key) : op === "del" ? s.delete(key) : s.get(key); q.onerror = () => { e = q.error; }; t.oncomplete = () => { d.close(); ok(q.result); }; t.onerror = t.onabort = () => x(t.error); } catch (v) { x(v); } }; })
+    .catch(e => { if (op === "put" && e?.name !== "QuotaExceededError") { dbM.set(key, val); return key; } throw e; });
 }
 const file = $("#file"); $("#pick").onclick = () => file.click(); file.onchange = () => { const f = file.files[0]; file.value = ""; if (f) openFile(f); };
 $("#undo").onclick = () => go(-1); $("#redo").onclick = () => go(1); $("#cmp").onclick = () => { cmp = !cmp; split = .5; btns(); draw(); };
@@ -268,7 +278,7 @@ new ResizeObserver(() => fit()).observe(stage);
 function start() {
   try { eng = new Engine($("#view")); te = new Engine(canvas(TH, TH)); } catch (e) { console.error(e); $("#empty p").textContent = L("Trình duyệt này chưa hỗ trợ. Bạn mở bằng Safari bản mới nhé."); $("#pick").hidden = true; return; }
   $("#view").addEventListener("webglcontextlost", e => { e.preventDefault(); }); $("#view").addEventListener("webglcontextrestored", () => location.reload());
-  btns(); db("get").then(r => { const s = store.get("st"); if (r?.blob && !S && !openN) openFile(new File([r.blob], r.name || "photo", { type: r.blob.type || "image/jpeg" }), s && s.u?.hsl && s.c ? s : fresh(), r.raw); }).catch(() => { });
+  btns(); if (typeof TV !== "undefined") TV.init();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => { });
 }
 // ——— Menu và ngôn ngữ ———

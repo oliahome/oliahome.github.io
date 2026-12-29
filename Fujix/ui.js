@@ -89,10 +89,16 @@ function curveDraw() {
 cvS.onpointerdown = e => {
   e.stopPropagation(); cvS.setPointerCapture(e.pointerId); if (pbOn) return pbDown(e); const r = cvS.getBoundingClientRect(), at = v => [clamp((v.clientX - r.left) / r.width), clamp(1 - (v.clientY - r.top) / r.height)]; let p = cvP().map(q => q.slice()), d = -1, mv = false;
   p.forEach((q, i) => { const t = Math.hypot(q[0] * r.width - (e.clientX - r.left), (1 - q[1]) * r.height - (e.clientY - r.top)); if (t < 28 && (d < 0 || t < d)) { d = t; cvD = i; } }); if (d < 0) { const q = at(e); p.push(q); p.sort((a, b) => a[0] - b[0]); cvD = p.indexOf(q); mv = true; }
-  const put = () => { st.u.cv = p; st.u.cvk = "own"; delete st.nu; dragging = true; draw(); curveDraw(); }; if (mv) put();
-  cvS.onpointermove = v => { if (!mv && Math.hypot(v.clientX - e.clientX, v.clientY - e.clientY) < 4 || cvD < 0) return; mv = true; const n = p.length; if ((v.clientY < r.top - 30 || v.clientY > r.bottom + 30) && cvD && cvD < n - 1) { p.splice(cvD, 1); cvD = -1; return put(); } const q = at(v); p[cvD] = [clamp(q[0], cvD ? p[cvD - 1][0] + .01 : 0, cvD < n - 1 ? p[cvD + 1][0] - .01 : 1), q[1]]; put(); };
-  cvS.onpointerup = cvS.onpointercancel = () => { cvS.onpointermove = null; cvD = -1; dragging = false; if (mv) { stepName = "Đường cong"; draw(); commit(); panel(true); } else curveDraw(); };
+  const put = () => { st.u.cv = p; st.u.cvk = "own"; delete st.nu; dragging = true; draw(); curveDraw(); }, i0 = cvD; let di = false; if (mv) put();
+  cvS.onpointermove = v => { if (!di && Math.hypot(v.clientX - e.clientX, v.clientY - e.clientY) < 4 || cvD < 0) return; di = mv = true; const n = p.length; if ((v.clientY < r.top - 30 || v.clientY > r.bottom + 30) && cvD && cvD < n - 1) { p.splice(cvD, 1); cvD = -1; return put(); } const q = at(v); p[cvD] = [clamp(q[0], cvD ? p[cvD - 1][0] + .01 : 0, cvD < n - 1 ? p[cvD + 1][0] - .01 : 1), q[1]]; put(); };
+  cvS.onpointerup = cvS.onpointercancel = () => { cvS.onpointermove = null; cvD = -1; dragging = false; if (di) cvT = null; else if (cvTwice(e)) return cvBack(p, i0); if (mv) { stepName = "Đường cong"; draw(); commit(); panel(true); } else curveDraw(); };
 };
+/// Nhấp đôi vào điểm: điểm giữa thì bỏ, hai đầu thì về góc; hết điểm thì tắt đường cong.
+let cvT = null; const cvTwice = e => { const a = cvT; cvT = { t: e.timeStamp, x: e.clientX, y: e.clientY }; if (!a || e.timeStamp - a.t > 420 || Math.hypot(e.clientX - a.x, e.clientY - a.y) > 28) return false; cvT = null; return true; };
+function cvBack(p, i) {
+  const n = p.length - 1; if (i <= 0) p[0] = [0, 0]; else if (i >= n) p[n] = [1, 1]; else p.splice(i, 1); stepName = "Đường cong"; delete st.nu;
+  if (p.length === 2 && p[0][0] + p[0][1] === 0 && p[1][0] + p[1][1] === 2 && !st.u.cv3) setCurve(""); else { st.u.cv = p; st.u.cvk = "own"; } draw(); commit(); panel(true); curveDraw();
+}
 function curveBar(b) {
   const w = el("div", "cvb"), r = el("div", "row"); for (const [k, n] of [["", "Tắt"], ["airy", "Trong trẻo"], ["deep", "Đậm khối"], ["mono", "Tương phản đều"]]) { const on = (st.u.cvk || (st.u.cv3 ? "own" : "")) === k, q = el("button", "chip" + (on ? " on" : "") + (k === "mono" ? " cvm" : ""), L(n)); q.setAttribute("aria-pressed", on); q.onclick = () => { stepName = "Đường cong"; delete st.nu; setCurve(k); panel(true); }; r.append(q); }
   const d = el("button", "chip ok", L("Xong")); d.onclick = () => { curveOn = false; pb = null; panel(); }; w.append(r, Object.assign(ibtn("dot", "Chấm trên ảnh", () => { pbOn = !pbOn; pb = null; panel(true); curveDraw(); }, pbOn), { className: "ib pbb" + (pbOn ? " on" : "") }), d); b.append(w);
@@ -100,7 +106,7 @@ function curveBar(b) {
 // ——— Cắt, xoá vật ———
 function cropP(b) {
   const set = (f, n) => { f(); Object.assign(st.c, { x: 0, y: 0 }); stepName = "Cắt, xoay"; crop(); panel(true); }, s = slider("Cân thẳng", () => st.c.ang, v => { st.c.ang = v; rebase(); }, -15, 15, .1), r = el("div", "row"); b.append(s, r);
-  r.append(ibtn("rot", "Xoay 90°", () => set(() => { st.c.rot = (st.c.rot + 1) % 4; if (st.c.r) st.c.r = 1 / st.c.r; })), ibtn("flip", "Lật ngang", () => set(() => { st.c.flip ^= 1; }), st.c.flip));
+  r.append(ibtn("rot", "Xoay 90°", () => set(() => { st.c.rot = (st.c.rot + 1) % 4; if (st.c.r) st.c.r = 1 / st.c.r; })), ibtn("ori", "Khung dọc hay ngang", () => set(() => { const z = geo(); st.c.r = z.h / z.w; })), ibtn("flip", "Lật ngang", () => set(() => { st.c.flip ^= 1; }), st.c.flip));
   for (const [v, n] of RATIO) { const q = el("button", "chip" + (Math.abs(st.c.r - v) < 1e-6 ? " on" : ""), L(n)); q.onclick = () => set(() => { st.c.r = v; }); r.append(q); }
   const q = el("button", "chip", L("Đặt lại")); q.onclick = () => set(() => { st.c = fresh().c; }); r.append(q); cgRow(b);
 }
@@ -130,7 +136,7 @@ async function eraseRun(items) {
 }
 function eraseP(b) {
   if (junkOf !== gen) junk = [];
-  b.append(slider("Cỡ cọ", () => brush, v => { brush = v; store.set("brush", v); }, .5, 15, .1));
+  b.append(Object.assign(slider("Cỡ cọ", () => brush, v => { brush = v; store.set("brush", v); }, .5, 15, .1), { goc: 4 }));
   const r = el("div", "row jr"), chip = (t, fn, c = "") => { const q = el("button", "chip" + c); q.innerHTML = t; q.onclick = fn; return q; };
   if (junk.length) r.append(chip(ic("eraser") + L("Xoá") + " " + junk.length, () => { if (busy) return; const l = junk; junk = []; eraseRun(l); }, " on"), chip(L("Bỏ gợi ý"), () => { junkClear(); panel(); }), el("span", "hint", L("Chạm chỗ muốn giữ lại")));
   else r.append(chip("✦ " + L("Gợi ý chi tiết thừa"), junkFind), el("span", "hint", L("Tô lên vật muốn xoá rồi nhấc tay.")));
@@ -214,4 +220,4 @@ function exifRead(u) {
 }
 $("#inf").onclick = () => pop("Thông tin ảnh", u => { const x = exifRead(exif), w = nat[0], h = nat[1], T = x.t ? (x.t < 1 ? "1/" + Math.round(1 / x.t) : +x.t.toFixed(1)) + "s" : ""; for (const [n, v] of [["Tệp", fname], ["Cỡ ảnh", `${w} × ${h} · ${(w * h / 1e6).toFixed(1)} MP`], ["Máy ảnh", x.cam], ["Ống kính", x.lens], ["Thông số", [x.mm && Math.round(x.mm) + "mm", x.f && "f/" + +x.f.toFixed(1), T, x.iso && "ISO " + x.iso].filter(Boolean).join(" · ")], ["Ngày chụp", x.at?.replace(/^(\d+):(\d+):(\d+)/, "$3/$2/$1")], ["Bộ lọc", byId[st.look] && lname(byId[st.look])]]) if (v) { const r = el("div", "cpr"), a = el("span"), b = el("b"); a.textContent = L(n); b.textContent = v; r.append(a, b); u.append(r); } });
 $("#mhist").onclick = () => { menu(false); histOn = !histOn; store.set("histOn", histOn); histDraw(); if (histOn && innerHeight < 480) toast("Xoay dọc máy để thấy Lịch sử"); }; $("#mreset").onclick = () => { menu(false); $("#reset").click(); }; let lp = 0, lpOn = false; $("#undo").addEventListener("pointerdown", () => { clearTimeout(lp); lpOn = false; lp = setTimeout(() => { lpOn = true; histOn = !histOn; store.set("histOn", histOn); histDraw(); }, 450); }); $("#undo").addEventListener("click", e => { if (lpOn) { lpOn = false; e.stopImmediatePropagation(); } }, true); for (const t of ["pointerup", "pointercancel", "pointerleave"]) $("#undo").addEventListener(t, () => clearTimeout(lp));      // nhấn giữ Hoàn tác: mở lịch sử như app
-build(); applyLang(); start();
+build();
