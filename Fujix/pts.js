@@ -652,8 +652,7 @@
     svgEl.onpointerdown = e => {
       e.stopPropagation();
       svgEl.setPointerCapture(e.pointerId);
-      const r = svgEl.getBoundingClientRect(), padX = r.width * 10 / 240, padY = r.height * 10 / 140;
-      const iw = r.width - padX * 2, ih = r.height - padY * 2;
+      const r = svgEl.getBoundingClientRect(), k = Math.min(r.width / 240, r.height / 140), iw = 220 * k, ih = 120 * k, padX = (r.width - iw) / 2, padY = (r.height - ih) / 2;      // hình giữ tỉ lệ, nằm giữa khung
       const toPt = ev => [clamp((ev.clientX - r.left - padX) / iw), clamp(1 - (ev.clientY - r.top - padY) / ih)];
       let pts = (l.curves[ch] || [[0, 0], [1, 1]]).map(q => q.slice());
       let best = -1, bd = 24, mv = false;
@@ -755,7 +754,8 @@
         w.append(fr);
         // Khung xem trước đường chuyển mức
         const cv = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        cv.setAttribute("class", "pts-lv"); cv.setAttribute("viewBox", "0 0 200 50");
+        cv.setAttribute("class", "pts-lv"); cv.setAttribute("viewBox", "0 0 200 50"); cv.setAttribute("preserveAspectRatio", "none");
+        const veLv = () => {
         const ib = (l.p[pre + "inB"] ?? 0) / 255, iw = Math.max(ib + 0.004, (l.p[pre + "inW"] ?? 255) / 255);
         const gm = Math.max(0.1, l.p[pre + "gamma"] ?? 1), ob = (l.p[pre + "outB"] ?? 0) / 255, ow = (l.p[pre + "outW"] ?? 255) / 255;
         let path = "";
@@ -763,7 +763,9 @@
           const x = i / 40, t = clamp((x - ib) / (iw - ib)), y = ob + Math.pow(t, 1 / gm) * (ow - ob);
           path += (i ? "L" : "M") + (x * 200).toFixed(1) + " " + ((1 - clamp(y)) * 46 + 2).toFixed(1);
         }
-        cv.innerHTML = `<path d="M0 48L200 2" stroke="#ffffff26"/><path d="${path}" stroke="${["#fff", "#ff5d6c", "#4cd964", "#4a9eff"][ch]}" stroke-width="2" fill="none"/>`;
+        cv.innerHTML = `<path d="M0 48L200 2" stroke="#ffffff26" vector-effect="non-scaling-stroke"/><path d="${path}" stroke="${["#fff", "#ff5d6c", "#4cd964", "#4a9eff"][ch]}" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"/>`;
+        };
+        veLv(); w.addEventListener("input", veLv); w.addEventListener("dblclick", () => setTimeout(veLv));
         w.append(
           cv,
           paramSlider(l, pre + "inB", "Đen vào", 0, 255, 0, 1),
@@ -1173,6 +1175,7 @@
       e.stopImmediatePropagation();
       try { stage.setPointerCapture(e.pointerId); } catch { }
       brushBuf = decodeMask(l.mask.bitmap) || newMaskBuf(0);
+      { const day = l.mask.invert ? 0 : 255; if (!brushErase && brushBuf.data.every(v => v === day)) brushBuf.data.fill(255 - day); }      // mặt nạ đang đầy: tô thêm thì bắt đầu từ trống, chỉ chỗ tô mới có tác dụng
       lastPt = null; lastPack = 0;
       act = { k: "brush", l, pid: e.pointerId, t: performance.now(), b0: l.mask.bitmap, at: [sx, sy] };
       const [qx, qy] = fromStage(sx, sy);
@@ -1244,9 +1247,12 @@
         base.mask.invert = !!mk.invert;
         base.mask.feather = clamp(Number.isFinite(mk.feather) ? mk.feather : 0.15, 0, 1);
         base.mask.density = clamp(Number.isFinite(mk.density) ? mk.density : 1, 0, 1);
-        for (const k of ["x0", "y0", "x1", "y1", "lo", "hi"]) if (Number.isFinite(mk[k])) base.mask[k] = k[1] < "2" ? clamp(mk[k], -9, 10) : clamp(mk[k], 0, 1);
-        if (Number.isFinite(mk.r)) base.mask.r = clamp(mk.r, 0.002, 20);
-        base.mask.bitmap = typeof mk.bitmap === "string" ? mk.bitmap : typeof mk.bmp === "string" ? mk.bmp : null;
+        const goc = mk.g && typeof mk.g === "object" && mk.g.z === lyDau(mk) ? mk.g : mk;      // chưa sửa gì từ lúc cắt: lấy bản gốc, không lấy bản đã quy theo khung cắt
+        for (const k of ["x0", "y0", "x1", "y1"]) if (Number.isFinite(goc[k])) base.mask[k] = clamp(goc[k], -9, 10);
+        for (const k of ["lo", "hi"]) if (Number.isFinite(mk[k])) base.mask[k] = clamp(mk[k], 0, 1);
+        if (Array.isArray(goc.k) && goc.k.length === 7 && goc.k.every(Number.isFinite)) base.mask.k = goc.k.slice();
+        if (Number.isFinite(goc.r)) base.mask.r = clamp(goc.r, 0.002, 20);
+        base.mask.bitmap = typeof goc.bitmap === "string" ? goc.bitmap : typeof mk.bitmap === "string" ? mk.bitmap : typeof mk.bmp === "string" ? mk.bmp : null;
       }
       out.push(base);
     }

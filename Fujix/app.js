@@ -176,22 +176,25 @@ function addPatch(p) { p.sw = S.width; patches.length = Math.min(patches.length,
 async function savePatches() { try { const g = gen, o = []; for (const q of patches) { const p = q.o || q; o.push({ x: p.x, y: p.y, w: p.w, h: p.h, sw: p.sw, map: p.map, blob: await new Promise(r => p.cv.toBlob(r)) }); } if (g === gen) await db("put", o, "er"); } catch (e) { console.error(e); } }
 async function loadPatches() { const g = gen, a = []; try { for (const p of (await db("get", 0, "er")) || []) { const i = new Image(), u = URL.createObjectURL(p.blob); i.src = u; await i.decode(); URL.revokeObjectURL(u); const c = canvas(p.w, p.h); c.getContext("2d").drawImage(i, 0, 0); a.push({ x: p.x, y: p.y, w: p.w, h: p.h, cv: c, sw: p.sw || fitPx(SAFEPX)[0], map: p.map }); } } catch (e) { console.error(e); } if (g !== gen) return; patches = a.map(fitPatch); st.er = Math.min(st.er, a.length); hist[0].er = st.er; syncPatches(); }
 // Mặt nạ của lớp đi theo ảnh khi cắt, xoay, lật: mỗi mặt nạ nhớ khung (k) nó đang tính theo; đổi khung thì quy sang khung mới, luôn tính từ bản gốc (g) nên cắt đi cắt lại không mòn.
-const lyK = c => [c.r, c.rot, c.flip, c.ang, c.x, c.y].map(v => +v || 0), lyDau = q => { let h = 7; const b = q.bitmap || ""; for (let i = 0; i < b.length; i++) h = h * 31 + b.charCodeAt(i) | 0; return [q.x0, q.y0, q.x1, q.y1, q.r, b.length, h].join(); };
+const lyK = c => [c.r, c.rot, c.flip, c.ang, c.x, c.y, +(S.width / S.height).toFixed(3)].map(v => +v || 0), lyC = k => k.slice(0, 6).join(), lyDau = q => { let h = 7; const b = q.bitmap || ""; for (let i = 0; i < b.length; i++) h = h * 31 + b.charCodeAt(i) | 0; return [q.x0, q.y0, q.x1, q.y1, q.r, b.length, h].join(); };
 function lyMt([r, rot, flip, ang, x, y]) { const c = { r, rot, flip, ang, x, y }, g = geo(c), m = new DOMMatrix(); m.translateSelf(g.w / 2, g.h / 2); m.rotateSelf(ang); m.translateSelf(-x * g.sx, -y * g.sy); if (flip) m.scaleSelf(-1, 1); m.rotateSelf(rot * 90); m.translateSelf(-S.width / 2, -S.height / 2); return { m, w: g.w, h: g.h }; }
 function lyBit(b, M, B) {
   const s = maskDecode(b); if (!s) return b; const L = 512 / Math.max(B.w, B.h), w = Math.max(1, Math.round(B.w * L)), h = Math.max(1, Math.round(B.h * L)), c0 = canvas(s.w, s.h), x0 = c0.getContext("2d"), d = x0.createImageData(s.w, s.h), c = canvas(w, h), x = c.getContext("2d", { willReadFrequently: true }), r = new Uint8Array(w * h);
   for (let i = 0; i < s.data.length; i++) { d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = s.data[i]; d.data[i * 4 + 3] = 255; } x0.putImageData(d, 0, 0); x.fillStyle = "#000"; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = "high";
   x.setTransform(new DOMMatrix([w, 0, 0, h, 0, 0]).multiply(M).multiply(new DOMMatrix([1 / s.w, 0, 0, 1 / s.h, 0, 0]))); x.drawImage(c0, 0, 0); const o = x.getImageData(0, 0, w, h).data; for (let i = 0; i < r.length; i++) r[i] = o[i * 4]; c0.width = c.width = 0; return maskEncode(w, h, r);
 }
+let lyMs = 0, lyT = 0, lyH = 0;
 function lyTheo() {
-  if (!S || !st.ly?.length) return; const k = lyK(st.c), ks = k.join(); let B = null;
+  if (!S || !st.ly?.length) return; const k = lyK(st.c), ks = lyC(k), t0 = performance.now(); let B = null;
+  if (lyMs > 8 && (dragging || g0?.k === "crop") && t0 - lyT < lyMs * 4) { if (st.ly.some(l => Array.isArray(l.mask?.k) && lyC(l.mask.k) !== ks)) { clearTimeout(lyH); lyH = setTimeout(draw, lyMs * 4 + 20); } return; }      // nhiều mặt nạ cọ: đang kéo khung thì quy thưa ra, thả tay thì quy đủ
   for (const l of st.ly) {
-    const q = l.mask; if (!q) continue; if (!Array.isArray(q.k)) { q.k = k; delete q.g; continue; } if (q.k.join() === ks) continue;
+    const q = l.mask; if (!q) continue; if (!Array.isArray(q.k) || Math.abs(q.k[6] - k[6]) > .02) { q.k = k; delete q.g; continue; } if (lyC(q.k) === ks) continue;
     if (!q.g || q.g.z !== lyDau(q)) q.g = { k: q.k, x0: q.x0 ?? .5, y0: q.y0 ?? .15, x1: q.x1 ?? .5, y1: q.y1 ?? .65, r: q.r ?? .35, bitmap: q.bitmap || null };
-    const g = q.g; q.k = k; if (g.k.join() === ks) { const { k: _, z, ...v } = g; Object.assign(q, v); delete q.g; continue; }
+    const g = q.g; q.k = k; if (lyC(g.k) === ks) { const { k: _, z, ...v } = g; Object.assign(q, v); delete q.g; continue; }
     const A = lyMt(g.k); B ||= lyMt(k); const M = new DOMMatrix([1 / B.w, 0, 0, 1 / B.h, 0, 0]).multiply(B.m).multiply(A.m.inverse()).multiply(new DOMMatrix([A.w, 0, 0, A.h, 0, 0])), p = (x, y) => { const e = M.transformPoint({ x, y }); return [e.x, e.y]; };
     [q.x0, q.y0] = p(g.x0, g.y0); [q.x1, q.y1] = p(g.x1, g.y1); q.r = g.r * Math.max(A.w, A.h) / Math.max(B.w, B.h); q.bitmap = g.bitmap ? lyBit(g.bitmap, M, B) : null; g.z = lyDau(q);
   }
+  if (B) { lyT = performance.now(); lyMs = lyT - t0; }
 }
 let pv = null;
 function rebase() {
