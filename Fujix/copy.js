@@ -8,6 +8,7 @@ const CPARTS = [            // icon lấy từ thanh dưới cho đồng bộ tr
   ["fx", "Hiệu ứng", I.fx],
   ["detail", "Làm nét, giảm nhiễu", '<path d="M12 4l8 15H4z"/>'],
   ["curve", "Đường cong", '<path d="M4 20C10 20 14 4 20 4"/><path d="M4 4v16h16" opacity=".5"/>'],
+  ["ly", "Lớp (PTs)", '<path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M4 12.5l8 4.2 8-4.2M4 16.3l8 4.2 8-4.2"/>'],
 ];
 const CKEYS = {
   light: ["exposure", "contrast", "highlights", "shadows", "whites", "blacks"], wb: ["temp", "tint", "gain"],
@@ -21,6 +22,7 @@ function cpApply(s, c, on) {
   const o = copy(s);
   if (on.has("light") && c.dr !== undefined) o.dr = c.dr; if (on.has("look")) { o.look = c.look && byId[c.look] ? c.look : ""; o.str = c.str; if (c.rx) o.rx = copy(c.rx); else delete o.rx; }
   for (const g in CKEYS) if (on.has(g)) for (const k of CKEYS[g]) { if (c.u[k] === undefined) delete o.u[k]; else o.u[k] = copy(c.u[k]); }
+  if (on.has("ly")) { if (c.ly?.length) o.ly = typeof ptsCleanLayers === "function" ? ptsCleanLayers(c.ly) : copy(c.ly); else delete o.ly; delete o.nly; }
   return o;
 }
 function cpDraw() {
@@ -39,7 +41,7 @@ $("#cpx").onclick = () => cpShow(false);
 $("#cp").onclick = e => { if (e.target.id === "cp") cpShow(false); };
 $("#cpall").onclick = () => { cOn = cOn.size === CPARTS.length ? new Set() : new Set(CPARTS.map(p => p[0])); cpDraw(); };
 $("#cpgo").onclick = () => {
-  store.set("cparts", [...cOn]); store.set("clip", { look: st.look, str: st.str, dr: st.dr, rx: rxBare(st.rx), u: copy(st.u), on: [...cOn] });
+  store.set("cparts", [...cOn]); store.set("clip", { look: st.look, str: st.str, dr: st.dr, rx: rxBare(st.rx), u: copy(st.u), ly: !st.nly && st.ly?.length ? copy(st.ly) : undefined, on: [...cOn] });
   cpShow(false); cpMenu(); toast(L("Đã sao chép") + " " + cOn.size + " " + L("nhóm chỉnh sửa"));
 };
 $("#mpaste").onclick = () => {
@@ -55,7 +57,7 @@ let bFiles = [];
 $("#mbatch").onclick = () => { menu(false); if (!S) return toast("Mở và chỉnh một ảnh trước, rồi xuất nhiều ảnh theo chỉnh sửa đó"); $("#bfile").click(); };
 $("#bfile").onchange = async () => {
   const fs = [...$("#bfile").files]; $("#bfile").value = ""; if (!fs.length || busy || opening) return;
-  const src = { look: st.look, str: st.str, dr: st.dr, rx: rxBare(st.rx), u: copy(st.u) }, all = new Set(CPARTS.map(p => p[0])), out = [];
+  const src = { look: st.look, str: st.str, dr: st.dr, rx: rxBare(st.rx), u: copy(st.u), ly: !st.nly && st.ly?.length ? copy(st.ly) : undefined }, all = new Set(CPARTS.map(p => p[0])), out = [];
   opening++; $("#app").inert = true; hdFree(); try { for (let i = 0; i < fs.length; i++) {
     $("#bprog").hidden = false; $("#bprog").textContent = L("Đang xuất") + ` ${i + 1}/${fs.length}…`;
     try {

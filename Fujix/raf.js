@@ -396,6 +396,7 @@
     const nBlk = sh[13];
     const totalLines = u16be(dv, 14);
     if (!nBlk || !totalLines || 16 + nBlk * 4 > sh.length) return null;
+    { const w = compW || info.W, h = compH || info.H; if (rawBits < 8 || rawBits > 16 || blkSize !== 768 || !(w > 63 && h > 63 && w < 2e4 && h < 2e4) || (nBlk - 1) * 768 >= w || nBlk * 768 < w || totalLines * 6 > h + 12) return null; }
 
     const blkSizes = new Uint32Array(nBlk);
     for (let i = 0; i < nBlk; i++) blkSizes[i] = u32be(dv, 16 + i * 4);
@@ -571,7 +572,7 @@
 
       // Parse CFA TIFF sub-IFD 0xF000
       const info = await parseCfaTiff(blob, cfaOff, cfaLen);
-      if (!info) return null;
+      if (!info || !(info.W > 63 && info.H > 63 && info.W < 2e4 && info.H < 2e4)) return null;
       if (dung && dung() === true) return null;
 
       const isXTrans = tags.xtrans !== null;

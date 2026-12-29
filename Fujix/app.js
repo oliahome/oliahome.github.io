@@ -175,14 +175,34 @@ function fitPatch(p) {
 function addPatch(p) { p.sw = S.width; patches.length = Math.min(patches.length, st.er || 0); patches.push(p); st.er = patches.length; syncPatches(); }
 async function savePatches() { try { const g = gen, o = []; for (const q of patches) { const p = q.o || q; o.push({ x: p.x, y: p.y, w: p.w, h: p.h, sw: p.sw, map: p.map, blob: await new Promise(r => p.cv.toBlob(r)) }); } if (g === gen) await db("put", o, "er"); } catch (e) { console.error(e); } }
 async function loadPatches() { const g = gen, a = []; try { for (const p of (await db("get", 0, "er")) || []) { const i = new Image(), u = URL.createObjectURL(p.blob); i.src = u; await i.decode(); URL.revokeObjectURL(u); const c = canvas(p.w, p.h); c.getContext("2d").drawImage(i, 0, 0); a.push({ x: p.x, y: p.y, w: p.w, h: p.h, cv: c, sw: p.sw || fitPx(SAFEPX)[0], map: p.map }); } } catch (e) { console.error(e); } if (g !== gen) return; patches = a.map(fitPatch); st.er = Math.min(st.er, a.length); hist[0].er = st.er; syncPatches(); }
+// Mặt nạ của lớp đi theo ảnh khi cắt, xoay, lật: mỗi mặt nạ nhớ khung (k) nó đang tính theo; đổi khung thì quy sang khung mới, luôn tính từ bản gốc (g) nên cắt đi cắt lại không mòn.
+const lyK = c => [c.r, c.rot, c.flip, c.ang, c.x, c.y].map(v => +v || 0), lyDau = q => { let h = 7; const b = q.bitmap || ""; for (let i = 0; i < b.length; i++) h = h * 31 + b.charCodeAt(i) | 0; return [q.x0, q.y0, q.x1, q.y1, q.r, b.length, h].join(); };
+function lyMt([r, rot, flip, ang, x, y]) { const c = { r, rot, flip, ang, x, y }, g = geo(c), m = new DOMMatrix(); m.translateSelf(g.w / 2, g.h / 2); m.rotateSelf(ang); m.translateSelf(-x * g.sx, -y * g.sy); if (flip) m.scaleSelf(-1, 1); m.rotateSelf(rot * 90); m.translateSelf(-S.width / 2, -S.height / 2); return { m, w: g.w, h: g.h }; }
+function lyBit(b, M, B) {
+  const s = maskDecode(b); if (!s) return b; const L = 512 / Math.max(B.w, B.h), w = Math.max(1, Math.round(B.w * L)), h = Math.max(1, Math.round(B.h * L)), c0 = canvas(s.w, s.h), x0 = c0.getContext("2d"), d = x0.createImageData(s.w, s.h), c = canvas(w, h), x = c.getContext("2d", { willReadFrequently: true }), r = new Uint8Array(w * h);
+  for (let i = 0; i < s.data.length; i++) { d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = s.data[i]; d.data[i * 4 + 3] = 255; } x0.putImageData(d, 0, 0); x.fillStyle = "#000"; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = "high";
+  x.setTransform(new DOMMatrix([w, 0, 0, h, 0, 0]).multiply(M).multiply(new DOMMatrix([1 / s.w, 0, 0, 1 / s.h, 0, 0]))); x.drawImage(c0, 0, 0); const o = x.getImageData(0, 0, w, h).data; for (let i = 0; i < r.length; i++) r[i] = o[i * 4]; c0.width = c.width = 0; return maskEncode(w, h, r);
+}
+function lyTheo() {
+  if (!S || !st.ly?.length) return; const k = lyK(st.c), ks = k.join(); let B = null;
+  for (const l of st.ly) {
+    const q = l.mask; if (!q) continue; if (!Array.isArray(q.k)) { q.k = k; delete q.g; continue; } if (q.k.join() === ks) continue;
+    if (!q.g || q.g.z !== lyDau(q)) q.g = { k: q.k, x0: q.x0 ?? .5, y0: q.y0 ?? .15, x1: q.x1 ?? .5, y1: q.y1 ?? .65, r: q.r ?? .35, bitmap: q.bitmap || null };
+    const g = q.g; q.k = k; if (g.k.join() === ks) { const { k: _, z, ...v } = g; Object.assign(q, v); delete q.g; continue; }
+    const A = lyMt(g.k); B ||= lyMt(k); const M = new DOMMatrix([1 / B.w, 0, 0, 1 / B.h, 0, 0]).multiply(B.m).multiply(A.m.inverse()).multiply(new DOMMatrix([A.w, 0, 0, A.h, 0, 0])), p = (x, y) => { const e = M.transformPoint({ x, y }); return [e.x, e.y]; };
+    [q.x0, q.y0] = p(g.x0, g.y0); [q.x1, q.y1] = p(g.x1, g.y1); q.r = g.r * Math.max(A.w, A.h) / Math.max(B.w, B.h); q.bitmap = g.bitmap ? lyBit(g.bitmap, M, B) : null; g.z = lyDau(q);
+  }
+}
 let pv = null;
 function rebase() {
+  lyTheo();
   const g = geo(), k = Math.min(1, 2048 / Math.max(g.w, g.h)), w = Math.max(1, Math.round(g.w * k)), h = Math.max(1, Math.round(g.h * k));
-  if (!pv || pv.width !== w || pv.height !== h) pv = canvas(w, h); paint(pv.getContext("2d"), g, w / g.w, 0, 0); eng.source(pv); eng.drMap(drMapUse); fit(); draw();
+  if (!pv || pv.width !== w || pv.height !== h) pv = canvas(w, h); paint(pv.getContext("2d"), g, w / g.w, 0, 0); pv.v = (pv.v || 0) + 1; eng.source(pv); eng.drMap(drMapUse); fit(); draw();
 }
 function final() {
   let a = st.nu ? neutral() : st.u; const l = !st.nl && byId[st.look];
   if (l) { const b = lookA(l, rxOf(l)), f = fixes[fkey(st)] || fixes[fkey({ ...st, dr: st.dr === 0 ? null : 0 })]; a = add(scaled(b, st.str), a); if (f) a = add(a, scaled(f, st.str)); }
+  if (!st.nly && st.ly?.length) { lyTheo(); a = { ...a, ly: st.ly }; }
   return a;
 }
 let raf = 0;
@@ -288,13 +308,14 @@ async function joinJpeg(parts, w, h) {
 let joinOk = true;      // Chrome nén mỗi dải một bảng mã riêng nên không ghép được: thử một lần rồi thôi, lần sau khỏi mất thời gian
 async function exportImage(join = joinOk, px = mpx()) {
   const g = geo(), q = Math.min(1, Math.sqrt(px / (g.w * g.h))), w = Math.max(1, Math.round(g.w * q)), h = Math.max(1, Math.round(g.h * q)), a = final(), cpu = { willReadFrequently: true },
-    M = Math.ceil((a.glow > 0 ? 66 : a.clarity || ktSoft(a) ? 50 : 12) * Math.max(w, h) / 1200) + 8, T = M > 200 ? 1024 : 2048, H = join ? 1024 : h, t = canvas(1, 1), parts = [];
+    M = Math.max(Math.ceil((a.glow > 0 ? 66 : a.clarity || ktSoft(a) ? 50 : 12) * Math.max(w, h) / 1200) + 8, lopPad(a.ly, Math.max(w, h))), T = M > 200 ? 1024 : 2048, H = join ? 1024 : h, t = canvas(1, 1), parts = []; let low = null;
+  if (a.ly?.some(l => lopXa(l, Math.max(w, h)))) { const k = Math.min(1, 1400 / Math.max(g.w, g.h)); low = canvas(Math.max(1, Math.round(g.w * k)), Math.max(1, Math.round(g.h * k))); paint(low.getContext("2d"), g, low.width / g.w, 0, 0); }
   for (let y = 0; y < h; y += H) {
     const sh = Math.min(H, h - y), O = canvas(w, sh), ox = O.getContext("2d", cpu), got = [];
     for (let v = y; v < y + sh; v += 1024) {
       for (let x = 0; x < w; x += T) {
         const x0 = Math.max(0, x - M), y0 = Math.max(0, v - M), tw = Math.min(T, w - x), th = Math.min(1024, y + sh - v), x1 = Math.min(w, x + tw + M), y1 = Math.min(h, v + th + M), W = x1 - x0, V = y1 - y0;
-        if (t.width !== W || t.height !== V) { t.width = W; t.height = V; } const tx = t.getContext("2d", cpu); paint(tx, g, w / g.w, x0, y0); const id = tx.getImageData(0, 0, W, V); id.gm = t.gm; id.sw = t.sw; id.sh = t.sh; eng.drMap(drMapUse); eng.source(id); eng.render(a, { full: [w, h], org: [x0, h - y1], dr: drAmtOf() });
+        if (t.width !== W || t.height !== V) { t.width = W; t.height = V; } const tx = t.getContext("2d", cpu); paint(tx, g, w / g.w, x0, y0); const id = tx.getImageData(0, 0, W, V); id.gm = t.gm; id.sw = t.sw; id.sh = t.sh; eng.drMap(drMapUse); eng.source(id); eng.render(a, { full: [w, h], org: [x0, h - y1], dr: drAmtOf(), low });
         got.push([x, v - y, eng.read(x - x0, V - (v - y0) - th, tw, th)]);
       }
       for (const [x, d, read] of got.splice(0)) ox.putImageData(await read(), x, d);
@@ -302,7 +323,7 @@ async function exportImage(join = joinOk, px = mpx()) {
     await parts[parts.length - 1]; parts.push(new Promise(r => O.toBlob(b => { O.width = O.height = 0; r(b); }, "image/jpeg", .95)));
     if (join && !y && h > H && !(await joinJpeg([await parts[0]], w, h))) { joinOk = false; return exportImage(false, px); }
   }
-  t.width = 0; const bs = await Promise.all(parts); let b = bs[0];
+  t.width = 0; if (low) low.width = 0; const bs = await Promise.all(parts); let b = bs[0];
   if (bs.length > 1) { b = await joinJpeg(bs, w, h); if (!b) { joinOk = false; return exportImage(false, px); } } else { if (!b) throw new Error("toBlob"); if (exif) b = new Blob([b.slice(0, 2), exif, b.slice(2)], { type: "image/jpeg" }); }
   return [b, w, h];
 }

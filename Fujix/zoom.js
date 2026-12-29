@@ -9,10 +9,10 @@ let hdE = null, hdT = 0, areaOn = false;
 function hdFree() { if (!hdE) return; hdE.free(); hdE.cv.width = hdE.cv.height = 8; }
 function hdOff() { clearTimeout(hdT); $("#hd").hidden = true; if (zoom.s <= 1) hdFree(); if (S && pv && !dragging && box.w * dprZ() > pv.width * 1.1 && geo().w > pv.width * 1.02) hdT = setTimeout(hdDraw, 260); }
 function hdDraw() {
-  if (!S || busy || pts.size && !hold) return; const g = geo(), k = Math.min(1, realZ()), a = final(), M = Math.ceil((a.glow > 0 ? 66 : a.clarity || ktSoft(a) ? 50 : 12) * Math.max(g.w, g.h) * k / 1200) + 8, W = Math.round(g.w * k), H = Math.round(g.h * k), q = W / box.w;
+  if (!S || busy || pts.size && !hold) return; const g = geo(), k = Math.min(1, realZ()), a = final(), M = Math.max(Math.ceil((a.glow > 0 ? 66 : a.clarity || ktSoft(a) ? 50 : 12) * Math.max(g.w, g.h) * k / 1200) + 8, typeof lopPad === "function" ? lopPad(a.ly, Math.max(g.w, g.h) * k) : 0), W = Math.round(g.w * k), H = Math.round(g.h * k), q = W / box.w;
   const x = Math.max(0, Math.floor(-box.x * q)), y = Math.max(0, Math.floor(-box.y * q)), r = Math.min(W, Math.ceil((box.W - box.x) * q)), b = Math.min(H, Math.ceil((box.H - box.y) * q)), x0 = Math.max(0, x - M), y0 = Math.max(0, y - M), x1 = Math.min(W, r + M), y1 = Math.min(H, b + M); if (r <= x || b <= y) return;
   try {
-    hdE ||= new Engine(canvas(8, 8)); const t = canvas(x1 - x0, y1 - y0), c = $("#hd"); paint(t.getContext("2d", { willReadFrequently: true }), g, W / g.w, x0, y0); hdE.drMap(drMapUse); hdE.source(t); hdE.render(a, { full: [W, H], org: [x0, H - y1], show: cmp || hold, split: hold ? 1 : cmp ? clamp((split * W - x0) / (x1 - x0), 0, 1) : 0, dr: drAmtOf() });
+    hdE ||= new Engine(canvas(8, 8)); const t = canvas(x1 - x0, y1 - y0), c = $("#hd"); paint(t.getContext("2d", { willReadFrequently: true }), g, W / g.w, x0, y0); hdE.drMap(drMapUse); hdE.source(t); hdE.render(a, { full: [W, H], org: [x0, H - y1], low: pv, show: cmp || hold, split: hold ? 1 : cmp ? clamp((split * W - x0) / (x1 - x0), 0, 1) : 0, dr: drAmtOf() });
     c.width = r - x; c.height = b - y; c.getContext("2d").drawImage(hdE.cv, x - x0, y - y0, r - x, b - y, 0, 0, r - x, b - y); t.width = 0; Object.assign(c.style, { left: box.x + x / q + "px", top: box.y + y / q + "px", width: (r - x) / q + "px", height: (b - y) / q + "px" }); c.hidden = false;
   } catch (e) { console.error(e); }
 }
