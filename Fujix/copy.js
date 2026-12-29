@@ -19,7 +19,7 @@ let cOn = new Set(store.get("cparts", CPARTS.map(p => p[0])));
 /** Lấy các nhóm `on` từ bản chép `c` đặt vào trạng thái `s` (trả về bản mới). */
 function cpApply(s, c, on) {
   const o = copy(s);
-  if (on.has("look")) { o.look = c.look && byId[c.look] ? c.look : ""; o.str = c.str; if (c.rx) o.rx = copy(c.rx); else delete o.rx; }
+  if (on.has("light") && c.dr !== undefined) o.dr = c.dr; if (on.has("look")) { o.look = c.look && byId[c.look] ? c.look : ""; o.str = c.str; if (c.rx) o.rx = copy(c.rx); else delete o.rx; }
   for (const g in CKEYS) if (on.has(g)) for (const k of CKEYS[g]) { if (c.u[k] === undefined) delete o.u[k]; else o.u[k] = copy(c.u[k]); }
   return o;
 }
@@ -39,7 +39,7 @@ $("#cpx").onclick = () => cpShow(false);
 $("#cp").onclick = e => { if (e.target.id === "cp") cpShow(false); };
 $("#cpall").onclick = () => { cOn = cOn.size === CPARTS.length ? new Set() : new Set(CPARTS.map(p => p[0])); cpDraw(); };
 $("#cpgo").onclick = () => {
-  store.set("cparts", [...cOn]); store.set("clip", { look: st.look, str: st.str, rx: rxBare(st.rx), u: copy(st.u), on: [...cOn] });
+  store.set("cparts", [...cOn]); store.set("clip", { look: st.look, str: st.str, dr: st.dr, rx: rxBare(st.rx), u: copy(st.u), on: [...cOn] });
   cpShow(false); cpMenu(); toast(L("Đã sao chép") + " " + cOn.size + " " + L("nhóm chỉnh sửa"));
 };
 $("#mpaste").onclick = () => {
@@ -55,7 +55,7 @@ let bFiles = [];
 $("#mbatch").onclick = () => { menu(false); if (!S) return toast("Mở và chỉnh một ảnh trước, rồi xuất nhiều ảnh theo chỉnh sửa đó"); $("#bfile").click(); };
 $("#bfile").onchange = async () => {
   const fs = [...$("#bfile").files]; $("#bfile").value = ""; if (!fs.length || busy || opening) return;
-  const src = { look: st.look, str: st.str, rx: rxBare(st.rx), u: copy(st.u) }, all = new Set(CPARTS.map(p => p[0])), out = [];
+  const src = { look: st.look, str: st.str, dr: st.dr, rx: rxBare(st.rx), u: copy(st.u) }, all = new Set(CPARTS.map(p => p[0])), out = [];
   opening++; $("#app").inert = true; hdFree(); try { for (let i = 0; i < fs.length; i++) {
     $("#bprog").hidden = false; $("#bprog").textContent = L("Đang xuất") + ` ${i + 1}/${fs.length}…`;
     try {
@@ -69,7 +69,7 @@ $("#bfile").onchange = async () => {
     } catch (e) { console.error(e); busy = false; }
     rebase();
   } } finally { opening--; $("#app").inert = false; setMP(store.get("mp", 0)); }
-  $("#bprog").hidden = true; bFiles = out;
+  $("#bprog").hidden = true; bFiles = out; if (TV.curId) await TV.open(TV.curId).catch(() => { });
   if (!out.length) return toast("Chưa lưu được, bạn thử lại");
   const can = navigator.canShare?.({ files: out });
   URL.revokeObjectURL(outUrl); outUrl = URL.createObjectURL(out[out.length - 1]); $("#oimg").src = outUrl; outFile = null;

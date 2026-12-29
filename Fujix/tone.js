@@ -21,7 +21,7 @@ function curveLUT(P) {
   const n = P.length, d = [], m = []; for (let i = 0; i < n - 1; i++) d.push((P[i + 1][1] - P[i][1]) / Math.max(1e-6, P[i + 1][0] - P[i][0]));
   m[0] = d[0]; m[n - 1] = d[n - 2]; for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 / (1 / d[i - 1] + 1 / d[i]);
   for (let i = 0; i < n - 1; i++) { if (!d[i]) { m[i] = m[i + 1] = 0; continue; } const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b; if (s > 9) { const k = 3 / Math.sqrt(s); m[i] = k * a * d[i]; m[i + 1] = k * b * d[i]; } }
-  return Float32Array.from({ length: 257 }, (_, k) => { const x = k / 256; let i = 0; while (i < n - 2 && x > P[i + 1][0]) i++; const h = P[i + 1][0] - P[i][0], t = clamp((x - P[i][0]) / h), a = t * t, c = a * t; return clamp((2 * c - 3 * a + 1) * P[i][1] + (c - 2 * a + t) * h * m[i] + (3 * a - 2 * c) * P[i + 1][1] + (c - a) * h * m[i + 1]); });
+  return Float32Array.from({ length: 257 }, (_, k) => { const x = k / 256; let i = 0; while (i < n - 2 && x > P[i + 1][0]) i++; const h = P[i + 1][0] - P[i][0], t = h > 0 ? clamp((x - P[i][0]) / h) : 0, a = t * t, c = a * t; return clamp((2 * c - 3 * a + 1) * P[i][1] + (c - 2 * a + t) * h * m[i] + (3 * a - 2 * c) * P[i + 1][1] + (c - a) * h * m[i + 1]); });
 }
 function palette(d) {
   const n = d.length / 4, w = new Float64Array(36), A = Array.from({ length: 36 }, () => new Float64Array(7)); let col = 0;

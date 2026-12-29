@@ -5,7 +5,7 @@ const TV = (() => {
   const FULL_MSG = "Bộ nhớ đầy, chưa lưu được vào thư viện";
 
   let lib = [];
-  let curId = null;
+  let curId = null, moId = null;      // moId: ảnh đang được mở dở
   let wq = Promise.resolve();
   let saveTimer = 0;
   let openTok = 0;
@@ -440,18 +440,33 @@ const TV = (() => {
         lib = nextLib;
       });
     } catch (e) {
-      console.error(e);
+      console.error(e); don(id);
       if (!opts.silentToast) say(FULL_MSG);
       return { item: null, existed: false, error: e };
     }
     _emit();
+    if (raw) drLater(file, id, b, w, h);
     return { item, existed: false };
   }
+
+  /// Ghi dở vì hết chỗ: dọn phần đã ghi, khỏi chiếm kho.
+  const don = id => { if (!lib.some(x => x.id === id)) for (const k of ["b:", "t:", "s:"]) dbOp("del", 0, k + id).catch(() => { }); };
+  // Dải sáng: còn giữ tệp RAF gốc trong lượt này thì tính bản đồ từ cảm biến, từng tệp một, rồi cất theo mã ảnh
+  const drFiles = new Map(); let drQ = Promise.resolve(), drCho = null;
+  function drLater(file, id, jpeg, w, h) {
+    if (typeof drRun !== "function") return; drFiles.set(id, file);
+    drQ = drQ.then(async () => {
+      if (!drFiles.has(id) || !lib.some(x => x.id === id)) return;
+      const url = URL.createObjectURL(jpeg), im = new Image(); let img; try { im.src = url; await im.decode(); img = drImg(im, im.naturalWidth, im.naturalHeight); } finally { URL.revokeObjectURL(url); im.src = ""; }
+      const M = await drRun(file, img); if (M && M.raw && lib.some(x => x.id === id)) { const z = await drPack(M); await enqueue(() => dbOp("put", z, "d:" + id)); }
+    }).catch(() => { }).then(() => { drFiles.delete(id); });
+  }
+  function drPut(g, z) { if (!z) return; if (live && g === liveGen) { const id = live; drFiles.delete(id); enqueue(() => dbOp("put", z, "d:" + id)).catch(() => { }); } else drCho = [g, z]; }
 
   async function addMany(files, onProgress, signal) {
     const arr = Array.from(files || []);
     const total = arr.length;
-    let added = 0, skipped = 0, cancelled = false, toasted = false;
+    let added = 0, skipped = 0, cancelled = false, toasted = false, full = false;
     for (let i = 0; i < total; i++) {
       if (signal?.aborted) { cancelled = true; break; }
       try { onProgress?.(i + 1, total); } catch {}
@@ -464,12 +479,12 @@ const TV = (() => {
         skipped++;
         if (res.error) {
           toasted = true;
-          if (res.error.name === "QuotaExceededError") break;
+          if (res.error.name === "QuotaExceededError") { full = true; break; }
         }
       }
       if (signal?.aborted) { cancelled = true; break; }
     }
-    return { added, skipped, cancelled };
+    return { added, skipped, cancelled, full };
   }
 
   // ——— Lưu ảnh đang chỉnh (gom 700ms hoặc lưu ngay) ———
@@ -491,32 +506,23 @@ const TV = (() => {
 
     return (async () => {
       let thumbBlob = null;
-      if (thumbCv) {
-        thumbBlob = await canvasToJpeg(thumbCv, THUMB_Q);
-        thumbCv.width = thumbCv.height = 0;
-        if (id !== curId || g !== getGen()) return false;
-      }
       const erSnap = await serializeCurrentPatches(id, g);
       if (erSnap === null || id !== curId || g !== getGen()) return false;
 
       const edited = isEdited(stSnap);
       try {
-        const ok = await enqueue(async () => {
-          if (id !== curId || g !== getGen()) return false;
-          const idx = lib.findIndex(x => x.id === id);
-          if (idx < 0) return false;
+        const con = () => id === curId && g === getGen(), co = await enqueue(async () => {      // chỉnh sửa và dấu "đã chỉnh" ghi trước, ảnh nhỏ ghi sau: thoát giữa chừng vẫn còn
+          const k = lib.findIndex(x => x.id === id); if (!con() || k < 0) return false;
           await dbOp("put", { st: stSnap, er: erSnap }, "s:" + id);
-          if (id !== curId || g !== getGen()) return false;
-          if (thumbBlob) {
-            await dbOp("put", thumbBlob, "t:" + id);
-            if (id !== curId || g !== getGen()) return false;
-          }
-          const updated = lib.slice();
-          updated[idx] = { ...updated[idx], ed: edited };
-          await dbOp("put", updated, "lib");
-          lib = updated;
+          if (lib[k].ed !== edited) { const l = lib.slice(); l[k] = { ...l[k], ed: edited }; await dbOp("put", l, "lib"); lib = l; }
           return true;
         });
+        if (!co) return false;
+        if (thumbCv) {
+          thumbBlob = await canvasToJpeg(thumbCv, THUMB_Q); thumbCv.width = thumbCv.height = 0;
+          if (thumbBlob) await enqueue(async () => { if (con() && lib.some(x => x.id === id)) await dbOp("put", thumbBlob, "t:" + id); });
+        }
+        const ok = true;
         if (ok) _emit();
         return ok;
       } catch (e) {
@@ -534,7 +540,7 @@ const TV = (() => {
   // ——— Mở một mục từ thư viện vào màn chỉnh ———
   async function open(id) {
     if (!id) return false;
-    const myTok = ++openTok; openSeq++;
+    const myTok = ++openTok; openSeq++; moId = id;
     clearTimeout(saveTimer);
     saveTimer = 0;
 
@@ -551,6 +557,7 @@ const TV = (() => {
       return false;
     }
     if (myTok !== openTok) return false;
+    if (!lib.some(x => x.id === id)) return false;
     if (!rec || !rec.blob) { say("Không mở được ảnh này"); return false; }
 
     const stObj = saved?.st ? clone(saved.st) : makeFresh();
@@ -581,13 +588,15 @@ const TV = (() => {
 
     const openFn = origOpenFile || (typeof openFile === "function" ? openFile : null);
     if (openFn) {
-      openingFromTV = true; const g0 = getGen();
+      openingFromTV = myTok; const g0 = getGen();
       try {
-        await openFn(fileObj, stObj, rec.raw);
+        const dr = rec.raw ? await dbOp("get", 0, "d:" + id).catch(() => null) : null; api.drSrc = !dr && rec.raw && drFiles.get(id) || null;
+        await openFn(fileObj, stObj, dr ? { ...rec.raw, dr } : rec.raw);
       } finally {
-        openingFromTV = false;
+        if (openingFromTV === myTok) { openingFromTV = false; api.drSrc = null; }
       }
-      if (myTok !== openTok || getGen() === g0) return false;
+      if (myTok !== openTok) return false;
+      if (getGen() === g0) { curId = live; storeSet("curId", live); if (live && st) storeSet("st", st); return false; }      // tệp hỏng: ảnh cũ vẫn trên màn, vẫn lưu được
       live = id; liveGen = getGen();
     }
 
@@ -619,7 +628,7 @@ const TV = (() => {
   async function remove(ids) {
     const set = new Set(Array.isArray(ids) || ids instanceof Set ? ids : [ids]);
     if (!set.size) return 0;
-    let removed = 0;
+    let removed = 0, mat = false; if (set.has(moId)) openTok++;
     try {
       await enqueue(async () => {
         const kept = [];
@@ -634,17 +643,19 @@ const TV = (() => {
           await dbOp("del", 0, "b:" + id);
           await dbOp("del", 0, "t:" + id);
           await dbOp("del", 0, "s:" + id);
+          await dbOp("del", 0, "d:" + id); drFiles.delete(id);
         }
         await dbOp("put", kept, "lib");
         lib = kept;
-        if (curId && set.has(curId)) {
-          curId = live = null;
-          storeSet("curId", null);
+        if (!kept.length || (curId && set.has(curId))) {      // ảnh đang mở cũng xoá: bỏ cả bản nhớ, khỏi sống lại khi mở lại trang
+          mat = true; curId = live = null; storeSet("curId", null); storeSet("st", null);
+          await dbOp("del", 0, "cur"); await dbOp("del", 0, "er");
         }
       });
+      if (mat && typeof S !== "undefined" && S) { S = null; gen++; st = fresh(); hist = [fresh()]; hi = 0; drReset(); home(true); btns(); }
       if (removed) _emit();
     } catch (e) {
-      console.error(e);
+      removed = 0; console.error(e);
       say(FULL_MSG);
     }
     return removed;
@@ -662,6 +673,7 @@ const TV = (() => {
     openFile = async function (file, saved, rawd, own) {
       if (openingFromTV) return origOpenFile.apply(this, arguments);
       if (own) {
+        if (!bypassSave && isLive()) await saveCurrent(true);
         bypassSave = true; live = null;
         return origOpenFile.apply(this, arguments);
       }
@@ -676,11 +688,11 @@ const TV = (() => {
       }
       const gBefore = getGen();
       await origOpenFile.apply(this, arguments);
-      if (getGen() === gBefore) return;
+      if (my !== openSeq || getGen() === gBefore) return;
       if (typeof api.showGrid === "function") api.showGrid(false);
 
       const gAfter = getGen();
-      live = curId = id; liveGen = gAfter;
+      live = curId = id; liveGen = gAfter; if (drCho && drCho[0] === gAfter) drPut(...drCho); drCho = null;
       storeSet("curId", id);
       const b = (typeof srcBlob !== "undefined" && srcBlob) ? srcBlob : file;
       const isRaw = /\.raf$/i.test(file.name || "") || !!rawd;
@@ -727,7 +739,7 @@ const TV = (() => {
         });
         _emit();
       } catch (e) {
-        console.error(e);
+        console.error(e); don(id);
         say(FULL_MSG);
       }
     };
@@ -791,6 +803,8 @@ const TV = (() => {
     toggleFav,
     remove,
     getThumb,
+    drSrc: null,
+    drPut,
     onChange,
     _emit,
     _attachUI(fn) { if (typeof fn === "function") fn(api); },
@@ -974,7 +988,7 @@ if (typeof module !== "undefined") module.exports = { TV };
         updateProgUI();
       }, ac ? ac.signal : undefined);
       if (res && res.cancelled) say("Đã huỷ");
-      else if (res && res.added) say(tr("Đã thêm") + " " + res.added);
+      else if (res && res.added && !res.full) say(tr("Đã thêm") + " " + res.added);
     } finally {
       if (importCtrl === ac) importCtrl = null;
       progState = null;

@@ -56,8 +56,8 @@ const bshift = (u, d, k) => { for (const n in d.s) u[n] += d.s[n] * k; for (cons
 function bdiff(a, b) { const s = {}, h = []; for (const k of SCALARS) if (Math.abs(b[k] - a[k]) > .004) s[k] = b[k] - a[k]; for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) if (b.hsl[i][j] !== a.hsl[i][j]) h.push([i, j, b.hsl[i][j] - a.hsl[i][j]]); return Object.keys(s).length || h.length ? { s, h } : null; }
 function bdone(n) { delete st.nu; if (st.bk && !Object.keys(st.bk).length) delete st.bk; if (st.u.kt) ktAgain(st); stepName = n; draw(); LEARN.skip(); commit(); panel(true); }
 function bpress([id, n, , ask]) {
-  if (st.bk?.[id]) { bshift(st.u, st.bk[id], -1); delete st.bk[id]; return bdone(n); }
-  const r = lrun(ask, copy(st)), d = bdiff(st.u, r[0].u); if (!d) return toast(String(r[1])); bshift(st.u, d, 1); (st.bk ||= {})[id] = d; bdone(n);
+  if (st.bk?.[id]) { bshift(st.u, st.bk[id], -1); if ("dr0" in st.bk[id]) st.dr = st.bk[id].dr0; delete st.bk[id]; return bdone(n); }
+  const r = lrun(ask, copy(st)), d = bdiff(st.u, r[0].u), drCh = r[0].dr !== st.dr; if (!d && !drCh) return toast(String(r[1])); const rec = d || { s: {}, h: [] }; if (drCh) { rec.dr0 = st.dr; st.dr = r[0].dr; } bshift(st.u, rec, 1); (st.bk ||= {})[id] = rec; bdone(n);
 }
 function blocks(b) {
   const bk = st.bk || {}, kt = st.u.kt || {}, any = st.bk || st.u.kt, N = isWide() ? 4 : 6, it = [[more ? "Gập lại" : "Tinh chỉnh", ic(more ? "up" : "tune"), 0, () => { more = !more; store.set("more", more); panel(true); }]];
@@ -69,11 +69,17 @@ function blocks(b) {
   const l = byId[st.look]; if (l?.l) { const i = el("div"); i.id = "info"; i.textContent = rxOf(l) ? rxLine(rxOf(l)) : l.l; b.append(i); }
 }
 // ——— Lr ———
+const drRow = () => {
+  const r = slider("Dải sáng", () => st.dr == null ? (drMap ? drAuto(drMap) : 0) : st.dr, v => { st.dr = v; delete st.nu; drSyncP(); ensureFix(); draw(); }, 0, 100, 1, null, v => st.dr == null ? "Auto " + Math.round(drMap ? drAuto(drMap) : 0) : Math.round(v));
+  r.classList.add("dr");
+  r.ondblclick = () => { st.dr = null; dragging = false; drSyncP(); ensureFix(); draw(); commit(); panel(true); };
+  return r;
+};
 const bar1 = (n, get, set, ...x) => slider(n, get, v => { set(v); delete st.nu; draw(); }, ...x), uRow = ([k, n, mn, mx, s, t]) => bar1(n, () => st.u[k], v => { st.u[k] = v; LEARN.drag(k); }, mn, mx, s, TR[k] || t);
 function lr(b) {
   const u = st.u, any = r => r.some(x => Math.abs(u[x[0]]) > .004), f = el("div", "fr"), G = ["gs", "gm", "gh"];
   f.append(seg(LRP, lrp, k => { lrp = k; store.set("lrp", k); panel(); }, [any(ROWS[0]), u.hsl.some(h => h.some(Boolean)) || G.some(k => u[k][1]), any(ROWS[2]), any(ROWS[3])]), ibtn("curve", "Đường cong", () => { curveOn = true; panel(); }, !!(u.cv || u.cv3))); b.append(f);
-  const w = el("div", "ls"); b.append(w); if (lrp !== 1) { for (const r of ROWS[lrp]) w.append(r[0] === "temp" || r[0] === "tint" ? wbRow(uRow(r), r[0]) : uRow(r)); return; }
+  const w = el("div", "ls"); b.append(w); if (lrp !== 1) { for (const r of ROWS[lrp]) { if (!lrp && r[0] === "highlights") w.append(drRow()); w.append(r[0] === "temp" || r[0] === "tint" ? wbRow(uRow(r), r[0]) : uRow(r)); } return; }
   const d = el("div", "dots"); HN.forEach((n, i) => { const x = el("button", i === band ? "on" : "", `<b style="background:${HC[i]}"></b>`); x.setAttribute("aria-label", L(n)); x.onclick = () => { band = i; panel(true); }; d.append(x); }); w.append(d);
   const c = HC[band], tr = [`linear-gradient(90deg,${HC[(band + 7) % 8]},${c},${HC[(band + 1) % 8]})`, `linear-gradient(90deg,#77777b,${c})`, `linear-gradient(90deg,#222,${c},#eee)`]; ["Sắc màu", "Độ đậm", "Độ sáng"].forEach((n, j) => w.append(bar1(n, () => st.u.hsl[band][j], v => { st.u.hsl[band][j] = v; }, -100, 100, 1, tr[j])));
   const z = G[zone]; w.append(gradeRow(), seg([["Vùng tối"], ["Trung tính"], ["Vùng sáng"]], zone, k => { zone = k; panel(true); }, G.map(k => u[k][1])));
@@ -88,10 +94,12 @@ function curveDraw() {
 }
 cvS.onpointerdown = e => {
   e.stopPropagation(); cvS.setPointerCapture(e.pointerId); if (pbOn) return pbDown(e); const r = cvS.getBoundingClientRect(), at = v => [clamp((v.clientX - r.left) / r.width), clamp(1 - (v.clientY - r.top) / r.height)]; let p = cvP().map(q => q.slice()), d = -1, mv = false;
-  p.forEach((q, i) => { const t = Math.hypot(q[0] * r.width - (e.clientX - r.left), (1 - q[1]) * r.height - (e.clientY - r.top)); if (t < 28 && (d < 0 || t < d)) { d = t; cvD = i; } }); if (d < 0) { const q = at(e); p.push(q); p.sort((a, b) => a[0] - b[0]); cvD = p.indexOf(q); mv = true; }
+  p.forEach((q, i) => { const t = Math.hypot(q[0] * r.width - (e.clientX - r.left), (1 - q[1]) * r.height - (e.clientY - r.top)); if (t < 28 && (d < 0 || t < d)) { d = t; cvD = i; } }); if (d < 0) { const q = at(e), z = p[p.length - 1][0]; if (Math.abs(q[0] - p[0][0]) < .01) q[0] = p[0][0] + .01; else if (Math.abs(q[0] - z) < .01) q[0] = z - .01;
+    if (p.some(o => Math.abs(o[0] - q[0]) < .0099)) { cvS.onpointermove = cvS.onpointerup = cvS.onpointercancel = null; cvD = -1; return; }      // ngay trên hay dưới một điểm có sẵn: không thêm, hai điểm trùng chỗ làm hỏng đường cong
+    p.push(q); p.sort((a, b) => a[0] - b[0]); cvD = p.indexOf(q); mv = true; }
   const put = () => { st.u.cv = p; st.u.cvk = "own"; delete st.nu; dragging = true; draw(); curveDraw(); }, i0 = cvD; let di = false; if (mv) put();
   cvS.onpointermove = v => { if (!di && Math.hypot(v.clientX - e.clientX, v.clientY - e.clientY) < 4 || cvD < 0) return; di = mv = true; const n = p.length; if ((v.clientY < r.top - 30 || v.clientY > r.bottom + 30) && cvD && cvD < n - 1) { p.splice(cvD, 1); cvD = -1; return put(); } const q = at(v); p[cvD] = [clamp(q[0], cvD ? p[cvD - 1][0] + .01 : 0, cvD < n - 1 ? p[cvD + 1][0] - .01 : 1), q[1]]; put(); };
-  cvS.onpointerup = cvS.onpointercancel = () => { cvS.onpointermove = null; cvD = -1; dragging = false; if (di) cvT = null; else if (cvTwice(e)) return cvBack(p, i0); if (mv) { stepName = "Đường cong"; draw(); commit(); panel(true); } else curveDraw(); };
+  cvS.onpointerup = cvS.onpointercancel = v => { cvS.onpointermove = null; cvD = -1; dragging = false; if (di || v?.type === "pointercancel") cvT = null; else if (cvTwice(e)) return cvBack(p, i0); if (mv) { if (p.length === 2 && p[0][0] + p[0][1] === 0 && p[1][0] + p[1][1] === 2 && !st.u.cv3) setCurve(""); stepName = "Đường cong"; draw(); commit(); panel(true); } else curveDraw(); };
 };
 /// Nhấp đôi vào điểm: điểm giữa thì bỏ, hai đầu thì về góc; hết điểm thì tắt đường cong.
 let cvT = null; const cvTwice = e => { const a = cvT; cvT = { t: e.timeStamp, x: e.clientX, y: e.clientY }; if (!a || e.timeStamp - a.t > 420 || Math.hypot(e.clientX - a.x, e.clientY - a.y) > 28) return false; cvT = null; return true; };
@@ -171,13 +179,13 @@ const btns0 = btns; btns = function () { if (homeGen >= 0 && homeGen !== gen) ho
 const histSoon = () => { hT ||= requestAnimationFrame(() => { hT = 0; histDraw(); }); };
 function stepOf(i) {
   const b = hist[i], a = hist[i - 1], m = HM.get(b); if (m?.n) return L(m.n); if (JSON.stringify(b) === JSON.stringify(fresh())) return L("Ảnh gốc"); if (!a) return L("Bản đã lưu"); if (i === 1 && b === hist.saved) return L("Bản đã lưu");
-  if (a.look !== b.look) return b.look && byId[b.look] ? lname(byId[b.look]) : L("Bỏ màu"); if (a.str !== b.str) return L("Mức áp") + " " + Math.round(b.str * 100) + "%"; if (!a.nl !== !b.nl) return "Finn"; if (!a.nu !== !b.nu) return "Lr"; if (a.er !== b.er) return L("Xoá vật"); if (JSON.stringify(a.c) !== JSON.stringify(b.c)) return L("Cắt, xoay");
+  if (a.look !== b.look) return b.look && byId[b.look] ? lname(byId[b.look]) : L("Bỏ màu"); if (a.str !== b.str) return L("Mức áp") + " " + Math.round(b.str * 100) + "%"; if (a.dr !== b.dr) return L("Dải sáng") + " " + (b.dr == null ? L("Tự động") : Math.round(b.dr)); if (!a.nl !== !b.nl) return "Finn"; if (!a.nu !== !b.nu) return "Lr"; if (a.er !== b.er) return L("Xoá vật"); if (JSON.stringify(a.c) !== JSON.stringify(b.c)) return L("Cắt, xoay");
   const d = SCALARS.filter(k => a.u[k] !== b.u[k]); if (d.length === 1) { const v = b.u[d[0]]; return L(PN[d[0]] || "Cân bằng") + " " + (v > 0 ? "+" : "") + (d[0] === "exposure" || d[0] === "mono" ? +v.toFixed(2) : Math.round(v)); } if (d.length) return L("Chỉnh nhiều mục");
   const h = b.u.hsl.findIndex((x, j) => x.some((v, q) => v !== a.u.hsl[j][q])); if (h >= 0) return L(HN[h]); if (JSON.stringify(a.u.cv) !== JSON.stringify(b.u.cv)) return L("Đường cong"); for (const k in KTS) if (a.u.kt?.[k]?.v !== b.u.kt?.[k]?.v) return L(KTS[k][0]); return fkey(a) !== fkey(b) ? "RAW" : L("Màu");
 }
 function histDraw() {
   const h = $("#hist"), off = !S || !histOn && !isPad() || curveOn || innerHeight < 480 || document.body.classList.contains("kb"); if (h.hidden !== off) { h.hidden = off; fit(); } if (off || teGen !== gen || !te?.src) return; h.innerHTML = ""; let cur;      // ảnh mới chưa nạp xong thì chưa vẽ ô nhỏ
-  hist.forEach((s, i) => { let m = HM.get(s); if (!m) HM.set(s, m = {}); if (!m.c || m.g !== gen) { m.g = gen; m.c = canvas(138, 138); te.render(gfinal(s), { n: 17 }); m.c.getContext("2d").drawImage(te.cv, 0, 0, 138, 138); } const e = el("button", i === hi ? "on" : i > hi ? "nx" : ""), n = el("span"); n.textContent = stepOf(i); e.append(m.c, n); e.onclick = () => go(i - hi); h.append(e); if (i === hi) cur = e; });
+  hist.forEach((s, i) => { let m = HM.get(s); if (!m) HM.set(s, m = {}); if (!m.c || m.g !== gen) { m.g = gen; m.c = canvas(138, 138); te.render(gfinal(s), { n: 17, dr: drAmtOf(s) }); m.c.getContext("2d").drawImage(te.cv, 0, 0, 138, 138); } const e = el("button", i === hi ? "on" : i > hi ? "nx" : ""), n = el("span"); n.textContent = stepOf(i); e.append(m.c, n); e.onclick = () => go(i - hi); h.append(e); if (i === hi) cur = e; });
   if (cur) h.scrollLeft = cur.offsetLeft - h.clientWidth / 2 + 26;
 }
 // ——— Thanh dưới ———

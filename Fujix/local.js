@@ -126,7 +126,7 @@ function lbal(s0, amt) {
     y.sort(); const H = new Uint32Array(256); for (const v of y) H[Math.min(255, v * 255.999 | 0)]++; const q = t => y[Math.min(n - 1, n * t | 0)]; return { u: histRead(H).u, hi: hi / n * 100, lo: lo / n * 100, mid: q(.5), q90: q(.9), q97: q(.97), split: q(.8) - q(.2) };
   };
   const m = see(s0), dark = clamp((.3 - m.mid) / .2);
-  if (m.hi >= .4) { d.highlights = -Math.min(60, 18 + m.hi * 9); d.whites = -Math.min(30, m.hi * 4); } else if (m.q90 < .72) d.whites = Math.min(20, (.8 - m.q90) * 120);
+  if (m.hi >= .4) { if (typeof drMap !== "undefined" && drMap && s0.dr !== undefined && (s0.dr == null ? drAuto(drMap) : s0.dr) < 85) { const t = Math.min(90, Math.round(50 + m.hi * 8)); s0.dr = Math.max(s0.dr == null ? drAuto(drMap) : s0.dr, t); } d.highlights = -Math.min(60, 18 + m.hi * 9); d.whites = -Math.min(30, m.hi * 4); } else if (m.q90 < .72) d.whites = Math.min(20, (.8 - m.q90) * 120);
   if (m.lo > 1.5) { d.shadows = 12 + m.lo * 2.5; if (m.lo > 8) d.blacks = m.lo * .6; }
   if (m.hi >= .4 && m.lo > 1.5) d.contrast = -6;
   if (m.hi >= .4 && m.mid < .32) d.exposure = Math.min(.35, (.4 - m.mid) * 1.5);

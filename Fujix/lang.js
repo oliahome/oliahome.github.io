@@ -86,7 +86,7 @@ const EN = {
   "Hiện biểu đồ trên ảnh": "Show scopes on photo", "Chỉ hiện ảnh": "Photo only",
   "Chọn ảnh khác": "Choose another photo", "Hoàn tác": "Undo", "Làm lại": "Redo", "So sánh trước và sau": "Compare before and after", "Về ảnh gốc": "Back to original", "Lưu": "Save", "Gốc": "Original", "Sau": "After", "Chọn ảnh": "Choose photo",
   "Ảnh đã chỉnh": "Edited photo", "Đóng": "Close", "Lưu vào Ảnh": "Save to Photos", "Tải ảnh về": "Download",
-  "Phơi sáng": "Exposure", "Tương phản": "Contrast", "Vùng sáng": "Highlights", "Vùng tối": "Shadows", "Trắng": "Whites", "Đen": "Blacks", "Nhiệt độ": "Temp", "Sắc độ": "Tint", "Tươi màu": "Vibrance", "Bão hoà": "Saturation",
+  "Phơi sáng": "Exposure", "Tương phản": "Contrast", "Dải sáng": "Recovery", "Vùng sáng": "Highlights", "Vùng tối": "Shadows", "Trắng": "Whites", "Đen": "Blacks", "Nhiệt độ": "Temp", "Sắc độ": "Tint", "Tươi màu": "Vibrance", "Bão hoà": "Saturation",
   "Rõ nét": "Clarity", "Kết cấu": "Texture", "Khử mờ": "Dehaze", "Phai màu": "Fade", "Toả sáng": "Glow", "Hạt phim": "Grain", "Viền tối": "Vignette", "Làm nét": "Sharpen", "Giảm nhiễu": "Noise",
   "Đỏ": "Red", "Cam": "Orange", "Vàng": "Yellow", "Lục": "Green", "Ngọc": "Aqua", "Lam": "Blue", "Tím": "Purple", "Hồng": "Magenta", "Sắc màu": "Hue", "Độ đậm": "Saturation", "Độ sáng": "Luminance",
   "Bộ lọc": "Looks", "Ánh sáng": "Light", "Màu sắc": "Color", "Dải màu": "Mixer", "Hiệu ứng": "Effects", "Cắt": "Crop", "Yêu thích": "Favorites", "Tất cả": "All", "Đen trắng": "B&W", "Độ mạnh": "Strength", "Cân thẳng": "Straighten", "Xoay 90°": "Rotate 90°", "Lật ngang": "Flip", "Khung dọc hay ngang": "Portrait or landscape",

@@ -42,16 +42,16 @@ const G = {
 };
 
 // ——— Gemini cầm thanh chỉnh: cùng tên thanh và khoảng an toàn với app ———
-const GKEY = { exposure: [-1.5, 1.5, "phơi sáng EV"], contrast: [-50, 45, "tương phản"], highlights: [-80, 45, "vùng sáng"], shadows: [-50, 70, "vùng tối"], whites: [-50, 40, "trắng"], blacks: [-50, 40, "đen"], temp: [-60, 60, "+ấm/-lạnh"], tint: [-40, 40, "+hồng/-lục"], vibrance: [-60, 45, "tươi màu"], saturation: [-100, 30, "bão hoà"], mono: [0, 1, "đen trắng"], dehaze: [-25, 25, "khử mờ"], clarity: [-35, 25, "rõ nét"], texture: [-40, 30, "kết cấu; âm = da mịn"], sharpen: [0, 80, "làm nét"], noise: [0, 80, "giảm nhiễu"], glow: [0, 60, "toả sáng mềm"], vignette: [-60, 40, "âm = viền tối"], grain: [0, 70, "hạt phim"], fade: [0, 60, "nâng đen kiểu phim"], gradeBalance: [-100, 100, "cân bằng tách tông"] };
+const GKEY = { exposure: [-1.5, 1.5, "phơi sáng EV"], contrast: [-50, 45, "tương phản"], highlights: [-80, 45, "vùng sáng"], shadows: [-50, 70, "vùng tối"], whites: [-50, 40, "trắng"], blacks: [-50, 40, "đen"], temp: [-60, 60, "+ấm/-lạnh"], tint: [-40, 40, "+hồng/-lục"], vibrance: [-60, 45, "tươi màu"], saturation: [-100, 30, "bão hoà"], mono: [0, 1, "đen trắng"], dehaze: [-25, 25, "khử mờ"], clarity: [-35, 25, "rõ nét"], texture: [-40, 30, "kết cấu; âm = da mịn"], sharpen: [0, 80, "làm nét"], noise: [0, 80, "giảm nhiễu"], glow: [0, 60, "toả sáng mềm"], vignette: [-60, 40, "âm = viền tối"], grain: [0, 70, "hạt phim"], fade: [0, 60, "nâng đen kiểu phim"], gradeBalance: [-100, 100, "cân bằng tách tông"], dr: [0, 100, "dải sáng (cứu vùng cháy từ cảm biến/bản đồ sáng)"] };
 const GBAND = ["red", "orange", "yellow", "green", "aqua", "blue", "purple", "magenta"], GZONE = { shadowTone: "gs", midTone: "gm", highTone: "gh" }, r2 = v => Math.round(v * 100) / 100, num = v => { v = typeof v === "string" ? parseFloat(v) : v; return Number.isFinite(v) ? v : null; };
 const gfinal = s => { let a = s.nu ? neutral() : s.u; const l = !s.nl && byId[s.look]; if (l) { const x = rxOf(l, s), b = lookA(l, x); a = add(scaled(b, s.str), a); const f = fixes[fkey(s)] ||= smartFix(P, b, x, lookA(l)); a = add(a, scaled(f, s.str)); } return a; };
 function gnow(s) {
   const o = Object.keys(GKEY).filter(k => Math.abs(s.u[k]) > .004).map(k => `${k}=${r2(s.u[k])}`); s.u.hsl.forEach((h, i) => { if (h.some(v => v)) o.push(`hsl.${GBAND[i]}={hue:${r2(h[0])},sat:${r2(h[1])},lum:${r2(h[2])}}`); }); for (const k in GZONE) { const z = s.u[GZONE[k]]; if (z[1] > 0) o.push(`${k}={hue:${r2(z[0])},sat:${r2(z[1])}}`); }
-  const l = byId[s.look]; return `Màu mẫu đang dùng: ${l ? l.n + (l.l ? " — " + l.l : "") : "không"}, mức ${r2(s.str)}. Thanh khác 0: ${o.join(", ") || "không có"}.`;
+  const l = byId[s.look]; const drTxt = typeof drMap !== "undefined" && drMap ? (s.dr == null ? `auto(${drAuto(drMap)})` : Math.round(s.dr)) : "off"; return `Dải sáng: ${drTxt}. Màu mẫu đang dùng: ${l ? l.n + (l.l ? " — " + l.l : "") : "không"}, mức ${r2(s.str)}. Thanh khác 0: ${o.join(", ") || "không có"}.`;
 }
 function gmeasure(s) {
   const o = smartRender(P, gfinal(s)), m = measure(o); let a = 0, b = 0, n = 0, k = 0, t = 0; for (let i = 0; i < o.length; i += 9) { const [l, x, y] = oklab(o[i], o[i + 1], o[i + 2]); t++; if (l > .3 && l < .96 && Math.hypot(x, y) < .06) { a += x; b += y; n++; } const h = Math.atan2(y, x) * 180 / Math.PI, c = Math.hypot(x, y); if (l > .35 && l < .92 && c > .03 && c < .16 && h > 25 && h < 85) k++; }
-  return `sáng giữa ${m.mid.toFixed(2)}; sáng nhất (P99) ${m.p99.toFixed(2)}; cháy ${m.clipHi.toFixed(1)}%; đen chết ${m.clipLo.toFixed(1)}%; ám vùng xám a=${(n ? a / n : 0).toFixed(3)} (+hồng/-lục) b=${(n ? b / n : 0).toFixed(3)} (+vàng/-lam); độ đậm ${m.chroma.toFixed(3)}; điểm có sắc da ${(100 * k / t).toFixed(0)}%`;
+  return `sáng giữa ${m.mid.toFixed(2)}; sáng nhất (P99) ${m.p99.toFixed(2)}; cháy ${m.clipHi.toFixed(1)}%; đen chết ${m.clipLo.toFixed(1)}%; ám vùng xám a=${(n ? a / n : 0).toFixed(3)} (+hồng/-lục) b=${(n ? b / n : 0).toFixed(3)} (+vàng/-lam); độ đậm ${m.chroma.toFixed(3)}; điểm có sắc da ${(100 * k / t).toFixed(0)}%${typeof drStats === "function" ? (() => { const q = drStats(typeof drMap !== "undefined" ? drMap : null); return `; vùng cháy ${q.clipPct.toFixed(1)}%, cứu được ${q.recoverable.toFixed(1)}%, bản đồ cảm biến ${q.raw ? "có" : "không"}`; })() : ""}`;
 }
 const GRULE = `Cách chỉnh: ánh sáng trước (phơi sáng, tương phản, hạ highlights, nâng shadows, whites/blacks), rồi tới cân trắng, vibrance, từng dải màu, sau cùng mới clarity/dehaze và hạt.
 - Không cháy: điểm sáng nhất dừng khoảng 0.94–0.96; muốn sáng hơn thì nâng shadows thay vì đẩy exposure khi đã có mảng trắng. Không nâng đen tới mức bệt.
@@ -107,7 +107,7 @@ ${gschema()}`;
 function gapply(o, s0) {
   const s = copy(s0), put = (old, v, lo, hi) => Math.min(Math.max(hi, old), Math.max(Math.min(lo, old), v)), i = num(o.look);
   if (i != null) { if (i < 0) { s.look = ""; s.str = 1; } else if (LOOKS[i | 0] && LOOKS[i | 0].i !== s.look) { s.look = LOOKS[i | 0].i; s.str = 1; } } const t = num(o.look_strength); if (t != null) s.str = clamp(t, 0, 1.3);
-  for (const k in GKEY) { const v = num(o.set?.[k]); if (v != null) s.u[k] = put(s.u[k], v, GKEY[k][0], GKEY[k][1]); }
+  for (const k in GKEY) { if (k === "dr") { if (o.set?.dr === null || o.set?.dr === "auto") s.dr = null; else { const v = num(o.set?.dr); if (v != null) s.dr = clamp(v, 0, 100); } continue; } const v = num(o.set?.[k]); if (v != null) s.u[k] = put(s.u[k], v, GKEY[k][0], GKEY[k][1]); }
   GBAND.forEach((b, j) => { const h = o.hsl?.[b]; if (h) [["hue", -40, 40], ["sat", -70, 40], ["lum", -40, 40]].forEach(([k, lo, hi], c) => { const v = num(h[k]); if (v != null) s.u.hsl[j][c] = put(s.u.hsl[j][c], v, lo, hi); }); });
   for (const k in GZONE) { const z = o[k], u = s.u[GZONE[k]]; if (!z) continue; const h = num(z.hue), a = num(z.sat); if (h != null) u[0] = (h % 360 + 360) % 360; if (a != null) u[1] = put(u[1], a, 0, 35); } return s;
 }
@@ -119,11 +119,11 @@ function gguard(s, s0) {
 }
 let ge = null; const b64 = c => c.toDataURL("image/jpeg", .9).split(",")[1];
 function gsnap(s, long) {               // ảnh thu nhỏ đúng như đang hiện (đã cắt, đã chỉnh)
-  const g = geo(), k = Math.min(1, long / Math.max(g.w, g.h)), c = canvas(Math.max(1, Math.round(g.w * k)), Math.max(1, Math.round(g.h * k))); paint(c.getContext("2d"), g, c.width / g.w, 0, 0); ge ??= new Engine(canvas(8, 8)); ge.source(c); ge.render(gfinal(s)); const r = canvas(c.width, c.height); r.getContext("2d").drawImage(ge.cv, 0, 0); return b64(r);
+  const g = geo(), k = Math.min(1, long / Math.max(g.w, g.h)), c = canvas(Math.max(1, Math.round(g.w * k)), Math.max(1, Math.round(g.h * k))); paint(c.getContext("2d"), g, c.width / g.w, 0, 0); ge ??= new Engine(canvas(8, 8)); ge.drMap(typeof drMapUse !== "undefined" ? drMapUse : null); ge.source(c); ge.render(gfinal(s), { dr: typeof drAmtOf === "function" ? drAmtOf(s) : 0 }); const r = canvas(c.width, c.height); r.getContext("2d").drawImage(ge.cv, 0, 0); return b64(r);
 }
 function gchanges(a, b) {
   const o = [], N = Object.fromEntries(Object.values(SL).flat().map(x => [x[0], x[1]])); N.mono = "Đen trắng"; N.gradeBalance = "Tách tông"; if (a.look !== b.look) { const l = byId[b.look]; o.push(l ? (en && l.e || L(l.n)) : L("Gốc")); }
-  for (const k in GKEY) if (Math.abs(a.u[k] - b.u[k]) > .009) o.push(L(N[k]) + " " + (b.u[k] > 0 ? "+" : "") + (k === "exposure" || k === "mono" ? r2(b.u[k]) : Math.round(b.u[k]))); b.u.hsl.forEach((h, i) => { if (String(h) !== String(a.u.hsl[i])) o.push(L(HN[i])); }); if (Object.values(GZONE).some(k => String(a.u[k]) !== String(b.u[k]))) o.push(L("Tách tông")); for (const k in KTS) if ((a.u.kt?.[k]?.v || 0) !== (b.u.kt?.[k]?.v || 0)) o.push(L(KTS[k][0])); return o.join(" · ");
+  if (a.dr !== b.dr) o.push(L("Dải sáng") + " " + (b.dr == null ? L("Tự động") : Math.round(b.dr))); for (const k in GKEY) if (k !== "dr" && Math.abs(a.u[k] - b.u[k]) > .009) o.push(L(N[k]) + " " + (b.u[k] > 0 ? "+" : "") + (k === "exposure" || k === "mono" ? r2(b.u[k]) : Math.round(b.u[k]))); b.u.hsl.forEach((h, i) => { if (String(h) !== String(a.u.hsl[i])) o.push(L(HN[i])); }); if (Object.values(GZONE).some(k => String(a.u[k]) !== String(b.u[k]))) o.push(L("Tách tông")); for (const k in KTS) if ((a.u.kt?.[k]?.v || 0) !== (b.u.kt?.[k]?.v || 0)) o.push(L(KTS[k][0])); return o.join(" · ");
 }
 /// Nhờ Gemini khoanh vật cần xoá trên ảnh gốc, rồi lấp ngay trên máy.
 async function gerase(what, say) {

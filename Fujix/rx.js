@@ -80,7 +80,7 @@ const RAWL = { i: "fuji-raw", n: "RAW Conversion", e: "RAW Conversion", k: "fuji
 /// Công thức đang chỉnh trong bảng, chỉ có hiệu lực với đúng màu đang chọn.
 const rxOf = (l, s = st) => s && s.rx && s.rx.look === l.i ? s.rx : null;
 const rxBare = x => { if (!x) return null; const y = JSON.parse(JSON.stringify(x)); delete y.as; return y; };
-const fkey = s => s.look + (s.rx && s.rx.look === s.look ? JSON.stringify(s.rx) : "");
+const fkey = s => s.look + (s.rx && s.rx.look === s.look ? JSON.stringify(s.rx) : "") + (s.dr === 0 ? "" : "|dr");
 
 // ——— Bảng ———
 const RXR = [["ev", "Push/Pull Processing"], ["dr", "Dynamic Range"], ["sim", "Film Simulation"], ["grain", "Grain Effect"], ["cce", "Color Chrome Effect"], ["fx", "Color Chrome FX Blue"], ["wb", "White Balance"], ["ws", "WB Shift"], ["tone", "Tone Curve"], ["col", "Color"], ["cl", "Clarity"]];

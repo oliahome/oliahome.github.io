@@ -18,7 +18,7 @@ vec3 cube(sampler3D t, vec3 c, float n){ return texture(t, clamp(c,0.,1.)*(n-1.)
 out vec2 uv; void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); uv=p; gl_Position=vec4(p*2.-1.,0,1); }`)); g.attachShader(p, sh(g.FRAGMENT_SHADER, H + b)); g.linkProgram(p);
       if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(n + ": " + g.getProgramInfoLog(p)); this.prog[n] = { p, u: {} };
     };
-    P("a", `uniform sampler2D t; uniform sampler3D L; uniform float n; void main(){ o=vec4(dec(cube(L,texture(t,uv).rgb,n)),1); }`);
+    P("a", `uniform sampler2D t,DM; uniform sampler3D L; uniform float n,drAmt,drMax; uniform mat3 drMat; void main(){ vec3 j=texture(t,uv).rgb; if(drAmt>0.){ vec2 q=(drMat*vec3(uv,1.)).xy; vec4 m=texture(DM,clamp(q,0.,1.)); vec3 E=m.rgb*m.rgb*drMax; vec3 w=smoothstep(vec3(.88),vec3(.98),j), x=mix(dec(j),max(dec(j),E),w); x*=exp2(-m.a*4.*drAmt); vec3 sh=max(x-.9,0.); x=min(x,.9)+.1*(sh*10.)/(1.+sh*10.); j=enc(max(mix(dec(j),x,min(1.,drAmt*5.)),0.)); } o=vec4(dec(cube(L,j,n)),1); }`);
     P("b", `uniform sampler2D t; uniform sampler3D L; uniform float n; void main(){ o=vec4(dec(cube(L,enc(texture(t,uv).rgb),n)),1); }`);
     P("copy", `uniform sampler2D t; uniform float lod; void main(){ o=vec4(textureLod(t,uv,lod).rgb,1); }`);
     P("bright", `uniform sampler2D t; uniform float lod; void main(){ o=vec4(clamp(textureLod(t,uv,lod).rgb-.45,0.,1.),1); }`);
@@ -40,10 +40,10 @@ void main(){ vec2 px=uv*size; if(show>0.&&uv.x<split){ o=vec4(texture(src,uv).rg
  if(grain>0.){ float y=dot(clamp(s,0.,1.),vec3(.2126,.7152,.0722)); float a=mix(4.6,.35,pow(y,.42))/255.; a*=grain*4.4;
   float n=vn(g/cell+17.)+.7*vn(g/(cell*2.3)+91.); s+=a*(n+.28*vec3(vn(g/(cell*1.6)+233.),0.,vn(g/(cell*1.6)+377.))); }
  o=vec4(s+(h(px+3.)-.5)/255.,1); }`);
-    this.set = (p, n, v, int) => { const P = this.prog[p], l = P.u[n] ??= g.getUniformLocation(P.p, n); Array.isArray(v) ? g.uniform2f(l, v[0], v[1]) : int ? g.uniform1i(l, v) : g.uniform1f(l, v); };
+    this.set = (p, n, v, int) => { const P = this.prog[p], l = P.u[n] ??= g.getUniformLocation(P.p, n); Array.isArray(v) ? (v.length === 9 ? g.uniformMatrix3fv(l, false, v) : g.uniform2f(l, v[0], v[1])) : int ? g.uniform1i(l, v) : g.uniform1f(l, v); };
   }
   /// Trả hết khung nhớ trên chip đồ hoạ; lần dựng sau tự tạo lại.
-  free() { const g = this.gl; for (const k in this.pool) g.deleteTexture(this.pool[k].t); this.pool = {}; if (this.src) { g.deleteTexture(this.src.t); this.src = null; } }
+  free() { const g = this.gl; for (const k in this.pool) g.deleteTexture(this.pool[k].t); this.pool = {}; if (this.src) { g.deleteTexture(this.src.t); this.src = null; } if (this.dm) { g.deleteTexture(this.dm.t); this.dm = null; } }
   tex(k, w, h, mip) {
     const g = this.gl, e = this.pool[k]; if (e && e.w === w && e.h === h) return e;
     if (e) g.deleteTexture(e.t);
@@ -56,7 +56,7 @@ void main(){ vec2 px=uv*size; if(show>0.&&uv.x<split){ o=vec4(texture(src,uv).rg
     const g = this.gl; if (this.src) g.deleteTexture(this.src.t);
     const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true);
     g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, g.RGBA, g.UNSIGNED_BYTE, cv); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false); this.par(g.TEXTURE_2D);
-    this.src = { t, w: cv.width, h: cv.height };
+    this.src = { t, w: cv.width, h: cv.height }; this.drMat = drMatOf(cv);
   }
   /// Đọc điểm ảnh vừa vẽ mà không bắt trang đứng chờ chip đồ hoạ. Trả hàm lấy kết quả, hàng đầu là hàng trên cùng.
   read(x, y, w, h) {
@@ -87,12 +87,20 @@ void main(){ vec2 px=uv*size; if(show>0.&&uv.x<split){ o=vec4(texture(src,uv).rg
     this.draw(prog, a, { t: x }, { lod: Math.max(0, Math.log2(f) - .5) }); this.draw("blur", b, { t: a }, { d: [1 / w, 0], s }); this.draw("blur", a, { t: b }, { d: [0, 1 / h], s }); return a;
   }
   /// a: thông số; o: {long, full:[w,h], org:[x,y], split, show, n}
+  drMap(M) {
+    const g = this.gl; if (this.dm && this.dm.M === M) return; if (this.dm) { g.deleteTexture(this.dm.t); this.dm = null; }
+    if (!M || !M.a) return;
+    const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true);
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, M.w, M.h, 0, g.RGBA, g.UNSIGNED_BYTE, M.a); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false); this.par(g.TEXTURE_2D);
+    this.dm = { M, t, w: M.w, h: M.h, max: M.max || 1 };
+  }
   render(a, o = {}) {
     const { w, h } = this.src, W = o.full || [w, h], k = Math.max(...W) / 1200, n = o.n || 33, key = JSON.stringify(a) + n;
     if (key !== this.key) { this.key = key; this.lut("A", partA(a), n); this.B = partB(a); if (this.B) this.lut("B", this.B, n); }
     if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; }
     const ins = [1 / w, 1 / h]; let i = 0; const next = () => this.tex("p" + (i++ & 1), w, h, true);
-    let x = next(); this.draw("a", x, { t: this.src, L: this.luts.A }, { n });
+    let x = next(); const drV = this.dm && o.dr > 0 ? o.dr : 0;
+    this.draw("a", x, { t: this.src, L: this.luts.A, DM: drV > 0 ? this.dm : this.src }, { n, drAmt: drV, drMax: drV > 0 ? this.dm.max : 1, drMat: this.drMat || [1, 0, 0, 0, 1, 0, 0, 0, 1] });
     const step = (amt, sig, halo) => {
       const bl = this.blur(x, sig, "u"); let hi, lo; if (halo && amt > 0) { const r = Math.max(1, 3 * k), m = (s, N) => { const p = this.tex("m", w, h), q = this.tex(N, w, h); this.draw("morph", p, { t: x }, { d: [ins[0], 0], r, m: s }); this.draw("morph", q, { t: p }, { d: [0, ins[1]], r, m: s }); return q; }; hi = m(1, "hi"); lo = m(-1, "lo"); }
       const y = next(); this.draw("usm", y, { t: x, bl, hi, lo }, { k: amt, halo: halo ? 1 : 0 }); x = y;

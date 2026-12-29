@@ -28,7 +28,66 @@ let S = null, st = null, hist = [], hi = 0, eng, te, P = null, fixes = {}, exif 
 byId[RAWL.i] = RAWL;
 let gopen = false, gbusy = false, gpast = [], gref = null;
 let cmp = false, split = .5, hold = false, zoom = { s: 1, x: 0, y: 0 }, box = { x: 0, y: 0, w: 1, h: 1 }, thumbBase = null, gen = 0, teGen = -1;
-const fresh = () => ({ look: "", str: 1, er: 0, u: neutral(), c: { r: 0, rot: 0, flip: 0, ang: 0, x: 0, y: 0 } });
+const fresh = () => ({ look: "", str: 1, er: 0, dr: null, u: neutral(), c: { r: 0, rot: 0, flip: 0, ang: 0, x: 0, y: 0 } });
+// ——— Bản đồ dải sáng (Đề 13) ———
+let drMap = null, drMapUse = null, drMapGen = -1, drDrawn = -1;
+function drMatOf(cv) {
+  const m = cv?.gm, W = cv?.sw, H = cv?.sh, cw = cv?.width, ch = cv?.height;
+  if (!m || !W || !H || !cw || !ch) return [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  const det = m.a * m.d - m.b * m.c; if (Math.abs(det) < 1e-12) return [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  const ia = m.d / det, ib = -m.b / det, ic = -m.c / det, id = m.a / det, ie = (m.c * m.f - m.d * m.e) / det, if_ = (m.b * m.e - m.a * m.f) / det;
+  // uv (bottom-left) -> cx,cy (top-left) -> sx,sy (S-centered) -> su,sv (top-left) -> q (bottom-left)
+  const A = ia * cw / W, B = -ib * cw / H;
+  const C = -ic * ch / W, D = id * ch / H;
+  const E = (ic * ch + ie) / W + .5, F = .5 - (id * ch + if_) / H;
+  return [A, B, 0, C, D, 0, E, F, 1];
+}
+function drAmtOf(s = st) {
+  if (!drMap || !s) return 0;
+  const v = s.dr === undefined ? 0 : s.dr === null ? (typeof drAuto === "function" ? drAuto(drMap) : 0) : s.dr;
+  return clamp(v, 0, 100) / 100;
+}
+function drSyncMap() {
+  if (!drMap) { drMapUse = null; drDrawn = -1; eng?.drMap(null); hdE?.drMap(null); te?.drMap(null); return; }
+  const n = Math.min(st?.er || 0, patches.length);
+  if (drMapGen === gen && drDrawn === n && drMapUse) return;
+  let M = drMap;
+  if (n > 0 && typeof drPatchMap === "function") {
+    M = { w: drMap.w, h: drMap.h, max: drMap.max, raw: drMap.raw, stats: drMap.stats, a: new Uint8Array(drMap.a) };
+    for (let i = 0; i < n; i++) { const p = patches[i]; drPatchMap(M, { ...p, sw: p.sw || S.width, sh: p.sh || S.height }); }
+  }
+  drMapUse = M; drMapGen = gen; drDrawn = n; eng?.drMap(M); hdE?.drMap(M); te?.drMap(drSmall(M, 400));
+}
+function drSyncP(s = st) {
+  if (!P || !P.src0) return;
+  const v = s?.dr === 0 ? 0 : drAmtOf({ dr: null }); if (P.drV === v && P.drM === drMapUse) return;
+  P.drV = v; P.drM = drMapUse;
+  P.src = drMapUse && v > 0 && typeof drApplySrc === "function" ? drApplySrc(P.src0, P.w, P.h, drMapUse, v) : P.src0;
+  P.base = P.lf = P.nhoP = P.nen = P.gray = P.den = P.bw = null;
+}
+function drReset() { drMap = drMapUse = null; drMapGen = drDrawn = -1; eng?.drMap(null); hdE?.drMap(null); te?.drMap(null); }
+/// Dựng bản đồ ở luồng riêng cho màn không khựng; máy không cho mở luồng thì tính ngay tại đây.
+let drW = null, drJob = 0, drPend = null; const drDoi = new Map(), drXong = () => drPend && st.dr !== 0 ? Promise.race([drPend, new Promise(r => setTimeout(r, 15000))]) : null;      // xuất ảnh thì chờ bản đồ, quá 15 giây thì thôi
+function drRun(file, img) {
+  const tai = async () => { const M = await drFromFile(file, img, { maxDim: 1600 }); return M && drMask(M, img); };
+  try {
+    if (!drW) { drW = new Worker("drw.js"); drW.onmessage = e => { const f = drDoi.get(e.data.id); drDoi.delete(e.data.id); f?.(e.data); }; drW.onerror = e => { e.preventDefault?.(); drW = null; const l = [...drDoi.values()]; drDoi.clear(); l.forEach(f => f({ hong: true })); }; drW.onmessageerror = drW.onerror; }
+    const id = ++drJob; return new Promise(r => { drDoi.set(id, r); drW.postMessage({ id, file, img }); }).then(d => d.hong ? tai() : d.M);
+  } catch { drW = null; return tai(); }
+}
+/// Ảnh thu cạnh dài 1600, đúng chiều, để so với cảm biến.
+function drImg(src, W, H) { const q = Math.min(1, 1600 / Math.max(W, H)), w = Math.max(1, Math.round(W * q)), h = Math.max(1, Math.round(H * q)), c = canvas(w, h), x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, w, h); const data = x.getImageData(0, 0, w, h).data; c.width = c.height = 0; return { w, h, data }; }
+async function drBuildAsync(file, g) {
+  if (typeof drFromFile !== "function" || !S) return;
+  try {
+    const M = await drRun(typeof TV !== "undefined" && TV.drSrc || file, drImg(S, S.width, S.height)); if (g !== gen || !M) return;
+    if (M.raw && typeof TV !== "undefined") drPack(M).then(z => TV.drPut?.(g, z)).catch(() => { });
+    drMap = M; drSyncMap(); if (drAmtOf() > 0) { fixes = {}; drSyncP(); if (st.look) { const l = byId[st.look]; fixes[fkey(st)] = smartFix(P, lookA(l, rxOf(l)), rxOf(l), lookA(l)); } thumbsAgain(); draw(); } if (tab === "lr" && !lrp) panel(true);
+  } catch (e) { console.warn("dr:", e); }
+}
+/// Ô màu đã vẽ thì vẽ lại theo bản đồ vừa có.
+function thumbsAgain() { document.querySelectorAll("#panel canvas").forEach(c => { if (c.l && c.dataset.g == gen) queue.push([c, c.l, gen]); }); if (queue.length) requestAnimationFrame(pump); }
+
 const copy = o => JSON.parse(JSON.stringify(o));
 
 const toast = t => { const e = $("#toast"); e.textContent = L(t); e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 1900); };
@@ -80,11 +139,11 @@ async function openFile(file, saved, rawd, own) {
     fill(im); srcBlob = b; im.src = ""; exif = ex; fname = (file.name || "photo").replace(/\.[^.]+$/, "");
     const q = 130 / Math.max(S.width, S.height), s = canvas(Math.max(1, Math.round(S.width * q)), Math.max(1, Math.round(S.height * q))), sx = s.getContext("2d", { willReadFrequently: true }); sx.imageSmoothingQuality = "high"; sx.drawImage(S, 0, 0, s.width, s.height);
     P = Object.assign(smartPrep(sx.getImageData(0, 0, s.width, s.height).data, s.width, s.height), o); fixes = {};
-    const m = Math.min(S.width, S.height); thumbBase = canvas(TH, TH); const tx = thumbBase.getContext("2d"); tx.imageSmoothingQuality = "high"; tx.drawImage(S, (S.width - m) / 2, (S.height - m) / 2, m, m, 0, 0, TH, TH);
-    st = saved || fresh(); if (st.look && !byId[st.look]) st.look = ""; hist = JSON.stringify(st) === JSON.stringify(fresh()) ? [copy(st)] : [fresh(), copy(st)]; hi = hist.length - 1; zoom = { s: 1, x: 0, y: 0 }; gen++; patches = []; drawn = 0; gchatReset();
+    const m = Math.min(S.width, S.height); thumbBase = canvas(TH, TH); const tx = thumbBase.getContext("2d"); tx.imageSmoothingQuality = "high"; tx.drawImage(S, (S.width - m) / 2, (S.height - m) / 2, m, m, 0, 0, TH, TH); thumbBase.gm = new DOMMatrix().scale(TH / m, TH / m).translate(m / 2, m / 2); thumbBase.sw = S.width; thumbBase.sh = S.height;
+    st = saved || fresh(); if (saved && saved.dr === undefined) { const bo = o => { const { dr, ...r } = o; return JSON.stringify(r); }; st.dr = bo(st) === bo(fresh()) ? null : 0; } if (st.look && !byId[st.look]) st.look = ""; hist = JSON.stringify(st) === JSON.stringify(fresh()) ? [copy(st)] : [fresh(), copy(st)]; hi = hist.length - 1; zoom = { s: 1, x: 0, y: 0 }; gen++; patches = []; drawn = 0; gchatReset();
     $("#empty").hidden = true; $("#view").hidden = $("#panel").hidden = false; $("#toast").classList.remove("on");
     if (raw) toast("RAW: dùng ảnh JPEG máy ảnh lưu trong tệp");
-    if (st.er) { const g = gen; await loadPatches(); if (g !== gen) return; } te?.source(thumbBase); teGen = gen; rebase(); ensureFix(); panel(); btns();
+    drReset(); if (saved && rawd?.dr) { const g = gen, M = await drOpen(rawd.dr).catch(() => null); if (g !== gen) return; drMap = M; } if (st.er) { const g = gen; await loadPatches(); if (g !== gen) return; } drSyncMap(); drSyncP(); te?.source(thumbBase); teGen = gen; rebase(); ensureFix(); panel(); btns(); drPend = drMap ? null : drBuildAsync(file, gen);
     if (!saved) { st.er = 0; db("put", { blob: b, name: fname, raw: raw && { wb: P.shot.wb } }, "cur").then(() => db("put", [], "er")).then(keep).catch(() => { }); }
   } catch (e) { console.error(e); toast("Không mở được ảnh này"); } finally { URL.revokeObjectURL(url); opening--; setMP(store.get("mp", 0)); }
 }
@@ -97,14 +156,14 @@ let SM = null; const SMALL = 4096;
 function small() { const k = Math.min(1, SMALL / Math.max(S.width, S.height)); if (!SM) { SM = canvas(Math.round(S.width * k), Math.round(S.height * k)); const x = SM.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(S, 0, 0, SM.width, SM.height); } return SM; }
 function paint(ctx, g, k, ox, oy) {   // vẽ ảnh nguồn (đã cắt/xoay) vào ctx, phóng k, dời (ox,oy)
   const c = st.c; ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.setTransform(k, 0, 0, k, -ox, -oy); ctx.imageSmoothingQuality = "high";
-  ctx.translate(g.w / 2, g.h / 2); ctx.rotate(c.ang * Math.PI / 180); ctx.translate(-c.x * g.sx, -c.y * g.sy); if (c.flip) ctx.scale(-1, 1); ctx.rotate(c.rot * Math.PI / 2); ctx.drawImage(k < 1 && k * Math.max(S.width, S.height) <= SMALL ? small() : S, -S.width / 2, -S.height / 2, S.width, S.height); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.translate(g.w / 2, g.h / 2); ctx.rotate(c.ang * Math.PI / 180); ctx.translate(-c.x * g.sx, -c.y * g.sy); if (c.flip) ctx.scale(-1, 1); ctx.rotate(c.rot * Math.PI / 2); ctx.drawImage(k < 1 && k * Math.max(S.width, S.height) <= SMALL ? small() : S, -S.width / 2, -S.height / 2, S.width, S.height); ctx.canvas.gm = ctx.getTransform(); ctx.canvas.sw = S.width; ctx.canvas.sh = S.height; ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 // Mảnh vá khi xoá vật: giữ cả trước và sau để hoàn tác được
 let patches = [], drawn = 0;
 function syncPatches() {
   const n = Math.min(st.er || 0, patches.length), x = S.getContext("2d"); if (n === drawn) return false; SM = null;
   while (drawn < n) { const p = patches[drawn++]; if (!p.cv) Object.assign(p, renderPatch(S, p.map)); if (!p.old) { p.old = canvas(p.w, p.h); p.old.getContext("2d").drawImage(S, -p.x, -p.y); } x.drawImage(p.cv, p.x, p.y); }
-  while (drawn > n) { const p = patches[--drawn]; x.clearRect(p.x, p.y, p.w, p.h); x.drawImage(p.old, p.x, p.y); } return true;
+  while (drawn > n) { const p = patches[--drawn]; x.clearRect(p.x, p.y, p.w, p.h); x.drawImage(p.old, p.x, p.y); } if (drMap) drSyncMap(); return true;
 }
 /// Mảnh vá ghi theo cỡ S lúc xoá vật (sw). S đổi cỡ thì co giãn theo, luôn tính từ mảnh đầu tiên cho khỏi mờ dần.
 function fitPatch(p) {
@@ -119,15 +178,15 @@ async function loadPatches() { const g = gen, a = []; try { for (const p of (awa
 let pv = null;
 function rebase() {
   const g = geo(), k = Math.min(1, 2048 / Math.max(g.w, g.h)), w = Math.max(1, Math.round(g.w * k)), h = Math.max(1, Math.round(g.h * k));
-  if (!pv || pv.width !== w || pv.height !== h) pv = canvas(w, h); paint(pv.getContext("2d"), g, w / g.w, 0, 0); eng.source(pv); fit(); draw();
+  if (!pv || pv.width !== w || pv.height !== h) pv = canvas(w, h); paint(pv.getContext("2d"), g, w / g.w, 0, 0); eng.source(pv); eng.drMap(drMapUse); fit(); draw();
 }
 function final() {
   let a = st.nu ? neutral() : st.u; const l = !st.nl && byId[st.look];
-  if (l) { const b = lookA(l, rxOf(l)), f = fixes[fkey(st)]; a = add(scaled(b, st.str), a); if (f) a = add(a, scaled(f, st.str)); }
+  if (l) { const b = lookA(l, rxOf(l)), f = fixes[fkey(st)] || fixes[fkey({ ...st, dr: st.dr === 0 ? null : 0 })]; a = add(scaled(b, st.str), a); if (f) a = add(a, scaled(f, st.str)); }
   return a;
 }
 let raf = 0;
-function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!S || busy) return; eng.render(final(), { show: cmp || hold, split: hold ? 1 : cmp ? split : 0, n: dragging ? 25 : 33 }); overlay(); hdOff(); scope(); }); }
+function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!S || busy) return; drSyncP(); eng.render(final(), { show: cmp || hold, split: hold ? 1 : cmp ? split : 0, n: dragging ? 25 : 33, dr: drAmtOf() }); overlay(); hdOff(); scope(); }); }
 let dragging = false, busy = false;
 function ensureFix() {
   const id = fkey(st); if (!st.look || fixes[id]) return; const g = gen;
@@ -165,11 +224,11 @@ let tap2 = null;      // lần chạm trước, để chung vì bảng có thể
 function twice(e, f) {
   let a = null; const o = { capture: true, passive: true };
   e.addEventListener("pointerdown", v => { a = v.target.closest("button") ? null : v; }, o); e.addEventListener("pointercancel", () => { a = tap2 = null; }, o);
-  e.addEventListener("pointerup", v => { const b = a, q = tap2; a = tap2 = null; if (!b || v.timeStamp - b.timeStamp > 400 || Math.hypot(v.clientX - b.clientX, v.clientY - b.clientY) > 9) return; if (q && b.timeStamp - q.t < 380 && Math.hypot(v.clientX - q.x, v.clientY - q.y) < 30) setTimeout(f); else tap2 = { t: v.timeStamp, x: v.clientX, y: v.clientY }; }, o);
+  e.addEventListener("pointerup", v => { const b = a, q = tap2, k = e.querySelector("label")?.textContent || ""; a = tap2 = null; if (!b || v.pointerType === "mouse" && e.ondblclick || v.pointerId !== b.pointerId || v.timeStamp - b.timeStamp > 400 || Math.hypot(v.clientX - b.clientX, v.clientY - b.clientY) > 9) return; if (q && q.k === k && b.timeStamp - q.t < 380 && Math.hypot(v.clientX - q.x, v.clientY - q.y) < 30) setTimeout(f); else tap2 = { t: v.timeStamp, x: v.clientX, y: v.clientY, k }; }, o);
 }
 let io = null, queue = [];
 function pump() {
-  const t = performance.now(); while (queue.length && performance.now() - t < 12) { const [c, l, g] = queue.shift(); if (g !== gen || !c.isConnected) continue; te.render(lookT(l), { n: 17 }); c.getContext("2d").drawImage(te.cv, 0, 0); c.dataset.g = g; }
+  const t = performance.now(); while (queue.length && performance.now() - t < 12) { const [c, l, g] = queue.shift(); if (g !== gen || !c.isConnected) continue; te.render(lookT(l), { n: 17, dr: drAmtOf() }); c.getContext("2d").drawImage(te.cv, 0, 0); c.dataset.g = g; }
   if (queue.length) requestAnimationFrame(pump);
 }
 let panel = () => {};
@@ -235,7 +294,7 @@ async function exportImage(join = joinOk, px = mpx()) {
     for (let v = y; v < y + sh; v += 1024) {
       for (let x = 0; x < w; x += T) {
         const x0 = Math.max(0, x - M), y0 = Math.max(0, v - M), tw = Math.min(T, w - x), th = Math.min(1024, y + sh - v), x1 = Math.min(w, x + tw + M), y1 = Math.min(h, v + th + M), W = x1 - x0, V = y1 - y0;
-        if (t.width !== W || t.height !== V) { t.width = W; t.height = V; } const tx = t.getContext("2d", cpu); paint(tx, g, w / g.w, x0, y0); eng.source(tx.getImageData(0, 0, W, V)); eng.render(a, { full: [w, h], org: [x0, h - y1] });
+        if (t.width !== W || t.height !== V) { t.width = W; t.height = V; } const tx = t.getContext("2d", cpu); paint(tx, g, w / g.w, x0, y0); const id = tx.getImageData(0, 0, W, V); id.gm = t.gm; id.sw = t.sw; id.sh = t.sh; eng.drMap(drMapUse); eng.source(id); eng.render(a, { full: [w, h], org: [x0, h - y1], dr: drAmtOf() });
         got.push([x, v - y, eng.read(x - x0, V - (v - y0) - th, tw, th)]);
       }
       for (const [x, d, read] of got.splice(0)) ox.putImageData(await read(), x, d);
@@ -248,7 +307,7 @@ async function exportImage(join = joinOk, px = mpx()) {
   return [b, w, h];
 }
 /// Lưu đủ cỡ; máy thiếu bộ nhớ thì tự lùi về 16 MP thay vì báo lỗi. Xong là trả khung nhớ các ô lớn.
-async function saveImage() { ktFlush(); try { return await exportImage(); } catch (e) { if (mpx() <= SAFEPX || eng.gl.isContextLost()) throw e; console.error(e); eng.free(); return await exportImage(joinOk, SAFEPX); } finally { eng.free(); } }
+async function saveImage() { ktFlush(); await drXong(); try { return await exportImage(); } catch (e) { if (mpx() <= SAFEPX || eng.gl.isContextLost()) throw e; console.error(e); eng.free(); return await exportImage(joinOk, SAFEPX); } finally { eng.free(); } }
 let outFile = null, outUrl = "";
 $("#save").onclick = async () => {
   if (busy || opening || !S) return; busy = $("#app").inert = true; hdFree(); $("#view").style.visibility = "hidden"; toast("Đang lưu ảnh đủ nét…"); clearTimeout(toast.t);
@@ -266,7 +325,7 @@ const dbM = new Map();      // Safari duyệt riêng tư không cho cất ảnh 
 function db(op, val, key = "cur") {
   if (op === "get" && dbM.has(key)) return Promise.resolve(dbM.get(key)); if (op !== "get") dbM.delete(key);
   return new Promise((ok, no) => { const r = indexedDB.open("fujix", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onerror = () => no(r.error); r.onsuccess = () => { let e = null; const d = r.result, x = v => { d.close(); no(e || v || Error("kho")); }; try { const t = d.transaction("f", op === "get" ? "readonly" : "readwrite"), s = t.objectStore("f"), q = op === "put" ? s.put(val, key) : op === "del" ? s.delete(key) : s.get(key); q.onerror = () => { e = q.error; }; t.oncomplete = () => { d.close(); ok(q.result); }; t.onerror = t.onabort = () => x(t.error); } catch (v) { x(v); } }; })
-    .catch(e => { if (op === "put" && e?.name !== "QuotaExceededError") { dbM.set(key, val); return key; } throw e; });
+    .catch(e => { if (op !== "get" && e?.name !== "QuotaExceededError") { if (op === "put") dbM.set(key, val); return key; } throw e; });
 }
 const file = $("#file"); $("#pick").onclick = () => file.click(); file.onchange = () => { const f = file.files[0]; file.value = ""; if (f) openFile(f); };
 $("#undo").onclick = () => go(-1); $("#redo").onclick = () => go(1); $("#cmp").onclick = () => { cmp = !cmp; split = .5; btns(); draw(); };

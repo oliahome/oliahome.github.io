@@ -294,7 +294,8 @@ function lbrief(d, m, tags, ask) {
     for (const x of d.own.filter(x => x.ok >= 2 && x.tags.every(c => tags.includes(c) || c === "raw")).sort((a, b) => b.ok - a.ok || b.d - a.d).slice(0, 3)) { own.push(x.t); mine.push(`- ${x.t} (đúng ${Math.floor(x.ok)} lần)`); }
     for (const [k, p] of Object.entries(lprefs(d, tags)).filter(x => x[1].sure).sort((a, b) => b[1].gain - a[1].gain).slice(0, 3)) mine.push("- " + lsay(k, p));
   }
-  return { ids: l.map(x => x.id), own, tags: tags.slice(), text: (l.length ? "BÀI ĐÃ HỌC, chọn theo ảnh này:\n" + l.map(x => "- " + x.text).join("\n") : "") + (mine.length ? "\nHỌC TỪ NGƯỜI DÙNG NÀY (lời họ xin và lời dặn nhớ đứng trên):\n" + mine.join("\n") : "") };
+  const drInfo = typeof drStats === "function" && typeof drMap !== "undefined" ? (() => { const q = drStats(drMap); return q.clipPct > 0 ? `\nDẢI SÁNG: cháy ${q.clipPct.toFixed(1)}%, cứu được ${q.recoverable.toFixed(1)}%, bản đồ cảm biến ${q.raw ? "có" : "không"}. Có thể chỉnh "dr" 0..100.` : ""; })() : "";
+  return { ids: l.map(x => x.id), own, tags: tags.slice(), text: (l.length ? "BÀI ĐÃ HỌC, chọn theo ảnh này:\n" + l.map(x => "- " + x.text).join("\n") : "") + (mine.length ? "\nHỌC TỪ NGƯỜI DÙNG NÀY (lời họ xin và lời dặn nhớ đứng trên):\n" + mine.join("\n") : "") + drInfo };
 }
 /// Máy tự chấm sau khi Gemini chỉnh: trả lý do hỏng, hoặc "".
 function lfault(a, b) {

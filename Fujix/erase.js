@@ -305,6 +305,53 @@ function xFeat(I, w, h, cls) {
   return F;
 }
 /// Các bước dời phổ biến của cảnh (ShiftFill.common + mép lỗ + đường thẳng chạm lỗ).
+/// Tìm chu kỳ hoạ tiết lặp (px, py) trên vành quanh vật bằng tự tương quan sau khi trừ nền sáng chậm.
+function xPeriod(I, core, ban, w, h) {
+  const f = Math.min(1, 200 / Math.max(w, h));
+  const { im: A, m: B, W, H } = f < .99 ? xShrink(I, core, w, h, f) : { im: I, m: core, W: w, H: h };
+  const bad = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) bad[i] = B[i];
+  if (ban) { const bn = xMask(ban, w, h, W, H); for (let i = 0; i < W * H; i++) bad[i] |= bn[i]; }
+  const d = xDist(B, W, H);
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let i = 0; i < W * H; i++) if (B[i]) { const x = i % W, y = i / W | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < x0) return null;
+  const sz = Math.max(x1 - x0 + 1, y1 - y0 + 1), rMax = Math.max(24, sz * 1.4), L = xLum(A, W * H), a4 = new Float32Array(W * H * 4);
+  let ringN = 0;
+  for (let i = 0; i < W * H; i++) if (!bad[i] && d[i] > 1 && d[i] <= rMax) { a4[i * 4] = L[i]; a4[i * 4 + 3] = 1; ringN++; }
+  if (ringN < 80) return null;
+  const bl = xBox4(a4, W, H, 6), Z = new Float32Array(W * H), on = new Uint8Array(W * H);
+  let varSum = 0;
+  for (let i = 0; i < W * H; i++) if (a4[i * 4 + 3] > 0 && bl[i * 4 + 3] > 10) { const v = L[i] - bl[i * 4] / bl[i * 4 + 3]; Z[i] = v; on[i] = 1; varSum += v * v; }
+  if (Math.sqrt(varSum / ringN) < 10) return null;
+  const rx0 = Math.max(0, x0 - (rMax | 0)), rx1 = Math.min(W - 1, x1 + (rMax | 0)), ry0 = Math.max(0, y0 - (rMax | 0)), ry1 = Math.min(H - 1, y1 + (rMax | 0));
+  const pts = [], stp = ringN > 1400 ? 2 : 1;
+  for (let y = ry0; y <= ry1; y += stp) for (let x = rx0; x <= rx1; x += stp) if (on[y * W + x]) pts.push(y * W + x);
+  const maxX = Math.min(W >> 2, 36), maxY = Math.min(H >> 2, 36), GW = 2 * maxX + 1, GH = maxY + 1, C = new Float32Array(GW * GH);
+  const at = (dx, dy) => (dy > 0 || (dy === 0 && dx >= 0)) ? C[dy * GW + dx + maxX] : C[(-dy) * GW + (-dx) + maxX];
+  for (let dy = 0; dy <= maxY; dy++) for (let dx = -maxX; dx <= maxX; dx++) {
+    if (dy === 0 && dx < 0) continue;
+    let num = 0, a2 = 0, b2 = 0, cnt = 0;
+    for (let k = 0; k < pts.length; k++) { const i = pts[k], x = i % W + dx, y = (i / W | 0) + dy; if (x < 0 || x >= W || y < 0 || y >= H) continue; const j = y * W + x; if (!on[j]) continue; const u = Z[i], v = Z[j]; num += u * v; a2 += u * u; b2 += v * v; cnt++; }
+    if (cnt > pts.length * .25 && a2 > 1 && b2 > 1) C[dy * GW + dx + maxX] = num / Math.sqrt(a2 * b2);
+  }
+  let best = null;
+  for (let dy = 0; dy <= maxY; dy++) for (let dx = -maxX; dx <= maxX; dx++) {
+    if (dy === 0 && dx <= 0) continue;
+    const rad = Math.hypot(dx, dy); if (rad < 3.5) continue;
+    const v = C[dy * GW + dx + maxX]; if (v < .42) continue;
+    let ok = true;
+    for (let oy = -1; oy <= 1 && ok; oy++) for (let ox = -1; ox <= 1; ox++) { if (!ox && !oy) continue; const nx = dx + ox, ny = dy + oy; if (Math.abs(nx) <= maxX && Math.abs(ny) <= maxY && at(nx, ny) > v) ok = false; }
+    if (!ok) continue;
+    let minRay = 1; const st = Math.max(4, Math.ceil(rad * 1.5));
+    for (let k = 1; k < st; k++) { const t = k / st; if (t < .18 || t > .82) continue; const c = at(Math.round(dx * t), Math.round(dy * t)); if (c < minRay) minRay = c; }
+    if (minRay > .15 || v - minRay < .35) continue;
+    if (!best || v > best[0]) best = [v, dx, dy];
+  }
+  if (!best) return null;
+  let [, bx, by] = best;
+  if (Math.hypot(bx, by) >= 6) { const hx = Math.round(bx / 2), hy = Math.round(by / 2); if (at(hx, hy) > .32) { bx = hx; by = hy; } }
+  return { r: best[0], px: bx / f, py: by / f };
+}
 function xSteps(I, M, ban, w, h, want = 30) {
   const n = w * h, bad = new Uint8Array(n); for (let i = 0; i < n; i++) bad[i] = M[i] | ban[i];
   const f = Math.min(1, 120 / Math.max(w, h)), { im: A, m: B, W, H } = f < .99 ? xShrink(I, bad, w, h, f) : { im: I, m: bad, W: w, H: h }, R = 3, T = (2 * R + 1) * 3, rnd = xRand(88172645), kx = w / W, ky = h / H, d = xDist(B, W, H);
@@ -938,7 +985,18 @@ function xPlan(src, it, all = [], only) {
     const keep = cd => { tried.push([cd.kind, Math.round(cd.s.total)]); if (!best || rank(cd) < rank(best)) best = cd; };
     // 1. ghép nhiều mảng (ShiftFill + đường thẳng + feel)
     if (!only || only === "mix" || only === "flat") {
-      const st = xSteps(A, c, bn, W, H, 24), ln = xLines(A, m, bd, W, H);
+      const st = xSteps(A, c, bn, W, H, 24), ln = xLines(A, m, bd, W, H), per = xPeriod(I, core, ban, w, h), isPer = new Uint8Array(96);
+      if (per) {
+        const px = per.px * W / w, py = per.py * H / h, maxK = Math.min(16, Math.ceil(Math.max(W, H) / Math.max(3, Math.hypot(px, py))));
+        for (let k = 1; k <= maxK; k++) for (const sg of [1, -1]) {
+          const a = Math.round(px * k * sg), e = Math.round(py * k * sg);
+          if (Math.abs(a) < 2 && Math.abs(e) < 2) continue;
+          let cov = 0; for (let qi = 0; qi < N.length; qi += 3) { const i = N[qi], x = i % W + a, y = (i / W | 0) + e; if (x >= 0 && y >= 0 && x < W && y < H && !bd[y * W + x]) cov++; }
+          if (cov < N.length / 3 * .15) continue;
+          const idx = st.findIndex(t => Math.abs(t[0] - a) + Math.abs(t[1] - e) <= 1);
+          if (idx >= 0 && idx < isPer.length) isPer[idx] = 1; else if (st.length < 80) { isPer[st.length] = 1; st.push([a, e]); }
+        }
+      }
       for (const [a, e] of ln.steps) if (st.every(t => Math.abs(t[0] - a) + Math.abs(t[1] - e) > 0)) st.push([a, e]);
       LN = ln.count;
       const good = (i, l) => { if (!l) return !c[i]; const x = i % W + st[l][0], y = (i / W | 0) + st[l][1]; return x >= 0 && y >= 0 && x < W && y < H && !bd[y * W + x]; };
@@ -949,7 +1007,7 @@ function xPlan(src, it, all = [], only) {
         if (!l) return 0; const s = st[l], j = i + s[1] * W + s[0];
         if (!c[i]) { const p = i * 5, q = j * 5; return .35 * Math.min(120, Math.abs(FA[q] - FA[p]) + Math.abs(FA[q + 1] - FA[p + 1]) + Math.abs(FA[q + 2] - FA[p + 2]) + Math.abs(FA[q + 3] - FA[p + 3]) + Math.abs(FA[q + 4] - FA[p + 4])); }
         const z = ln.on[i]; if (z) return z * Math.min(150, 2 * (Math.abs(A[j * 3] - ln.col[i * 3]) + Math.abs(A[j * 3 + 1] - ln.col[i * 3 + 1]) + Math.abs(A[j * 3 + 2] - ln.col[i * 3 + 2])) * ln.con[i]);
-        return xOdd(feel, j, i) + (uq ? uq[j] * 12 : 0) + (.12 * Math.abs(s[1]) + .05 * Math.abs(s[0])) / sizeLo * 3;
+        return xOdd(feel, j, i) + (uq ? uq[j] * 12 : 0) + (l < isPer.length && isPer[l] ? 0 : (per ? 8 : 0) + (.12 * Math.abs(s[1]) + .05 * Math.abs(s[0])) / sizeLo * 3);
       };
       const ex = xExpand(FA, W, H, c, N, new Uint8Array(W * H), st, good, una, 3, 3);
       mixCand = xBuildCand(I, Fw, w, h, core, M, bad, W, H, f, ex.lab, st, "mix", ex.cost);

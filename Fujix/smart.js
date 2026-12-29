@@ -5,7 +5,7 @@ function smartPrep(px, w, h) {           // px: RGBA 8-bit, cạnh dài ~130
   for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) src[i * 3 + c] = px[i * 4 + c] / 255;
   const tr = []; for (let i = 0; i < n; i++) if (px[i * 4 + 3] < 128) tr.push(i);      // PNG có chỗ trong suốt: coi như màu trung bình của phần có hình, không tính là đen
   if (tr.length && tr.length < n) { const m = [0, 0, 0]; for (let i = 0; i < n; i++) if (px[i * 4 + 3] >= 128) for (let c = 0; c < 3; c++) m[c] += src[i * 3 + c] / (n - tr.length); for (const i of tr) src.set(m, i * 3); }
-  return { n, src, w, h };
+  return { n, src, src0: src, w, h };
 }
 function smartRender(P, adj) {
   const N = 17, A = partA(adj), B = partB(adj), F = (r, g, b) => { const o = A(r, g, b); return B ? B(o[0], o[1], o[2]) : o; }, out = new Float32Array(P.n * 3), s = P.src;
@@ -225,12 +225,12 @@ function jpgWorn(P) {
     if (i % P.w) { dl += Math.abs(o[0] - z[0]); dc += Math.hypot(o[1] - z[1], o[2] - z[2]); m++; } z = o; if (o[0] <= .2 || o[0] >= .97) continue;
     const y = .2126 * r + .7152 * g + .0722 * b; F.push(Math.max((hi - y) / Math.max(.001, 1 - y), (y - lo) / Math.max(.001, y)));
   }
-  if (F.length < 16 || !m) return 0; F.sort((a, b) => a - b); const q = t => Math.log(F[F.length * t | 0] + .05), N = P.n;
-  return clamp((F.length - 16) / 84) * (.2981 - .0367 * q(.95) + .6078 * q(.99) + .3803 * Math.sqrt(dry / N) + .2629 * (Math.log(dc / m + .002) - Math.log(dl / m + .004)) + .7735 * Math.sqrt(Math.max(0, L2 / N - L * L / N / N)));
+  if (F.length < 16 || !m) { P._dry = 0; return 0; } F.sort((a, b) => a - b); const q = t => Math.log(F[Math.min(F.length - 1, F.length * t | 0)] + .05), N = P.n, sc = clamp((F.length - 16) / 84), dr = Math.sqrt(dry / N); P._dry = sc * dr;
+  return sc * (.2981 - .0367 * q(.95) + .6078 * q(.99) + .3803 * dr + .2629 * (Math.log(dc / m + .002) - Math.log(dl / m + .004)) + .7735 * Math.sqrt(Math.max(0, L2 / N - L * L / N / N)));
 }
 /// Ảnh sau khi gỡ phần đậm quá tay: chia bớt độ đậm đoán được, rồi nén dần vùng quá rực.
 function jpgPlain(P) {
-  const g = jpgWorn(P), d = g > .16 ? Math.min(.32, (g - .16) * .85) : g < -.06 ? Math.max(-.45, (g + .06) * 1.15) : 0, k = Math.exp(-d), o = new Float32Array(P.n * 3), s = P.src;
+  const g = jpgWorn(P), d0 = g > .16 ? Math.min(.32, (g - .16) * .85) : g < -.06 ? Math.max(-.45, (g + .06) * 1.15) : 0, d = g > .19 ? Math.max(d0, Math.min(1, (g - .19) / .03) * Math.min(.135, Math.max(0, (P._dry || 0) - .02) * 4)) : d0, k = Math.exp(-d), o = new Float32Array(P.n * 3), s = P.src;
   for (let i = 0; i < P.n; i++) {
     const [l, a, b] = oklab(s[i * 3], s[i * 3 + 1], s[i * 3 + 2]), c0 = Math.hypot(a, b) * k, x = c0 - JG.knee, c = x > 0 ? JG.knee + x / (1 + x / JG.room) : c0, t = Math.hypot(a, b) > 1e-6 ? c / Math.hypot(a, b) : 1, A = a * t, B = b * t;
     const u = (l + .3963377774 * A + .2158037573 * B) ** 3, v = (l - .1055613458 * A - .0638541728 * B) ** 3, w = (l - .0894841775 * A - 1.291485548 * B) ** 3;
