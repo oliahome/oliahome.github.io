@@ -61,7 +61,7 @@ function fill(im) {
   for (const px of [mpx(), Math.min(mpx(), SAFEPX)]) {
     S = canvas(...fitPx(px)); const x = S.getContext("2d", { willReadFrequently: true }); if (!x) continue; let ok = false;
     x.fillRect(S.width - 1, S.height - 1, 1, 1); try { ok = x.getImageData(S.width - 1, S.height - 1, 1, 1).data[3] === 255; } catch { }
-    if (ok || px <= SAFEPX) { x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, S.width, S.height); break; } S.width = S.height = 0;
+    if (ok || px <= SAFEPX) { x.clearRect(S.width - 1, S.height - 1, 1, 1); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, S.width, S.height); break; } S.width = S.height = 0;
   }
 }
 /// Đổi số MP khi đang mở ảnh: nạp lại từ tệp gốc, giữ nguyên mọi chỉnh sửa và các chỗ đã xoá vật.
@@ -72,22 +72,21 @@ async function setMP(v) {
 }
 async function openFile(file, saved, rawd, own) {
   const n = ++openN; while (!own && (busy || opening)) await new Promise(r => setTimeout(r, 50)); if (!own && n !== openN) return; opening++;
-  toast("Đang mở ảnh…");
+  toast("Đang mở ảnh…"); let url = "";
   try {
     const raw = /\.raf$/i.test(file.name || ""), b = raw || !file.type ? (await rafJpeg(file)) || file : file;
-    const url = URL.createObjectURL(b), im = new Image(); im.src = url; await im.decode(); if (!own && n !== openN) { URL.revokeObjectURL(url); im.src = ""; return; }
-    fill(im); srcBlob = b;
-    URL.revokeObjectURL(url); im.src = "";
-    exif = await readExif(b); fname = (file.name || "photo").replace(/\.[^.]+$/, "");
+    url = URL.createObjectURL(b); const im = new Image(), o = {}; im.src = url; await im.decode(); const ex = await readExif(b);
+    if (raw || saved && rawd) { o.cam = true; o.shot = await rafShot(b); o.shot.wb = raw ? await rafGains(file) : rawd.wb || null; } else await jpgPrep(o, b); if (!own && n !== openN) { im.src = ""; return; }
+    fill(im); srcBlob = b; im.src = ""; exif = ex; fname = (file.name || "photo").replace(/\.[^.]+$/, "");
     const q = 130 / Math.max(S.width, S.height), s = canvas(Math.max(1, Math.round(S.width * q)), Math.max(1, Math.round(S.height * q))), sx = s.getContext("2d", { willReadFrequently: true }); sx.imageSmoothingQuality = "high"; sx.drawImage(S, 0, 0, s.width, s.height);
-    P = smartPrep(sx.getImageData(0, 0, s.width, s.height).data, s.width, s.height); fixes = {}; const p = P; if (raw || saved && rawd) { p.cam = true; p.shot = await rafShot(b); p.shot.wb = raw ? await rafGains(file) : rawd.wb || null; } else await jpgPrep(p, b);
+    P = Object.assign(smartPrep(sx.getImageData(0, 0, s.width, s.height).data, s.width, s.height), o); fixes = {};
     const m = Math.min(S.width, S.height); thumbBase = canvas(TH, TH); const tx = thumbBase.getContext("2d"); tx.imageSmoothingQuality = "high"; tx.drawImage(S, (S.width - m) / 2, (S.height - m) / 2, m, m, 0, 0, TH, TH);
     st = saved || fresh(); if (st.look && !byId[st.look]) st.look = ""; hist = JSON.stringify(st) === JSON.stringify(fresh()) ? [copy(st)] : [fresh(), copy(st)]; hi = hist.length - 1; zoom = { s: 1, x: 0, y: 0 }; gen++; patches = []; drawn = 0; gchatReset();
     $("#empty").hidden = true; $("#view").hidden = $("#panel").hidden = false; $("#toast").classList.remove("on");
     if (raw) toast("RAW: dùng ảnh JPEG máy ảnh lưu trong tệp");
     if (st.er) { const g = gen; await loadPatches(); if (g !== gen) return; } te?.source(thumbBase); teGen = gen; rebase(); ensureFix(); panel(); btns();
     if (!saved) { st.er = 0; db("put", { blob: b, name: fname, raw: raw && { wb: P.shot.wb } }, "cur").then(() => db("put", [], "er")).then(keep).catch(() => { }); }
-  } catch (e) { console.error(e); toast("Không mở được ảnh này"); } finally { opening--; setMP(store.get("mp", 0)); }
+  } catch (e) { console.error(e); toast("Không mở được ảnh này"); } finally { URL.revokeObjectURL(url); opening--; setMP(store.get("mp", 0)); }
 }
 function geo(c = st.c) {              // khung cắt lớn nhất, không lộ góc trống khi xoay
   const odd = c.rot % 2, W = odd ? S.height : S.width, H = odd ? S.width : S.height, r = c.r || W / H, a = Math.abs(c.ang) * Math.PI / 180, C = Math.cos(a), N = Math.sin(a);
@@ -269,7 +268,7 @@ new ResizeObserver(() => fit()).observe(stage);
 function start() {
   try { eng = new Engine($("#view")); te = new Engine(canvas(TH, TH)); } catch (e) { console.error(e); $("#empty p").textContent = L("Trình duyệt này chưa hỗ trợ. Bạn mở bằng Safari bản mới nhé."); $("#pick").hidden = true; return; }
   $("#view").addEventListener("webglcontextlost", e => { e.preventDefault(); }); $("#view").addEventListener("webglcontextrestored", () => location.reload());
-  btns(); db("get").then(r => { const s = store.get("st"); if (r?.blob && !S) openFile(new File([r.blob], r.name || "photo", { type: r.blob.type || "image/jpeg" }), s && s.u?.hsl && s.c ? s : fresh(), r.raw); }).catch(() => { });
+  btns(); db("get").then(r => { const s = store.get("st"); if (r?.blob && !S && !openN) openFile(new File([r.blob], r.name || "photo", { type: r.blob.type || "image/jpeg" }), s && s.u?.hsl && s.c ? s : fresh(), r.raw); }).catch(() => { });
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => { });
 }
 // ——— Menu và ngôn ngữ ———

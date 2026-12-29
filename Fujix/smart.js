@@ -3,10 +3,14 @@ const QS = [.005, .03, .1, .2, .35, .5, .65, .8, .9, .97, .995];
 function smartPrep(px, w, h) {           // px: RGBA 8-bit, cạnh dài ~130
   const n = w * h, src = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) src[i * 3 + c] = px[i * 4 + c] / 255;
+  const tr = []; for (let i = 0; i < n; i++) if (px[i * 4 + 3] < 128) tr.push(i);      // PNG có chỗ trong suốt: coi như màu trung bình của phần có hình, không tính là đen
+  if (tr.length && tr.length < n) { const m = [0, 0, 0]; for (let i = 0; i < n; i++) if (px[i * 4 + 3] >= 128) for (let c = 0; c < 3; c++) m[c] += src[i * 3 + c] / (n - tr.length); for (const i of tr) src.set(m, i * 3); }
   return { n, src, w, h };
 }
 function smartRender(P, adj) {
-  const N = 17, A = partA(adj), B = partB(adj), T = bake((r, g, b) => { const o = A(r, g, b); return B ? B(o[0], o[1], o[2]) : o; }, N), out = new Float32Array(P.n * 3), s = P.src;
+  const N = 17, A = partA(adj), B = partB(adj), F = (r, g, b) => { const o = A(r, g, b); return B ? B(o[0], o[1], o[2]) : o; }, out = new Float32Array(P.n * 3), s = P.src;
+  if (P.n < 1200) { for (let i = 0; i < P.n; i++) { const o = F(s[i * 3], s[i * 3 + 1], s[i * 3 + 2]); for (let q = 0; q < 3; q++) out[i * 3 + q] = clamp(o[q]); } return out; }      // ít điểm: tính thẳng, khỏi dựng bảng 4913 ô
+  const T = bake(F, N);
   for (let i = 0; i < P.n; i++) {
     const x = s[i * 3] * (N - 1), y = s[i * 3 + 1] * (N - 1), z = s[i * 3 + 2] * (N - 1), a = Math.min(N - 2, x | 0), b = Math.min(N - 2, y | 0), c = Math.min(N - 2, z | 0), fx = x - a, fy = y - b, fz = z - c, k = (c * N * N + b * N + a) * 4;
     for (let q = 0; q < 3; q++) {
@@ -58,7 +62,7 @@ async function rafShot(b) {              // phim và thông số ghi trong phầ
         const e = i + 14 + j * 12; if (e + 12 > u.length) break; const t = v.getUint16(e, true);
         all[t] = v.getUint16(e + 2, true) === 3 ? v.getUint16(e + 8, true) : v.getInt32(e + 8, true);
         if (t === 0x1401) o.film = FILMCODE[v.getUint16(e + 8, true)] || ""; else if (t === 0x1041) o.hl = -v.getInt32(e + 8, true) / 16; else if (t === 0x1040) o.sh = -v.getInt32(e + 8, true) / 16;
-        else if (t === 0x1003) o.col = C[v.getUint16(e + 8, true)] || 0; else if (t === 0x100a) { const p = i + v.getUint32(e + 8, true); if (p + 8 <= u.length) { o.r = v.getInt32(p, true) / 20; o.b = v.getInt32(p + 4, true) / 20; } }
+        else if (t === 0x1003) o.col = C[v.getUint16(e + 8, true)] || 0; else if (t === 0x100a) { const p = i + v.getUint32(e + 8, true); if (p + 8 <= u.length) { o.r = clamp(v.getInt32(p, true) / 20, -9, 9); o.b = clamp(v.getInt32(p + 4, true) / 20, -9, 9); } }
       }
       o.set = rxShot(all, o); o.dr = Math.max(100, all[0x1403] || 400); if (all[0x144a] > 0 && all[0x144b] > 0 && all[0x144c] > 0) o.k = [all[0x144a], all[0x144b], all[0x144c]]; break;
     }
@@ -76,8 +80,8 @@ async function jpgPrep(P, b) {
 }
 /// JPG không có bảng cân trắng như RAF. Máy đời mới ghi hệ số đã dùng; máy cũ thì suy từ cân trắng chọn trên máy, Auto coi như 5200K.
 function jpgGains(q) {
-  const G = { auto: [0, 0], used: [0, 0], a: [.32, 1.52], d: [1.08, .73] }, at = w => rxGain({ wb: w, r: 0, b: 0 }, G, { r: 0, b: 0 }), s = [q.r * RX.step, q.b * RX.step], tu = /auto|custom|underwater/i.test(q.set.wb), k = q.k;
-  const t = k ? [Math.log2(k[0] / k[1]) - s[0], Math.log2(k[2] / k[1]) - s[1]] : at(tu ? "5200K" : q.set.wb), a = k || tu ? t : at("5200K"); return { ...G, auto: a, used: [t[0] + s[0], t[1] + s[1]] };
+  const G = { auto: [0, 0], used: [0, 0], a: [.32, 1.52], d: [1.08, .73] }, at = w => rxGain({ wb: w, r: 0, b: 0 }, G, { r: 0, b: 0 }), s = [q.r * RX.step, q.b * RX.step], tu = /auto|custom|underwater/i.test(q.set.wb), k = q.k && q.k.every(v => v > q.k[1] / 8 && v < q.k[1] * 8) ? q.k : null;      // số hỏng thì coi như không có
+  const t = k ? [Math.log2(k[0] / k[1]) - s[0], Math.log2(k[2] / k[1]) - s[1]] : at(tu || !at(q.set.wb).some(Boolean) ? "5200K" : q.set.wb), a = k || tu ? t : at("5200K"); return { ...G, auto: a, used: [t[0] + s[0], t[1] + s[1]] };
 }
 /// Phần công thức trùng với thông số lúc chụp: ảnh đã mang sẵn, không cộng hai lần.
 function less(a, t, s) {
@@ -190,8 +194,9 @@ function castGray(P, look, f) {
   return Math.abs(d[0]) + Math.abs(d[1]) < .01 ? null : d;
 }
 /// Giữ chi tiết vùng tối: màu phim đen sâu không được làm ảnh bết đen thêm quá 2% diện tích.
-function keepBlack(P, look, f, room) {
-  const den = q => { let k = 0; for (let i = 0; i < P.n; i++) if (Math.max(q[i * 3], q[i * 3 + 1], q[i * 3 + 2]) <= .0177) k++; return k / P.n * 100; }, d0 = P.den ??= den(P.src);
+const denOf = q => { const n = q.length / 3; let k = 0; for (let i = 0; i < n; i++) if (Math.max(q[i * 3], q[i * 3 + 1], q[i * 3 + 2]) <= .0177) k++; return k / n * 100; };
+function keepBlack(P, look, f, room, ref = 0) {
+  const den = denOf, d0 = Math.max(P.den ??= den(P.src), ref);
   let q = smartRender(P, add(look, f)); if (den(q) <= d0 + 2) return f;
   const m = measure(q), g0 = Math.max(P.base.q[5], m.q[5]) * 1.15 + .02; room = Math.max(room, m.clip + .1);
   for (let k = 0; k < 7 && den(q) > d0 + 2; k++) { const c = full(f); c.blacks += 8; c.shadows += 5; const y = smartRender(P, add(look, c)), x = measure(y); if (x.clip > room || x.q[5] > g0) break; f = c; q = y; }
@@ -199,7 +204,15 @@ function keepBlack(P, look, f, room) {
 }
 /// Phần bù cộng thêm khi áp màu `look` lên ảnh P.
 /// Màu của ảnh nhỏ: có cùng phần cân theo ảnh với ảnh lớn, để chọn rồi không ra màu khác.
-function lookT(l) { const a = lookA(l), g = P && castFix(P, a, neutral()); return g ? add(a, { ...neutral(), gain: g }) : a; }
+function lookT(l) {
+  const a = lookA(l); if (!P) return a;
+  if (!P.nhoP) {                         // vài trăm điểm rải đều của ảnh là đủ, nên cả hàng ảnh nhỏ vẫn hiện kịp
+    const n = Math.min(P.n, 360), d = P.n / n, src = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const j = Math.floor((i + .5) * d) * 3; src.set([P.src[j], P.src[j + 1], P.src[j + 2]], i * 3); }
+    const q = { n, w: n, h: 1, src, shot: P.shot, cam: P.cam, skin: skinRef(P), wb: P.wb ??= wbComp(P) }; if (!P.cam) { const t = (P.nen ??= jpgPlain(P)).src, u = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const j = Math.floor((i + .5) * d) * 3; u.set([t[j], t[j + 1], t[j + 2]], i * 3); } q.nen = { n, w: n, h: 1, src: u }; }
+    castFix(P, { ...neutral(), gain: [.2, .2] }, neutral()); q.gray = P.gray; P.nhoP = q;
+  }
+  return add(a, smartFix(P.nhoP, a, null, a));
+}
 /// `org`: màu gốc của công thức. Phần cân theo ảnh luôn tính từ công thức gốc, nên chỉnh tay trong bảng thì mỗi nấc Shift đổi đúng một nấc như máy.
 // ——— Ảnh JPG thường: điện thoại và mạng xã hội đã lên màu sẵn ———
 const JG = { lo: .13, knee: .125, room: .10, up: .95, dn: .92, add: 12 };
@@ -212,8 +225,8 @@ function jpgWorn(P) {
     if (i % P.w) { dl += Math.abs(o[0] - z[0]); dc += Math.hypot(o[1] - z[1], o[2] - z[2]); m++; } z = o; if (o[0] <= .2 || o[0] >= .97) continue;
     const y = .2126 * r + .7152 * g + .0722 * b; F.push(Math.max((hi - y) / Math.max(.001, 1 - y), (y - lo) / Math.max(.001, y)));
   }
-  if (F.length < 100) return 0; F.sort((a, b) => a - b); const q = t => Math.log(F[F.length * t | 0] + .05), N = P.n;
-  return .2981 - .0367 * q(.95) + .6078 * q(.99) + .3803 * Math.sqrt(dry / N) + .2629 * (Math.log(dc / m + .002) - Math.log(dl / m + .004)) + .7735 * Math.sqrt(Math.max(0, L2 / N - L * L / N / N));
+  if (F.length < 16 || !m) return 0; F.sort((a, b) => a - b); const q = t => Math.log(F[F.length * t | 0] + .05), N = P.n;
+  return clamp((F.length - 16) / 84) * (.2981 - .0367 * q(.95) + .6078 * q(.99) + .3803 * Math.sqrt(dry / N) + .2629 * (Math.log(dc / m + .002) - Math.log(dl / m + .004)) + .7735 * Math.sqrt(Math.max(0, L2 / N - L * L / N / N)));
 }
 /// Ảnh sau khi gỡ phần đậm quá tay: chia bớt độ đậm đoán được, rồi nén dần vùng quá rực.
 function jpgPlain(P) {
@@ -228,14 +241,24 @@ function jpgPlain(P) {
 /// Đích là chính màu đang chọn áp lên ảnh đã gỡ; ra đậm hơn đích thì bớt Vibrance rồi Saturation, nhạt hơn nhiều thì thêm một chút.
 function jpgHold(P, look, f) {
   if (look.mono > .5 || look.saturation <= -90) return f;
-  const T = P.nen ??= jpgPlain(P), c = full(f), S = look.saturation, M = () => chromaQ(smartRender(P, add(look, c)))(.95), want = chromaQ(smartRender(T, add(look, { ...f, vibrance: 0, saturation: 0 })))(.95) + .002; let v = M() + .002;
+  const T = P.nen ??= jpgPlain(P), c = full(f), S = look.saturation, M = () => chromaQ(smartRender(P, add(look, c)))(.95), want = chromaQ(smartRender(T, add(look, { ...f, vibrance: 0, saturation: 0 })))(.95) + .002; if (want < .008 || (P.bw ??= chromaQ(P.src)(.95) < .004)) return f; let v = M() + .002;
   if (v > want * JG.up && c.vibrance > 0) { c.vibrance = 0; v = M() + .002; }
   for (let i = 0; i < 4 && v > want * JG.up; i++) { c.saturation = Math.max(-45, c.saturation + Math.min(-1, (want * JG.up * .99 / v - 1) * (100 + S + c.saturation))); v = M() + .002; }
   for (let i = 0; i < 3 && v < want * JG.dn && c.saturation < JG.add; i++) { c.saturation = Math.min(JG.add, c.saturation + Math.max(1, (want * JG.dn / v - 1) * (100 + S + c.saturation))); v = M() + .002; }
   return c;
 }
 function smartFix(P, look, rx, org) {
-  const same = look.gain && Math.abs(look.gain[0]) + Math.abs(look.gain[1]) < .004, g = org && !same && castFix(P, org, neutral()), f = smartFix0(P, g ? add(look, { ...neutral(), gain: g }) : look, rx); if (g) f.gain = g; return P.cam || rx ? f : jpgHold(P, look, f);
+  const as = rx && rx.as && P.cam && !P.jpg, g = org && !as && !(look.mono > .5) && castFix(P, org, neutral()), lk = g ? add(look, { ...neutral(), gain: g }) : look; let f;
+  if (rx && org && !as && rx.look !== RAWL.i) {      // chỉnh tay trong bảng: phần bù theo ảnh giữ y như lúc chưa chạm, chỉ canh thêm khi nấc vừa đổi làm ảnh cháy hoặc bết hơn
+    const k = JSON.stringify(org); if (P.goc?.k !== k) { const b = smartFix(P, org, null, org), q = smartRender(P, add(org, b)); P.goc = { k, f: b, clip: measure(q).clip, den: denOf(q) }; }
+    f = full(P.goc.f); delete f.gain; if (!P.cam && org.mono > .5 && !(look.mono > .5)) f = jpgHold(P, lk, f); if (!rx.ev) f = guardFix(P, lk, f, P.goc.clip + .05, P.goc.den - 1.95); if (g) f.gain = g; return f;
+  }
+  f = smartFix0(P, lk, rx); if (g) f.gain = g; return P.cam || rx ? f : jpgHold(P, look, f);
+}
+/// Chỉ canh cho khỏi cháy và khỏi bết đen. `clip`, `den`: mức đã có sẵn trước khi đổi, không gỡ quá mức đó.
+function guardFix(P, look, f, clip = 0, den = 0) {
+  const room = Math.max(Math.max(P.base.clip, .3) + .8, clip); for (let k = 0; k < 8 && measure(smartRender(P, add(look, f))).clip > room; k++) { if (f.whites > -30) f.whites -= 8; else f.highlights -= 8; }
+  return keepBlack(P, look, f, room, den);
 }
 /// Ảnh tối mà có mặt người: nâng vừa đủ để thấy da, đo trên nửa sáng của mảng da. Ảnh đêm không người, da đã đủ sáng, ngược sáng nền chói thì để yên.
 function faceLift(P, look, f) {
@@ -244,16 +267,15 @@ function faceLift(P, look, f) {
   const l0 = L(), e = f.exposure; if (l0 >= .64) return; const want = l0 + (.64 - l0) * .75 * d; let a = 0, b = 1.3; for (let i = 0; i < 6; i++) { const m = (a + b) / 2; f.exposure = e + m; if (L() < want) a = m; else b = m; } f.exposure = e + a;
 }
 function smartFix0(P, look, rx) {
-  if (rx && rx.ev) return neutral();          // người dùng tự chọn Push/Pull: để y như đã chọn
   const f = neutral(), M = x => measure(smartRender(P, add(look, x))); P.base ??= measure(P.src);
-  const src = P.base; [f.temp, f.tint] = wbOf(P);
+  const src = P.base; [f.temp, f.tint] = wbOf(P); if (rx && rx.ev) return f;          // người dùng tự chọn Push/Pull: để y như đã chọn
   let o = M(f); const mid = o.q[5];
   if (!P.cam && !rx && mid < JG.lo) {      // JPG thường giữ độ sáng của ảnh; tối hẳn mới nâng, càng tối nâng càng nhiều nhưng vẫn nhẹ tay
     const w = clamp(Math.min(Math.log2(.36 / Math.max(.03, mid)) * .75, Math.max(.1, Math.log2(.95 / Math.max(.05, o.q[9])) * 2.2 + .15)), 0, 1.2) * Math.min(1, (JG.lo - mid) / .06);
     f.exposure = Math.min(w * .5, .5, Math.max(0, Math.log2(.86 / Math.max(.05, o.q[9])) * 2.2)); f.shadows += Math.min(24, (w - f.exposure) * 30);
   }
-  if (P.cam ? rx || P.shot && P.shot.wb || mid >= .13 && mid <= .80 : !rx) {      // RAW Fuji chụp đúng sáng: chỉ áp giả lập như trong máy, không thêm bước nào
-    if (!rx) faceLift(P, look, f); const room = Math.max(src.clip, .3) + .8; for (let k = 0; k < 8 && M(f).clip > room; k++) { if (f.whites > -30) f.whites -= 8; else f.highlights -= 8; } return keepBlack(P, look, f, room);
+  if (!P.cam || rx || P.shot && P.shot.wb || mid >= .13 && mid <= .80) {      // RAW Fuji chụp đúng sáng và JPG: chỉ áp giả lập như trong máy, không thêm bước nào
+    if (!rx) faceLift(P, look, f); return guardFix(P, look, f);
   }
   if (mid < .30) f.exposure = clamp(Math.min(Math.log2(.36 / Math.max(.03, mid)) * .75, Math.max(.1, Math.log2(.95 / Math.max(.05, o.q[9])) * 2.2 + .15)), 0, 1.2);
   if (P.cam && f.exposure > 0) { const w = f.exposure * Math.min(1, (.13 - mid) / .06); f.exposure = Math.min(w * .5, .5, Math.max(0, Math.log2(.86 / Math.max(.05, o.q[9])) * 2.2)); f.shadows += Math.min(24, (w - f.exposure) * 30); }   // chụp thiếu sáng nhiều: cứu vừa phải

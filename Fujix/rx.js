@@ -79,6 +79,7 @@ function rxShot(v, o) {
 const RAWL = { i: "fuji-raw", n: "RAW Conversion", e: "RAW Conversion", k: "fuji", f: "Provia", g: "", l: "Provia · DR100 · Highlight 0 · Shadow 0 · Color 0 · Clarity 0 · WB As Shot R0 B0 · Grain Off · CCE Off · FX Blue Off", a: { contrast: 5 } };
 /// Công thức đang chỉnh trong bảng, chỉ có hiệu lực với đúng màu đang chọn.
 const rxOf = (l, s = st) => s && s.rx && s.rx.look === l.i ? s.rx : null;
+const rxBare = x => { if (!x) return null; const y = JSON.parse(JSON.stringify(x)); delete y.as; return y; };
 const fkey = s => s.look + (s.rx && s.rx.look === s.look ? JSON.stringify(s.rx) : "");
 
 // ——— Bảng ———
@@ -91,7 +92,7 @@ function rxPanel(b) {
   const rxKeep = () => { const a = b.querySelector(".rl"), c = b.querySelector(".rv"), s = [a?.scrollTop, c?.scrollTop]; panel(); const d = $("#body"); if (d.querySelector(".rl")) d.querySelector(".rl").scrollTop = s[0]; if (d.querySelector(".rv")) d.querySelector(".rv").scrollTop = s[1]; };
   const val = { ev: rxEv(x.ev || 0), dr: x.dr, sim: x.sim, grain: x.grain, cce: x.cce, fx: x.fx, wb: x.wb, ws: `R${rxN(x.r)} B${rxN(x.b)}`, tone: `H${rxN(x.hl)} S${rxN(x.sh)}`, col: rxN(x.col), cl: rxN(x.cl) };
   const box = el("div", "rx"), hd = el("div", "rh", "<b>RAW CONVERSION</b>"), bt = (i, n, f, off) => { const q = el("button", "ic", ic(i)); q.setAttribute("aria-label", L(n)); q.onclick = f; q.disabled = !!off; hd.append(q); };
-  if (P.shot?.set) bt("shot", "Lúc chụp", () => set({ ...P.shot.set, ev: 0 })); bt("reset", "Về công thức gốc", () => { delete st.rx; if (st.look === RAWL.i) st.look = ""; ensureFix(); draw(); commit(); rxKeep(); }, !(l && rxOf(l))); bt("ok", "Xong", () => { rxOpen = false; panel(); });
+  if (P.shot?.set) bt("shot", "Lúc chụp", () => set({ ...P.shot.set, ev: 0, as: 1 })); bt("reset", "Về công thức gốc", () => { delete st.rx; if (st.look === RAWL.i) st.look = ""; ensureFix(); draw(); commit(); rxKeep(); }, !(l && rxOf(l))); bt("ok", "Xong", () => { rxOpen = false; panel(); });
   const rl = el("div", "rl"), rv = el("div", "rv"); for (const [k, n] of RXR) { const q = el("button", k === rxRow ? "on" : "", `<span>${n}</span><em></em>`); q.lastChild.textContent = val[k]; q.onclick = () => { rxRow = k; const t = rl.scrollTop; panel(); $("#body .rl").scrollTop = t; }; rl.append(q); }
   const list = (vs, cur, f, off = () => false) => { for (const v of vs) { const q = el("button", v === cur ? "on" : ""); q.textContent = v; q.disabled = off(v); q.onclick = () => f(v); rv.append(q); } };
   const nums = (a, z, s, cur, f, show = rxN) => { const vs = []; for (let v = z; v >= a - 1e-6; v -= s) vs.push(Math.round(v * 1e4) / 1e4 || 0); list(vs.map(show), show(cur), t => f(vs[vs.map(show).indexOf(t)])); };
