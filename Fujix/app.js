@@ -80,7 +80,7 @@ async function openFile(file, saved, rawd, own) {
     URL.revokeObjectURL(url); im.src = "";
     exif = await readExif(b); fname = (file.name || "photo").replace(/\.[^.]+$/, "");
     const q = 130 / Math.max(S.width, S.height), s = canvas(Math.max(1, Math.round(S.width * q)), Math.max(1, Math.round(S.height * q))), sx = s.getContext("2d", { willReadFrequently: true }); sx.imageSmoothingQuality = "high"; sx.drawImage(S, 0, 0, s.width, s.height);
-    P = smartPrep(sx.getImageData(0, 0, s.width, s.height).data, s.width, s.height); fixes = {}; if (raw || saved && rawd) { const p = P; p.cam = true; p.shot = await rafShot(b); p.shot.wb = raw ? await rafGains(file) : rawd.wb || null; }
+    P = smartPrep(sx.getImageData(0, 0, s.width, s.height).data, s.width, s.height); fixes = {}; const p = P; if (raw || saved && rawd) { p.cam = true; p.shot = await rafShot(b); p.shot.wb = raw ? await rafGains(file) : rawd.wb || null; } else await jpgPrep(p, b);
     const m = Math.min(S.width, S.height); thumbBase = canvas(TH, TH); const tx = thumbBase.getContext("2d"); tx.imageSmoothingQuality = "high"; tx.drawImage(S, (S.width - m) / 2, (S.height - m) / 2, m, m, 0, 0, TH, TH);
     st = saved || fresh(); if (st.look && !byId[st.look]) st.look = ""; hist = JSON.stringify(st) === JSON.stringify(fresh()) ? [copy(st)] : [fresh(), copy(st)]; hi = hist.length - 1; zoom = { s: 1, x: 0, y: 0 }; gen++; patches = []; drawn = 0; gchatReset();
     $("#empty").hidden = true; $("#view").hidden = $("#panel").hidden = false; $("#toast").classList.remove("on");

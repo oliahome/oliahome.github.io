@@ -41,7 +41,7 @@ function finn(b) {
   const way = sel.split(":")[0], grid = gridOn || isWide() && innerHeight >= 480, cs = chipsOf(way), cur = byId[st.look]; if (cs[0] && !cs.some(c => c[0] === sel)) sel = cs[0][0];
   const f = el("div", "fr"), to = s => { sel = s; store.set("sel", s); panel(); };
   f.append(seg(WAYS.map(([k, n]) => k === "fav" ? ["", "heart"] : [n]), WAYS.findIndex(w => w[0] === way), k => { const w = WAYS[k][0]; to(w === "fav" ? w : w === "set" && cur && cls(cur)[1] >= 0 ? "set:" + cls(cur)[1] : w + ":0"); }));
-  if (P.cam) { const q = el("button", "ib rw", "RAW"); q.setAttribute("aria-label", "RAW Conversion"); q.onclick = () => { rxOpen = true; panel(); }; f.append(q); }
+  if (P.cam && !P.jpg) { const q = el("button", "ib rw", "RAW"); q.setAttribute("aria-label", "RAW Conversion"); q.onclick = () => { rxOpen = true; panel(); }; f.append(q); }
   f.append(ibtn("grid", "Xem mọi màu", () => { gridOn = !gridOn; panel(); }, gridOn), ibtn("list", "Bật tắt bộ lọc", pickSets)); b.append(f);
   if (cs.length) { const r = el("div", "row"); for (const [k, n, c] of cs) { const q = el("button", "chip" + (k === sel ? " on" : "")); q.textContent = n; q.append(el("i", "", c)); q.onclick = () => to(k); r.append(q); } b.append(r); setTimeout(() => r.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "center" })); }
   const ls = looksOf(sel); if (cur && cur !== RAWL && !ls.includes(cur)) ls.unshift(cur);
@@ -185,7 +185,7 @@ function navDraw() { for (const q of $("#nav").children) { const k = q.className
 // ——— Bảng, cỡ khung ———
 panel = function (keep) {
   if (!S) return; if (wbOn && (tab !== "lr" || lrp || curveOn)) { wbOn = true; return wbSet(false); } const b = $("#body"), at = strip && [strip.scrollLeft, strip.scrollTop], y = b.scrollTop; b.innerHTML = ""; b.className = curveOn ? "t-curve" : "t-" + tab;
-  if (curveOn) curveBar(b); else if (tab === "finn" && rxOpen && P.cam) rxPanel(b); else ({ finn, lr, crop: cropP, erase: eraseP })[tab](b);
+  if (curveOn) curveBar(b); else if (tab === "finn" && rxOpen && P.cam && !P.jpg) rxPanel(b); else ({ finn, lr, crop: cropP, erase: eraseP })[tab](b);
   fit(); btns(); if (keep) { b.scrollTop = y; if (at && strip.isConnected) [strip.scrollLeft, strip.scrollTop] = at; } else if (strip?.isConnected) strip.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "center" });
 };
 function lay() {

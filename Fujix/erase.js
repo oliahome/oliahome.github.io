@@ -1018,6 +1018,8 @@ function xPlan(src, it, all = [], only) {
   const map = { v: 2, kind: best.kind, x0: b.x0 / SW, y0: b.y0 / SH, x1: b.x1 / SW, y1: b.y1 / SH, w, h, bx: u1, by: v1, bw, bh, lab, corr, st: st.flatMap(s => [s[0] / SW, s[1] / SH]), tile: best.tile || null };
   return { map, lines: res.lines, score: Math.round(best.s.total), parts: best.s, tried: res.tried, shade: res.shade, F };
 }
+/// Cộng phần bù sáng vào một điểm chép. Gần đen, gần trắng thì uốn cong dần: cộng thẳng sẽ chạm 0 hoặc 255, thành cụm đen tuyền hay trắng bệt giữa mảng tối, mảng sáng.
+const xAdd = (s, c) => { const t = s + c; return c < 0 ? t >= 16 ? t : Math.min(s, 16 * Math.exp(t / 16 - 1)) : t <= 239 ? t : Math.max(s, 255 - 16 * Math.exp((239 - t) / 16)); };
 const xWrap = (v, n) => { v %= 2 * n; return v < n ? v : 2 * n - 1 - v; };
 /// Dựng mảnh vá từ công thức ở đúng cỡ của src: chép điểm ảnh gốc theo bước dời, cộng phần bù sáng; ngoài vùng vá giữ nguyên từng điểm. Trả {x, y, w, h, data}.
 function xRender(src, m, F0) {
@@ -1032,9 +1034,9 @@ function xRender(src, m, F0) {
       const lx = Math.max(0, ux - rad), rx = Math.min(rw - 1, ux + rad), ty = Math.max(0, vy - rad), by = Math.min(rh - 1, vy + rad);
       const q0 = (ty * rw + lx) * 4, q1 = (ty * rw + rx) * 4, q2 = (by * rw + lx) * 4, q3 = (by * rw + rx) * 4;
       const m0 = (F[q0] + F[q1] + F[q2] + F[q3] + F[q]) * .2, m1 = (F[q0 + 1] + F[q1 + 1] + F[q2 + 1] + F[q3 + 1] + F[q + 1]) * .2, m2 = (F[q0 + 2] + F[q1 + 2] + F[q2 + 2] + F[q3 + 2] + F[q + 2]) * .2;
-      v[0] += clamp(cr + F[q] - m0, 0, 255) * wt; v[1] += clamp(cg + F[q + 1] - m1, 0, 255) * wt; v[2] += clamp(cb + F[q + 2] - m2, 0, 255) * wt; return;
+      v[0] += xAdd(clamp(cr, 0, 255), F[q] - m0) * wt; v[1] += xAdd(clamp(cg, 0, 255), F[q + 1] - m1) * wt; v[2] += xAdd(clamp(cb, 0, 255), F[q + 2] - m2) * wt; return;
     }
-    v[0] += clamp(F[q] + cr, 0, 255) * wt; v[1] += clamp(F[q + 1] + cg, 0, 255) * wt; v[2] += clamp(F[q + 2] + cb, 0, 255) * wt;
+    v[0] += xAdd(F[q], cr) * wt; v[1] += xAdd(F[q + 1], cg) * wt; v[2] += xAdd(F[q + 2], cb) * wt;
   };
   const Lb = (u, t) => u < 0 || t < 0 || u >= bw || t >= bh ? 0 : lab[t * bw + u], sharp = Math.max(1, sx / 2.2), soft = sx < 1.6, ws = new Float32Array(K), cc = new Float32Array(K * 3);
   for (let t = -1; t <= bh; t++) {

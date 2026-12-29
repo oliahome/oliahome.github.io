@@ -374,7 +374,7 @@ const LEARN = {
   },
   /// Số đo và thẻ của ảnh đang mở (tính một lần cho mỗi ảnh).
   img() {
-    if (!P.lf) { let sk; try { sk = lskin(fresh()); } catch { } let sc = ""; try { sc = lscene()[0]; } catch { } const m = lfeat(P.src, P.w, P.h, sk); P.lf = { m, t: ltags(m, !!P.shot?.wb, sc) }; }
+    if (!P.lf) { let sk; try { sk = lskin(fresh()); } catch { } let sc = ""; try { sc = lscene()[0]; } catch { } const m = lfeat(P.src, P.w, P.h, sk); P.lf = { m, t: ltags(m, !!(P.cam && P.shot?.wb && !P.jpg), sc) }; }
     return P.lf;
   },
   now(s) { let sk; try { sk = lskin(s); } catch { } return lfeat(smartRender(P, gfinal(s)), P.w, P.h, sk); },
