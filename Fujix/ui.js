@@ -113,8 +113,9 @@ function curveBar(b) {
 }
 // ——— Cắt, xoá vật ———
 function cropP(b) {
-  const set = (f, n) => { f(); Object.assign(st.c, { x: 0, y: 0 }); stepName = "Cắt, xoay"; crop(); panel(true); }, s = slider("Cân thẳng", () => st.c.ang, v => { st.c.ang = v; rebase(); }, -15, 15, .1), r = el("div", "row"); b.append(s, r);
-  r.append(ibtn("rot", "Xoay 90°", () => set(() => { st.c.rot = (st.c.rot + 1) % 4; if (st.c.r) st.c.r = 1 / st.c.r; })), ibtn("ori", "Khung dọc hay ngang", () => set(() => { const z = geo(); st.c.r = z.h / z.w; })), ibtn("flip", "Lật ngang", () => set(() => { st.c.flip ^= 1; }), st.c.flip));
+  if (thOn && thGen === gen) return thPanel(b);
+  const set = (f, n) => { f(); Object.assign(st.c, { x: 0, y: 0 }); stepName = "Cắt, xoay"; crop(); panel(true); }, s = slider("Cân thẳng", () => st.c.ang, v => { st.c.ang = v; rebase(); }, -thXoay(), thXoay(), .1), r = el("div", "row"); b.append(s, r);
+  r.append(ibtn("persp", "Kẻ đường chỉnh thẳng", () => thSet(true), !!st.c.g?.length), ibtn("rot", "Xoay 90°", () => set(() => { st.c.rot = (st.c.rot + 1) % 4; if (st.c.r) st.c.r = 1 / st.c.r; })), ibtn("ori", "Khung dọc hay ngang", () => set(() => { const z = geo(); st.c.r = z.h / z.w; })), ibtn("flip", "Lật ngang", () => set(() => { st.c.flip ^= 1; st.c.ang = -st.c.ang || 0; }), st.c.flip));
   for (const [v, n] of RATIO) { const q = el("button", "chip" + (Math.abs(st.c.r - v) < 1e-6 ? " on" : ""), L(n)); q.onclick = () => set(() => { st.c.r = v; }); r.append(q); }
   const q = el("button", "chip", L("Đặt lại")); q.onclick = () => set(() => { st.c = fresh().c; }); r.append(q); cgRow(b);
 }
@@ -152,14 +153,14 @@ function eraseP(b) {
 }
 /// Điểm trên ảnh nguồn → điểm trên khung xem (ngược của toSrc)
 function toView(u, v) {
-  const g = geo(), c = st.c, t = c.rot * Math.PI / 2, a = c.ang * Math.PI / 180; let X = (u - .5) * S.width, Y = (v - .5) * S.height; [X, Y] = [X * Math.cos(t) - Y * Math.sin(t), X * Math.sin(t) + Y * Math.cos(t)]; if (c.flip) X = -X; X -= c.x * g.sx; Y -= c.y * g.sy;
+  const g = geo(), c = st.c, t = c.rot * Math.PI / 2, a = c.ang * Math.PI / 180; let X = (u - .5) * S.width, Y = (v - .5) * S.height; if (c.p) [X, Y] = thP(thH(c), X, Y); [X, Y] = [X * Math.cos(t) - Y * Math.sin(t), X * Math.sin(t) + Y * Math.cos(t)]; if (c.flip) X = -X; X -= g.cx; Y -= g.cy;
   return [box.x + (X * Math.cos(a) - Y * Math.sin(a) + g.w / 2) / g.w * box.w, box.y + (X * Math.sin(a) + Y * Math.cos(a) + g.h / 2) / g.h * box.h];
 }
 const fitJ = fit; fit = function (...a) { const r = fitJ.apply(this, a); if (junk.length) { if (junkOn()) junkDraw(); else pt.hidden = true; } return r; };
 /// Điểm trên khung xem → điểm trên ảnh nguồn (ngược với paint: cắt, xoay, lật)
 function toSrc(x, y) {
-  const g = geo(), c = st.c, a = -c.ang * Math.PI / 180, X = (x - box.x) / box.w * g.w - g.w / 2, Y = (y - box.y) / box.h * g.h - g.h / 2; let u = X * Math.cos(a) - Y * Math.sin(a) + c.x * g.sx, v = X * Math.sin(a) + Y * Math.cos(a) + c.y * g.sy; if (c.flip) u = -u;
-  const t = -c.rot * Math.PI / 2; return [clamp((u * Math.cos(t) - v * Math.sin(t)) / S.width + .5), clamp((u * Math.sin(t) + v * Math.cos(t)) / S.height + .5)];
+  const g = geo(), c = st.c, a = -c.ang * Math.PI / 180, X = (x - box.x) / box.w * g.w - g.w / 2, Y = (y - box.y) / box.h * g.h - g.h / 2; let u = X * Math.cos(a) - Y * Math.sin(a) + g.cx, v = X * Math.sin(a) + Y * Math.cos(a) + g.cy; if (c.flip) u = -u;
+  const t = -c.rot * Math.PI / 2; let x1 = u * Math.cos(t) - v * Math.sin(t), y1 = u * Math.sin(t) + v * Math.cos(t); if (c.p) { thH(c); [x1, y1] = thP(thHc.i, x1, y1); } return [clamp(x1 / S.width + .5), clamp(y1 / S.height + .5)];
 }
 let ink = null; const pt = $("#pt");
 function inkTo(x, y) {
@@ -185,7 +186,7 @@ function stepOf(i) {
 }
 function histDraw() {
   const h = $("#hist"), off = !S || !histOn && !isPad() || curveOn || innerHeight < 480 || document.body.classList.contains("kb"); if (h.hidden !== off) { h.hidden = off; fit(); } if (off || teGen !== gen || !te?.src) return; h.innerHTML = ""; let cur;      // ảnh mới chưa nạp xong thì chưa vẽ ô nhỏ
-  hist.forEach((s, i) => { let m = HM.get(s); if (!m) HM.set(s, m = {}); if (!m.c || m.g !== gen) { m.g = gen; m.c = canvas(138, 138); te.render(gfinal(s), { n: 17, dr: drAmtOf(s) }); m.c.getContext("2d").drawImage(te.cv, 0, 0, 138, 138); } const e = el("button", i === hi ? "on" : i > hi ? "nx" : ""), n = el("span"); n.textContent = stepOf(i); e.append(m.c, n); e.onclick = () => go(i - hi); h.append(e); if (i === hi) cur = e; });
+  hist.forEach((s, i) => { let m = HM.get(s); if (!m) HM.set(s, m = {}); if (!m.c || m.g !== gen) { m.g = gen; m.c = canvas(138, 138); const q = thMini(s.c); if (q) te.source(q); te.render(gfinal(s), { n: 17, dr: drAmtOf(s) }); m.c.getContext("2d").drawImage(te.cv, 0, 0, 138, 138); if (q) te.source(thumbBase); } const e = el("button", i === hi ? "on" : i > hi ? "nx" : ""), n = el("span"); n.textContent = stepOf(i); e.append(m.c, n); e.onclick = () => go(i - hi); h.append(e); if (i === hi) cur = e; });
   if (cur) h.scrollLeft = cur.offsetLeft - h.clientWidth / 2 + 26;
 }
 // ——— Thanh dưới ———
@@ -208,12 +209,12 @@ function lay() {
   const h = Math.round(Math.max(110, Math.min((a.clientWidth - 8) * (pv ? pv.height / pv.width : .67), H - min))); stage.style.flex = "none"; stage.style.height = h + "px";
 }
 const fit0 = fit; fit = function () {
-  lay(); fit0(); const x = Math.max(0, box.x), v = stage.style; v.setProperty("--bx", x + "px"); v.setProperty("--by", Math.max(0, box.y) + "px"); v.setProperty("--bl", Math.max(0, Math.min(x, ((box.W || 0) - 236) / 2)) + "px"); v.setProperty("--bb", Math.max(0, (box.H || 0) - box.y - box.h) + "px"); Object.assign(bnV.style, { left: box.x + "px", top: box.y + "px", width: box.w + "px", height: box.h + "px" }); curveDraw(); cgDraw(); if (typeof ptsOverlay === "function") ptsOverlay();
+  lay(); fit0(); const x = Math.max(0, box.x), v = stage.style; v.setProperty("--bx", x + "px"); v.setProperty("--by", Math.max(0, box.y) + "px"); v.setProperty("--bl", Math.max(0, Math.min(x, ((box.W || 0) - 236) / 2)) + "px"); v.setProperty("--bb", Math.max(0, (box.H || 0) - box.y - box.h) + "px"); Object.assign(bnV.style, { left: box.x + "px", top: box.y + "px", width: box.w + "px", height: box.h + "px" }); curveDraw(); cgDraw(); if (typeof ptsOverlay === "function") ptsOverlay(); thOverlay();
   const b = $("#body"), used = q => { let n = 0; for (const c of b.children) if (c !== q) n += c.offsetHeight + 3; return b.clientHeight - n - 5; };
   if (strip?.isConnected && !strip.classList.contains("g")) { b.style.removeProperty("--bh"); const f = used(strip) - 29, n = b.querySelectorAll(".br").length; strip.style.setProperty("--cs", Math.floor(clamp(f, 54, 160)) + "px"); if (f > 160 && n) b.style.setProperty("--bh", Math.floor(Math.min(46, 33 + (f - 160) / n)) + "px"); }
   const w = b.querySelector(".ls"); if (w) w.style.setProperty("--rh", clamp((used(w) - 2) / w.children.length, 23.5, 46) + "px");
 };
-const over0 = overlay; overlay = function () { over0(); body("held", hold); body("cvon", curveOn); body("cmpon", cmp); curveDraw(); cgDraw(); if (typeof ptsOverlay === "function") ptsOverlay(); };
+const over0 = overlay; overlay = function () { over0(); body("held", hold); body("cvon", curveOn); body("cmpon", cmp); curveDraw(); cgDraw(); if (typeof ptsOverlay === "function") ptsOverlay(); thOverlay(); };
 addEventListener("resize", () => { histSoon(); fit(); }); matchMedia("(orientation:landscape) and (min-width:560px)").addEventListener("change", () => { if (S) panel(true); });
 // ——— Màn mở ảnh, toàn màn hình, hộp nhỏ ———
 function home(o) { homeGen = o ? gen : -1; body("home", o); $("#empty").hidden = !o; const c = $("#hc"); c.hidden = !o || !S; if (o && S) { const v = $("#view"), k = 480 / Math.max(v.width, v.height); c.width = v.width * k; c.height = v.height * k; c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); } fit(); }

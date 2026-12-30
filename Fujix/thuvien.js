@@ -57,7 +57,7 @@ const TV = (() => {
     if ((s.er || 0) > 0) return true;
     if (typeof fresh === "function") return JSON.stringify(s) !== JSON.stringify(fresh());
     if (s.look) return true;
-    if (s.c && (s.c.r || s.c.rot || s.c.flip || s.c.ang || s.c.x || s.c.y)) return true;
+    if (s.c && (s.c.r || s.c.rot || s.c.flip || s.c.ang || s.c.p || s.c.x || s.c.y)) return true;
     if (s.u) {
       for (const k in s.u) {
         const v = s.u[k];

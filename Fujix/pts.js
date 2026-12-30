@@ -1250,7 +1250,7 @@
         const goc = mk.g && typeof mk.g === "object" && mk.g.z === lyDau(mk) ? mk.g : mk;      // chưa sửa gì từ lúc cắt: lấy bản gốc, không lấy bản đã quy theo khung cắt
         for (const k of ["x0", "y0", "x1", "y1"]) if (Number.isFinite(goc[k])) base.mask[k] = clamp(goc[k], -9, 10);
         for (const k of ["lo", "hi"]) if (Number.isFinite(mk[k])) base.mask[k] = clamp(mk[k], 0, 1);
-        if (Array.isArray(goc.k) && goc.k.length === 7 && goc.k.every(Number.isFinite)) base.mask.k = goc.k.slice();
+        if (Array.isArray(goc.k) && (goc.k.length === 7 || goc.k.length === 11) && goc.k.every(Number.isFinite)) base.mask.k = goc.k.slice();
         if (Number.isFinite(goc.r)) base.mask.r = clamp(goc.r, 0.002, 20);
         base.mask.bitmap = typeof goc.bitmap === "string" ? goc.bitmap : typeof mk.bitmap === "string" ? mk.bitmap : typeof mk.bmp === "string" ? mk.bmp : null;
       }

@@ -122,7 +122,7 @@ function cgPath(k, w, h, f = 0) {
 /// Khung dọc thì đổi hai trục, rồi lật ngang, lật dọc.
 const cgMap = (w, h, f) => ([x, y]) => { if (h > w) [x, y] = [y, x]; if (f & 1) x = 1 - x; if (f & 2) y = 1 - y; return [x * w, y * h]; };
 function cgDraw() {
-  const on = !!S && tab === "crop" && !hold && !cmp && !curveOn && homeGen < 0 && !gopen, k = dragging ? "fine" : cgK; cgS.toggleAttribute("hidden", !on || k === "off"); if (!on || k === "off") return; const w = box.w, h = box.h, p = cgPath(k, w, h, cgF); Object.assign(cgS.style, { left: box.x + "px", top: box.y + "px", width: w + "px", height: h + "px" });
+  const on = !!S && tab === "crop" && !thOn && !hold && !cmp && !curveOn && homeGen < 0 && !gopen, k = dragging ? "fine" : cgK; cgS.toggleAttribute("hidden", !on || k === "off"); if (!on || k === "off") return; const w = box.w, h = box.h, p = cgPath(k, w, h, cgF); Object.assign(cgS.style, { left: box.x + "px", top: box.y + "px", width: w + "px", height: h + "px" });
   let o = `<path d="${p}" stroke="#0006" stroke-width="2.400"/><path d="${p}" stroke="#fffd" stroke-width="${k === "fine" ? .6 : 1}"/>`; if (k === "spiral") { const [x, y] = cgMap(w, h, cgF)([.7236, .7236]), r = Math.max(7, Math.min(w, h) * .035); o += `<circle cx="${x}" cy="${y}" r="${r}" stroke="#0006" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r}" stroke="#f5e3bb" stroke-width="1.600"/>`; } cgS.innerHTML = o;
 }
 function cgRow(b) {

@@ -18,7 +18,7 @@ vec3 cube(sampler3D t, vec3 c, float n){ return texture(t, clamp(c,0.,1.)*(n-1.)
 out vec2 uv; void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); uv=p; gl_Position=vec4(p*2.-1.,0,1); }`)); g.attachShader(p, sh(g.FRAGMENT_SHADER, H + b)); g.linkProgram(p);
       if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(n + ": " + g.getProgramInfoLog(p)); this.prog[n] = { p, u: {} };
     };
-    P("a", `uniform sampler2D t,DM; uniform sampler3D L; uniform float n,drAmt,drMax; uniform mat3 drMat; void main(){ vec3 j=texture(t,uv).rgb; if(drAmt>0.){ vec2 q=(drMat*vec3(uv,1.)).xy; vec4 m=texture(DM,clamp(q,0.,1.)); vec3 E=m.rgb*m.rgb*drMax; vec3 w=smoothstep(vec3(.88),vec3(.98),j), x=mix(dec(j),max(dec(j),E),w); x*=exp2(-m.a*4.*drAmt); vec3 sh=max(x-.9,0.); x=min(x,.9)+.1*(sh*10.)/(1.+sh*10.); j=enc(max(mix(dec(j),x,min(1.,drAmt*5.)),0.)); } o=vec4(dec(cube(L,j,n)),1); }`);
+    P("a", `uniform sampler2D t,DM; uniform sampler3D L; uniform float n,drAmt,drMax; uniform mat3 drMat; void main(){ vec3 j=texture(t,uv).rgb; if(drAmt>0.){ vec3 qh=drMat*vec3(uv,1.); vec2 q=qh.xy/qh.z; vec4 m=texture(DM,clamp(q,0.,1.)); vec3 E=m.rgb*m.rgb*drMax; vec3 w=smoothstep(vec3(.88),vec3(.98),j), x=mix(dec(j),max(dec(j),E),w); x*=exp2(-m.a*4.*drAmt); vec3 sh=max(x-.9,0.); x=min(x,.9)+.1*(sh*10.)/(1.+sh*10.); j=enc(max(mix(dec(j),x,min(1.,drAmt*5.)),0.)); } o=vec4(dec(cube(L,j,n)),1); }`);
     P("b", `uniform sampler2D t; uniform sampler3D L; uniform float n; void main(){ o=vec4(dec(cube(L,enc(texture(t,uv).rgb),n)),1); }`);
     P("copy", `uniform sampler2D t; uniform float lod; void main(){ o=vec4(textureLod(t,uv,lod).rgb,1); }`);
     P("bright", `uniform sampler2D t; uniform float lod; void main(){ o=vec4(clamp(textureLod(t,uv,lod).rgb-.45,0.,1.),1); }`);
