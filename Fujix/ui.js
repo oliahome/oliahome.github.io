@@ -57,7 +57,7 @@ function bdiff(a, b) { const s = {}, h = []; for (const k of SCALARS) if (Math.a
 function bdone(n) { delete st.nu; if (st.bk && !Object.keys(st.bk).length) delete st.bk; if (st.u.kt) ktAgain(st); stepName = n; draw(); LEARN.skip(); commit(); panel(true); }
 function bpress([id, n, , ask]) {
   if (st.bk?.[id]) { bshift(st.u, st.bk[id], -1); if ("dr0" in st.bk[id]) st.dr = st.bk[id].dr0; delete st.bk[id]; return bdone(n); }
-  const r = lrun(ask, copy(st)), d = bdiff(st.u, r[0].u), drCh = r[0].dr !== st.dr; if (!d && !drCh) return toast(String(r[1])); const rec = d || { s: {}, h: [] }; if (drCh) { rec.dr0 = st.dr; st.dr = r[0].dr; } bshift(st.u, rec, 1); (st.bk ||= {})[id] = rec; bdone(n);
+  const r = lrun(ask, copy(st)), d = bdiff(st.u, r[0].u), drCh = !VD.on && r[0].dr !== st.dr; if (!d && !drCh) return toast(String(r[1])); const rec = d || { s: {}, h: [] }; if (drCh) { rec.dr0 = st.dr; st.dr = r[0].dr; } bshift(st.u, rec, 1); (st.bk ||= {})[id] = rec; bdone(n);
 }
 function blocks(b) {
   const bk = st.bk || {}, kt = st.u.kt || {}, any = st.bk || st.u.kt, N = isWide() ? 4 : 6, it = [[more ? "Gập lại" : "Tinh chỉnh", ic(more ? "up" : "tune"), 0, () => { more = !more; store.set("more", more); panel(true); }]];
@@ -79,7 +79,7 @@ const bar1 = (n, get, set, ...x) => slider(n, get, v => { set(v); delete st.nu; 
 function lr(b) {
   const u = st.u, any = r => r.some(x => Math.abs(u[x[0]]) > .004), f = el("div", "fr"), G = ["gs", "gm", "gh"];
   f.append(seg(LRP, lrp, k => { lrp = k; store.set("lrp", k); panel(); }, [any(ROWS[0]), u.hsl.some(h => h.some(Boolean)) || G.some(k => u[k][1]), any(ROWS[2]), any(ROWS[3])]), ibtn("curve", "Đường cong", () => { curveOn = true; panel(); }, !!(u.cv || u.cv3))); b.append(f);
-  const w = el("div", "ls"); b.append(w); if (lrp !== 1) { for (const r of ROWS[lrp]) { if (!lrp && r[0] === "highlights") w.append(drRow()); w.append(r[0] === "temp" || r[0] === "tint" ? wbRow(uRow(r), r[0]) : uRow(r)); } return; }
+  const w = el("div", "ls"); b.append(w); if (lrp !== 1) { for (const r of ROWS[lrp]) { if (!lrp && r[0] === "highlights" && !VD.on) w.append(drRow()); w.append(r[0] === "temp" || r[0] === "tint" ? wbRow(uRow(r), r[0]) : uRow(r)); } return; }
   const d = el("div", "dots"); HN.forEach((n, i) => { const x = el("button", i === band ? "on" : "", `<b style="background:${HC[i]}"></b>`); x.setAttribute("aria-label", L(n)); x.onclick = () => { band = i; panel(true); }; d.append(x); }); w.append(d);
   const c = HC[band], tr = [`linear-gradient(90deg,${HC[(band + 7) % 8]},${c},${HC[(band + 1) % 8]})`, `linear-gradient(90deg,#77777b,${c})`, `linear-gradient(90deg,#222,${c},#eee)`]; ["Sắc màu", "Độ đậm", "Độ sáng"].forEach((n, j) => w.append(bar1(n, () => st.u.hsl[band][j], v => { st.u.hsl[band][j] = v; }, -100, 100, 1, tr[j])));
   const z = G[zone]; w.append(gradeRow(), seg([["Vùng tối"], ["Trung tính"], ["Vùng sáng"]], zone, k => { zone = k; panel(true); }, G.map(k => u[k][1])));
@@ -185,7 +185,7 @@ function stepOf(i) {
   const h = b.u.hsl.findIndex((x, j) => x.some((v, q) => v !== a.u.hsl[j][q])); if (h >= 0) return L(HN[h]); if (JSON.stringify(a.u.cv) !== JSON.stringify(b.u.cv)) return L("Đường cong"); for (const k in KTS) if (a.u.kt?.[k]?.v !== b.u.kt?.[k]?.v) return L(KTS[k][0]); return fkey(a) !== fkey(b) ? "RAW" : L("Màu");
 }
 function histDraw() {
-  const h = $("#hist"), off = !S || !histOn && !isPad() || curveOn || innerHeight < 480 || document.body.classList.contains("kb"); if (h.hidden !== off) { h.hidden = off; fit(); } if (off || teGen !== gen || !te?.src) return; h.innerHTML = ""; let cur;      // ảnh mới chưa nạp xong thì chưa vẽ ô nhỏ
+  const h = $("#hist"), off = !S || VD.on || !histOn && !isPad() || curveOn || innerHeight < 480 || document.body.classList.contains("kb"); if (h.hidden !== off) { h.hidden = off; fit(); } if (off || teGen !== gen || !te?.src) return; h.innerHTML = ""; let cur;      // ảnh mới chưa nạp xong thì chưa vẽ ô nhỏ
   hist.forEach((s, i) => { let m = HM.get(s); if (!m) HM.set(s, m = {}); if (!m.c || m.g !== gen) { m.g = gen; m.c = canvas(138, 138); const q = thMini(s.c); if (q) te.source(q); te.render(gfinal(s), { n: 17, dr: drAmtOf(s) }); m.c.getContext("2d").drawImage(te.cv, 0, 0, 138, 138); if (q) te.source(thumbBase); } const e = el("button", i === hi ? "on" : i > hi ? "nx" : ""), n = el("span"); n.textContent = stepOf(i); e.append(m.c, n); e.onclick = () => go(i - hi); h.append(e); if (i === hi) cur = e; });
   if (cur) h.scrollLeft = cur.offsetLeft - h.clientWidth / 2 + 26;
 }
@@ -200,13 +200,13 @@ function navDraw() { for (const q of $("#nav").children) { const k = q.className
 // ——— Bảng, cỡ khung ———
 panel = function (keep) {
   if (!S) return; if (wbOn && (tab !== "lr" || lrp || curveOn)) { wbOn = true; return wbSet(false); } const b = $("#body"), at = strip && [strip.scrollLeft, strip.scrollTop], y = b.scrollTop; b.innerHTML = ""; b.className = curveOn ? "t-curve" : "t-" + tab;
-  if (curveOn) curveBar(b); else if (tab === "finn" && rxOpen && P.cam && !P.jpg) rxPanel(b); else ({ finn, lr, pts: ptsPanel, crop: cropP, erase: eraseP })[tab](b);
+  if (curveOn) curveBar(b); else if (tab === "finn" && rxOpen && P.cam && !P.jpg) rxPanel(b); else ({ finn, lr, pts: ptsPanel, crop: cropP, erase: eraseP, ...VD.tabs })[tab](b);
   fit(); btns(); if (keep) { b.scrollTop = y; if (at && strip.isConnected) [strip.scrollLeft, strip.scrollTop] = at; } else if (strip?.isConnected) strip.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "center" });
 };
 function lay() {
   const free = !S || isWide() || curveOn || !gopen && (tab === "crop" || tab === "erase") || homeGen >= 0 || document.body.classList.contains("full"), a = $("#app"); $("#panel").style.flex = free && !isWide() ? "none" : ""; if (free) { stage.style.flex = stage.style.height = ""; return; }
-  const kb = document.body.classList.contains("kb"), H = a.getBoundingClientRect().bottom - stage.getBoundingClientRect().top - ($("#hist").hidden ? 0 : $("#hist").offsetHeight) - (gopen ? 0 : $("#nav").offsetHeight), min = kb ? 150 : gopen ? 262 : isPad() ? 380 : innerHeight < 680 ? 232 : tab === "finn" || tab === "pts" || tab === "lr" && lrp === 1 ? 304 : 250;
-  const h = Math.round(Math.max(110, Math.min((a.clientWidth - 8) * (pv ? pv.height / pv.width : .67), H - min))); stage.style.flex = "none"; stage.style.height = h + "px";
+  const kb = document.body.classList.contains("kb"), H = a.getBoundingClientRect().bottom - stage.getBoundingClientRect().top - ($("#hist").hidden ? 0 : $("#hist").offsetHeight) - ($("#vt").hidden ? 0 : $("#vt").offsetHeight) - (gopen ? 0 : $("#nav").offsetHeight), min = kb ? 150 : gopen ? 262 : isPad() ? 380 : VD.on ? (innerHeight < 680 ? 206 : 236) : innerHeight < 680 ? 232 : tab === "finn" || tab === "pts" || tab === "lr" && lrp === 1 ? 304 : 250;
+  let h = Math.round(Math.max(110, Math.min((a.clientWidth - 8) * (pv ? pv.height / pv.width : .67), H - min))); if (VD.on && tab in VD.tabs && !kb && !gopen) h = VD.cao(H, Math.round((a.clientWidth - 8) * pv.height / pv.width)); stage.style.flex = "none"; stage.style.height = h + "px";
 }
 const fit0 = fit; fit = function () {
   lay(); fit0(); const x = Math.max(0, box.x), v = stage.style; v.setProperty("--bx", x + "px"); v.setProperty("--by", Math.max(0, box.y) + "px"); v.setProperty("--bl", Math.max(0, Math.min(x, ((box.W || 0) - 236) / 2)) + "px"); v.setProperty("--bb", Math.max(0, (box.H || 0) - box.y - box.h) + "px"); Object.assign(bnV.style, { left: box.x + "px", top: box.y + "px", width: box.w + "px", height: box.h + "px" }); curveDraw(); cgDraw(); if (typeof ptsOverlay === "function") ptsOverlay(); thOverlay();

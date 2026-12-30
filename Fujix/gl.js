@@ -27,7 +27,7 @@ out vec2 uv; void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); uv=p; g
     P("usm", `uniform sampler2D t,bl,hi,lo; uniform float k,halo; void main(){ vec3 x=texture(t,uv).rgb,b=texture(bl,uv).rgb; vec3 y;
  if(k>=0.){ y=x+k*(x-b); if(halo>0.) y=max(min(y,texture(hi,uv).rgb+.02),texture(lo,uv).rgb-.02); } else { y=mix(x,b,-k); if(halo>0.) y=min(y,x); } o=vec4(max(y,0.),1); }`);
     P("nr", `uniform sampler2D t; uniform vec2 d; uniform float s; void main(){ vec3 c=enc(texture(t,uv).rgb),a=vec3(0); float w=0.; for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){ vec3 p=enc(texture(t,uv+vec2(x,y)*d).rgb),e=p-c; float k=exp(-float(x*x+y*y)/5.-dot(e,e)/(s*s)); a+=p*k; w+=k; } o=vec4(dec(a/w),1); }`);
-    P("fin", `uniform sampler2D t,src,gl,bl; uniform float glow,sharp,vig,grain,split,cell,show; uniform vec2 full,org,size;
+    P("fin", `uniform sampler2D t,src,gl,bl; uniform float glow,sharp,vig,grain,split,cell,show,sd; uniform vec2 full,org,size;
 float h(vec2 p){ uvec2 q=uvec2(ivec2(p)+40000); uint n=q.x*1597334677u^q.y*3812015801u; n=(n^(n>>15))*2246822519u; n^=n>>13; n*=3266489917u; n^=n>>16; return float(n)/4294967295.; }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y)-.5; }
 void main(){ vec2 px=uv*size; if(show>0.&&uv.x<split){ o=vec4(texture(src,uv).rgb,1); return; }
@@ -38,7 +38,7 @@ void main(){ vec2 px=uv*size; if(show>0.&&uv.x<split){ o=vec4(texture(src,uv).rg
  if(vig!=0.){ float d=length(g-full*.5)/L,e=d*d; c*=1.+vig*(3.395*e-2.62*e*e); }
  vec3 s=enc(c);
  if(grain>0.){ float y=dot(clamp(s,0.,1.),vec3(.2126,.7152,.0722)); float a=mix(4.6,.35,pow(y,.42))/255.; a*=grain*4.4;
-  float n=vn(g/cell+17.)+.7*vn(g/(cell*2.3)+91.); s+=a*(n+.28*vec3(vn(g/(cell*1.6)+233.),0.,vn(g/(cell*1.6)+377.))); }
+  g+=sd*vec2(37.,59.); float n=vn(g/cell+17.)+.7*vn(g/(cell*2.3)+91.); s+=a*(n+.28*vec3(vn(g/(cell*1.6)+233.),0.,vn(g/(cell*1.6)+377.))); }
  o=vec4(s+(h(px+3.)-.5)/255.,1); }`);
     this.set = (p, n, v, int) => { const P = this.prog[p], l = P.u[n] ??= g.getUniformLocation(P.p, n); Array.isArray(v) ? (v.length === 9 ? g.uniformMatrix3fv(l, false, v) : v.length === 4 ? g.uniform4f(l, ...v) : v.length === 3 ? g.uniform3f(l, ...v) : g.uniform2f(l, v[0], v[1])) : int ? g.uniform1i(l, v) : g.uniform1f(l, v); };
     this.lyLuts = new Map(); this.mtex = new Map();
@@ -225,12 +225,12 @@ vec2 lyQ(){ vec2 g=uv*size+org; return vec2(g.x/full.x, 1.-g.y/full.y); }\n`;
   render(a, o = {}) {
     const { w, h } = this.src, W = o.full || [w, h], k = Math.max(...W) / 1200, n = o.n || 33, ly = a.ly, key = JSON.stringify(ly ? { ...a, ly: undefined } : a) + n;
     if (key !== this.key) { this.key = key; this.lut("A", partA(a), n); this.B = partB(a); if (this.B) this.lut("B", this.B, n); }
-    if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; }
+    if (!o.dst && (this.cv.width !== w || this.cv.height !== h)) { this.cv.width = w; this.cv.height = h; }
     const lop = ly && ly.some(l => l && l.visible !== false && (l.opacity ?? 1) > .001), xa = lop && (W[0] !== w || W[1] !== h) ? this.mkXa(a, ly, W, o, n) : null;
     let i = 0; const next = () => this.tex("p" + (i++ & 1), w, h, true); let x = this.nen(a, o, W, n, next);
     if (lop) x = this.renderLayers(x, ly, W, o.org || [0, 0], n, next, xa);
     const gl = a.glow > 0 ? this.blur(x, 22 * k, "g", "bright") : null, bl = a.sharpen > 0 ? this.blur(x, 1.3 * k, "s") : null;
-    this.draw("fin", null, { t: x, src: this.src, gl, bl }, { glow: gl ? Math.min(1, a.glow / 100) : 0, sharp: bl ? Math.min(1.5, a.sharpen / 100 * .9) : 0, vig: a.vignette / 100 * .9, grain: Math.max(0, a.grain + ktGrain(a)) / 60, cell: Math.max(.8, Math.max(...W) / 2600 * 1.1), split: o.split || 0, show: o.show ? 1 : 0, full: W, org: o.org || [0, 0], size: [w, h] });
+    this.draw("fin", o.dst || null, { t: x, src: this.src, gl, bl }, { glow: gl ? Math.min(1, a.glow / 100) : 0, sharp: bl ? Math.min(1.5, a.sharpen / 100 * .9) : 0, vig: a.vignette / 100 * .9, grain: Math.max(0, a.grain + ktGrain(a)) / 60, cell: Math.max(.8, Math.max(...W) / 2600 * 1.1), split: o.split || 0, show: o.show ? 1 : 0, sd: o.sd || 0, full: W, org: o.org || [0, 0], size: [w, h] });
   }
   /// Phần nền, trước các lớp: dải sáng, màu, rõ nét, khử nhiễu.
   nen(a, o, W, n, next) {

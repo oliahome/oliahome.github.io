@@ -956,7 +956,7 @@ if (typeof module !== "undefined") module.exports = { TV };
         fileInput = document.createElement("input");
         fileInput.type = "file";
         fileInput.id = "tvfile";
-        fileInput.accept = "image/*,.raf";
+        fileInput.accept = "image/*,.raf,video/*,.mov,.mp4,.m4v";
         fileInput.multiple = true;
         fileInput.hidden = true;
         document.body.append(fileInput);
@@ -970,6 +970,7 @@ if (typeof module !== "undefined") module.exports = { TV };
     const files = Array.from(fileInput.files || []);
     fileInput.value = "";
     if (!files.length) return;
+    if (files.some(VD.is)) return VD.open(files);
     if (files.length === 1) {
       if (typeof openFile === "function") openFile(files[0]);
       else await TV.addFile(files[0]);
@@ -1306,6 +1307,11 @@ if (typeof module !== "undefined") module.exports = { TV };
       fab.setAttribute("aria-label", tr("Thêm ảnh"));
       fab.onclick = () => fileInput && fileInput.click();
       root.append(fab);
+      const vid = mk("button", "tv-fab tv-vid", ic("vfilm"));
+      vid.type = "button";
+      vid.setAttribute("aria-label", tr("Dựng video"));
+      vid.onclick = () => VD.go();
+      root.append(vid);
     }
 
     if (progState) updateProgUI();

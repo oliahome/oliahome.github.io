@@ -362,7 +362,7 @@ function db(op, val, key = "cur") {
 const file = $("#file"); $("#pick").onclick = () => file.click(); file.onchange = () => { const f = file.files[0]; file.value = ""; if (f) openFile(f); };
 $("#undo").onclick = () => go(-1); $("#redo").onclick = () => go(1); $("#cmp").onclick = () => { cmp = !cmp; split = .5; btns(); draw(); };
 $("#reset").onclick = () => { const c = JSON.stringify(st.c); st = fresh(); if (syncPatches() | c !== JSON.stringify(st.c)) { zoom = { s: 1, x: 0, y: 0 }; rebase(); } draw(); LEARN.wiped(); commit(); panel(); toast("Đã về ảnh gốc, bấm ↶ để lấy lại"); };
-addEventListener("dragover", e => e.preventDefault()); addEventListener("drop", e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) openFile(f); });
+addEventListener("dragover", e => e.preventDefault()); addEventListener("drop", e => { e.preventDefault(); const a = [...e.dataTransfer.files], v = a.filter(VD.is); if (v.length) VD.open(v, VD.on); else if (a[0]) openFile(a[0]); });
 addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key === "z") { e.preventDefault(); go(e.shiftKey ? 1 : -1); } });
 new ResizeObserver(() => fit()).observe(stage);
 
