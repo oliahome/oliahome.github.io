@@ -842,10 +842,28 @@ if (typeof module !== "undefined") module.exports = { TV };
 
   const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+  const ACCEPT_ALL = "image/*,.raf,video/*,.mov,.mp4,.m4v";
+  const ACCEPT_IMG = "image/*,.raf";
+  const ACCEPT_RAW = ".raf,.RAF";
+  const readRawOnly = () => {
+    try {
+      if (typeof store !== "undefined" && store && typeof store.get === "function") return !!store.get("rawOnly", false);
+      if (typeof localStorage !== "undefined") return JSON.parse(localStorage.getItem("fujix.rawOnly") || "false") === true;
+    } catch {}
+    return false;
+  };
+  const writeRawOnly = v => {
+    try {
+      if (typeof store !== "undefined" && store && typeof store.set === "function") store.set("rawOnly", v);
+      else if (typeof localStorage !== "undefined") localStorage.setItem("fujix.rawOnly", JSON.stringify(v));
+    } catch {}
+  };
+
   let root = null;
   let scrollEl = null;
   let fileInput = null;
-  let filter = "all"; // "all" | "ed" | "raw" | "hv"
+  let rawOnly = readRawOnly();
+  let filter = rawOnly ? "raw" : "all"; // "all" | "ed" | "raw" | "hv"
   let selectMode = false;
   const selected = new Set();
   let gridVisible = true;
@@ -854,6 +872,27 @@ if (typeof module !== "undefined") module.exports = { TV };
   const activeUrls = new Map(); // tileEl -> objectURL
   let importCtrl = null;
   let progState = null; // { done, total } | null
+
+  function syncRawUI() {
+    const f = q("#file"), tvf = q("#tvfile"), bf = q("#bfile");
+    if (f) f.accept = rawOnly ? ACCEPT_RAW : ACCEPT_ALL;
+    if (tvf) tvf.accept = rawOnly ? ACCEPT_RAW : ACCEPT_ALL;
+    if (bf) bf.accept = rawOnly ? ACCEPT_RAW : ACCEPT_IMG;
+    const sw1 = q("#rawsw"), sw2 = q("#mrawsw");
+    if (sw1) sw1.checked = rawOnly;
+    if (sw2) sw2.checked = rawOnly;
+  }
+
+  function setRawOnly(on, fromChip) {
+    rawOnly = !!on;
+    writeRawOnly(rawOnly);
+    syncRawUI();
+    if (!fromChip) {
+      if (rawOnly) filter = "raw";
+      else if (filter === "raw") filter = "all";
+      if (gridVisible && TV.list().length) render();
+    }
+  }
 
   function dayKey(ms) {
     const dt = new Date(ms || 0);
@@ -956,7 +995,7 @@ if (typeof module !== "undefined") module.exports = { TV };
         fileInput = document.createElement("input");
         fileInput.type = "file";
         fileInput.id = "tvfile";
-        fileInput.accept = "image/*,.raf,video/*,.mov,.mp4,.m4v";
+        fileInput.accept = rawOnly ? ACCEPT_RAW : ACCEPT_ALL;
         fileInput.multiple = true;
         fileInput.hidden = true;
         document.body.append(fileInput);
@@ -966,15 +1005,25 @@ if (typeof module !== "undefined") module.exports = { TV };
     return empty;
   }
 
-  async function onPickFiles() {
-    const files = Array.from(fileInput.files || []);
-    fileInput.value = "";
+  async function importFiles(rawFiles) {
+    let files = Array.from(rawFiles || []);
     if (!files.length) return;
-    if (files.some(VD.is)) return VD.open(files);
+    if (typeof VD !== "undefined" && !rawOnly && files.some(VD.is)) return VD.open(files);
+    if (rawOnly) {
+      files = files.filter(f => /\.raf$/i.test(f?.name || ""));
+      if (!files.length) {
+        say("Chỉ đang hiện ảnh RAW (.RAF)");
+        return;
+      }
+    }
     if (files.length === 1) {
       if (typeof openFile === "function") openFile(files[0]);
       else await TV.addFile(files[0]);
       return;
+    }
+    if (typeof home === "function") {
+      const empty = q("#empty");
+      if (empty && empty.hidden) home(true);
     }
     if (importCtrl) {
       try { importCtrl.abort(); } catch { }
@@ -998,9 +1047,16 @@ if (typeof module !== "undefined") module.exports = { TV };
     }
   }
 
+  async function onPickFiles() {
+    const files = Array.from(fileInput.files || []);
+    fileInput.value = "";
+    return importFiles(files);
+  }
+
   function updateProgUI() {
-    if (!root) return;
-    let pill = root.querySelector(".tv-prog");
+    const host = q("#stage") || root;
+    if (!host) return;
+    let pill = host.querySelector(".tv-prog") || root?.querySelector(".tv-prog");
     if (!progState) {
       if (pill) pill.remove();
       return;
@@ -1013,7 +1069,7 @@ if (typeof module !== "undefined") module.exports = { TV };
       btn.setAttribute("aria-label", tr("Huỷ"));
       btn.onclick = () => { if (importCtrl) importCtrl.abort(); };
       pill.append(sp, btn);
-      root.append(pill);
+      host.append(pill);
     }
     const sp = pill.querySelector("span");
     if (sp) sp.textContent = tr("Đang thêm") + " " + progState.done + "/" + progState.total;
@@ -1251,6 +1307,8 @@ if (typeof module !== "undefined") module.exports = { TV };
       b.onclick = () => {
         if (filter === k) return;
         filter = k;
+        if (k === "raw") setRawOnly(true, true);
+        else if (k === "all") setRawOnly(false, true);
         render();
       };
       filt.append(b);
@@ -1328,6 +1386,8 @@ if (typeof module !== "undefined") module.exports = { TV };
 
   TV.render = render;
   TV.showGrid = showGrid;
+  TV.importFiles = importFiles;
+  TV.setRawOnly = setRawOnly;
   TV.onChange(() => {
     const empty = q("#empty");
     if (!empty || !empty.hidden) {
@@ -1335,6 +1395,12 @@ if (typeof module !== "undefined") module.exports = { TV };
       render();
     }
   });
+
+  syncRawUI();
+  for (const id of ["#rawsw", "#mrawsw"]) {
+    const sw = q(id);
+    if (sw) sw.onchange = e => setRawOnly(e.target.checked);
+  }
 
   // Hook applyLang() so EN/VI switch updates all grid labels
   if (typeof applyLang === "function") {
