@@ -59,7 +59,7 @@ function shotsOpen() {
   menu(false); upill(); if (uopen()) return; pop("Ảnh từ máy ảnh", u => { u.classList.add("mcu"); UL.u = u; }); const d = UL.u.closest(".dlg"), out = d.remove.bind(d); d.remove = () => { out(); uclose(); }; d.onclick = e => { if (e.target === d && !UL.work) d.remove(); };      // đang chép thì chạm nhầm ra ngoài không đóng
   if (IOS) return uphone(); uidle(); if (navigator.usb) ujoin(false);
 }
-const upickBtn = c => { const b = el("button", "big" + c, L("Chọn ảnh trong máy")); b.onclick = () => { UL.u.closest(".dlg").remove(); file.click(); }; return b; }, usteps = l => { const o = el("ol"); for (const t of l) o.append(el("li", "", L(t))); return o; };
+const upickBtn = c => { const b = el("button", "big" + c, L("Chọn ảnh trong máy")); b.onclick = () => { UL.u.closest(".dlg").remove(); typeof openPicker === "function" ? openPicker() : file.click(); }; return b; }, usteps = l => { const o = el("ol"); for (const t of l) o.append(el("li", "", L(t))); return o; };
 const ulinkTo = (t, h, c = "") => { const a = el("a", "big" + c, L(t)); a.href = h; return a; }, urow = (...b) => { const f = el("div", "mcf"); f.append(...b); return f; };
 function uphone() {
   const u = UL.u, k = upickBtn(" sec"), o = ulinkTo("Mở app Ảnh", "photos-redirect://"); o.onclick = () => k.classList.remove("sec");      // nhập xong quay lại thì nút kế tiếp sáng lên
@@ -83,13 +83,66 @@ async function ujoin(ask) {
     if (UL.cam !== cam) return; if (moc && !la && !moi.length) umark(); (UL.io = new IntersectionObserver(e => e.some(x => x.isIntersecting) && umore(), { root: UL.u, rootMargin: "600px" })).observe(UL.end);
   } catch (e) { UL.cam = null; await cam?.stop().catch(() => { }); UL.on = false; if (e.k === "dong") { if (uopen()) ujoin(false); return; } uidle(e.k === "say" ? L(e.message) : L(UMSG[e.k === "ptp" ? "link" : e.k] || UMSG.link), e.k || "link"); }
 }
+const UP_ED_SVG = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.2L16.4 4.6a2 2 0 012.8 2.8L8 18.6z"/><path d="M14.2 6.8l3 3"/></svg>';
+const upStem = n => String(n || "").replace(/\.[^.]+$/, "").toLowerCase();
+const upIsRaw = n => /\.raf$/i.test(n || "");
+function upShowFmt() { return typeof TV !== "undefined" && typeof TV.showFmt === "boolean" ? TV.showFmt : store.get("showFmt", true) !== false; }
+function upToggleFmt() { const next = !upShowFmt(); if (typeof TV !== "undefined" && TV.setShowFmt) TV.setShowFmt(next); else store.set("showFmt", next); upDrawBar(); upRefresh(); }
+function upDrawBar() {
+  if (!UL.bar) return;
+  UL.bar.innerHTML = "";
+  const FILTS = [["all", L("Tất cả")], ["raw", "RAW"], ["jpg", "JPG"], ["rj", "R+J"]];
+  for (const [k, t] of FILTS) {
+    const b = el("button", "chip" + (UL.filt === k ? " on" : ""));
+    b.type = "button"; b.textContent = t; b.setAttribute("aria-pressed", String(UL.filt === k));
+    b.onclick = () => { if (UL.filt === k) return; UL.filt = k; upDrawBar(); upRefresh(); };
+    UL.bar.append(b);
+  }
+  const on = upShowFmt(), ft = el("button", "chip up-ftog" + (on ? " on" : ""));
+  ft.type = "button"; ft.textContent = "R/J"; ft.setAttribute("aria-label", L("Hiện nhãn RAW / JPG / R+J")); ft.setAttribute("aria-pressed", String(on));
+  ft.onclick = upToggleFmt;
+  UL.bar.append(ft);
+}
+function upRefresh() {
+  const byStem = new Map();
+  for (const m of UL.l) {
+    const k = upStem(m.name); if (!k) continue;
+    let s = byStem.get(k); if (!s) byStem.set(k, s = { r: false, j: false });
+    if (upIsRaw(m.name)) s.r = true; else s.j = true;
+  }
+  const tvMap = new Map();
+  if (typeof TV !== "undefined" && typeof TV.list === "function") {
+    for (const x of TV.list()) {
+      const k = String(x.name || "").toLowerCase();
+      if (!tvMap.has(k) || x.ed) tvMap.set(k, x);
+    }
+  }
+  const showFmt = upShowFmt();
+  for (const m of UL.l) {
+    if (!m.el) continue;
+    const raw = upIsRaw(m.name), s = byStem.get(upStem(m.name)), fmt = s && s.r && s.j ? "rj" : raw ? "raw" : "jpg";
+    const tvItem = tvMap.get(String(m.name || "").toLowerCase());
+    const added = uda(m) || !!tvItem, edited = !!tvItem?.ed;
+    m.el.hidden = UL.filt === "raw" ? !raw : UL.filt === "jpg" ? raw : UL.filt === "rj" ? fmt !== "rj" : false;
+    if (m.fmtEl) {
+      m.fmtEl.hidden = !showFmt;
+      m.fmtEl.textContent = fmt === "rj" ? "R+J" : fmt === "raw" ? "RAW" : "JPG";
+      m.fmtEl.className = "up-fmt f-" + fmt;
+    }
+    if (m.addEl) m.addEl.hidden = !added;
+    if (m.edEl) m.edEl.hidden = !edited;
+  }
+}
 function ugrid() {
-  const u = UL.u, f = el("div", "uf"); u.textContent = ""; UL.head = el("p"); UL.g = el("div", "upg"); UL.end = el("i"); UL.g.append(UL.end); u.append(UL.head, UL.g); u.closest("section").querySelector(".uf")?.remove();
-  UL.n = el("small"); UL.n.setAttribute("role", "status"); UL.sv = el("button", "big sec"); UL.op = el("button", "big", L("Mở để chỉnh")); UL.sv.onclick = () => utake(false); UL.op.onclick = () => utake(true); f.append(UL.n, UL.sv, UL.op); u.closest("section").append(f); uhead(); upick();
+  const u = UL.u, f = el("div", "uf"); u.textContent = ""; UL.filt = "all"; UL.head = el("p"); UL.bar = el("div", "up-bar"); UL.g = el("div", "upg"); UL.end = el("i"); UL.g.append(UL.end); u.append(UL.head, UL.bar, UL.g); u.closest("section").querySelector(".uf")?.remove();
+  UL.n = el("small"); UL.n.setAttribute("role", "status"); UL.sv = el("button", "big sec"); UL.op = el("button", "big", L("Mở để chỉnh")); UL.sv.onclick = () => utake(false); UL.op.onclick = () => utake(true); f.append(UL.n, UL.sv, UL.op); u.closest("section").append(f); uhead(); upDrawBar(); upick();
 }
 const uhead = () => { const n = [...UL.fresh.values()].filter(m => !uda(m)).length; UL.head.textContent = UL.f.model + (n ? " · " + unew(n) : UL.last === "-" || UL.la ? "" : " · " + L("Không có ảnh mới")); };
 function ucell(m) {
-  const b = el("button", "upc"), i = el("img"), k = /\.jpe?g$/i.test(m.name) ? "" : m.name.split(".").pop().toUpperCase(); i.alt = ""; m.img = i; m.el = b; b.append(i); if (k) b.append(el("small", "", k)); b.setAttribute("aria-label", m.name); b.setAttribute("aria-pressed", UL.sel.has(m.h));
+  const b = el("button", "upc"), i = el("img"), fmtEl = el("span", "up-fmt"), addEl = el("span", "up-added", "✓"), edEl = el("span", "up-ed", UP_ED_SVG);
+  i.alt = ""; addEl.hidden = true; edEl.hidden = true; fmtEl.hidden = true;
+  m.img = i; m.el = b; m.fmtEl = fmtEl; m.addEl = addEl; m.edEl = edEl;
+  b.append(i, fmtEl, addEl, edEl); b.setAttribute("aria-label", m.name); b.setAttribute("aria-pressed", UL.sel.has(m.h));
   b.onclick = () => { if (UL.work) return; UL.sel.has(m.h) ? UL.sel.delete(m.h) : UL.sel.add(m.h); b.setAttribute("aria-pressed", UL.sel.has(m.h)); upick(); }; return b;
 }
 function upick(t) { const n = UL.sel.size; UL.sv.textContent = L(UL.work ? "Dừng" : "Lưu về máy") + (n && !UL.work ? ` (${n})` : ""); UL.sv.disabled = !n && !UL.work; UL.op.disabled = n !== 1 || UL.work; UL.sv.classList.toggle("sec", n === 1 && !UL.work); UL.op.classList.toggle("sec", n !== 1 || UL.work);      // nút hợp với số ảnh đang chọn thì sáng
@@ -100,7 +153,7 @@ async function umore() {
   try {
     for (let n = 0; n < 60 && UL.at < UL.ids.length;) { const h = UL.ids[UL.at++], m = UL.fresh.get(h) || await uturn(() => cam.meta(h).catch(ubo)); if (UL.cam !== cam) return; if (!m || m.dir || !UPH.test(m.name)) continue; if (!UL.fresh.has(h)) n++; UL.l.push(m); UL.g.insertBefore(ucell(m), UL.end); }
   } catch (e) { return ulost(e, cam); } finally { if (UL.cam === cam) UL.more = false; }
-  uhead(); if (!UL.work) upick(); ufeed(); if (UL.io && UL.at < UL.ids.length) { UL.io.unobserve(UL.end); UL.io.observe(UL.end); }      // cuối lưới vẫn còn trên màn thì trình duyệt chỉ báo lại khi canh lại từ đầu
+  uhead(); upRefresh(); if (!UL.work) upick(); ufeed(); if (UL.io && UL.at < UL.ids.length) { UL.io.unobserve(UL.end); UL.io.observe(UL.end); }      // cuối lưới vẫn còn trên màn thì trình duyệt chỉ báo lại khi canh lại từ đầu
 }
 /// Tải ảnh nhỏ lần lượt.
 async function ufeed() {
@@ -124,9 +177,9 @@ async function utake(open) {
   for (const m of l) {
     if (UL.stop || UL.cam !== cam) break; let f; say(0); try { f = await uturn(() => cam.file(m, say)); } catch (e) { if (e.k === "ptp") { tu.push(m.name); continue; } return ulost(e, cam); } if (UL.cam !== cam) return;
     if (open) { UL.work = false; UL.u.closest(".dlg").remove(); return openFile(f); }
-    try { await uput(f, dir); } catch (e) { console.error(e); err = L(hong); break; } n++; UL.got.add(ukey(m)); UL.sel.delete(m.h); m.el.setAttribute("aria-pressed", false); umark();
+    try { await uput(f, dir); } catch (e) { console.error(e); err = L(hong); break; } n++; UL.got.add(ukey(m)); UL.sel.delete(m.h); m.el.setAttribute("aria-pressed", false); upRefresh(); umark();
   }
-  if (UL.cam !== cam) return; UL.work = false; UL.xong ||= n > 0 && !err && !UL.stop; uhead();
+  if (UL.cam !== cam) return; UL.work = false; UL.xong ||= n > 0 && !err && !UL.stop; uhead(); upRefresh();
   upick(err || [n && `${L("Đã lưu")} ${n}/${l.length}`, tu.length && `${L("Máy ảnh không đưa được")}: ${tu.slice(0, 3).join(", ")}${tu.length > 3 ? "…" : ""}`].filter(Boolean).join(" · "));
 }
 /// Nhớ ảnh đã lấy. Trong mỗi thư mục, mốc chỉ lên tới ngay dưới ảnh mới cũ nhất còn chưa lưu, nên ảnh chưa lưu lần sau vẫn được mời.

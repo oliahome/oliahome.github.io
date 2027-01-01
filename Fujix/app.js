@@ -96,7 +96,7 @@ const toast = t => { const e = $("#toast"); e.textContent = L(t); e.classList.ad
 // ——— Ảnh: mở, cắt, vẽ ———
 function canvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
 async function rafJpeg(f) {           // RAW Fuji: lấy ảnh JPEG máy ảnh lưu sẵn trong tệp RAF
-  const h = new DataView(await f.slice(0, 160).arrayBuffer()); let m = ""; for (let i = 0; i < 8; i++) m += String.fromCharCode(h.getUint8(i));
+  const h = new DataView(await f.slice(0, 160).arrayBuffer()); if (h.byteLength < 92) return null; let m = ""; for (let i = 0; i < 8; i++) m += String.fromCharCode(h.getUint8(i));
   if (m !== "FUJIFILM") return null; const o = h.getUint32(84), n = h.getUint32(88); return n > 0 && o + n <= f.size ? new Blob([await f.slice(o, o + n).arrayBuffer()], { type: "image/jpeg" }) : null;
 }
 async function readExif(b) {
@@ -134,7 +134,7 @@ async function openFile(file, saved, rawd, own) {
   const n = ++openN; while (!own && (busy || opening)) await new Promise(r => setTimeout(r, 50)); if (!own && n !== openN) return; opening++;
   toast("Đang mở ảnh…"); let url = "";
   try {
-    const raw = /\.raf$/i.test(file.name || ""), b = raw || !file.type ? (await rafJpeg(file)) || file : file;
+    const rj = await rafJpeg(file).catch(() => null), raw = /\.raf$/i.test(file.name || "") || !!rj, b = rj || file;
     url = URL.createObjectURL(b); const im = new Image(), o = {}; im.src = url; await im.decode(); const ex = await readExif(b);
     if (raw || saved && rawd) { o.cam = true; o.shot = await rafShot(b); o.shot.wb = raw ? await rafGains(file) : rawd.wb || null; } else await jpgPrep(o, b); if (!own && n !== openN) { im.src = ""; return; }
     fill(im); srcBlob = b; im.src = ""; exif = ex; fname = (file.name || "photo").replace(/\.[^.]+$/, "");
@@ -145,7 +145,7 @@ async function openFile(file, saved, rawd, own) {
     $("#empty").hidden = true; $("#view").hidden = $("#panel").hidden = false; $("#toast").classList.remove("on");
     if (raw) toast("RAW: dùng ảnh JPEG máy ảnh lưu trong tệp");
     drReset(); if (saved && rawd?.dr) { const g = gen, M = await drOpen(rawd.dr).catch(() => null); if (g !== gen) return; drMap = M; } if (st.er) { const g = gen; await loadPatches(); if (g !== gen) return; } drSyncMap(); drSyncP(); te?.source(thumbBase); teGen = gen; rebase(); ensureFix(); panel(); btns(); drPend = drMap ? null : drBuildAsync(file, gen);
-    if (!saved) { st.er = 0; db("put", { blob: b, name: fname, raw: raw && { wb: P.shot.wb } }, "cur").then(() => db("put", [], "er")).then(keep).catch(() => { }); }
+    if (!saved) { st.er = 0; (b instanceof File ? b.arrayBuffer().then(a => new Blob([a], { type: b.type || "image/jpeg" })).catch(() => b) : Promise.resolve(b)).then(sb => db("put", { blob: sb, name: fname, raw: raw && { wb: P.shot.wb } }, "cur")).then(() => db("put", [], "er")).then(keep).catch(() => { }); }
   } catch (e) { console.error(e); toast("Không mở được ảnh này"); } finally { URL.revokeObjectURL(url); opening--; setMP(store.get("mp", 0)); }
 }
 function geo(c = st.c, F = c === st.c && thFullOn()) {              // khung cắt lớn nhất, không lộ góc trống khi xoay
@@ -356,10 +356,14 @@ $("#oclose").onclick = () => { $("#out").hidden = true; };
 const dbM = new Map();      // Safari duyệt riêng tư không cho cất ảnh vào kho: giữ tạm trong bộ nhớ tới khi đóng trang
 function db(op, val, key = "cur") {
   if (op === "get" && dbM.has(key)) return Promise.resolve(dbM.get(key)); if (op !== "get") dbM.delete(key);
-  return new Promise((ok, no) => { const r = indexedDB.open("fujix", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onerror = () => no(r.error); r.onsuccess = () => { let e = null; const d = r.result, x = v => { d.close(); no(e || v || Error("kho")); }; try { const t = d.transaction("f", op === "get" ? "readonly" : "readwrite"), s = t.objectStore("f"), q = op === "put" ? s.put(val, key) : op === "del" ? s.delete(key) : s.get(key); q.onerror = () => { e = q.error; }; t.oncomplete = () => { d.close(); ok(q.result); }; t.onerror = t.onabort = () => x(t.error); } catch (v) { x(v); } }; })
-    .catch(e => { if (op !== "get" && e?.name !== "QuotaExceededError") { if (op === "put") dbM.set(key, val); return key; } throw e; });
+  return new Promise((ok, no) => {
+    let done = false; const fin = (fn, v) => { if (done) return; done = true; clearTimeout(tm); fn(v); }, tm = setTimeout(() => fin(no, Error("timeout")), 10000);
+    const r = indexedDB.open("fujix", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onerror = () => fin(no, r.error); r.onblocked = () => fin(no, Error("blocked"));
+    r.onsuccess = () => { let e = null; const d = r.result, x = v => { try { d.close(); } catch { } fin(no, e || v || Error("kho")); }; if (done) { try { d.close(); } catch { } return; } try { const t = d.transaction("f", op === "get" ? "readonly" : "readwrite"), s = t.objectStore("f"), q = op === "put" ? s.put(val, key) : op === "del" ? s.delete(key) : s.get(key); q.onerror = () => { e = q.error; }; t.oncomplete = () => { try { d.close(); } catch { } fin(ok, q.result); }; t.onerror = t.onabort = () => x(t.error); } catch (v) { x(v); } };
+  }).catch(e => { if (op !== "get" && e?.name !== "QuotaExceededError") { if (op === "put") dbM.set(key, val); return key; } throw e; });
 }
-const file = $("#file"); $("#pick").onclick = () => file.click(); file.onchange = () => { const fs = Array.from(file.files || []); file.value = ""; if (!fs.length) return; if (typeof TV !== "undefined" && TV.importFiles) TV.importFiles(fs); else openFile(fs[0]); };
+const file = $("#file"), openPicker = (inp = file) => { try { if (typeof hdFree === "function") hdFree(); if (SM) { SM.width = SM.height = 0; SM = null; } } catch { } inp.click(); };
+$("#pick").onclick = openPicker; file.onchange = async () => { const fs = Array.from(file.files || []); if (!fs.length) return; try { if (typeof TV !== "undefined" && TV.importFiles) await TV.importFiles(fs); else await openFile(fs[0]); } finally { file.value = ""; } };
 $("#undo").onclick = () => go(-1); $("#redo").onclick = () => go(1); $("#cmp").onclick = () => { cmp = !cmp; split = .5; btns(); draw(); };
 $("#reset").onclick = () => { const c = JSON.stringify(st.c); st = fresh(); if (syncPatches() | c !== JSON.stringify(st.c)) { zoom = { s: 1, x: 0, y: 0 }; rebase(); } draw(); LEARN.wiped(); commit(); panel(); toast("Đã về ảnh gốc, bấm ↶ để lấy lại"); };
 addEventListener("dragover", e => e.preventDefault()); addEventListener("drop", e => { e.preventDefault(); const a = [...e.dataTransfer.files], v = a.filter(VD.is); if (v.length) VD.open(v, VD.on); else if (a.length > 1 && typeof TV !== "undefined" && TV.importFiles) TV.importFiles(a); else if (a[0]) openFile(a[0]); });
@@ -380,7 +384,7 @@ function applyLang() {
   if (S) panel(true); gchatLang();
 }
 const menu = o => { $("#mn").hidden = !o; $("#menu").setAttribute("aria-expanded", o); };
-$("#menu").onclick = () => menu($("#mn").hidden); $("#mp").value = store.get("mp", 0); $("#mp").onchange = e => { menu(false); setMP(+e.target.value); }; $("#mopen").onclick = () => { menu(false); file.click(); };
+$("#menu").onclick = () => menu($("#mn").hidden); $("#mp").value = store.get("mp", 0); $("#mp").onchange = e => { menu(false); setMP(+e.target.value); }; $("#mopen").onclick = () => { menu(false); openPicker(); };
 $("#sw").onchange = e => { en = e.target.checked; try { localStorage.setItem("fujix.lang", en ? "en" : "vi"); } catch { } applyLang(); };
 document.addEventListener("pointerdown", e => { if (!$("#mn").hidden && !e.target.closest("#mn,#menu")) menu(false); });
 // ——— Khung chat Gemini ———

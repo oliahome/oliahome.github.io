@@ -318,7 +318,19 @@ const TV = (() => {
   }
 
   // ——— Khởi tạo & chuyển dữ liệu bản cũ ———
-  async function init() {
+  let initPromise = null;
+  async function toStableBlob(b) {
+    if (!b) return b;
+    // iOS Safari can throw UnknownError when storing raw <input type=file> File handles in IndexedDB
+    if (typeof File !== "undefined" && b instanceof File && typeof b.arrayBuffer === "function") {
+      try { return new Blob([await b.arrayBuffer()], { type: b.type || "image/jpeg" }); } catch {}
+    }
+    return b;
+  }
+
+  function init() {
+    if (initPromise) return initPromise;
+    initPromise = (async () => {
     if (!persisted) {
       persisted = true;
       try {
@@ -388,20 +400,24 @@ const TV = (() => {
     curId = null;
     _emit();
     return lib;
+    })();
+    return initPromise;
   }
 
   // ——— Thêm 1 tệp / nhiều tệp ———
   async function addFile(file, opts = {}) {
     if (!file) return { item: null, existed: false };
+    if (initPromise) await initPromise.catch(() => {});
     const id = await idOf(file);
     const existing = lib.find(x => x.id === id);
     if (existing) return { item: existing, existed: true };
 
-    const raw = /\.raf$/i.test(file.name || "");
-    let b = file;
-    if ((raw || !file.type) && typeof rafJpeg === "function") {
-      try { b = (await rafJpeg(file)) || file; } catch {}
+    let rj = null;
+    if (typeof rafJpeg === "function") {
+      try { rj = await rafJpeg(file); } catch {}
     }
+    const raw = /\.raf$/i.test(file.name || "") || !!rj;
+    let b = rj || await toStableBlob(file);
     let wb = null;
     if (raw && typeof rafGains === "function") {
       try { wb = await rafGains(file); } catch {}
@@ -411,6 +427,9 @@ const TV = (() => {
     let dims = jpegSize(u8);
     if (dims && ex.ori >= 5 && ex.ori <= 8) dims = [dims[1], dims[0]];
     const { thumb, w, h } = await makeThumbFromBlob(b, dims?.[0], dims?.[1]);
+    if (!thumb && (!dims || w <= 1 && h <= 1)) {
+      return { item: null, existed: false, unreadable: true };
+    }
     const now = Date.now();
     const displayName = file.name || "photo";
     const baseName = displayName.replace(/\.[^.]+$/, "") || "photo";
@@ -464,27 +483,33 @@ const TV = (() => {
   function drPut(g, z) { if (!z) return; if (live && g === liveGen) { const id = live; drFiles.delete(id); enqueue(() => dbOp("put", z, "d:" + id)).catch(() => { }); } else drCho = [g, z]; }
 
   async function addMany(files, onProgress, signal) {
+    if (initPromise) await initPromise.catch(() => {});
     const arr = Array.from(files || []);
     const total = arr.length;
-    let added = 0, skipped = 0, cancelled = false, toasted = false, full = false;
+    let added = 0, existed = 0, skipped = 0, unreadable = 0, failed = 0, cancelled = false, toasted = false, full = false;
+    const items = [];
     for (let i = 0; i < total; i++) {
       if (signal?.aborted) { cancelled = true; break; }
       try { onProgress?.(i + 1, total); } catch {}
       const res = await addFile(arr[i], { silentToast: toasted });
       if (res.existed) {
+        existed++;
         skipped++;
       } else if (res.item) {
         added++;
+        items.push(res.item);
       } else {
         skipped++;
+        if (res.unreadable) unreadable++;
         if (res.error) {
+          failed++;
           toasted = true;
           if (res.error.name === "QuotaExceededError") { full = true; break; }
         }
       }
       if (signal?.aborted) { cancelled = true; break; }
     }
-    return { added, skipped, cancelled, full };
+    return { added, existed, skipped, unreadable, failed, items, cancelled, full };
   }
 
   // ——— Lưu ảnh đang chỉnh (gom 700ms hoặc lưu ngay) ———
@@ -543,6 +568,10 @@ const TV = (() => {
     const myTok = ++openTok; openSeq++; moId = id;
     clearTimeout(saveTimer);
     saveTimer = 0;
+    if (initPromise) {
+      await initPromise.catch(() => {});
+      if (myTok !== openTok) return false;
+    }
 
     if (!bypassSave && curId && curId !== id && typeof st !== "undefined" && st) {
       await saveCurrent(true);
@@ -554,6 +583,7 @@ const TV = (() => {
       [rec, saved] = await Promise.all([dbOp("get", 0, "b:" + id), dbOp("get", 0, "s:" + id)]);
     } catch (e) {
       console.error(e);
+      say("Không mở được ảnh này");
       return false;
     }
     if (myTok !== openTok) return false;
@@ -607,6 +637,7 @@ const TV = (() => {
 
   // ——— Yêu thích & Xoá mục đã chọn ———
   async function toggleFav(ids, forceVal) {
+    if (initPromise) await initPromise.catch(() => {});
     const set = new Set(Array.isArray(ids) || ids instanceof Set ? ids : [ids]);
     if (!set.size) return;
     const targets = lib.filter(x => set.has(x.id));
@@ -626,6 +657,7 @@ const TV = (() => {
   }
 
   async function remove(ids) {
+    if (initPromise) await initPromise.catch(() => {});
     const set = new Set(Array.isArray(ids) || ids instanceof Set ? ids : [ids]);
     if (!set.size) return 0;
     let removed = 0, mat = false; if (set.has(moId)) openTok++;
@@ -678,13 +710,17 @@ const TV = (() => {
         return origOpenFile.apply(this, arguments);
       }
       if (!file) return;
+      say("Đang mở ảnh…");
+      if (initPromise) await initPromise.catch(() => {});
       const my = ++openSeq, id = await idOf(file);
       if (my !== openSeq) return;
       if (!bypassSave && curId && typeof st !== "undefined" && st) await saveCurrent(true);
       if (my !== openSeq) return;
       bypassSave = false;
       if (lib.some(x => x.id === id)) {
-        return open(id);
+        const hasBlob = await dbOp("get", 0, "b:" + id).then(r => !!(r && r.blob)).catch(() => false);
+        if (my !== openSeq) return;
+        if (hasBlob) return open(id);
       }
       const gBefore = getGen();
       await origOpenFile.apply(this, arguments);
@@ -694,8 +730,9 @@ const TV = (() => {
       const gAfter = getGen();
       live = curId = id; liveGen = gAfter; if (drCho && drCho[0] === gAfter) drPut(...drCho); drCho = null;
       storeSet("curId", id);
-      const b = (typeof srcBlob !== "undefined" && srcBlob) ? srcBlob : file;
-      const isRaw = /\.raf$/i.test(file.name || "") || !!rawd;
+      const rawSrc = (typeof srcBlob !== "undefined" && srcBlob) ? srcBlob : file;
+      const b = await toStableBlob(rawSrc);
+      const isRaw = /\.raf$/i.test(file.name || "") || !!rawd || !!(typeof P !== "undefined" && P?.cam);
       const w = (typeof nat !== "undefined" && nat?.[0]) || (typeof S !== "undefined" && S?.width) || 1;
       const h = (typeof nat !== "undefined" && nat?.[1]) || (typeof S !== "undefined" && S?.height) || 1;
       const exU8 = typeof exif !== "undefined" && exif ? exif : await readHeaderU8(b);
@@ -729,13 +766,14 @@ const TV = (() => {
       if (id !== curId || gAfter !== getGen()) return;
       try {
         await enqueue(async () => {
-          if (lib.some(x => x.id === id)) return;
           await dbOp("put", rec, "b:" + id);
           if (thumbBlob) await dbOp("put", thumbBlob, "t:" + id);
-          await dbOp("put", { st: stSnap, er: [] }, "s:" + id);
-          const nextLib = sortLib([item, ...lib]);
-          await dbOp("put", nextLib, "lib");
-          lib = nextLib;
+          if (!lib.some(x => x.id === id)) {
+            await dbOp("put", { st: stSnap, er: [] }, "s:" + id);
+            const nextLib = sortLib([item, ...lib]);
+            await dbOp("put", nextLib, "lib");
+            lib = nextLib;
+          }
         });
         _emit();
       } catch (e) {
@@ -776,12 +814,12 @@ const TV = (() => {
 
   if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden" && !bypassSave && curId) flush();
+      if (document.visibilityState === "hidden" && !bypassSave && curId && saveTimer) flush();
     });
   }
   if (typeof addEventListener === "function") {
     addEventListener("pagehide", () => {
-      if (!bypassSave && curId) flush();
+      if (!bypassSave && curId && saveTimer) flush();
     });
   }
 
@@ -835,7 +873,8 @@ if (typeof module !== "undefined") module.exports = { TV };
     guide: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 014.9 1.1c0 1.7-2.4 2.1-2.4 3.7"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/></svg>',
     usb: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12.5" rx="2.5"/><path d="M8 7l1.5-2.5h5L16 7"/><circle cx="12" cy="13" r="3.2"/></svg>',
     plus: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
-    ed: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M17 7h3M4 17h3M12 17h8"/><circle cx="14.5" cy="7" r="2.4"/><circle cx="9.5" cy="17" r="2.4"/></svg>',
+    ed: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.2L16.4 4.6a2 2 0 012.8 2.8L8 18.6z"/><path d="M14.2 6.8l3 3"/></svg>',
+    fmt: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7.5 15V9h2.2a1.6 1.6 0 010 3.2H7.5m2.3 0L11.5 15m3-6h2.2v4.3a1.7 1.7 0 01-3.4 0"/></svg>',
     trash: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M7 7l1 12a1.5 1.5 0 001.5 1.5h5A1.5 1.5 0 0016 19l1-12"/></svg>',
     heart: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0112 7.5a4.2 4.2 0 018 1.7C20 15 12 20 12 20z"/></svg>',
   };
@@ -845,25 +884,29 @@ if (typeof module !== "undefined") module.exports = { TV };
   const ACCEPT_ALL = "image/*,.raf,video/*,.mov,.mp4,.m4v";
   const ACCEPT_IMG = "image/*,.raf";
   const ACCEPT_RAW = ".raf,.RAF";
-  const readRawOnly = () => {
+  const readPref = (k, def) => {
     try {
-      if (typeof store !== "undefined" && store && typeof store.get === "function") return !!store.get("rawOnly", false);
-      if (typeof localStorage !== "undefined") return JSON.parse(localStorage.getItem("fujix.rawOnly") || "false") === true;
+      if (typeof store !== "undefined" && store && typeof store.get === "function") return store.get(k, def);
+      if (typeof localStorage !== "undefined") {
+        const v = localStorage.getItem("fujix." + k);
+        return v == null ? def : JSON.parse(v);
+      }
     } catch {}
-    return false;
+    return def;
   };
-  const writeRawOnly = v => {
+  const writePref = (k, v) => {
     try {
-      if (typeof store !== "undefined" && store && typeof store.set === "function") store.set("rawOnly", v);
-      else if (typeof localStorage !== "undefined") localStorage.setItem("fujix.rawOnly", JSON.stringify(v));
+      if (typeof store !== "undefined" && store && typeof store.set === "function") store.set(k, v);
+      else if (typeof localStorage !== "undefined") localStorage.setItem("fujix." + k, JSON.stringify(v));
     } catch {}
   };
 
   let root = null;
   let scrollEl = null;
   let fileInput = null;
-  let rawOnly = readRawOnly();
-  let filter = rawOnly ? "raw" : "all"; // "all" | "ed" | "raw" | "hv"
+  let rawOnly = !!readPref("rawOnly", false);
+  let showFmt = readPref("showFmt", true) !== false;
+  let filter = rawOnly ? "raw" : "all"; // "all" | "raw" | "jpg" | "rj" | "ed" | "hv"
   let selectMode = false;
   const selected = new Set();
   let gridVisible = true;
@@ -872,6 +915,42 @@ if (typeof module !== "undefined") module.exports = { TV };
   const activeUrls = new Map(); // tileEl -> objectURL
   let importCtrl = null;
   let progState = null; // { done, total } | null
+
+  function stemOf(name) {
+    return String(name || "").replace(/\.[^.]+$/, "").toLowerCase();
+  }
+
+  function buildFmtMap(all) {
+    const byStem = new Map();
+    for (const x of all) {
+      const k = stemOf(x.name);
+      if (!k) continue;
+      let s = byStem.get(k);
+      if (!s) byStem.set(k, s = { r: false, j: false });
+      if (x.raw) s.r = true; else s.j = true;
+    }
+    const out = new Map();
+    for (const x of all) {
+      const s = byStem.get(stemOf(x.name));
+      out.set(x.id, s && s.r && s.j ? "rj" : x.raw ? "raw" : "jpg");
+    }
+    return out;
+  }
+
+  async function isRafFile(f) {
+    if (!f) return false;
+    if (/\.raf$/i.test(f.name || "")) return true;
+    if (/fuji.*raf/i.test(f.type || "")) return true;
+    try {
+      if (typeof f.slice === "function" && f.size >= 16) {
+        const u = new Uint8Array(await f.slice(0, 8).arrayBuffer());
+        let m = "";
+        for (let i = 0; i < u.length; i++) m += String.fromCharCode(u[i]);
+        if (m === "FUJIFILM") return true;
+      }
+    } catch {}
+    return false;
+  }
 
   function syncRawUI() {
     const f = q("#file"), tvf = q("#tvfile"), bf = q("#bfile");
@@ -885,13 +964,19 @@ if (typeof module !== "undefined") module.exports = { TV };
 
   function setRawOnly(on, fromChip) {
     rawOnly = !!on;
-    writeRawOnly(rawOnly);
+    writePref("rawOnly", rawOnly);
     syncRawUI();
     if (!fromChip) {
       if (rawOnly) filter = "raw";
       else if (filter === "raw") filter = "all";
       if (gridVisible && TV.list().length) render();
     }
+  }
+
+  function setShowFmt(on) {
+    showFmt = !!on;
+    writePref("showFmt", showFmt);
+    if (gridVisible && TV.list().length) render();
   }
 
   function dayKey(ms) {
@@ -1008,16 +1093,20 @@ if (typeof module !== "undefined") module.exports = { TV };
   async function importFiles(rawFiles) {
     let files = Array.from(rawFiles || []);
     if (!files.length) return;
-    if (typeof VD !== "undefined" && !rawOnly && files.some(VD.is)) return VD.open(files);
+    if (typeof VD !== "undefined" && !rawOnly && files.every(VD.is)) return VD.open(files);
     if (rawOnly) {
-      files = files.filter(f => /\.raf$/i.test(f?.name || ""));
+      const checks = await Promise.all(files.map(isRafFile));
+      files = files.filter((_, i) => checks[i]);
       if (!files.length) {
-        say("Chỉ đang hiện ảnh RAW (.RAF)");
+        say("Chỉ đang hiện ảnh RAW (.RAF) — chọn tệp .RAF hoặc tắt lọc RAW");
         return;
       }
+    } else if (typeof VD !== "undefined") {
+      const imgs = files.filter(f => !VD.is(f));
+      if (imgs.length) files = imgs;
     }
     if (files.length === 1) {
-      if (typeof openFile === "function") openFile(files[0]);
+      if (typeof openFile === "function") await openFile(files[0]);
       else await TV.addFile(files[0]);
       return;
     }
@@ -1038,19 +1127,35 @@ if (typeof module !== "undefined") module.exports = { TV };
         updateProgUI();
       }, ac ? ac.signal : undefined);
       if (res && res.cancelled) say("Đã huỷ");
-      else if (res && res.added && !res.full) say(tr("Đã thêm") + " " + res.added);
+      else if (res && res.added && !res.full) {
+        if (filter !== "all") {
+          const allNow = TV.list();
+          const shown = filteredItems(res.items || [], buildFmtMap(allNow)).length;
+          if (shown < res.added) filter = rawOnly ? "raw" : "all";
+        }
+        if (scrollEl) scrollEl.scrollTop = 0;
+        say(tr("Đã thêm") + " " + res.added);
+      } else if (res && !res.added && !res.full && !res.failed) {
+        if (res.unreadable) say("Không mở được ảnh này");
+        else if (res.existed) say("Ảnh đã có trong thư viện");
+      }
     } finally {
-      if (importCtrl === ac) importCtrl = null;
-      progState = null;
-      updateProgUI();
+      if (importCtrl === ac) {
+        importCtrl = null;
+        progState = null;
+        updateProgUI();
+      }
       render();
     }
   }
 
   async function onPickFiles() {
     const files = Array.from(fileInput.files || []);
-    fileInput.value = "";
-    return importFiles(files);
+    try {
+      return await importFiles(files);
+    } finally {
+      fileInput.value = "";
+    }
   }
 
   function updateProgUI() {
@@ -1142,9 +1247,11 @@ if (typeof module !== "undefined") module.exports = { TV };
     });
   }
 
-  function filteredItems(all) {
+  function filteredItems(all, fmts) {
     if (filter === "ed") return all.filter(x => x.ed);
     if (filter === "raw") return all.filter(x => x.raw);
+    if (filter === "jpg") return all.filter(x => !x.raw);
+    if (filter === "rj") return all.filter(x => fmts.get(x.id) === "rj");
     if (filter === "hv") return all.filter(x => x.hv);
     return all;
   }
@@ -1166,7 +1273,7 @@ if (typeof module !== "undefined") module.exports = { TV };
     return groups;
   }
 
-  function buildTile(item, g, io) {
+  function buildTile(item, g, io, fmt) {
     const tile = mk("button", "tv-tile");
     tile.type = "button";
     tile.dataset.id = item.id;
@@ -1183,10 +1290,18 @@ if (typeof module !== "undefined") module.exports = { TV };
     tile._tvImg = img;
     tile.append(img);
 
-    if (item.raw) tile.append(mk("span", "tv-raw", "RAW"));
+    if (showFmt) {
+      const f = fmt || (item.raw ? "raw" : "jpg");
+      tile.append(mk("span", "tv-fmt f-" + f, f === "rj" ? "R+J" : f === "raw" ? "RAW" : "JPG"));
+    }
     if (item.ed) tile.append(mk("span", "tv-ed", SVG.ed));
     if (item.hv) tile.append(mk("span", "tv-hv", "♥"));
     if (selectMode) tile.append(mk("span", "tv-chk", selected.has(item.id) ? "✓" : ""));
+    else {
+      const ok = mk("span", "tv-added", "✓");
+      ok.setAttribute("aria-label", tr("Đã thêm vào Fujix"));
+      tile.append(ok);
+    }
 
     // Long-press 450ms to enter multi-select mode
     let lpTimer = 0;
@@ -1258,7 +1373,8 @@ if (typeof module !== "undefined") module.exports = { TV };
     root.hidden = false;
     root.innerHTML = "";
 
-    const items = filteredItems(all);
+    const fmts = buildFmtMap(all);
+    const items = filteredItems(all, fmts);
 
     // Top bar
     const top = mk("div", "tv-top");
@@ -1270,6 +1386,13 @@ if (typeof module !== "undefined") module.exports = { TV };
     title.append(h, cnt);
 
     const acts = mk("div", "tv-acts");
+    const fmtBtn = mk("button", "tv-fmtbtn" + (showFmt ? " on" : ""), SVG.fmt + "<span>R/J</span>");
+    fmtBtn.type = "button";
+    fmtBtn.setAttribute("aria-label", tr("Hiện nhãn RAW / JPG / R+J"));
+    fmtBtn.setAttribute("aria-pressed", String(showFmt));
+    fmtBtn.onclick = () => setShowFmt(!showFmt);
+    acts.append(fmtBtn);
+
     const selBtn = mk("button", selectMode ? "on" : "", selectMode ? tr("Xong") : SVG.sel);
     selBtn.type = "button";
     selBtn.setAttribute("aria-label", tr(selectMode ? "Xong" : "Chọn nhiều"));
@@ -1294,8 +1417,10 @@ if (typeof module !== "undefined") module.exports = { TV };
     const filt = mk("div", "tv-filt");
     const FILTERS = [
       ["all", tr("Tất cả"), tr("Tất cả")],
-      ["ed", tr("Đã chỉnh"), tr("Đã chỉnh")],
       ["raw", "RAW", "RAW"],
+      ["jpg", "JPG", "JPG"],
+      ["rj", "R+J", "R+J"],
+      ["ed", tr("Đã chỉnh"), tr("Đã chỉnh")],
       ["hv", "♥", tr("Yêu thích")],
     ];
     for (const [k, label, aria] of FILTERS) {
@@ -1308,7 +1433,7 @@ if (typeof module !== "undefined") module.exports = { TV };
         if (filter === k) return;
         filter = k;
         if (k === "raw") setRawOnly(true, true);
-        else if (k === "all") setRawOnly(false, true);
+        else setRawOnly(false, true);
         render();
       };
       filt.append(b);
@@ -1333,7 +1458,7 @@ if (typeof module !== "undefined") module.exports = { TV };
         const dh = mk("h2", "tv-dh");
         dh.textContent = dayLabel(grp.ms);
         const grid = mk("div", "tv-grid");
-        for (const item of grp.items) grid.append(buildTile(item, g, io));
+        for (const item of grp.items) grid.append(buildTile(item, g, io, fmts.get(item.id)));
         sec.append(dh, grid);
         scrollEl.append(sec);
       }
@@ -1363,7 +1488,7 @@ if (typeof module !== "undefined") module.exports = { TV };
       const fab = mk("button", "tv-fab", SVG.plus);
       fab.type = "button";
       fab.setAttribute("aria-label", tr("Thêm ảnh"));
-      fab.onclick = () => fileInput && fileInput.click();
+      fab.onclick = () => fileInput && (typeof openPicker === "function" ? openPicker(fileInput) : fileInput.click());
       root.append(fab);
       const vid = mk("button", "tv-fab tv-vid", ic("vfilm"));
       vid.type = "button";
@@ -1388,6 +1513,8 @@ if (typeof module !== "undefined") module.exports = { TV };
   TV.showGrid = showGrid;
   TV.importFiles = importFiles;
   TV.setRawOnly = setRawOnly;
+  TV.setShowFmt = setShowFmt;
+  Object.defineProperty(TV, "showFmt", { get: () => showFmt, configurable: true });
   TV.onChange(() => {
     const empty = q("#empty");
     if (!empty || !empty.hidden) {
@@ -1415,6 +1542,7 @@ if (typeof module !== "undefined") module.exports = { TV };
 })();
 
 if (typeof module === "undefined" && typeof applyLang === "function" && typeof start === "function") {
-  applyLang();
-  start();
+  const boot = () => { applyLang(); start(); };
+  if (typeof document !== "undefined" && document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, { once: true });
+  else boot();
 }
