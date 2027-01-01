@@ -120,6 +120,7 @@ Object.assign(EN, {
   "Chỉ hiện ảnh RAW": "RAW only",
   "Chỉ đang hiện ảnh RAW (.RAF)": "RAW only (.RAF) is on",
   "Chỉ đang hiện ảnh RAW (.RAF) — chọn tệp .RAF hoặc tắt lọc RAW": "RAW only (.RAF) is on — pick .RAF files or turn off RAW only",
+  "Ảnh nhận được là bản thường (không phải .RAF) — đã mở; chọn từ Tệp để lấy .RAF gốc": "Received non-RAF photo — opened normally; pick from Files for original .RAF",
   "Ảnh đã có trong thư viện": "Already in library",
   "Hiện nhãn RAW / JPG / R+J": "Show RAW / JPG / R+J badges",
   "Đã thêm vào Fujix": "Added to Fujix"

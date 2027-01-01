@@ -1094,12 +1094,19 @@ if (typeof module !== "undefined") module.exports = { TV };
     let files = Array.from(rawFiles || []);
     if (!files.length) return;
     if (typeof VD !== "undefined" && !rawOnly && files.every(VD.is)) return VD.open(files);
+    let rawFallback = false;
     if (rawOnly) {
       const checks = await Promise.all(files.map(isRafFile));
-      files = files.filter((_, i) => checks[i]);
-      if (!files.length) {
-        say("Chỉ đang hiện ảnh RAW (.RAF) — chọn tệp .RAF hoặc tắt lọc RAW");
-        return;
+      const rafs = files.filter((_, i) => checks[i]);
+      if (rafs.length) {
+        files = rafs;
+      } else {
+        // OS/iOS Photos often delivers a JPG/HEIC/DNG proxy even for RAW photos: open/import instead of bouncing back to home
+        rawFallback = true;
+        if (typeof VD !== "undefined") {
+          const imgs = files.filter(f => !VD.is(f));
+          if (imgs.length) files = imgs;
+        }
       }
     } else if (typeof VD !== "undefined") {
       const imgs = files.filter(f => !VD.is(f));
@@ -1108,6 +1115,10 @@ if (typeof module !== "undefined") module.exports = { TV };
     if (files.length === 1) {
       if (typeof openFile === "function") await openFile(files[0]);
       else await TV.addFile(files[0]);
+      if (rawFallback) {
+        if (filter === "raw") filter = "all";
+        if (typeof toast === "function") toast("Ảnh nhận được là bản thường (không phải .RAF) — đã mở; chọn từ Tệp để lấy .RAF gốc", 3800);
+      }
       return;
     }
     if (typeof home === "function") {
@@ -1131,10 +1142,11 @@ if (typeof module !== "undefined") module.exports = { TV };
         if (filter !== "all") {
           const allNow = TV.list();
           const shown = filteredItems(res.items || [], buildFmtMap(allNow)).length;
-          if (shown < res.added) filter = rawOnly ? "raw" : "all";
+          if (shown < res.added) filter = rawOnly && !rawFallback ? "raw" : "all";
         }
         if (scrollEl) scrollEl.scrollTop = 0;
-        say(tr("Đã thêm") + " " + res.added);
+        if (rawFallback && typeof toast === "function") toast("Ảnh nhận được là bản thường (không phải .RAF) — đã mở; chọn từ Tệp để lấy .RAF gốc", 3800);
+        else say(tr("Đã thêm") + " " + res.added);
       } else if (res && !res.added && !res.full && !res.failed) {
         if (res.unreadable) say("Không mở được ảnh này");
         else if (res.existed) say("Ảnh đã có trong thư viện");

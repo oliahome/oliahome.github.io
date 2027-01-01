@@ -91,7 +91,7 @@ function thumbsAgain() { document.querySelectorAll("#panel canvas").forEach(c =>
 
 const copy = o => JSON.parse(JSON.stringify(o));
 
-const toast = t => { const e = $("#toast"); e.textContent = L(t); e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 1900); };
+const toast = (t, ms = 1900) => { const e = $("#toast"); e.textContent = L(t); e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), ms); };
 
 // ——— Ảnh: mở, cắt, vẽ ———
 function canvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
@@ -362,8 +362,8 @@ function db(op, val, key = "cur") {
     r.onsuccess = () => { let e = null; const d = r.result, x = v => { try { d.close(); } catch { } fin(no, e || v || Error("kho")); }; if (done) { try { d.close(); } catch { } return; } try { const t = d.transaction("f", op === "get" ? "readonly" : "readwrite"), s = t.objectStore("f"), q = op === "put" ? s.put(val, key) : op === "del" ? s.delete(key) : s.get(key); q.onerror = () => { e = q.error; }; t.oncomplete = () => { try { d.close(); } catch { } fin(ok, q.result); }; t.onerror = t.onabort = () => x(t.error); } catch (v) { x(v); } };
   }).catch(e => { if (op !== "get" && e?.name !== "QuotaExceededError") { if (op === "put") dbM.set(key, val); return key; } throw e; });
 }
-const file = $("#file"), openPicker = (inp = file) => { try { if (typeof hdFree === "function") hdFree(); if (SM) { SM.width = SM.height = 0; SM = null; } } catch { } inp.click(); };
-$("#pick").onclick = openPicker; file.onchange = async () => { const fs = Array.from(file.files || []); if (!fs.length) return; try { if (typeof TV !== "undefined" && TV.importFiles) await TV.importFiles(fs); else await openFile(fs[0]); } finally { file.value = ""; } };
+const file = $("#file"), openPicker = inp => { const t = inp && typeof inp.click === "function" ? inp : file; try { if (typeof hdFree === "function") hdFree(); if (SM) { SM.width = SM.height = 0; SM = null; } } catch { } t.click(); };
+$("#pick").onclick = () => openPicker(); file.onchange = async () => { const fs = Array.from(file.files || []); if (!fs.length) return; try { if (typeof TV !== "undefined" && TV.importFiles) await TV.importFiles(fs); else await openFile(fs[0]); } finally { file.value = ""; } };
 $("#undo").onclick = () => go(-1); $("#redo").onclick = () => go(1); $("#cmp").onclick = () => { cmp = !cmp; split = .5; btns(); draw(); };
 $("#reset").onclick = () => { const c = JSON.stringify(st.c); st = fresh(); if (syncPatches() | c !== JSON.stringify(st.c)) { zoom = { s: 1, x: 0, y: 0 }; rebase(); } draw(); LEARN.wiped(); commit(); panel(); toast("Đã về ảnh gốc, bấm ↶ để lấy lại"); };
 addEventListener("dragover", e => e.preventDefault()); addEventListener("drop", e => { e.preventDefault(); const a = [...e.dataTransfer.files], v = a.filter(VD.is); if (v.length) VD.open(v, VD.on); else if (a.length > 1 && typeof TV !== "undefined" && TV.importFiles) TV.importFiles(a); else if (a[0]) openFile(a[0]); });
