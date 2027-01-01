@@ -877,6 +877,7 @@ if (typeof module !== "undefined") module.exports = { TV };
     fmt: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7.5 15V9h2.2a1.6 1.6 0 010 3.2H7.5m2.3 0L11.5 15m3-6h2.2v4.3a1.7 1.7 0 01-3.4 0"/></svg>',
     trash: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M7 7l1 12a1.5 1.5 0 001.5 1.5h5A1.5 1.5 0 0016 19l1-12"/></svg>',
     heart: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0112 7.5a4.2 4.2 0 018 1.7C20 15 12 20 12 20z"/></svg>',
+    dir: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 012-2h4.2l1.8 2h7a2 2 0 012 2v7.5a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/></svg>',
   };
 
   const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -884,6 +885,7 @@ if (typeof module !== "undefined") module.exports = { TV };
   const ACCEPT_ALL = "image/*,.raf,video/*,.mov,.mp4,.m4v";
   const ACCEPT_IMG = "image/*,.raf";
   const ACCEPT_RAW = ".raf,.RAF";
+  const PHOTO_EXT = /\.(jpe?g|png|webp|heic|heif|hif|avif|gif|bmp|raf)$/i;
   const readPref = (k, def) => {
     try {
       if (typeof store !== "undefined" && store && typeof store.get === "function") return store.get(k, def);
@@ -904,6 +906,7 @@ if (typeof module !== "undefined") module.exports = { TV };
   let root = null;
   let scrollEl = null;
   let fileInput = null;
+  let dirInput = null;
   let rawOnly = !!readPref("rawOnly", false);
   let showFmt = readPref("showFmt", true) !== false;
   let filter = rawOnly ? "raw" : "all"; // "all" | "raw" | "jpg" | "rj" | "ed" | "hv"
@@ -918,6 +921,20 @@ if (typeof module !== "undefined") module.exports = { TV };
 
   function stemOf(name) {
     return String(name || "").replace(/\.[^.]+$/, "").toLowerCase();
+  }
+
+  function pairKeyOfFile(f) {
+    const rel = String(f?.webkitRelativePath || "");
+    const dir = rel.includes("/") ? rel.slice(0, rel.lastIndexOf("/")).toLowerCase() + "/" : "";
+    return dir + stemOf(f?.name || "");
+  }
+
+  function isPhotoCandidate(f) {
+    if (!f) return false;
+    const n = String(f.name || "");
+    if (!n || n.startsWith(".")) return false;
+    if (typeof VD !== "undefined" && VD.is && VD.is(f)) return false;
+    return PHOTO_EXT.test(n) || /^image\//i.test(f.type || "");
   }
 
   function buildFmtMap(all) {
@@ -950,6 +967,39 @@ if (typeof module !== "undefined") module.exports = { TV };
       }
     } catch {}
     return false;
+  }
+
+  function groupPickedFiles(files, rafFlags) {
+    const byKey = new Map();
+    const extras = [];
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      const raw = !!rafFlags[i];
+      const k = pairKeyOfFile(f);
+      if (!k) {
+        extras.push({ key: "x:" + i, name: f.name || "photo", raw: raw ? f : null, jpg: raw ? null : f, fmt: raw ? "raw" : "jpg", mtime: f.lastModified || 0, mode: "" });
+        continue;
+      }
+      let e = byKey.get(k);
+      if (!e) {
+        e = { key: k, name: f.name || "photo", raw: null, jpg: null, fmt: "jpg", mtime: f.lastModified || 0, mode: "" };
+        byKey.set(k, e);
+      }
+      if (raw && !e.raw) e.raw = f;
+      else if (!raw && !e.jpg) e.jpg = f;
+      else {
+        extras.push({ key: k + "#" + i, name: f.name || "photo", raw: raw ? f : null, jpg: raw ? null : f, fmt: raw ? "raw" : "jpg", mtime: f.lastModified || 0, mode: "" });
+        continue;
+      }
+      if ((f.lastModified || 0) > e.mtime) e.mtime = f.lastModified || 0;
+    }
+    const list = [...byKey.values(), ...extras];
+    for (const e of list) {
+      e.fmt = e.raw && e.jpg ? "rj" : e.raw ? "raw" : "jpg";
+      e.name = (e.raw || e.jpg)?.name || e.name;
+    }
+    list.sort((a, b) => (b.mtime - a.mtime) || b.name.localeCompare(a.name));
+    return list;
   }
 
   function syncRawUI() {
@@ -1087,15 +1137,371 @@ if (typeof module !== "undefined") module.exports = { TV };
       }
       fileInput.onchange = onPickFiles;
     }
+    if (!dirInput || !dirInput.isConnected) {
+      dirInput = q("#dirfile");
+      if (!dirInput) {
+        dirInput = document.createElement("input");
+        dirInput.type = "file";
+        dirInput.id = "dirfile";
+        dirInput.multiple = true;
+        dirInput.setAttribute("webkitdirectory", "");
+        dirInput.setAttribute("directory", "");
+        dirInput.hidden = true;
+        document.body.append(dirInput);
+      }
+      dirInput.onchange = onPickDir;
+    }
     return empty;
   }
 
-  async function importFiles(rawFiles) {
+  function openDirPicker() {
+    ensureMount();
+    if (typeof menu === "function") menu(false);
+    if (dirInput) {
+      if (typeof openPicker === "function") openPicker(dirInput);
+      else dirInput.click();
+    }
+  }
+
+  function openImportSheet(entries, opts = {}) {
+    if (!entries || !entries.length) return;
+    if (typeof pop !== "function") {
+      const flat = [];
+      for (const e of entries) {
+        if (e.raw) flat.push(e.raw);
+        if (e.jpg) flat.push(e.jpg);
+      }
+      return importFiles(flat, { skipChooser: true, bypassRawFilter: true });
+    }
+
+    const fromDir = !!opts.fromDir;
+    const hasRJ = entries.some(e => e.fmt === "rj");
+    let filt = fromDir && rawOnly ? "raw" : "all";
+    let lastRjMode = rawOnly ? "raw" : "both";
+
+    for (const e of entries) {
+      if (fromDir) {
+        e.mode = "";
+      } else {
+        if (e.fmt === "rj") e.mode = rawOnly ? "raw" : "both";
+        else e.mode = e.fmt;
+      }
+    }
+
+    const tvByName = new Map();
+    for (const x of TV.list()) {
+      const k = String(x.name || "").toLowerCase();
+      if (!tvByName.has(k) || x.ed) tvByName.set(k, x);
+    }
+    const entryLibState = e => {
+      const r = e.raw ? tvByName.get(String(e.raw.name || "").toLowerCase()) : null;
+      const j = e.jpg ? tvByName.get(String(e.jpg.name || "").toLowerCase()) : null;
+      return { added: !!(r || j), edited: !!(r?.ed || j?.ed) };
+    };
+
+    const previewUrls = new Map();
+    let io = null;
+    let alive = true;
+    let rafActive = 0;
+    const rafQueue = [];
+
+    const revokeEntry = e => {
+      const u = previewUrls.get(e);
+      if (u) {
+        try { URL.revokeObjectURL(u); } catch {}
+        previewUrls.delete(e);
+      }
+      if (e._img) e._img.removeAttribute("src");
+    };
+
+    const pumpRaf = () => {
+      while (alive && rafActive < 2 && rafQueue.length) {
+        const job = rafQueue.shift();
+        if (!job || !job.e._vis || previewUrls.has(job.e)) {
+          if (job?.e) job.e._rafLoading = false;
+          continue;
+        }
+        rafActive++;
+        (async () => {
+          try {
+            const b = typeof rafJpeg === "function" ? await rafJpeg(job.e.raw) : null;
+            if (!alive || !job.e._vis || !b || previewUrls.has(job.e)) return;
+            const u = URL.createObjectURL(b);
+            previewUrls.set(job.e, u);
+            if (job.e._img) job.e._img.src = u;
+          } catch {}
+          finally {
+            job.e._rafLoading = false;
+            rafActive--;
+            pumpRaf();
+          }
+        })();
+      }
+    };
+
+    const loadPreview = e => {
+      if (!alive || previewUrls.has(e)) return;
+      if (e.jpg) {
+        try {
+          const u = URL.createObjectURL(e.jpg);
+          previewUrls.set(e, u);
+          if (e._img) e._img.src = u;
+        } catch {}
+      } else if (e.raw && !e._rafLoading) {
+        e._rafLoading = true;
+        rafQueue.push({ e });
+        pumpRaf();
+      }
+    };
+
+    const cleanup = () => {
+      alive = false;
+      rafQueue.length = 0;
+      if (io) { try { io.disconnect(); } catch {} io = null; }
+      for (const [, u] of previewUrls) { try { URL.revokeObjectURL(u); } catch {} }
+      previewUrls.clear();
+    };
+
+    let sheetU = null;
+    let dlg = null;
+    const foot = mk("div", "uf tv-pick-foot");
+    const statusEl = mk("small");
+    statusEl.setAttribute("role", "status");
+    const toggleAllBtn = mk("button", "big sec");
+    toggleAllBtn.type = "button";
+    const goBtn = mk("button", "big");
+    goBtn.type = "button";
+    foot.append(statusEl, toggleAllBtn, goBtn);
+
+    pop(fromDir ? "Chọn thư mục / thẻ nhớ" : "Chọn ảnh RAW+JPG", u => {
+      sheetU = u;
+      u.classList.add("mcu");
+
+      const bar = mk("div", "up-bar");
+      const rjBar = hasRJ ? mk("div", "up-rjbar") : null;
+      const grid = mk("div", "upg");
+      u.append(bar);
+      if (rjBar) u.append(rjBar);
+      u.append(grid);
+
+      const isVisible = e => {
+        if (filt === "raw") return !!e.raw;
+        if (filt === "jpg") return !!e.jpg;
+        if (filt === "rj") return e.fmt === "rj";
+        return true;
+      };
+
+      const selectedFiles = () => {
+        const out = [];
+        let nRaw = 0, nJpg = 0;
+        for (const e of entries) {
+          if (!e.mode) continue;
+          if ((e.mode === "raw" || e.mode === "both") && e.raw) { out.push(e.raw); nRaw++; }
+          if ((e.mode === "jpg" || e.mode === "both") && e.jpg) { out.push(e.jpg); nJpg++; }
+        }
+        return { files: out, nRaw, nJpg };
+      };
+
+      const updateFooter = () => {
+        const { files: chosen, nRaw, nJpg } = selectedFiles();
+        const vis = entries.filter(isVisible);
+        const allVisOn = vis.length > 0 && vis.every(e => !!e.mode);
+        toggleAllBtn.textContent = tr(allVisOn ? "Bỏ chọn hết" : "Chọn hết");
+        toggleAllBtn.disabled = !vis.length;
+        const n = chosen.length;
+        goBtn.disabled = n === 0;
+        goBtn.textContent = n === 1 ? `${tr("Mở")} (1)` : `${tr("Nhập")}${n ? " (" + n + ")" : ""}`;
+        if (!n) statusEl.textContent = tr("Chạm ảnh để chọn");
+        else {
+          const parts = [];
+          if (nRaw) parts.push(`${nRaw} RAW`);
+          if (nJpg) parts.push(`${nJpg} JPG`);
+          const unit = isEn() ? (n === 1 ? "photo" : "photos") : tr("ảnh");
+          statusEl.textContent = `${n} ${unit}${parts.length ? " · " + parts.join(" · ") : ""}`;
+        }
+      };
+
+      const syncCard = e => {
+        if (!e._el) return;
+        e._el.hidden = !isVisible(e);
+        e._el.classList.toggle("on", !!e.mode);
+        if (e._hit) e._hit.setAttribute("aria-pressed", String(!!e.mode));
+        if (e._fmtEl) e._fmtEl.hidden = !showFmt;
+        if (e._segs) {
+          e._segs.raw.className = e.mode === "raw" ? "on-raw" : "";
+          e._segs.jpg.className = e.mode === "jpg" ? "on-jpg" : "";
+          e._segs.both.className = e.mode === "both" ? "on-both" : "";
+          e._segs.raw.setAttribute("aria-pressed", String(e.mode === "raw"));
+          e._segs.jpg.setAttribute("aria-pressed", String(e.mode === "jpg"));
+          e._segs.both.setAttribute("aria-pressed", String(e.mode === "both"));
+        }
+      };
+
+      const drawBars = () => {
+        bar.innerHTML = "";
+        const FILTS = [["all", tr("Tất cả")], ["raw", "RAW"], ["jpg", "JPG"], ["rj", "R+J"]];
+        for (const [k, label] of FILTS) {
+          const b = mk("button", "chip" + (filt === k ? " on" : ""));
+          b.type = "button";
+          b.textContent = label;
+          b.setAttribute("aria-pressed", String(filt === k));
+          b.onclick = () => {
+            if (filt === k) return;
+            filt = k;
+            drawBars();
+            for (const e of entries) syncCard(e);
+            updateFooter();
+          };
+          bar.append(b);
+        }
+        const ft = mk("button", "chip up-ftog" + (showFmt ? " on" : ""));
+        ft.type = "button";
+        ft.textContent = "R/J";
+        ft.setAttribute("aria-label", tr("Hiện nhãn RAW / JPG / R+J"));
+        ft.setAttribute("aria-pressed", String(showFmt));
+        ft.onclick = () => {
+          setShowFmt(!showFmt);
+          drawBars();
+          for (const e of entries) syncCard(e);
+        };
+        bar.append(ft);
+
+        if (rjBar) {
+          rjBar.innerHTML = "";
+          const lb = mk("b");
+          lb.textContent = tr("Cặp R+J:");
+          rjBar.append(lb);
+          const visRj = entries.filter(e => e.fmt === "rj" && isVisible(e));
+          const allMode = m => visRj.length > 0 && visRj.every(e => e.mode === m);
+          for (const [m, label] of [["raw", "RAW"], ["jpg", "JPG"], ["both", tr("Cả 2")]]) {
+            const b = mk("button", "chip" + (allMode(m) ? " on" : ""));
+            b.type = "button";
+            b.textContent = label;
+            b.onclick = () => {
+              lastRjMode = m;
+              for (const e of entries) {
+                if (e.fmt === "rj" && isVisible(e)) {
+                  e.mode = m;
+                  syncCard(e);
+                }
+              }
+              drawBars();
+              updateFooter();
+            };
+            rjBar.append(b);
+          }
+        }
+      };
+
+      if (typeof IntersectionObserver !== "undefined") {
+        io = new IntersectionObserver(list => {
+          for (const it of list) {
+            const e = it.target._entry;
+            if (!e) continue;
+            if (it.isIntersecting) {
+              e._vis = true;
+              loadPreview(e);
+            } else {
+              e._vis = false;
+              revokeEntry(e);
+            }
+          }
+        }, { root: u, rootMargin: "300px 0px" });
+      }
+
+      for (const e of entries) {
+        const card = mk("div", "upc" + (e.fmt === "rj" ? " has-seg" : ""));
+        card._entry = e;
+        const hit = mk("button", "upc-hit");
+        hit.type = "button";
+        hit.setAttribute("aria-label", e.name);
+        const img = document.createElement("img");
+        img.alt = "";
+        img.decoding = "async";
+        const fmtEl = mk("span", "up-fmt f-" + e.fmt, e.fmt === "rj" ? "R+J" : e.fmt === "raw" ? "RAW" : "JPG");
+        const stLib = entryLibState(e);
+        hit.append(img, fmtEl);
+        if (stLib.added) {
+          const addEl = mk("span", "up-added", "✓");
+          addEl.setAttribute("aria-label", tr("Đã thêm vào Fujix"));
+          hit.append(addEl);
+        }
+        if (stLib.edited) hit.append(mk("span", "up-ed", SVG.ed));
+        hit.onclick = () => {
+          if (e.fmt === "rj") e.mode = e.mode ? "" : (filt === "raw" ? "raw" : filt === "jpg" ? "jpg" : lastRjMode);
+          else e.mode = e.mode ? "" : e.fmt;
+          syncCard(e);
+          if (rjBar) drawBars();
+          updateFooter();
+        };
+        card.append(hit);
+
+        if (e.fmt === "rj") {
+          const seg = mk("div", "rj-seg");
+          seg.setAttribute("role", "group");
+          seg.setAttribute("aria-label", tr("Chọn bản RAW hoặc JPG"));
+          const bRaw = mk("button", "", "RAW");
+          const bJpg = mk("button", "", "JPG");
+          const bBoth = mk("button", "", "R+J");
+          bRaw.type = bJpg.type = bBoth.type = "button";
+          bRaw.onclick = () => { e.mode = e.mode === "raw" ? "" : "raw"; syncCard(e); if (rjBar) drawBars(); updateFooter(); };
+          bJpg.onclick = () => { e.mode = e.mode === "jpg" ? "" : "jpg"; syncCard(e); if (rjBar) drawBars(); updateFooter(); };
+          bBoth.onclick = () => { e.mode = e.mode === "both" ? "" : "both"; syncCard(e); if (rjBar) drawBars(); updateFooter(); };
+          seg.append(bRaw, bJpg, bBoth);
+          card.append(seg);
+          e._segs = { raw: bRaw, jpg: bJpg, both: bBoth };
+        }
+
+        e._el = card;
+        e._hit = hit;
+        e._img = img;
+        e._fmtEl = fmtEl;
+        syncCard(e);
+        grid.append(card);
+        if (io) io.observe(card);
+        else { e._vis = true; loadPreview(e); }
+      }
+
+      toggleAllBtn.onclick = () => {
+        const vis = entries.filter(isVisible);
+        const allVisOn = vis.length > 0 && vis.every(e => !!e.mode);
+        for (const e of vis) {
+          if (allVisOn) e.mode = "";
+          else if (e.fmt === "rj") e.mode = filt === "raw" ? "raw" : filt === "jpg" ? "jpg" : lastRjMode;
+          else e.mode = e.fmt;
+          syncCard(e);
+        }
+        if (rjBar) drawBars();
+        updateFooter();
+      };
+
+      goBtn.onclick = () => {
+        const { files: chosen } = selectedFiles();
+        if (!chosen.length) return;
+        dlg?.remove();
+        importFiles(chosen, { skipChooser: true, bypassRawFilter: true });
+      };
+
+      drawBars();
+      updateFooter();
+    });
+
+    if (sheetU) {
+      sheetU.closest("section")?.append(foot);
+      dlg = sheetU.closest(".dlg");
+      if (dlg) {
+        const origRemove = dlg.remove.bind(dlg);
+        dlg.remove = () => { cleanup(); origRemove(); };
+      }
+    }
+  }
+
+  async function importFiles(rawFiles, opts = {}) {
     let files = Array.from(rawFiles || []);
     if (!files.length) return;
-    if (typeof VD !== "undefined" && !rawOnly && files.every(VD.is)) return VD.open(files);
+    if (typeof VD !== "undefined" && !rawOnly && !opts.bypassRawFilter && files.every(VD.is)) return VD.open(files);
     let rawFallback = false;
-    if (rawOnly) {
+    if (rawOnly && !opts.bypassRawFilter) {
       const checks = await Promise.all(files.map(isRafFile));
       const rafs = files.filter((_, i) => checks[i]);
       if (rafs.length) {
@@ -1112,12 +1518,25 @@ if (typeof module !== "undefined") module.exports = { TV };
       const imgs = files.filter(f => !VD.is(f));
       if (imgs.length) files = imgs;
     }
+
+    if (!opts.skipChooser && !rawOnly && files.length >= 2) {
+      const checks = await Promise.all(files.map(isRafFile));
+      const grouped = groupPickedFiles(files, checks);
+      if (grouped.some(e => e.fmt === "rj")) {
+        openImportSheet(grouped, { fromDir: false });
+        return;
+      }
+    }
+
     if (files.length === 1) {
+      const isSingleRaf = filter === "raw" ? await isRafFile(files[0]) : true;
       if (typeof openFile === "function") await openFile(files[0]);
       else await TV.addFile(files[0]);
       if (rawFallback) {
         if (filter === "raw") filter = "all";
         if (typeof toast === "function") toast("Ảnh nhận được là bản thường (không phải .RAF) — đã mở; chọn từ Tệp để lấy .RAF gốc", 3800);
+      } else if (opts.bypassRawFilter && filter === "raw" && !isSingleRaf) {
+        filter = "all";
       }
       return;
     }
@@ -1142,7 +1561,7 @@ if (typeof module !== "undefined") module.exports = { TV };
         if (filter !== "all") {
           const allNow = TV.list();
           const shown = filteredItems(res.items || [], buildFmtMap(allNow)).length;
-          if (shown < res.added) filter = rawOnly && !rawFallback ? "raw" : "all";
+          if (shown < res.added) filter = rawOnly && !rawFallback && !opts.bypassRawFilter ? "raw" : "all";
         }
         if (scrollEl) scrollEl.scrollTop = 0;
         if (rawFallback && typeof toast === "function") toast("Ảnh nhận được là bản thường (không phải .RAF) — đã mở; chọn từ Tệp để lấy .RAF gốc", 3800);
@@ -1167,6 +1586,25 @@ if (typeof module !== "undefined") module.exports = { TV };
       return await importFiles(files);
     } finally {
       fileInput.value = "";
+    }
+  }
+
+  async function onPickDir() {
+    const rawFiles = Array.from(dirInput.files || []).filter(isPhotoCandidate);
+    try {
+      if (!rawFiles.length) {
+        say("Không thấy ảnh nào trong thư mục này");
+        return;
+      }
+      const checks = await Promise.all(rawFiles.map(isRafFile));
+      const grouped = groupPickedFiles(rawFiles, checks);
+      if (!grouped.length) {
+        say("Không thấy ảnh nào trong thư mục này");
+        return;
+      }
+      openImportSheet(grouped, { fromDir: true });
+    } finally {
+      dirInput.value = "";
     }
   }
 
@@ -1214,7 +1652,8 @@ if (typeof module !== "undefined") module.exports = { TV };
     const on = selected.has(id);
     if (tile) {
       tile.classList.toggle("sel", on);
-      tile.setAttribute("aria-pressed", String(on));
+      const hit = tile.querySelector(".tv-tile-hit") || tile;
+      hit.setAttribute("aria-pressed", String(on));
       const chk = tile.querySelector(".tv-chk");
       if (chk) chk.textContent = on ? "✓" : "";
     }
@@ -1268,59 +1707,210 @@ if (typeof module !== "undefined") module.exports = { TV };
     return all;
   }
 
-  function groupByDay(items) {
+  function buildGridEntries(all, fmts) {
+    if (filter === "raw" || filter === "jpg") {
+      return filteredItems(all, fmts).map(item => ({
+        kind: "single",
+        item,
+        primary: item,
+        fmt: fmts.get(item.id) || (item.raw ? "raw" : "jpg"),
+        d: item.d || 0,
+        t: item.t || 0,
+      }));
+    }
+    const byStem = new Map();
+    for (const x of all) {
+      const k = stemOf(x.name);
+      if (!k) continue;
+      let s = byStem.get(k);
+      if (!s) byStem.set(k, s = { raw: null, jpg: null });
+      if (x.raw && !s.raw) s.raw = x;
+      else if (!x.raw && !s.jpg) s.jpg = x;
+    }
+    const seen = new Set();
+    const out = [];
+    for (const x of all) {
+      const k = stemOf(x.name);
+      const s = k ? byStem.get(k) : null;
+      if (s && s.raw && s.jpg && (x.id === s.raw.id || x.id === s.jpg.id)) {
+        if (seen.has(k)) continue;
+        seen.add(k);
+        if (filter === "ed" && !s.raw.ed && !s.jpg.ed) continue;
+        if (filter === "hv" && !s.raw.hv && !s.jpg.hv) continue;
+        out.push({
+          kind: "rj",
+          raw: s.raw,
+          jpg: s.jpg,
+          primary: s.raw,
+          fmt: "rj",
+          d: Math.max(s.raw.d || 0, s.jpg.d || 0),
+          t: Math.max(s.raw.t || 0, s.jpg.t || 0),
+        });
+      } else {
+        if (filter === "rj") continue;
+        if (filter === "ed" && !x.ed) continue;
+        if (filter === "hv" && !x.hv) continue;
+        out.push({
+          kind: "single",
+          item: x,
+          primary: x,
+          fmt: fmts.get(x.id) || (x.raw ? "raw" : "jpg"),
+          d: x.d || 0,
+          t: x.t || 0,
+        });
+      }
+    }
+    return out;
+  }
+
+  function openRjChoice(rawItem, jpgItem) {
+    if (typeof pop !== "function") { TV.open(rawItem.id); return; }
+    pop("Chọn bản RAW hoặc JPG", u => {
+      const box = mk("div", "tv-rj-open");
+      const bRaw = mk("button", "big", tr("Mở bản RAW (.RAF)") + (rawItem.ed ? " ✎" : ""));
+      bRaw.type = "button";
+      bRaw.onclick = () => { u.closest(".dlg")?.remove(); TV.open(rawItem.id); };
+      const bJpg = mk("button", "big sec", tr("Mở bản JPG") + (jpgItem.ed ? " ✎" : ""));
+      bJpg.type = "button";
+      bJpg.onclick = () => { u.closest(".dlg")?.remove(); TV.open(jpgItem.id); };
+      box.append(bRaw, bJpg);
+      u.append(box);
+    });
+  }
+
+  function groupByDay(entries) {
     const groups = [];
     let lastKey = "";
     let cur = null;
-    for (const item of items) {
-      const ms = item.d || item.t || 0;
+    for (const entry of entries) {
+      const ms = entry.d || entry.t || 0;
       const k = dayKey(ms);
       if (k !== lastKey) {
         lastKey = k;
         cur = { key: k, ms, items: [] };
         groups.push(cur);
       }
-      cur.items.push(item);
+      cur.items.push(entry);
     }
     return groups;
   }
 
-  function buildTile(item, g, io, fmt) {
-    const tile = mk("button", "tv-tile");
-    tile.type = "button";
+  function buildTile(entry, g, io) {
+    const isRj = entry.kind === "rj";
+    const item = entry.primary;
+    const rawItem = isRj ? entry.raw : null;
+    const jpgItem = isRj ? entry.jpg : null;
+
+    const tile = mk("div", "tv-tile" + (isRj ? " has-seg" : ""));
     tile.dataset.id = item.id;
     tile._tvId = item.id;
-    if (item.id === TV.curId) tile.classList.add("cur");
-    if (selectMode && selected.has(item.id)) tile.classList.add("sel");
-    tile.setAttribute("aria-label", item.name || tr("Ảnh"));
-    if (selectMode) tile.setAttribute("aria-pressed", String(selected.has(item.id)));
+
+    const isCur = isRj ? (TV.curId === rawItem.id || TV.curId === jpgItem.id) : (item.id === TV.curId);
+    if (isCur) tile.classList.add("cur");
+
+    const hit = mk("button", "tv-tile-hit");
+    hit.type = "button";
+    hit.setAttribute("aria-label", item.name || tr("Ảnh"));
 
     const img = document.createElement("img");
     img.className = "tv-img";
     img.alt = "";
     img.decoding = "async";
     tile._tvImg = img;
-    tile.append(img);
+    hit.append(img);
 
     if (showFmt) {
-      const f = fmt || (item.raw ? "raw" : "jpg");
-      tile.append(mk("span", "tv-fmt f-" + f, f === "rj" ? "R+J" : f === "raw" ? "RAW" : "JPG"));
+      const f = entry.fmt || (item.raw ? "raw" : "jpg");
+      hit.append(mk("span", "tv-fmt f-" + f, f === "rj" ? "R+J" : f === "raw" ? "RAW" : "JPG"));
     }
-    if (item.ed) tile.append(mk("span", "tv-ed", SVG.ed));
-    if (item.hv) tile.append(mk("span", "tv-hv", "♥"));
-    if (selectMode) tile.append(mk("span", "tv-chk", selected.has(item.id) ? "✓" : ""));
-    else {
+    const isEd = isRj ? (rawItem.ed || jpgItem.ed) : item.ed;
+    const isHv = isRj ? (rawItem.hv || jpgItem.hv) : item.hv;
+    if (isEd) hit.append(mk("span", "tv-ed", SVG.ed));
+    if (isHv) hit.append(mk("span", "tv-hv", "♥"));
+
+    let chk = null;
+    if (selectMode) {
+      chk = mk("span", "tv-chk", "");
+      hit.append(chk);
+    } else {
       const ok = mk("span", "tv-added", "✓");
       ok.setAttribute("aria-label", tr("Đã thêm vào Fujix"));
-      tile.append(ok);
+      hit.append(ok);
     }
+    tile.append(hit);
+
+    let segBtns = null;
+    const syncSelState = () => {
+      if (!selectMode) return;
+      if (isRj) {
+        const hasR = selected.has(rawItem.id), hasJ = selected.has(jpgItem.id), any = hasR || hasJ;
+        tile.classList.toggle("sel", any);
+        hit.setAttribute("aria-pressed", String(any));
+        if (chk) chk.textContent = hasR && hasJ ? "2" : any ? "✓" : "";
+        if (segBtns) {
+          segBtns.raw.className = hasR && !hasJ ? "on-raw" : "";
+          segBtns.jpg.className = hasJ && !hasR ? "on-jpg" : "";
+          segBtns.both.className = hasR && hasJ ? "on-both" : "";
+          segBtns.raw.setAttribute("aria-pressed", String(hasR && !hasJ));
+          segBtns.jpg.setAttribute("aria-pressed", String(hasJ && !hasR));
+          segBtns.both.setAttribute("aria-pressed", String(hasR && hasJ));
+        }
+      } else {
+        const on = selected.has(item.id);
+        tile.classList.toggle("sel", on);
+        hit.setAttribute("aria-pressed", String(on));
+        if (chk) chk.textContent = on ? "✓" : "";
+      }
+    };
+
+    if (isRj) {
+      const seg = mk("div", "rj-seg");
+      seg.setAttribute("role", "group");
+      seg.setAttribute("aria-label", tr("Chọn bản RAW hoặc JPG"));
+      if (selectMode) {
+        const bRaw = mk("button", "", "RAW");
+        const bJpg = mk("button", "", "JPG");
+        const bBoth = mk("button", "", "R+J");
+        bRaw.type = bJpg.type = bBoth.type = "button";
+        bRaw.onclick = () => {
+          const onlyR = selected.has(rawItem.id) && !selected.has(jpgItem.id);
+          selected.delete(rawItem.id); selected.delete(jpgItem.id);
+          if (!onlyR) selected.add(rawItem.id);
+          syncSelState(); updateSelectBar();
+        };
+        bJpg.onclick = () => {
+          const onlyJ = selected.has(jpgItem.id) && !selected.has(rawItem.id);
+          selected.delete(rawItem.id); selected.delete(jpgItem.id);
+          if (!onlyJ) selected.add(jpgItem.id);
+          syncSelState(); updateSelectBar();
+        };
+        bBoth.onclick = () => {
+          const both = selected.has(rawItem.id) && selected.has(jpgItem.id);
+          selected.delete(rawItem.id); selected.delete(jpgItem.id);
+          if (!both) { selected.add(rawItem.id); selected.add(jpgItem.id); }
+          syncSelState(); updateSelectBar();
+        };
+        seg.append(bRaw, bJpg, bBoth);
+        segBtns = { raw: bRaw, jpg: bJpg, both: bBoth };
+      } else {
+        const bRaw = mk("button", TV.curId === rawItem.id ? "on-raw" : "", "RAW");
+        const bJpg = mk("button", TV.curId === jpgItem.id ? "on-jpg" : "", "JPG");
+        bRaw.type = bJpg.type = "button";
+        bRaw.onclick = () => { root.querySelectorAll(".cur").forEach(x => x.classList.remove("cur")); tile.classList.add("cur"); TV.open(rawItem.id); };
+        bJpg.onclick = () => { root.querySelectorAll(".cur").forEach(x => x.classList.remove("cur")); tile.classList.add("cur"); TV.open(jpgItem.id); };
+        seg.append(bRaw, bJpg);
+      }
+      tile.append(seg);
+    }
+
+    syncSelState();
 
     // Long-press 450ms to enter multi-select mode
     let lpTimer = 0;
     let lpFired = false;
     let sx = 0, sy = 0;
     const clearLP = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = 0; } };
-    tile.addEventListener("pointerdown", e => {
+    hit.addEventListener("pointerdown", e => {
       if (selectMode) return;
       lpFired = false;
       sx = e.clientX || 0;
@@ -1330,22 +1920,34 @@ if (typeof module !== "undefined") module.exports = { TV };
         lpTimer = 0;
         lpFired = true;
         selectMode = true;
-        selected.add(item.id);
+        if (isRj) { selected.add(rawItem.id); selected.add(jpgItem.id); }
+        else selected.add(item.id);
         render();
       }, 450);
     });
-    tile.addEventListener("pointermove", e => {
+    hit.addEventListener("pointermove", e => {
       if (!lpTimer) return;
       if (Math.hypot((e.clientX || 0) - sx, (e.clientY || 0) - sy) > 8) clearLP();
     });
-    tile.addEventListener("pointerup", clearLP);
-    tile.addEventListener("pointercancel", clearLP);
-    tile.addEventListener("pointerleave", clearLP);
+    hit.addEventListener("pointerup", clearLP);
+    hit.addEventListener("pointercancel", clearLP);
+    hit.addEventListener("pointerleave", clearLP);
 
-    tile.onclick = () => {
+    hit.onclick = () => {
       if (lpFired) { lpFired = false; return; }
       if (selectMode) {
-        toggleSelect(item.id, tile);
+        if (isRj) {
+          const any = selected.has(rawItem.id) || selected.has(jpgItem.id);
+          selected.delete(rawItem.id); selected.delete(jpgItem.id);
+          if (!any) { selected.add(rawItem.id); selected.add(jpgItem.id); }
+          syncSelState(); updateSelectBar();
+        } else {
+          toggleSelect(item.id, tile);
+        }
+        return;
+      }
+      if (isRj) {
+        openRjChoice(rawItem, jpgItem);
         return;
       }
       root.querySelectorAll(".cur").forEach(x => x.classList.remove("cur")); tile.classList.add("cur"); TV.open(item.id);
@@ -1387,6 +1989,7 @@ if (typeof module !== "undefined") module.exports = { TV };
 
     const fmts = buildFmtMap(all);
     const items = filteredItems(all, fmts);
+    const entries = buildGridEntries(all, fmts);
 
     // Top bar
     const top = mk("div", "tv-top");
@@ -1404,6 +2007,12 @@ if (typeof module !== "undefined") module.exports = { TV };
     fmtBtn.setAttribute("aria-pressed", String(showFmt));
     fmtBtn.onclick = () => setShowFmt(!showFmt);
     acts.append(fmtBtn);
+
+    const dirBtn = mk("button", "", SVG.dir);
+    dirBtn.type = "button";
+    dirBtn.setAttribute("aria-label", tr("Chọn thư mục / thẻ nhớ"));
+    dirBtn.onclick = openDirPicker;
+    acts.append(dirBtn);
 
     const selBtn = mk("button", selectMode ? "on" : "", selectMode ? tr("Xong") : SVG.sel);
     selBtn.type = "button";
@@ -1456,13 +2065,13 @@ if (typeof module !== "undefined") module.exports = { TV };
     scrollEl = mk("div", "tv-sc");
     root.append(scrollEl);
 
-    if (!items.length) {
+    if (!entries.length) {
       const p = mk("p", "tv-empty");
       p.textContent = tr("Không có ảnh nào trong mục này.");
       scrollEl.append(p);
     } else {
       const io = gridVisible ? ensureIO(g) : null;
-      const groups = groupByDay(items);
+      const groups = groupByDay(entries);
       for (const grp of groups) {
         const sec = mk("section", "tv-day");
         const estH = Math.ceil(grp.items.length / 3) * 130 + 28;
@@ -1470,7 +2079,7 @@ if (typeof module !== "undefined") module.exports = { TV };
         const dh = mk("h2", "tv-dh");
         dh.textContent = dayLabel(grp.ms);
         const grid = mk("div", "tv-grid");
-        for (const item of grp.items) grid.append(buildTile(item, g, io, fmts.get(item.id)));
+        for (const entry of grp.items) grid.append(buildTile(entry, g, io));
         sec.append(dh, grid);
         scrollEl.append(sec);
       }
@@ -1524,6 +2133,7 @@ if (typeof module !== "undefined") module.exports = { TV };
   TV.render = render;
   TV.showGrid = showGrid;
   TV.importFiles = importFiles;
+  TV.openDirPicker = openDirPicker;
   TV.setRawOnly = setRawOnly;
   TV.setShowFmt = setShowFmt;
   Object.defineProperty(TV, "showFmt", { get: () => showFmt, configurable: true });
@@ -1539,6 +2149,10 @@ if (typeof module !== "undefined") module.exports = { TV };
   for (const id of ["#rawsw", "#mrawsw"]) {
     const sw = q(id);
     if (sw) sw.onchange = e => setRawOnly(e.target.checked);
+  }
+  for (const id of ["#pickdir", "#mopendir"]) {
+    const b = q(id);
+    if (b) b.onclick = openDirPicker;
   }
 
   // Hook applyLang() so EN/VI switch updates all grid labels

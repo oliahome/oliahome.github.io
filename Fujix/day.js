@@ -88,6 +88,32 @@ const upStem = n => String(n || "").replace(/\.[^.]+$/, "").toLowerCase();
 const upIsRaw = n => /\.raf$/i.test(n || "");
 function upShowFmt() { return typeof TV !== "undefined" && typeof TV.showFmt === "boolean" ? TV.showFmt : store.get("showFmt", true) !== false; }
 function upToggleFmt() { const next = !upShowFmt(); if (typeof TV !== "undefined" && TV.setShowFmt) TV.setShowFmt(next); else store.set("showFmt", next); upDrawBar(); upRefresh(); }
+function upDrawRjBar() {
+  if (!UL.rjbar) return;
+  const pairs = upPairs();
+  UL.rjbar.hidden = !pairs.length;
+  UL.rjbar.innerHTML = "";
+  if (!pairs.length) return;
+  const lb = el("b"); lb.textContent = L("Cặp R+J:"); UL.rjbar.append(lb);
+  const setAll = mode => {
+    if (UL.work) return;
+    for (const p of upPairs()) {
+      UL.sel.delete(p.raw.h); UL.sel.delete(p.jpg.h);
+      if (mode === "raw" || mode === "both") UL.sel.add(p.raw.h);
+      if (mode === "jpg" || mode === "both") UL.sel.add(p.jpg.h);
+    }
+    upRefresh(); upick();
+  };
+  const allMode = mode => pairs.every(p => {
+    const r = UL.sel.has(p.raw.h), j = UL.sel.has(p.jpg.h);
+    return mode === "raw" ? (r && !j) : mode === "jpg" ? (j && !r) : (r && j);
+  });
+  for (const [mode, label] of [["raw", "RAW"], ["jpg", "JPG"], ["both", L("Cả 2")]]) {
+    const b = el("button", "chip" + (allMode(mode) ? " on" : ""));
+    b.type = "button"; b.textContent = label; b.onclick = () => setAll(mode);
+    UL.rjbar.append(b);
+  }
+}
 function upDrawBar() {
   if (!UL.bar) return;
   UL.bar.innerHTML = "";
@@ -102,13 +128,25 @@ function upDrawBar() {
   ft.type = "button"; ft.textContent = "R/J"; ft.setAttribute("aria-label", L("Hiện nhãn RAW / JPG / R+J")); ft.setAttribute("aria-pressed", String(on));
   ft.onclick = upToggleFmt;
   UL.bar.append(ft);
+  upDrawRjBar();
+}
+function upPairs() {
+  const byStem = new Map();
+  for (const m of UL.l) {
+    const k = upStem(m.name); if (!k) continue;
+    let s = byStem.get(k); if (!s) byStem.set(k, s = { raw: null, jpg: null });
+    if (upIsRaw(m.name) && !s.raw) s.raw = m;
+    else if (!upIsRaw(m.name) && !s.jpg) s.jpg = m;
+  }
+  return [...byStem.values()].filter(s => s.raw && s.jpg);
 }
 function upRefresh() {
   const byStem = new Map();
   for (const m of UL.l) {
     const k = upStem(m.name); if (!k) continue;
-    let s = byStem.get(k); if (!s) byStem.set(k, s = { r: false, j: false });
-    if (upIsRaw(m.name)) s.r = true; else s.j = true;
+    let s = byStem.get(k); if (!s) byStem.set(k, s = { raw: null, jpg: null });
+    if (upIsRaw(m.name) && !s.raw) s.raw = m;
+    else if (!upIsRaw(m.name) && !s.jpg) s.jpg = m;
   }
   const tvMap = new Map();
   if (typeof TV !== "undefined" && typeof TV.list === "function") {
@@ -118,12 +156,24 @@ function upRefresh() {
     }
   }
   const showFmt = upShowFmt();
+  const groupPairs = UL.filt === "all" || UL.filt === "rj";
   for (const m of UL.l) {
     if (!m.el) continue;
-    const raw = upIsRaw(m.name), s = byStem.get(upStem(m.name)), fmt = s && s.r && s.j ? "rj" : raw ? "raw" : "jpg";
+    const raw = upIsRaw(m.name), s = byStem.get(upStem(m.name)), isPair = !!(s && s.raw && s.jpg);
+    const fmt = isPair ? "rj" : raw ? "raw" : "jpg";
+    const isPartnerHidden = groupPairs && isPair && m === s.raw;
+    const isPairHost = groupPairs && isPair && m === s.jpg;
     const tvItem = tvMap.get(String(m.name || "").toLowerCase());
-    const added = uda(m) || !!tvItem, edited = !!tvItem?.ed;
-    m.el.hidden = UL.filt === "raw" ? !raw : UL.filt === "jpg" ? raw : UL.filt === "rj" ? fmt !== "rj" : false;
+    const partnerTv = isPairHost ? tvMap.get(String(s.raw.name || "").toLowerCase()) : null;
+    const added = uda(m) || !!tvItem || (isPairHost && (uda(s.raw) || !!partnerTv));
+    const edited = !!tvItem?.ed || !!partnerTv?.ed;
+    m.pair = isPairHost ? s : null;
+    m.el.hidden = isPartnerHidden ? true : (UL.filt === "raw" ? !raw : UL.filt === "jpg" ? raw : UL.filt === "rj" ? !isPairHost : false);
+    const hasR = isPairHost ? UL.sel.has(s.raw.h) : false, hasJ = isPairHost ? UL.sel.has(s.jpg.h) : false;
+    const isSel = isPairHost ? (hasR || hasJ) : UL.sel.has(m.h);
+    m.el.classList.toggle("on", isSel);
+    m.el.classList.toggle("has-seg", isPairHost);
+    if (m.hitEl) m.hitEl.setAttribute("aria-pressed", String(isSel));
     if (m.fmtEl) {
       m.fmtEl.hidden = !showFmt;
       m.fmtEl.textContent = fmt === "rj" ? "R+J" : fmt === "raw" ? "RAW" : "JPG";
@@ -131,19 +181,62 @@ function upRefresh() {
     }
     if (m.addEl) m.addEl.hidden = !added;
     if (m.edEl) m.edEl.hidden = !edited;
+    if (m.segEl) {
+      m.segEl.hidden = !isPairHost;
+      if (isPairHost) {
+        m.bRaw.className = hasR && !hasJ ? "on-raw" : "";
+        m.bJpg.className = hasJ && !hasR ? "on-jpg" : "";
+        m.bBoth.className = hasR && hasJ ? "on-both" : "";
+        m.bRaw.setAttribute("aria-pressed", String(hasR && !hasJ));
+        m.bJpg.setAttribute("aria-pressed", String(hasJ && !hasR));
+        m.bBoth.setAttribute("aria-pressed", String(hasR && hasJ));
+      }
+    }
   }
+  upDrawRjBar();
 }
 function ugrid() {
-  const u = UL.u, f = el("div", "uf"); u.textContent = ""; UL.filt = "all"; UL.head = el("p"); UL.bar = el("div", "up-bar"); UL.g = el("div", "upg"); UL.end = el("i"); UL.g.append(UL.end); u.append(UL.head, UL.bar, UL.g); u.closest("section").querySelector(".uf")?.remove();
+  const u = UL.u, f = el("div", "uf"); u.textContent = ""; UL.filt = "all"; UL.head = el("p"); UL.bar = el("div", "up-bar"); UL.rjbar = el("div", "up-rjbar"); UL.rjbar.hidden = true; UL.g = el("div", "upg"); UL.end = el("i"); UL.g.append(UL.end); u.append(UL.head, UL.bar, UL.rjbar, UL.g); u.closest("section").querySelector(".uf")?.remove();
   UL.n = el("small"); UL.n.setAttribute("role", "status"); UL.sv = el("button", "big sec"); UL.op = el("button", "big", L("Mở để chỉnh")); UL.sv.onclick = () => utake(false); UL.op.onclick = () => utake(true); f.append(UL.n, UL.sv, UL.op); u.closest("section").append(f); uhead(); upDrawBar(); upick();
 }
 const uhead = () => { const n = [...UL.fresh.values()].filter(m => !uda(m)).length; UL.head.textContent = UL.f.model + (n ? " · " + unew(n) : UL.last === "-" || UL.la ? "" : " · " + L("Không có ảnh mới")); };
 function ucell(m) {
-  const b = el("button", "upc"), i = el("img"), fmtEl = el("span", "up-fmt"), addEl = el("span", "up-added", "✓"), edEl = el("span", "up-ed", UP_ED_SVG);
+  const b = el("div", "upc"), hit = el("button", "upc-hit"), i = el("img"), fmtEl = el("span", "up-fmt"), addEl = el("span", "up-added", "✓"), edEl = el("span", "up-ed", UP_ED_SVG);
+  const seg = el("div", "rj-seg"), bRaw = el("button", "", "RAW"), bJpg = el("button", "", "JPG"), bBoth = el("button", "", "R+J");
+  hit.type = bRaw.type = bJpg.type = bBoth.type = "button";
+  seg.setAttribute("role", "group"); seg.setAttribute("aria-label", L("Chọn bản RAW hoặc JPG")); seg.hidden = true;
+  seg.append(bRaw, bJpg, bBoth);
   i.alt = ""; addEl.hidden = true; edEl.hidden = true; fmtEl.hidden = true;
-  m.img = i; m.el = b; m.fmtEl = fmtEl; m.addEl = addEl; m.edEl = edEl;
-  b.append(i, fmtEl, addEl, edEl); b.setAttribute("aria-label", m.name); b.setAttribute("aria-pressed", UL.sel.has(m.h));
-  b.onclick = () => { if (UL.work) return; UL.sel.has(m.h) ? UL.sel.delete(m.h) : UL.sel.add(m.h); b.setAttribute("aria-pressed", UL.sel.has(m.h)); upick(); }; return b;
+  m.img = i; m.el = b; m.hitEl = hit; m.fmtEl = fmtEl; m.addEl = addEl; m.edEl = edEl; m.segEl = seg; m.bRaw = bRaw; m.bJpg = bJpg; m.bBoth = bBoth;
+  hit.append(i, fmtEl, addEl, edEl); hit.setAttribute("aria-label", m.name); hit.setAttribute("aria-pressed", String(UL.sel.has(m.h)));
+  b.append(hit, seg);
+  const pickPair = mode => {
+    if (UL.work || !m.pair) return;
+    const { raw, jpg } = m.pair, r = UL.sel.has(raw.h), j = UL.sel.has(jpg.h);
+    const same = mode === "raw" ? (r && !j) : mode === "jpg" ? (j && !r) : (r && j);
+    UL.sel.delete(raw.h); UL.sel.delete(jpg.h);
+    if (!same) {
+      if (mode === "raw" || mode === "both") UL.sel.add(raw.h);
+      if (mode === "jpg" || mode === "both") UL.sel.add(jpg.h);
+    }
+    upRefresh(); upDrawBar(); upick();
+  };
+  bRaw.onclick = () => pickPair("raw");
+  bJpg.onclick = () => pickPair("jpg");
+  bBoth.onclick = () => pickPair("both");
+  hit.onclick = () => {
+    if (UL.work) return;
+    if (m.pair) {
+      const { raw, jpg } = m.pair, any = UL.sel.has(raw.h) || UL.sel.has(jpg.h);
+      UL.sel.delete(raw.h); UL.sel.delete(jpg.h);
+      if (!any) { UL.sel.add(raw.h); UL.sel.add(jpg.h); }
+      upRefresh(); upDrawBar(); upick();
+      return;
+    }
+    UL.sel.has(m.h) ? UL.sel.delete(m.h) : UL.sel.add(m.h);
+    upRefresh(); upick();
+  };
+  return b;
 }
 function upick(t) { const n = UL.sel.size; UL.sv.textContent = L(UL.work ? "Dừng" : "Lưu về máy") + (n && !UL.work ? ` (${n})` : ""); UL.sv.disabled = !n && !UL.work; UL.op.disabled = n !== 1 || UL.work; UL.sv.classList.toggle("sec", n === 1 && !UL.work); UL.op.classList.toggle("sec", n !== 1 || UL.work);      // nút hợp với số ảnh đang chọn thì sáng
   UL.n.textContent = t || (n || UL.work ? "" : L("Chạm ảnh để chọn")); }
@@ -177,7 +270,7 @@ async function utake(open) {
   for (const m of l) {
     if (UL.stop || UL.cam !== cam) break; let f; say(0); try { f = await uturn(() => cam.file(m, say)); } catch (e) { if (e.k === "ptp") { tu.push(m.name); continue; } return ulost(e, cam); } if (UL.cam !== cam) return;
     if (open) { UL.work = false; UL.u.closest(".dlg").remove(); return openFile(f); }
-    try { await uput(f, dir); } catch (e) { console.error(e); err = L(hong); break; } n++; UL.got.add(ukey(m)); UL.sel.delete(m.h); m.el.setAttribute("aria-pressed", false); upRefresh(); umark();
+    try { await uput(f, dir); } catch (e) { console.error(e); err = L(hong); break; } n++; UL.got.add(ukey(m)); UL.sel.delete(m.h); upRefresh(); upDrawBar(); umark();
   }
   if (UL.cam !== cam) return; UL.work = false; UL.xong ||= n > 0 && !err && !UL.stop; uhead(); upRefresh();
   upick(err || [n && `${L("Đã lưu")} ${n}/${l.length}`, tu.length && `${L("Máy ảnh không đưa được")}: ${tu.slice(0, 3).join(", ")}${tu.length > 3 ? "…" : ""}`].filter(Boolean).join(" · "));
